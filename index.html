@@ -1104,7 +1104,7 @@ var LCAP0={2019:188.2,2020:198.2,2021:182.5,2022:208.2,2023:224.8,2024:255.4,202
 function LC(y){if(LCAP0[y])return LCAP0[y];if(LCAPM[y])return LCAPM[y];var i=YEARS.indexOf(y);if(i<0)return LC(Math.min(Math.max(y,2019),YEARS[YEARS.length-1]));
   var a=TEAMS.map(function(t){return D.teams[t.abbr].cap[i]}).filter(Boolean).sort(function(x,z){return x-z});return LCAPM[y]=a[a.length>>1]}
 function capShare(apy,y){return apy/LC(y)}
-var W2G={S:1,CB:1,LB:1},PEAK={RB:26,WR:29,CB:29,S:29,LB:29,EDGE:30,TE:30,IDL:30,QB:33,LT:32,RT:32,LG:32,RG:32,C:32},DRQ={1:.78,2:.62,3:.5,4:.4,5:.34};
+var W2G={S:1,CB:1,LB:1},CORE={CB:["Interceptions","Passes defended","Tackles"],S:["Tackles","Interceptions","Passes defended","Tackles for loss"],LB:["Tackles","Tackles for loss","Sacks","Passes defended"]},PEAK={RB:26,WR:29,CB:29,S:29,LB:29,EDGE:30,TE:30,IDL:30,QB:33,LT:32,RT:32,LG:32,RG:32,C:32},DRQ={1:.78,2:.62,3:.5,4:.4,5:.34};
 function buildMarket(){
   if(MKT||Object.keys(PROF_DATA).length<TEAMS.length)return;MKT={};NRK={};MK2={};TOPV={};
   TEAMS.forEach(function(t){var P=PROF_DATA[t.abbr]||{};players(t).forEach(function(p){var pr=P[p.id]||{},k=pr.k,d=pr.b&&pr.b[3];
@@ -1162,6 +1162,10 @@ function estCost(e){
     var wt=W2G[g]?0:.45*Math.min(1,gp/14);
     /* Rate stats (yards per catch) are left out: they reward low volume */
     var rsts=sts.some(function(st){return st[5]})?sts.filter(function(st){return st[5]}):sts;
+    /* Back seven: only the stats that define the position, and only with real volume (2+), so one forced fumble or a few
+       tackles for loss on a corner can't make him look like a starter */
+    if(W2G[g]){var core=CORE[g];var cs=rsts.filter(function(st){return core.indexOf(st[0])>=0&&(st[0]==="Tackles"||st[1]>=2)});rsts=cs.length?cs:rsts.filter(function(st){return st[0]==="Tackles"})}
+    if(!rsts.length)rsts=sts.slice(0,1);
     var rs=rsts.map(function(st){return st[5]&&st[2]?(1-wt)*st[5]+wt*st[2]:(st[5]||st[2])}),R;
     if(W2G[g]){rs=rs.slice().sort(function(x,z){return x-z}).slice(0,3);R=sum(rs)/rs.length}
     else R=(rs[0]*2+sum(rs.slice(1)))/(rs.length+1);
@@ -1170,11 +1174,13 @@ function estCost(e){
     if(gp<8)vr*=.6+.05*gp;
     /* Track record: games in the last two full seasons; one healthy, productive year is paid less than three */
     var hist=(pr.gp||[]).filter(function(x){return x[0]<FAY-1}).slice(-2),hg=sum(hist.map(function(x){return x[1]}));
-    var avail=hist.length?Math.min(1,hg/(17*hist.length)):.7;vr*=.88+.12*avail;
+    var avail=hist.length?Math.min(1,hg/(17*hist.length)):.7;vr*=.8+.2*avail;
     e.rk=Math.round(R);
     v=.75*vr+.25*v;
   }
   if(VETT[typ]&&k[2]>0)v=.5*v+.5*ksh*cap;
+  /* A player on a cheap street or one-year deal: the league already priced him low, so that counts for 30% */
+  else if((typ==="SFA"||typ==="Other")&&k&&k[2]>0)v=.7*v+.3*capShare(k[2],k[4])*cap;
   v=Math.max(VMIN,v*f);
   e.why=why+(e.rk?", production about "+ord(e.rk)+" at "+(GN[g]?GN[g].toLowerCase().replace(/ies$/,"y").replace(/s$/,""):g):"")+(age?", about "+age+" in "+FAY:"")+(f<1?" (age discount)":f>1?" (youth premium)":"");
   e.q=q;e.age=age;e.est=Math.round(v*10)/10;
