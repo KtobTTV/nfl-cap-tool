@@ -403,7 +403,7 @@ li:first-child>.fa-row{border-top:0}
 <div class="filters" id="filters" role="group" aria-label="Highlight players">
   <span class="fl">Highlight</span>
   <button class="fa-only" data-f="resg" aria-pressed="false" style="--hl:#ffd166">Re-signed</button>
-  <button class="fa-only" data-f="rook" aria-pressed="false" style="--hl:#c9a7ff">Drafted</button>
+  <button class="fa-only" data-f="drft" aria-pressed="false" style="--hl:#c9a7ff">Drafted</button>
   <button class="fa-only" data-f="fas" aria-pressed="false" style="--hl:#7ee0a1">Signed in free agency</button>
   <button class="main-only" data-f="exp" aria-pressed="false" style="--hl:#ff8f8f">Expiring</button>
   <button class="main-only" data-f="top" aria-pressed="false" style="--hl:#ffd166">Top 10 hits</button>
@@ -954,7 +954,7 @@ var FL={
  new:{l:"signed this year",need:1,f:function(p,y,P){return P&&P.k&&P.k[4]>=2026}},
  void:{l:"with void years",need:1,f:function(p,y,P){return P&&P.d&&Object.keys(P.d).some(function(k){return P.d[k][15]===1})}},
  resg:{l:"re-signed",need:0,f:function(p){return p.signed&&!p.drafted&&p.from===TEAMS[S.t]}},
- rook:{l:"drafted",need:0,f:function(p){return !!p.drafted}},
+ drft:{l:"drafted",need:0,f:function(p){return !!p.drafted}},
  fas:{l:"signed in free agency",need:0,f:function(p){return p.signed&&p.from!==TEAMS[S.t]}},
  cut:{l:"who'd save $3M+ if cut (before or after June 1)",need:1,f:function(p,y,P){var r=P&&P.d&&P.d[y];return r&&Math.max(r[10],r[12])>=3000}}
 };
