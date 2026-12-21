@@ -1563,6 +1563,26 @@ function faDayRun(day,items,mine){
   });
   FA.offers={};
 }
+/* After the draft, computer teams look at the leftovers, but only to fill a real hole:
+   at least one starter missing at his position after free agency and the rookies, a player good enough to start
+   (top half of his position by our estimate), not past his position's peak by more than two years,
+   on a 1-2 year deal at 70% of his estimate, with $4M of cap space and two roster spots kept free for the season.
+   At most two signings per team, best players first. */
+function aiLeftovers(items){
+  var avail=pool().filter(function(e){return !FA.sign[e.k]}).map(function(e){estCost(e);return e})
+    .filter(function(e){return e.q>=.5&&(!e.age||!PEAK[e.p.g]||e.age<=PEAK[e.p.g]+2)}).sort(function(a,b){return b.q-a.q});
+  var made={};
+  avail.forEach(function(e){
+    /* Unsigned this late, the market has passed him by: 70% of his estimate */
+    var price=Math.max(VMIN,Math.round(e.est*.7*10)/10),best=null,bn=0;
+    TEAMS.forEach(function(t,ti){if(userTeam(t.abbr)||(made[t.abbr]||0)>=2||(e.ti===ti&&e.cut))return;
+      if(rosterCount(t)>ROSTER_MAX-2||teamSpace(t,FAY)-price<4)return;
+      var n=needs(t)[e.p.g]||0;if(n<.33)return;n+=Math.random()*.1;if(n>bn){bn=n;best=t}});
+    if(!best)return;var y=Math.min(2,projYears(e));
+    FA.sign[e.k]={t:best.abbr,cost:price,g:e.p.g,yrs:y,ai:1};RCACHE={};acache={};made[best.abbr]=(made[best.abbr]||0)+1;
+    items.push(recItem(TEAMS[e.ti].abbr===best.abbr?"re":"sg",best.abbr,e,price,y));
+  });
+}
 function simAdvance(){
   simEnsure();var st=FA.sim.stage,me=TEAMS[S.t],items=[],mine=[];
   if(st===3&&!drReady()){Promise.all([loadDraft(),loadAll()]).then(simAdvance);return}
@@ -1579,6 +1599,7 @@ function simAdvance(){
     FA.draft.res.forEach(function(r,i){var pr=r.i!=null?DR.pr[r.i]:null,pay=DR.pay[i]||DR.pay[DR.pay.length-1];items.push({kd:"dr",t:r.t,nm:pr?pr[0]:"Round "+Math.ceil((i+1)/32)+" pick",pos:pr?pr[1]:(r.pos||r.g),n:i+1,c:pay[0],y:4})});
     TEAMS.filter(function(t){return userTeam(t.abbr)}).forEach(function(t){var d=draftedFor(t);if(d.length)mine.push({ok:1,t:t.abbr+" rookie class: "+d.length+" players, "+money(sum(d.map(function(p){return p.c[1]})))+" in "+FAY+" cap hits, now on the roster."})});
     FA.sim.recaps.push({st:4,title:"The draft: every pick and its rookie contract",items:items,mine:mine});
+    var lo=[];aiLeftovers(lo);FA.sim.recaps.push({st:5,title:"After the draft: computer teams sign leftovers to fill holes",items:lo,mine:[]});
   }
   FA.sim.stage=st+1;RCO={};faSave();renderAll(false);
   toast(SIMST[st]+" done. Now: "+SIMST[FA.sim.stage]+".");
@@ -1611,7 +1632,7 @@ function renderSim(){
     "Day 2. Asking prices settle at the estimate, and players accept a little less than they ask.",
     "Day 3, the last day. The leftovers are 15% cheaper and take less than they ask. Advancing goes to the draft.",
     "The draft. Pick for your teams on the Draft tab, trade picks, or let the computer pick. Rookie contracts go on the roster as you draft. Players still unsigned after day 3 sign right away at 15% under estimate.",
-    "The offseason is done. Rookie contracts are on the roster. Leftover free agents still sign right away at 15% under estimate. Save it to a file to keep it."][st]+'</span></div>';
+    "The offseason is done. Rookie contracts are on the roster, and computer teams filled any remaining holes with leftover free agents. The rest still sign right away at 15% under estimate. Save it to a file to keep it."][st]+'</span></div>';
   h+='<ol class="sim-steps">'+SIMST.map(function(s,i){return '<li class="'+(i<st?'done':i===st?'now':'')+'"'+(i===st?' aria-current="step"':'')+'>'+(i<st?'<span class="vh">Done: </span>':'')+s+'</li>'}).join("")+'</ol>';
   if(st>=1&&st<=3){var ks=Object.keys(FA.offers).filter(function(k){return Object.keys(FA.offers[k]).some(userTeam)});
     h+='<div class="offers"><b>Your offers ('+ks.length+')</b>'+(ks.length?'<ul>'+ks.map(function(k){var e=POOLK[k];return Object.keys(FA.offers[k]).map(function(t){var o=FA.offers[k][t];return '<li><span>'+t+' \u2192 <b>'+esc(e?e.p.name:k)+'</b> '+(e?e.p.pos:'')+' \u00b7 '+o.yrs+' yr \u00b7 '+money(o.cost)+'/yr'+(e?' <small>(asks about '+(estCost(e),money(askPrice(e,st)))+')</small>':'')+'</span><button data-wd="'+esc(k)+'" data-wt="'+t+'">Withdraw</button></li>'}).join("")}).join("")+'</ul>':'<p class="bx-sum">None yet. Open the Free agents tab or tap an open jersey to make one.</p>')+'</div>'}
