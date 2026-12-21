@@ -310,7 +310,14 @@ button.offered{border-color:var(--accent)!important;color:var(--accent-text)!imp
 .gm-btn span{flex:1;min-width:0;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gm-btn i{flex:none;font-style:normal;font-size:18px;color:var(--accent-text,var(--accent))}
 .gm-btn:hover{border-color:var(--accent)}
-.pl-btn{margin-bottom:-2px;background:var(--panel)}
+.pl-btn{background:var(--panel)}
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:640px;align-self:center}
+.hub .gm-btn{align-self:stretch;width:auto;display:grid;grid-template-columns:1fr auto;grid-template-areas:"t a" "d d";align-items:center;row-gap:2px;max-width:none;padding:10px 14px;transition:border-color .15s,background-color .15s}
+.hub .gm-btn b{grid-area:t}.hub .gm-btn i{grid-area:a}
+.hub .gm-btn span{grid-area:d;white-space:normal;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hub .gm-btn:hover{border-color:var(--accent)}
+@media (max-width:560px){.hub{gap:8px}.hub .gm-btn{padding:9px 11px}.hub .gm-btn b{font-size:17px}.hub .gm-btn span{font-size:12px}}
+@media (max-width:340px){.hub{grid-template-columns:1fr}}
 #app:not(.is-pl) .plp{display:none}
 #app.is-pl>*:not(.plp):not(#toast):not(#profile):not(#picker){display:none!important}
 .plp{display:flex;flex-direction:column;gap:10px;width:100%;max-width:1100px;margin:0 auto}
@@ -508,7 +515,10 @@ li:first-child>.fa-row{border-top:0}
   </div>
   <button class="arrow" id="next" aria-label="Next team"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 </div>
-<a class="gm-btn pl-btn main-only" href="#players"><b>Players</b><span>Every NFL contract: filter by position, team, expiring and more</span><i aria-hidden="true">→</i></a>
+<nav class="hub main-only" aria-label="More tools">
+<a class="gm-btn pl-btn" href="#players"><b>Players</b><span>Search and filter every NFL contract</span><i aria-hidden="true">→</i></a>
+<a class="gm-btn" id="gm-btn" href="#fa"><b>My GM</b><span id="gm-sub">Plan the offseason: re-sign, cut, sign free agents</span><i aria-hidden="true">→</i></a>
+</nav>
 <section class="plp" id="plp" aria-labelledby="plp-h">
   <div class="plp-top"><a class="faback" href="#">← Teams</a><h2 id="plp-h">All players</h2></div>
   <div class="plp-f">
@@ -523,7 +533,6 @@ li:first-child>.fa-row{border-top:0}
   <div class="plp-wrap"><table class="plp-t"><thead><tr><th>#</th><th>Player</th><th class="r" id="pl-hh">Cap hit</th><th class="r hide-s">% of cap</th><th class="r hide-s">Avg / yr</th><th class="r">Through</th></tr></thead><tbody id="pl-body"></tbody></table></div>
   <button type="button" class="plp-more" id="pl-more" hidden>Show more</button>
 </section>
-<a class="gm-btn main-only" id="gm-btn" href="#fa"><b>My GM</b><span id="gm-sub">Plan the offseason: re-sign, cut, sign free agents</span><i aria-hidden="true">→</i></a>
 <div class="fabar fa-only" id="fabar">
   <a class="faback" href="#">← Teams</a>
   <h2 id="fa-title">My GM</h2>
