@@ -619,11 +619,11 @@ $("capstat").onclick=function(){var t=document.querySelector('.tracker');t.scrol
 $("b-off").onclick=function(){side("off")};$("b-def").onclick=function(){side("def")};
 $("slots").addEventListener("click",function(e){
   var b=e.target.closest(".slot");if(!b)return;
-  var chip=e.target.closest(".chip[data-pid]");
+  /* A name tag opens that player; the jersey opens the position's top player (highest cap hit) */
+  var chip=e.target.closest(".chip[data-pid]")||b.querySelector(".chip[data-pid]");
   S.slot=b.getAttribute("data-id");
   Array.prototype.forEach.call($("slots").children,function(c){c.setAttribute("aria-pressed",c===b);c.tabIndex=c===b?0:-1});
   renderSheet();persist();
-  /* Tapping a name tag opens that player's profile; tapping the jersey shows the position below */
   if(chip){openProfile(chip.getAttribute("data-pid"),b);return}
   var r=$("sheet").getBoundingClientRect();
   if(r.top>innerHeight-36)window.scrollBy({top:r.top-innerHeight+Math.min(r.height,240),behavior:"smooth"});
