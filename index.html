@@ -177,9 +177,25 @@ button,select{font:inherit;color:inherit}
 .trow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .tlabel{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .tbig{font-family:var(--display);font-weight:700;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
-.tbig small{font-size:16px;color:var(--muted);font-weight:500}
-.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#1b2431;margin:8px 0 6px}
-.bar span{display:block;height:100%;transition:width .35s ease}
+.tbig small{font-size:16px;color:var(--muted);font-weight:500;white-space:nowrap}
+.tracker{--over:#ff6b6b}
+.tstat{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tstat:empty{display:none}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:99px;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.pill.over{color:var(--over);background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.5)}
+.pill.over::before{content:"";width:12px;height:12px;border-radius:3px;background:repeating-linear-gradient(135deg,var(--over) 0 3px,#7a1e26 3px 6px)}
+.bar{position:relative;height:14px;margin:22px 0 8px}
+.bar .fill{display:flex;height:100%;border-radius:7px;overflow:hidden;background:#1b2431}
+.bar .fill span{display:block;height:100%;transition:width .35s ease}
+.bar .overrun{position:absolute;top:0;bottom:0;right:0;border-radius:0 7px 7px 0;background:repeating-linear-gradient(135deg,var(--over) 0 4px,#7a1e26 4px 8px);transition:width .35s ease}
+.bar .capline{position:absolute;top:-5px;bottom:-5px;width:0;border-left:2px solid #fff;margin-left:-1px;transition:left .35s ease}
+.bar .capline.est{border-left-style:dashed;border-left-color:#c5d0dd}
+.bar .capline b{position:absolute;bottom:100%;left:0;transform:translateX(-50%);padding-bottom:2px;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#c5d0dd;white-space:nowrap}
+.bar .capline.end b{transform:translateX(-100%)}
+.leg .ov{color:var(--over)}
+.leg .ov b{color:var(--over)}
+.leg i.stripe{background:repeating-linear-gradient(135deg,var(--over) 0 3px,#7a1e26 3px 6px)}
+.tnote{margin:8px 0 0;font-size:12px;line-height:1.4;color:#a7b3c2}
 .leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .leg b{color:var(--text);font-weight:600}
 .leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -187,10 +203,12 @@ button,select{font:inherit;color:inherit}
 <section class="tracker" aria-label="Salary cap tracker">
   <div class="trow">
     <div><div class="tlabel" id="t-label">Offense committed, 2026</div><div class="tbig" id="t-big"></div></div>
-    <div style="text-align:right"><div class="tlabel">Share of cap</div><div class="tbig" id="t-pct"></div></div>
+    <div style="text-align:right"><div class="tlabel" id="t-pctl">Share of cap</div><div class="tbig" id="t-pct"></div></div>
   </div>
+  <div class="tstat" id="t-stat"></div>
   <div class="bar" id="t-bar" role="img"></div>
   <div class="leg" id="t-leg"></div>
+  <p class="tnote" id="t-note" hidden></p>
 </section>
 </div>
 
@@ -324,7 +342,7 @@ function openPicker(){
   var cur=rows[S.t];if(cur){cur.scrollIntoView({block:"center"});cur.focus({preventScroll:true})}
 }
 function closePicker(){$("picker").hidden=true;$("team").focus()}
-$("year").innerHTML=YEARS.map(function(y){return '<option value="'+y+'">'+y+'</option>'}).join("");
+$("year").innerHTML=YEARS.map(function(y){return '<option value="'+y+'">'+y+(capEst(y)?' (est.)':'')+'</option>'}).join("");
 
 function turf(team){
   var svg='<rect width="100" height="118" fill="#0e3b22"/>';
@@ -395,18 +413,31 @@ function renderTracker(){
   var team=TEAMS[S.t],y=S.year,cap=capFor(team,y),est=capEst(y);
   var off=unitTotal(team,OFF,y),def=unitTotal(team,DEF,y),oth=otherTotal(team,y,off,def);
   var mine=S.side==="off"?off:def,theirs=S.side==="off"?def:off,name=S.side==="off"?"Offense":"Defense",other=S.side==="off"?"Defense":"Offense";
-  var space=cap-off-def-oth,capTxt=money(cap)+(est?' est. cap':' cap');
-  function w(v){return Math.min(100,v/cap*100).toFixed(2)+"%"}
+  var total=off+def+oth,space=cap-total,over=space<0,capTxt=money(cap)+(est?' est. cap':' cap');
+  /* Bar scale: the cap, or the full commitment when a team is over it, so every segment stays visible */
+  var scale=Math.max(cap,total),capPct=cap/scale*100;
+  function w(v){return (v/scale*100).toFixed(2)+"%"}
   $("t-label").textContent=name+" committed, "+y;
   $("t-big").innerHTML=money(mine)+' <small>of '+capTxt+'</small>';
+  $("t-pctl").textContent="% of cap";
   $("t-pct").textContent=(mine/cap*100).toFixed(1)+"%";
-  $("t-bar").setAttribute("aria-label",name+" "+money(mine)+" of "+capTxt);
-  $("t-bar").innerHTML='<span style="width:'+w(mine)+';background:var(--accent)"></span><span style="width:'+w(theirs)+';background:#51627a"></span><span style="width:'+w(oth)+';background:#2f3b4d"></span>';
+  $("t-stat").innerHTML=(over?'<span class="pill over">Over the cap by '+money(-space)+'</span>':'')
+    ;
+  $("t-bar").setAttribute("aria-label",name+" "+money(mine)+", "+other.toLowerCase()+" "+money(theirs)+", special teams, injured reserve and dead money "+money(oth)+", against a "+capTxt+". "
+    +(over?"Over the cap by "+money(-space)+".":"Cap space "+money(space)+"."));
+  $("t-bar").innerHTML='<div class="fill"><span style="width:'+w(mine)+';background:var(--accent)"></span><span style="width:'+w(theirs)+';background:#51627a"></span><span style="width:'+w(oth)+';background:#2f3b4d"></span></div>'
+    +(over?'<span class="overrun" style="width:'+(100-capPct).toFixed(2)+'%"></span>':'')
+    +'<span class="capline'+(est?' est':'')+(capPct>85?' end':'')+'" style="left:'+capPct.toFixed(2)+'%"><b>'+(est?'Est. cap':'Cap')+' '+money(cap)+'</b></span>';
   $("t-leg").innerHTML='<span><i style="background:var(--accent)"></i>'+name+' <b>'+money(mine)+'</b></span>'
     +'<span><i style="background:#51627a"></i>'+other+' <b>'+money(theirs)+'</b></span>'
-    +'<span><i style="background:#2f3b4d"></i>Special teams, dead money and other <b>'+money(oth)+'</b></span>'
-    +'<span><i style="background:#1b2431;border:1px solid #3a475a"></i>'+(space<0?'Over the cap':'Cap space')+' <b>'+money(Math.abs(space))+'</b></span>'
-    +(est?'<span>Cap after 2028 is an estimate (+5% a year); Over The Cap doesn\u2019t project it yet.</span>':'');
+    +'<span><i style="background:#2f3b4d"></i>Special teams, injured reserve &amp; dead money <b>'+money(oth)+'</b></span>'
+    +(over?'<span class="ov"><i class="stripe"></i>Over the cap <b>'+money(-space)+'</b></span>'
+          :'<span><i style="background:#1b2431;border:1px solid #3a475a"></i>Cap space <b>'+money(space)+'</b></span>');
+  var note=$("t-note");
+  if(est){
+    note.hidden=false;
+    note.textContent="Over The Cap hasn\u2019t projected the "+y+" cap yet, so this uses its $352.0M figure for 2028 plus 5% a year. Few contracts run to "+y+" so far, which is why cap space looks large; it will shrink as teams sign and extend players.";
+  }else note.hidden=true;
 }
 /* Which jersey a player is on in the selected season (falls back to the first jersey of their position group) */
 function slotOf(team,p){
