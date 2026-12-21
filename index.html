@@ -1181,8 +1181,12 @@ function estCost(e){
   if(VETT[typ]&&k[2]>0)v=.5*v+.5*ksh*cap;
   /* A player on a cheap street or one-year deal: the league already priced him low, so that counts for 30% */
   else if((typ==="SFA"||typ==="Other")&&k&&k[2]>0)v=.7*v+.3*capShare(k[2],k[4])*cap;
+  /* Young proven starter coming off his rookie deal: 27 or younger, three or more seasons of 12+ games, and producing like a starter
+     (top 24 at his position). Teams pay a premium for durability and prime years still ahead. */
+  var pst=(pr.gp||[]).filter(function(x){return x[1]>=12}).length,prem=(typ==="Drafted"||typ==="UDFA")&&age&&age<=27&&pst>=3&&e.rk&&e.rk<=24;
+  if(prem)v*=1.17;
   v=Math.max(VMIN,v*f);
-  e.why=why+(e.rk?", production about "+ord(e.rk)+" at "+(GN[g]?GN[g].toLowerCase().replace(/ies$/,"y").replace(/s$/,""):g):"")+(age?", about "+age+" in "+FAY:"")+(f<1?" (age discount)":f>1?" (youth premium)":"");
+  e.why=why+(e.rk?", production about "+ord(e.rk)+" at "+(GN[g]?GN[g].toLowerCase().replace(/ies$/,"y").replace(/s$/,""):g):"")+(age?", about "+age+" in "+FAY:"")+(f<1?" (age discount)":f>1?" (youth premium)":"")+(prem?", proven young starter (+17%)":"");
   e.q=q;e.age=age;e.est=Math.round(v*10)/10;
   return e.est;
 }
