@@ -106,7 +106,7 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 .gm-act .ga-btns button[aria-disabled=true]{opacity:.5;cursor:not-allowed}
 .gm-act .ga-btns button:disabled{opacity:.7;cursor:progress}
 .rc-none{margin:0}
-.gm-act{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;width:min(780px,calc(100% - 20px));display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 94%,transparent);box-shadow:0 12px 32px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4)}
+.gm-act{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:40;width:min(780px,calc(100% - 20px));display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 94%,transparent);box-shadow:0 12px 32px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4)}
 #app:not(.is-fa) .gm-act,#app.is-pl .gm-act{display:none}
 .gm-act.warn{border-color:#ffb26b}
 .gm-act .ga-msg{flex:1;min-width:0;font-size:14px;line-height:1.35;color:var(--muted)}
@@ -480,6 +480,7 @@ li:first-child>.fa-row{border-top:0}
 .pk .sw.logo{width:34px;height:34px;margin:-3px;border:0;border-radius:0;background:none}
 .pk .sw img{display:block;width:100%;height:100%;object-fit:contain}
 .pk .ab{margin-left:auto;color:var(--muted);font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:.06em}
+.pk .ab.usr{padding:1px 8px;border-radius:6px;background:var(--accent);color:var(--ink-a);font-weight:700}
 .sub{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;white-space:nowrap;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .tag{border:1px solid var(--line);border-radius:99px;padding:1px 8px;font-size:11px;color:var(--muted)}
 .controls{display:flex;gap:10px;align-items:center}
@@ -1018,7 +1019,7 @@ function buildPicker(){
   var h="",d="";
   TEAMS.forEach(function(t,i){
     if(t.div!==d){d=t.div;h+="<h3>"+d+"</h3>"}
-    h+='<button class="row" data-i="'+i+'"><span class="sw logo" style="--sw:linear-gradient(135deg,'+t.c1+' 50%,'+t.c2+' 50%)"><img src="'+logo(t)+'" alt="" onerror="this.parentNode.classList.remove(\'logo\');this.remove()"></span><span>'+t.name+'</span><span class="ab">'+t.abbr+'</span></button>';
+    h+='<button class="row" data-i="'+i+'"><span class="sw logo" style="--sw:linear-gradient(135deg,'+t.c1+' 50%,'+t.c2+' 50%)"><img src="'+logo(t)+'" alt="" onerror="this.parentNode.classList.remove(\'logo\');this.remove()"></span><span>'+t.name+'</span>'+(edited(t.abbr)?'<span class="ab usr" aria-label="Your team in My GM" title="You\u2019ve made moves for '+t.abbr+' in My GM">USER</span>':'<span class="ab">'+t.abbr+'</span>')+'</button>';
   });
   $("pk-list").innerHTML=h;
 }
