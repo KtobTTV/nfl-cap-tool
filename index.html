@@ -190,6 +190,7 @@ button,select{font:inherit;color:inherit}
 .field::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;background:radial-gradient(ellipse 85% 75% at 50% 48%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%)}
 .slot{position:absolute;z-index:2;transform:translateX(-50%);width:13.6cqw;min-width:44px;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
 .slot svg{width:72%;display:block;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));transition:transform .15s}
+.slot .chip[data-pid]:hover b{text-decoration:underline;text-underline-offset:2px}
 .slot:hover svg{transform:translateY(-2px) scale(1.06)}
 .slot .shirt{fill:var(--c1);stroke:rgba(255,255,255,.75);stroke-width:2;stroke-linejoin:round}
 .slot .trim{fill:var(--c2)}
@@ -442,7 +443,7 @@ function jersey(sl,list,y){
   var has=list.length>0,chips="";
   if(has){
     list.slice(0,3).forEach(function(o,i){
-      chips+='<span class="chip'+(i?' bk b'+i:'')+'" style="z-index:'+(9-i)+'"><b>'+esc(last(o.p.name))+'</b><em>'+money(o.hit)+'</em></span>';
+      chips+='<span class="chip'+(i?' bk b'+i:'')+'" data-pid="'+esc(o.p.id)+'" title="'+esc(o.p.name)+': contract and stats" style="z-index:'+(9-i)+'"><b>'+esc(last(o.p.name))+'</b><em>'+money(o.hit)+'</em></span>';
     });
   }else chips='<span class="chip open"><b>Open</b><em>&nbsp;</em></span>';
   return '<button class="slot'+(has?'':' vacant')+'" data-id="'+sl.id+'" style="left:'+sl.x+'%;top:'+sl.y+'%" aria-pressed="'+(S.slot===sl.id)+'" tabindex="'+(S.slot===sl.id?0:-1)+'" aria-label="'+sl.n+', '+(has?list.map(function(o){return o.p.name+' '+money(o.hit)}).join(', '):'no one under contract in '+y)+'">'
@@ -618,9 +619,12 @@ $("capstat").onclick=function(){var t=document.querySelector('.tracker');t.scrol
 $("b-off").onclick=function(){side("off")};$("b-def").onclick=function(){side("def")};
 $("slots").addEventListener("click",function(e){
   var b=e.target.closest(".slot");if(!b)return;
+  var chip=e.target.closest(".chip[data-pid]");
   S.slot=b.getAttribute("data-id");
   Array.prototype.forEach.call($("slots").children,function(c){c.setAttribute("aria-pressed",c===b);c.tabIndex=c===b?0:-1});
   renderSheet();persist();
+  /* Tapping a name tag opens that player's profile; tapping the jersey shows the position below */
+  if(chip){openProfile(chip.getAttribute("data-pid"),b);return}
   var r=$("sheet").getBoundingClientRect();
   if(r.top>innerHeight-36)window.scrollBy({top:r.top-innerHeight+Math.min(r.height,240),behavior:"smooth"});
 });
