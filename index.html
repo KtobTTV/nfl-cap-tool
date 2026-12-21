@@ -656,7 +656,8 @@ function turf(team){
   [35,40,45].forEach(function(n,i){var y=2+(i+1)*Y+1.5;
     svg+='<text x="11" y="'+y+'" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="4.2" fill="#fff" fill-opacity=".3" text-anchor="middle">'+n+'</text>';
     svg+='<text x="89" y="'+y+'" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="4.2" fill="#fff" fill-opacity=".3" text-anchor="middle">'+n+'</text>'});
-  svg+='<text x="50" y="'+(H-3)+'" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="5" letter-spacing="1.5" fill="'+team.c2+'" fill-opacity=".35" text-anchor="middle">'+team.abbr+'</text>';
+  /* letter-spacing adds space after the last letter too; shift right by half of it so the name sits centered */
+  svg+='<text x="50.75" y="'+(H-3)+'" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="5" letter-spacing="1.5" fill="'+team.c2+'" fill-opacity=".35" text-anchor="middle">'+team.abbr+'</text>';
   svg+='<rect x=".2" y=".2" width="99.6" height="'+(H-.4)+'" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".5"/>';
   $("turf").setAttribute("viewBox","0 0 100 "+H);$("turf").innerHTML=svg;
 }
