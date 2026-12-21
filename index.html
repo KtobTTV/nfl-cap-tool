@@ -264,6 +264,11 @@ button.offered{border-color:var(--accent)!important;color:var(--accent-text)!imp
 .plp-f label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);flex:1 1 120px}
 .plp-f .plp-q{flex:2 1 220px}
 .plp-f input,.plp-f select{height:42px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:14px;padding:0 10px;min-width:0}
+.plp-ys{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.plp-ys>span{font-size:12px;color:var(--muted)}
+.plp-ys div{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.plp-ys button{min-height:36px;min-width:58px;padding:0 10px;border:0;border-radius:7px;background:none;color:var(--muted);font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:.03em;cursor:pointer}
+.plp-ys button[aria-pressed=true]{background:var(--accent);color:var(--ink-a)}
 .plp-chips{display:flex;flex-wrap:wrap;gap:6px}
 .plp-chips button{min-height:38px;display:inline-flex;align-items:center;gap:7px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:13.5px;cursor:pointer}
 .plp-chips button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--hl)}
@@ -448,12 +453,12 @@ li:first-child>.fa-row{border-top:0}
     <label class="plp-q"><span class="vh">Search players</span><input id="pl-q" type="search" placeholder="Search a player" autocomplete="off"></label>
     <label><span>Position</span><select id="pl-pos"></select></label>
     <label><span>Team</span><select id="pl-team"></select></label>
-    <label><span>Season</span><select id="pl-y"></select></label>
     <label><span>Sort</span><select id="pl-sort"><option value="hit">Cap hit</option><option value="apy">Average per year</option><option value="thru">Contract ends</option><option value="name">Name</option><option value="team">Team</option></select></label>
   </div>
+  <div class="plp-ys"><span>Seasons</span><div role="group" aria-label="Seasons: choose one or more" id="pl-ys"></div></div>
   <div class="plp-chips" role="group" aria-label="Contract filters" id="pl-chips"></div>
   <p class="plp-sum" id="pl-sum" role="status"></p>
-  <div class="plp-wrap"><table class="plp-t"><thead><tr><th>#</th><th>Player</th><th class="r">Cap hit</th><th class="r hide-s">% of cap</th><th class="r hide-s">Avg / yr</th><th class="r">Through</th></tr></thead><tbody id="pl-body"></tbody></table></div>
+  <div class="plp-wrap"><table class="plp-t"><thead><tr><th>#</th><th>Player</th><th class="r" id="pl-hh">Cap hit</th><th class="r hide-s">% of cap</th><th class="r hide-s">Avg / yr</th><th class="r">Through</th></tr></thead><tbody id="pl-body"></tbody></table></div>
   <button type="button" class="plp-more" id="pl-more" hidden>Show more</button>
 </section>
 <a class="gm-btn main-only" id="gm-btn" href="#fa"><b>My GM</b><span id="gm-sub">Plan the offseason: re-sign, cut, sign free agents</span><i aria-hidden="true">→</i></a>
@@ -1817,26 +1822,30 @@ function setMode(){
 }
 window.addEventListener("hashchange",function(){setMode();if(location.hash!=="#players")renderAll(true);window.scrollTo(0,0)});
 /* ---------- Players page: every contract in the league ---------- */
-var PLS={q:"",pos:"",team:"",y:null,sort:"hit",f:{},n:100};
+var PLS={q:"",pos:"",team:"",ys:null,sort:"hit",f:{},n:100};
 var PLF=[["exp","Expiring","#ff8a7a"],["top","Top 100 cap hits","#ffd166"],["rook","Rookie deals","#6fd3ff"],["new","Signed this year","#c9a7ff"],["void","Void years","#ffb26b"],["cut","Cut savings $3M+","#7ee2a8"]];
 function plAll(){var out=[];TEAMS.forEach(function(t,ti){players(t).forEach(function(p){out.push({p:p,t:t,ti:ti})})});return out}
 function renderPlayers(){
-  var y=PLS.y||S.year||YEARS[0];PLS.y=y;
+  /* Seasons stack: cap hits add up across every season picked; year-specific filters use the earliest one */
+  if(!PLS.ys||!PLS.ys.length)PLS.ys=[S.year||YEARS[0]];var ys=PLS.ys.slice().sort(),y=ys[0];
+  function hitY(p){return sum(ys.map(function(v){return hitIn(p,v)}))}
+  function capY(t){return sum(ys.map(function(v){return capFor(t,v)}))}
+  var yl=ys.length===1?String(y):(ys.every(function(v,i){return !i||v===ys[i-1]+1})?ys[0]+"\u2013"+ys[ys.length-1]:ys.join(", "));
   if(!$("pl-pos").options.length){
     var ps={};plAll().forEach(function(o){ps[o.p.pos]=1});
     var order=["QB","RB","FB","WR","TE","LT","LG","C","RG","RT","OL","EDGE","IDL","LB","CB","S","K","P","LS"];
     var pos=Object.keys(ps).sort(function(a,b){var i=order.indexOf(a),j=order.indexOf(b);return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b)});
     $("pl-pos").innerHTML='<option value="">All positions</option><option value="@off">All offense</option><option value="@def">All defense</option>'+pos.map(function(x){return '<option>'+x+'</option>'}).join("");
     $("pl-team").innerHTML='<option value="">All teams</option>'+TEAMS.slice().sort(function(a,b){return a.abbr.localeCompare(b.abbr)}).map(function(t){return '<option value="'+t.abbr+'">'+t.abbr+'</option>'}).join("");
-    $("pl-y").innerHTML=YEARS.map(function(v){return '<option>'+v+'</option>'}).join("");
   }
-  $("pl-y").value=String(y);
+  $("pl-ys").innerHTML=YEARS.map(function(v){return '<button type="button" data-ply="'+v+'" aria-pressed="'+(ys.indexOf(v)>=0)+'">'+v+'</button>'}).join("");
+  $("pl-hh").textContent=ys.length>1?"Cap hits":"Cap hit";
   $("pl-chips").innerHTML=PLF.map(function(f){return '<button type="button" data-plf="'+f[0]+'" aria-pressed="'+!!PLS.f[f[0]]+'" style="--hl:'+f[2]+'">'+f[1]+'</button>'}).join("");
   var needP=Object.keys(PLS.f).some(function(k){return FL[k]&&FL[k].need})||PLS.sort==="apy";
   if(needP&&Object.keys(PROF_DATA).length<TEAMS.length){$("pl-sum").textContent="Loading contract details for every team…";$("pl-body").innerHTML="";loadAll().then(function(){if(location.hash==="#players")renderPlayers()});return}
   var offG=["QB","RB","FB","WR","TE","LT","LG","C","RG","RT","OL"];
-  var rows=plAll().filter(function(o){return hitIn(o.p,y)>0});
-  var top={};rows.slice().sort(function(a,b){return hitIn(b.p,y)-hitIn(a.p,y)}).slice(0,100).forEach(function(o){top[o.t.abbr+":"+o.p.id]=1});
+  var rows=plAll().filter(function(o){return hitY(o.p)>0});
+  var top={};rows.slice().sort(function(a,b){return hitY(b.p)-hitY(a.p)}).slice(0,100).forEach(function(o){top[o.t.abbr+":"+o.p.id]=1});
   var q=PLS.q.trim().toLowerCase();
   rows=rows.filter(function(o){var p=o.p;
     if(q&&p.name.toLowerCase().indexOf(q)<0)return false;
@@ -1844,26 +1853,28 @@ function renderPlayers(){
     if(PLS.pos&&PLS.pos[0]!=="@"&&p.pos!==PLS.pos)return false;
     if(PLS.team&&o.t.abbr!==PLS.team)return false;
     var P=(PROF_DATA[o.t.abbr]||{})[p.id];
-    return Object.keys(PLS.f).every(function(k){return k==="top"?top[o.t.abbr+":"+p.id]:FL[k].f(p,y,P)})});
+    return Object.keys(PLS.f).every(function(k){return k==="top"?top[o.t.abbr+":"+p.id]:k==="exp"?ys.indexOf(p.thru)>=0:k==="cut"?ys.some(function(v){return FL.cut.f(p,v,P)}):FL[k].f(p,y,P)})});
   function apy(o){var P=(PROF_DATA[o.t.abbr]||{})[o.p.id];return P&&P.k?P.k[2]:0}
-  var s=PLS.sort;rows.sort(function(a,b){return s==="name"?last(a.p.name).localeCompare(last(b.p.name)):s==="team"?a.t.abbr.localeCompare(b.t.abbr)||hitIn(b.p,y)-hitIn(a.p,y):s==="thru"?a.p.thru-b.p.thru||hitIn(b.p,y)-hitIn(a.p,y):s==="apy"?apy(b)-apy(a):hitIn(b.p,y)-hitIn(a.p,y)});
-  var tot=sum(rows.map(function(o){return hitIn(o.p,y)}));
-  $("pl-sum").innerHTML='<b>'+rows.length.toLocaleString()+'</b> player'+(rows.length===1?'':'s')+' under contract in '+y+' · <b>'+(tot>=1000?'$'+(tot/1000).toFixed(2)+'B':money(tot))+'</b> in cap hits';
-  $("pl-body").innerHTML=rows.length?rows.slice(0,PLS.n).map(function(o,i){var p=o.p,h=hitIn(p,y),cap=capFor(o.t,y),a=apy(o),st=stOf(p,y);
-    return '<tr><td class="n">'+(i+1)+'</td><td class="pc"><button type="button" data-plp="'+o.ti+':'+esc(p.id)+'"><img src="'+logo(o.t)+'" alt="'+o.t.abbr+'" loading="lazy"><span><b>'+esc(p.name)+'</b>'+(p.thru===y?'<i style="--hl:#ff8a7a">Expiring</i>':'')+'<small>'+p.pos+' · '+o.t.abbr+(st?' · '+STN[st]:'')+'</small></span></button></td>'
+  var s=PLS.sort;rows.sort(function(a,b){return s==="name"?last(a.p.name).localeCompare(last(b.p.name)):s==="team"?a.t.abbr.localeCompare(b.t.abbr)||hitY(b.p)-hitY(a.p):s==="thru"?a.p.thru-b.p.thru||hitY(b.p)-hitY(a.p):s==="apy"?apy(b)-apy(a):hitY(b.p)-hitY(a.p)});
+  var tot=sum(rows.map(function(o){return hitY(o.p)}));
+  $("pl-sum").innerHTML='<b>'+rows.length.toLocaleString()+'</b> player'+(rows.length===1?'':'s')+' under contract in '+yl+' · <b>'+(tot>=1000?'$'+(tot/1000).toFixed(2)+'B':money(tot))+'</b> in cap hits';
+  $("pl-body").innerHTML=rows.length?rows.slice(0,PLS.n).map(function(o,i){var p=o.p,h=hitY(p),cap=capY(o.t),a=apy(o),st=ys.length===1?stOf(p,y):"";
+    return '<tr><td class="n">'+(i+1)+'</td><td class="pc"><button type="button" data-plp="'+o.ti+':'+esc(p.id)+'"><img src="'+logo(o.t)+'" alt="'+o.t.abbr+'" loading="lazy"><span><b>'+esc(p.name)+'</b>'+(ys.indexOf(p.thru)>=0?'<i style="--hl:#ff8a7a">Expiring'+(ys.length>1?' '+p.thru:'')+'</i>':'')+'<small>'+p.pos+' · '+o.t.abbr+(st?' · '+STN[st]:'')+'</small></span></button></td>'
       +'<td class="r"><b>'+money(h)+'</b></td><td class="r hide-s">'+(h/cap*100).toFixed(1)+'%</td><td class="r hide-s">'+(a?money(a):'–')+'</td><td class="r">'+p.thru+'</td></tr>'}).join("")
     :'<tr><td colspan="6" class="empty">No players match these filters. <button class="lnkb" data-plclear>Clear filters</button></td></tr>';
   $("pl-more").hidden=rows.length<=PLS.n;$("pl-more").textContent="Show more ("+(rows.length-PLS.n).toLocaleString()+" left)";
   if(Object.keys(PROF_DATA).length<TEAMS.length)loadAll().then(function(){if(location.hash==="#players"&&PLS.sort!=="apy")renderPlayers()});
 }
 $("pl-q").addEventListener("input",function(){PLS.q=this.value;PLS.n=100;renderPlayers()});
-["pos","team","y","sort"].forEach(function(k){$("pl-"+k).addEventListener("change",function(){PLS[k]=k==="y"?+this.value:this.value;PLS.n=100;renderPlayers()})});
+["pos","team","sort"].forEach(function(k){$("pl-"+k).addEventListener("change",function(){PLS[k]=this.value;PLS.n=100;renderPlayers()})});
+$("pl-ys").addEventListener("click",function(e){var b=e.target.closest("[data-ply]");if(!b)return;var v=+b.getAttribute("data-ply"),i=PLS.ys.indexOf(v);
+  if(i>=0){if(PLS.ys.length===1){toast("Pick at least one season.");return}PLS.ys.splice(i,1)}else PLS.ys.push(v);PLS.n=100;renderPlayers();var nb=$("pl-ys").querySelector('[data-ply="'+v+'"]');if(nb)nb.focus()});
 $("pl-chips").addEventListener("click",function(e){var b=e.target.closest("[data-plf]");if(!b)return;var k=b.getAttribute("data-plf");if(PLS.f[k])delete PLS.f[k];else PLS.f[k]=1;PLS.n=100;renderPlayers();var nb=$("pl-chips").querySelector('[data-plf="'+k+'"]');if(nb)nb.focus()});
 $("pl-more").addEventListener("click",function(){PLS.n+=100;renderPlayers()});
 $("pl-body").addEventListener("click",function(e){
-  if(e.target.closest("[data-plclear]")){PLS={q:"",pos:"",team:"",y:PLS.y,sort:"hit",f:{},n:100};$("pl-q").value="";$("pl-pos").value="";$("pl-team").value="";$("pl-sort").value="hit";renderPlayers();return}
+  if(e.target.closest("[data-plclear]")){PLS={q:"",pos:"",team:"",ys:PLS.ys,sort:"hit",f:{},n:100};$("pl-q").value="";$("pl-pos").value="";$("pl-team").value="";$("pl-sort").value="hit";renderPlayers();return}
   var b=e.target.closest("[data-plp]");if(!b)return;var v=b.getAttribute("data-plp"),i=v.indexOf(":"),ti=+v.slice(0,i),id=v.slice(i+1);
-  S.t=ti;S.year=PLS.y;persist();theme(TEAMS[ti]);openProfile(id,b)});
+  S.t=ti;S.year=PLS.ys.slice().sort()[0];persist();theme(TEAMS[ti]);openProfile(id,b)});
 function renderBoxes(){
   faCard();
   var team=TEAMS[S.t],y=S.year,cap=capFor(team,y);
