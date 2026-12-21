@@ -1,6 +1,12 @@
 """Collect current NFL contracts (cap number per season) from Over The Cap.
 
-Usage: python otc_scrape.py <out.json>
+Usage: python otc_scrape.py <out.json> [<detail.json>]
+
+<out.json> holds each player's cap number per season (embedded in the page).
+<detail.json> holds the full yearly breakdown used by player profiles, in $K:
+[base, signing proration, option proration, roster, per-game roster, workout,
+ other, guaranteed, cap number, dead if cut, saved if cut, dead if cut after
+ June 1, saved if cut after June 1, dead if traded, saved if traded, void(0/1)]
 """
 import json, re, sys, time, urllib.request
 from bs4 import BeautifulSoup
@@ -33,6 +39,24 @@ def money(s):
     v = int(v)
     return -v if neg else v
 
+def k(v):
+    return None if v is None else round(v / 1000)
+
+DEAD_KINDS = ["cut", "june_1_cut", "trade"]
+
+def row_detail(tr, cap):
+    vals = [td.get_text(strip=True) for td in tr.find_all("td", class_="mobile_drop") if "spacer" not in (td.get("class") or [])]
+    void = 1 if vals and vals[0] == "Void" else 0
+    nums = [k(money(v)) or 0 for v in vals[:8]] + [0] * (8 - len(vals[:8]))
+    out = nums + [k(cap)]
+    dead = tr.select_one("td.player-dead-money"); save = tr.select_one("td.player-cap-savings")
+    for kind in DEAD_KINDS:
+        for cell in (dead, save):
+            d = cell.find("div", class_=kind) if cell else None
+            v = money(d.get_text(strip=True)) if d else None
+            out.append(k(v) if v is not None else None)
+    return out + [void]
+
 def pid(a):
     m = re.search(r"/player/[^/]+/(\d+)", a.get("href", "")) if a else None
     return m.group(1) if m else None
@@ -49,7 +73,7 @@ for tr in soup.select("table tr")[1:]:
         POS[i] = tds[1].get_text(strip=True)
 print("positions:", len(POS), file=sys.stderr)
 
-out = {}
+out, detail = {}, {}
 for abbr, name in TEAMS.items():
     time.sleep(1)
     slug = name.lower().replace(" ", "-")
@@ -77,14 +101,17 @@ for abbr, name in TEAMS.items():
                         cap = money(td.get_text()); break
                 if cap is None:
                     continue
-                p = players.setdefault(i, {"n": info.get_text(strip=True), "pos": POS.get(i, "?"), "c": {}})
+                p = players.setdefault(i, {"id": i, "n": info.get_text(strip=True), "pos": POS.get(i, "?"), "c": {}, "d": {}})
                 p["c"][y] = cap
-    pl = []
+                p["d"][y] = row_detail(tr, cap)
+    pl, det = [], {}
     for p in players.values():
         if not any(y in p["c"] for y in SHOW):
             continue
         thru = max(p["c"])
-        pl.append([p["n"], p["pos"], [round(p["c"][y] / 1e6, 3) if y in p["c"] else 0 for y in SHOW], thru])
+        pl.append([p["n"], p["pos"], [round(p["c"][y] / 1e6, 3) if y in p["c"] else 0 for y in SHOW], thru, p["id"]])
+        det[p["id"]] = {str(y): v for y, v in sorted(p["d"].items())}
+    detail[abbr] = det
     pl.sort(key=lambda r: -max(r[2]))
     cap = [round((liab[y] + space[y]) / 1e6, 3) if y in liab and y in space else None for y in SHOW]
     out[abbr] = {"cap": cap, "liab": [round(liab[y] / 1e6, 3) if y in liab else None for y in SHOW], "pl": pl}
@@ -98,3 +125,4 @@ assert all(t["cap"][0] for t in out.values()), "missing current-season cap for a
 print("players:", total, file=sys.stderr)
 
 json.dump(out, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+json.dump(detail, open(sys.argv[2] if len(sys.argv) > 2 else "otc_detail.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

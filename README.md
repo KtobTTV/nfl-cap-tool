@@ -4,6 +4,7 @@ An interactive NFL salary cap explorer. Pick any of the 32 teams and a season (2
 
 - **Field view**: offense or defense laid out on a field, with each position's players and cap hits.
 - **List view**: every player under contract, grouped by position, with their cap hit for each season and unit totals.
+- **Player profiles**: choose any player for their full contract (total value, guarantees, void years, base salary and bonuses by season, dead money and cap savings if released or traded) and this season's stats with their rank at their position.
 - **Cap tracker**: offense, defense, and everything else against the salary cap, plus cap space.
 
 Open it: https://ktobttv.github.io/nfl-cap-tool/
@@ -12,20 +13,22 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 
 - Contracts and cap numbers come from [Over The Cap](https://overthecap.com). The date on the page shows when they were pulled.
 - The cap for 2026–2027 is each team's adjusted cap, and 2028 is Over The Cap's projection. 2029–2030 are estimates (+5% a year).
+- Contract summaries, player bios and season stats come from [nflverse](https://github.com/nflverse/nflverse-data) (open data; its contract data is also from Over The Cap). Stat ranks compare players at the same position league-wide; rate stats need a minimum number of attempts.
 - Jerseys on the field are filled by cap hit, not the team's actual depth chart.
 - Team logos load from ESPN's image server. They are the property of their teams and the NFL.
 
 ## Refreshing the data
 
-A GitHub Action (`.github/workflows/refresh-data.yml`) pulls fresh contracts every Monday and republishes the site when anything changed. To refresh right away, open the **Actions** tab, pick **Refresh contract data**, and click **Run workflow**.
+A GitHub Action (`.github/workflows/refresh-data.yml`) pulls fresh contracts and stats every Tuesday (after Monday night's game) and republishes the site when anything changed. To refresh right away, open the **Actions** tab, pick **Refresh contracts and stats**, and click **Run workflow**.
 
 To refresh by hand instead:
 
-Requires Python 3 with `beautifulsoup4`.
+Requires Python 3 with `beautifulsoup4`, `pandas` and `pyarrow`.
 
 ```
-python otc_scrape.py otc.json
+python otc_scrape.py otc.json otc_detail.json
+python profiles_build.py
 python build_page.py
 ```
 
-Then commit and push `index.html` and `otc.json`.
+Then commit and push `index.html`, `otc.json`, `otc_detail.json` and the `profiles` folder.
