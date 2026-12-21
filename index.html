@@ -89,6 +89,14 @@ button,select{font:inherit;color:inherit}
 .pf-f{flex:none;display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--line)}
 .pf-f small{color:var(--muted);font-size:12px;flex:1}
 .pf-f button{flex:none;border:1px solid var(--line);background:var(--panel2);border-radius:8px;height:40px;padding:0 14px;cursor:pointer;font-family:var(--body);font-size:14px;font-weight:600}
+.chl{list-style:none;margin:0;padding:0}
+.chl li{display:grid;grid-template-columns:48px 1fr auto;gap:0 10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+.chl .cy{font-family:var(--display);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.chl .cw{font-weight:600;font-size:14px}
+.chl .cw span{color:var(--muted);font-weight:500}
+.chl .cd{grid-column:2/-1;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;margin-top:2px}
+.chl .cs{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.chl .cs.now{color:var(--accent-text,var(--accent))}
 @media (max-width:520px){.kf{grid-template-columns:1fr 1fr}.yt .opt{display:none}}
 .pk{width:100%;max-width:640px;max-height:78%;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0}
 .pk header{flex:none;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.05em;text-transform:uppercase}
@@ -692,7 +700,7 @@ function renderProfile(){
   }else if(!P){
     html+='<p class="msg">Loading contract and stats\u2026</p>';
   }else{
-    html+=contractHTML(p,P)+statsHTML(p,P)+seasonsHTML(P)+breakdownHTML(P);
+    html+=contractHTML(p,P)+statsHTML(p,P)+seasonsHTML(P)+breakdownHTML(P)+historyHTML(P);
   }
   html+='</div>';
   var target=P&&P.d&&P.d[PF.y]&&P.d[PF.y][8]?PF.y:S.year,where=slotFor(team,p,target);
@@ -752,6 +760,28 @@ function breakdownHTML(P){
     if(r[10]<0)h+='<p class="note">Releasing him before June 1 would add '+kM(-r[10])+' to this season\u2019s cap instead of saving room, because all of his remaining bonus money would count at once.</p>';
   }
   return h;
+}
+var CTYPE={Drafted:"Rookie deal",UDFA:"Undrafted rookie deal",SFA:"Free-agent signing",UFA:"Free agent",ERFA:"Exclusive-rights tender",RFA:"Restricted free-agent tender",Franchise:"Franchise tag",Transition:"Transition tag",Extension:"Extension",Other:"Other deal"};
+var CSTAT={Active:"Current",Expired:"Played out",Terminated:"Released","June 1 Terminated":"Released",Extended:"Extended",Renegotiated:"Reworked",Traded:"Traded",Claimed:"Claimed",Reserve:"Reserve"};
+/* Every contract signed, newest first. Runs of practice-squad deals collapse into one line. */
+function historyHTML(P){
+  var hs=(P.h||[]).slice(),rows=[];
+  if(!hs.length)return '';
+  hs.forEach(function(c){
+    var prac=c[2]==="Practice",last=rows[rows.length-1];
+    if(prac&&last&&last.prac){last.y2=c[0];last.n++;last.total+=c[4]||0;if(last.teams.indexOf(c[1])<0)last.teams.push(c[1]);return}
+    rows.push({prac:prac,y:c[0],y2:c[0],n:1,teams:[c[1]],type:c[2],yrs:c[3],total:c[4]||0,gtd:c[5],st:c[6]});
+  });
+  var h='<h3>Contract history<small>'+hs.length+' contract'+(hs.length===1?'':'s')+' \u00b7 newest first</small></h3><ol class="chl">';
+  rows.reverse().forEach(function(r){
+    var yr=r.prac&&r.y2!==r.y?r.y+'\u2013'+String(r.y2).slice(2):r.y,d;
+    if(r.prac)d=r.n+' practice-squad deal'+(r.n===1?'':'s')+(r.total?' \u00b7 '+kM(r.total*1000)+' total':'');
+    else d=[r.yrs?r.yrs+' yr'+(r.yrs===1?'':'s'):null,r.total?kM(r.total*1000)+' total':null,r.gtd?kM(r.gtd*1000)+' guaranteed':null].filter(Boolean).join(' \u00b7 ');
+    var st=r.prac?'':(CSTAT[r.st]||r.st||'');
+    h+='<li><span class="cy">'+yr+'</span><span class="cw">'+esc(r.teams.join(', '))+' <span>'+(r.prac?'Practice squad':esc(CTYPE[r.type]||r.type||'Contract'))+'</span></span><span class="cs'+(r.st==="Active"?' now':'')+'">'+esc(st)+'</span>'
+      +(d?'<span class="cd">'+d+'</span>':'')+'</li>';
+  });
+  return h+'</ol>';
 }
 function statsHTML(p,P){
   var M=PF.meta,season=M?M.season:2026,s=P.s,h='<h3>'+season+' stats<small>'+(M?'Regular season through week '+M.week:'Regular season')+(s?' \u00b7 '+s.g+' game'+(s.g===1?'':'s'):'')+'</small></h3>';

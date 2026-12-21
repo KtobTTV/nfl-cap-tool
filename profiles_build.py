@@ -53,7 +53,16 @@ for r in hc.itertuples():
     if pd.notna(r.draft_year):
         draft = [int(r.draft_year), int(r.draft_round) if pd.notna(r.draft_round) else None,
                  int(r.draft_overall) if pd.notna(r.draft_overall) else None, r.draft_team]
+    past = []
+    for c in hist:
+        if not c.get("year_signed"):
+            continue
+        num = lambda v: round(float(v), 3) if v is not None and v == v else None
+        past.append([int(c["year_signed"]), c.get("team") or "", c.get("contract_type") or "",
+                     int(c["yrs"]) if c.get("yrs") == c.get("yrs") and c.get("yrs") is not None else None,
+                     num(c.get("total")), num(c.get("guarantees")), c.get("status") or ""])
     summary[oid] = {
+        "h": past,
         "k": [int(r.years) if pd.notna(r.years) else None, r.value, r.apy, r.guaranteed, int(r.year_signed), kind],
         "b": [r.height or None, r.weight or None, r.college or None, draft],
     }
