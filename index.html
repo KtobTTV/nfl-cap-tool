@@ -156,6 +156,8 @@ button,select{font:inherit;color:inherit}
 .viewsw svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
 #app.is-list{height:100%}
+@media (max-width:520px){.stage{margin:0 -16px;border-radius:0}}
+@media (min-width:700px){.stage{align-self:center;width:min(calc(100vw - 32px),880px)}}
 @media (max-width:520px){#app.is-list .leg,#app.is-list .tnote{display:none}#app.is-list .tracker{padding:8px 12px}}
 .ledger{flex:1;min-height:0;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .ledger .cap{padding:8px 12px 6px;color:var(--muted);font-size:12px}
@@ -192,11 +194,11 @@ button,select{font:inherit;color:inherit}
 <style>
 .stage{flex:none;padding:12px 0;display:grid;place-items:center;position:relative;border-radius:16px;overflow:hidden;
   background:radial-gradient(ellipse 70% 55% at 50% 45%,rgba(120,255,170,.14),rgba(6,8,12,0) 70%),#05070a}
-.field{width:max(min(100%,320px),min(100%,calc((100vh - 254px)*100/118)));width:max(min(100%,320px),min(100%,calc((100svh - 254px)*100/118)));aspect-ratio:100/118;position:relative;container-type:inline-size;border-radius:6px;
+.field{width:max(min(100%,320px),min(100%,calc((100vh - 254px)*100/88)));width:max(min(100%,320px),min(100%,calc((100svh - 254px)*100/88)));aspect-ratio:100/88;position:relative;container-type:inline-size;border-radius:6px;
   box-shadow:0 0 60px 6px rgba(110,255,160,.22),0 0 140px 20px rgba(110,255,160,.10)}
 .field svg.turf{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:6px}
 .field::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;background:radial-gradient(ellipse 85% 75% at 50% 48%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%)}
-.slot{position:absolute;z-index:2;transform:translateX(-50%);width:13.6cqw;min-width:44px;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+.slot{position:absolute;z-index:2;transform:translateX(-50%);width:11cqw;min-width:36px;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
 .slot svg{width:72%;display:block;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));transition:transform .15s}
 .slot .chip[data-pid]:hover b{text-decoration:underline;text-underline-offset:2px}
 .slot:hover svg{transform:translateY(-2px) scale(1.06)}
@@ -208,7 +210,7 @@ button,select{font:inherit;color:inherit}
 .slot.vacant text{fill:rgba(255,255,255,.8)}
 .slot[aria-pressed="true"] .shirt{stroke:#fff;stroke-width:3}
 .slot[aria-pressed="true"] svg{filter:drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 2px #fff)}
-.slot .chip{position:relative;width:100%;margin-top:2px;padding:3px 2px 2px;border-radius:5px;background:rgba(5,8,12,.88);border-top:2px solid var(--accent);text-align:center;line-height:1.05;font-family:var(--display);font-weight:600;font-size:clamp(11.5px,3.25cqw,15px);letter-spacing:0}
+.slot .chip{position:relative;width:100%;margin-top:2px;padding:3px 2px 2px;border-radius:5px;background:rgba(5,8,12,.88);border-top:2px solid var(--accent);text-align:center;line-height:1.05;font-family:var(--display);font-weight:600;font-size:clamp(11.5px,3cqw,15px);letter-spacing:0}
 .slot .chip b{display:block;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot .chip em{display:block;font-style:normal;font-weight:700;color:var(--accent-text,var(--accent));font-variant-numeric:tabular-nums}
 .slot .chip.bk{font-size:.9em;width:94%;margin-top:-3px;padding-top:5px;border-top-color:#3a475a;background:rgba(18,25,35,.92)}
@@ -220,7 +222,7 @@ button,select{font:inherit;color:inherit}
 </style>
 <div class="stage" id="stage">
   <div class="field" id="field">
-    <svg class="turf" id="turf" viewBox="0 0 100 118" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <svg class="turf" id="turf" viewBox="0 0 100 88" preserveAspectRatio="none" aria-hidden="true"></svg>
     <div id="slots"></div>
   </div>
 </div>
@@ -318,30 +320,30 @@ function capFor(team,y){var c=D.teams[team.abbr].cap[YEARS.indexOf(y)];return (!
 
 /* ---------- Slots: id, jersey label, full name, field x/y in %, OTC position group ---------- */
 var OFF=[
-{id:"QB",l:"QB",n:"Quarterback",x:38,y:51,g:"QB"},
-{id:"RB",l:"RB",n:"Running back",x:62,y:51,g:"RB"},
-{id:"WR1",l:"WR",n:"Wide receiver 1",x:8,y:16,g:"WR"},
-{id:"WR2",l:"WR",n:"Wide receiver 2",x:86,y:51,g:"WR"},
-{id:"WR3",l:"WR",n:"Wide receiver 3",x:14,y:51,g:"WR"},
-{id:"TE",l:"TE",n:"Tight end",x:92,y:16,g:"TE"},
-{id:"LT",l:"LT",n:"Left tackle",x:22,y:16,g:"LT"},
-{id:"LG",l:"LG",n:"Left guard",x:36,y:16,g:"LG"},
-{id:"C",l:"C",n:"Center",x:50,y:16,g:"C"},
-{id:"RG",l:"RG",n:"Right guard",x:64,y:16,g:"RG"},
-{id:"RT",l:"RT",n:"Right tackle",x:78,y:16,g:"RT"}
+{id:"WR1",l:"WR",n:"Wide receiver 1 (split end)",x:6,y:4,g:"WR"},
+{id:"WR3",l:"WR",n:"Wide receiver 3 (slot)",x:17,y:10,g:"WR"},
+{id:"LT",l:"LT",n:"Left tackle",x:28,y:4,g:"LT"},
+{id:"LG",l:"LG",n:"Left guard",x:39,y:4,g:"LG"},
+{id:"C",l:"C",n:"Center",x:50,y:4,g:"C"},
+{id:"RG",l:"RG",n:"Right guard",x:61,y:4,g:"RG"},
+{id:"RT",l:"RT",n:"Right tackle",x:72,y:4,g:"RT"},
+{id:"TE",l:"TE",n:"Tight end",x:83,y:4,g:"TE"},
+{id:"WR2",l:"WR",n:"Wide receiver 2 (flanker)",x:94,y:10,g:"WR"},
+{id:"QB",l:"QB",n:"Quarterback",x:44.5,y:47,g:"QB"},
+{id:"RB",l:"RB",n:"Running back",x:55.5,y:47,g:"RB"}
 ];
 var DEF=[
-{id:"DE1",l:"DE",n:"Edge rusher (left)",x:27,y:9,g:"EDGE"},
-{id:"DT1",l:"DT",n:"Interior lineman (left)",x:42,y:9,g:"IDL"},
-{id:"DT2",l:"DT",n:"Interior lineman (right)",x:58,y:9,g:"IDL"},
-{id:"DE2",l:"DE",n:"Edge rusher (right)",x:73,y:9,g:"EDGE"},
-{id:"MLB",l:"LB",n:"Linebacker (middle)",x:50,y:43,g:"LB"},
-{id:"OLB1",l:"LB",n:"Linebacker (left)",x:22,y:43,g:"LB"},
-{id:"OLB2",l:"LB",n:"Linebacker (right)",x:78,y:43,g:"LB"},
-{id:"CB1",l:"CB",n:"Cornerback (left)",x:8,y:9,g:"CB"},
-{id:"CB2",l:"CB",n:"Cornerback (right)",x:92,y:9,g:"CB"},
-{id:"FS",l:"S",n:"Safety (left)",x:36,y:66,g:"S"},
-{id:"SS",l:"S",n:"Safety (right)",x:64,y:66,g:"S"}
+{id:"CB1",l:"CB",n:"Cornerback (left)",x:6,y:10,g:"CB"},
+{id:"DE1",l:"DE",n:"Edge rusher (left)",x:28,y:4,g:"EDGE"},
+{id:"DT1",l:"DT",n:"Interior lineman (left)",x:42,y:4,g:"IDL"},
+{id:"DT2",l:"DT",n:"Interior lineman (right)",x:58,y:4,g:"IDL"},
+{id:"DE2",l:"DE",n:"Edge rusher (right)",x:72,y:4,g:"EDGE"},
+{id:"CB2",l:"CB",n:"Cornerback (right)",x:94,y:10,g:"CB"},
+{id:"OLB1",l:"LB",n:"Linebacker (left)",x:22,y:48,g:"LB"},
+{id:"MLB",l:"LB",n:"Linebacker (middle)",x:50,y:48,g:"LB"},
+{id:"OLB2",l:"LB",n:"Linebacker (right)",x:78,y:48,g:"LB"},
+{id:"FS",l:"S",n:"Safety (left)",x:36,y:59,g:"S"},
+{id:"SS",l:"S",n:"Safety (right)",x:64,y:59,g:"S"}
 ];
 /* List view sections, in OTC position order */
 var UNITS=[
@@ -425,21 +427,21 @@ function closePicker(){$("picker").hidden=true;setInert(false);$("team").focus()
 $("year").innerHTML=YEARS.map(function(y){return '<option value="'+y+'">'+y+'</option>'}).join("");
 
 function turf(team){
-  var svg='<rect width="100" height="118" fill="#0e3b22"/>';
-  for(var k=0;k<10;k++){svg+='<rect x="0" y="'+(8+k*10.2)+'" width="100" height="10.2" fill="'+(k%2?'#114427':'#0e3b22')+'"/>'}
-  svg+='<rect x="0" y="0" width="100" height="8" fill="'+team.c1+'" opacity=".75"/><rect x="0" y="110" width="100" height="8" fill="'+team.c1+'" opacity=".75"/>';
-  svg+='<text x="50" y="6" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="6" letter-spacing="1" fill="'+team.c2+'" text-anchor="middle">'+team.abbr+'</text>';
-  svg+='<text x="50" y="116.2" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="6" letter-spacing="1" fill="'+team.c2+'" text-anchor="middle" transform="rotate(180 50 113)">'+team.abbr+'</text>';
-  for(var i=0;i<=20;i++){
-    var y=8+i*5.1,major=i%2===0;
-    svg+='<line x1="0" x2="100" y1="'+y+'" y2="'+y+'" stroke="#fff" stroke-opacity="'+(major?.55:.2)+'" stroke-width="'+(major?.35:.2)+'"/>';
-    if(!major){svg+='<line x1="37" x2="39" y1="'+y+'" y2="'+y+'" stroke="#fff" stroke-opacity=".45" stroke-width=".3"/><line x1="61" x2="63" y1="'+y+'" y2="'+y+'" stroke="#fff" stroke-opacity=".45" stroke-width=".3"/>'}
+  var H=88,Y=9.4,svg='<rect width="100" height="'+H+'" fill="#0e3b22"/>';
+  for(var k=0;k*Y<H;k++){svg+='<rect x="0" y="'+(2+k*Y)+'" width="100" height="'+Y+'" fill="'+(k%2?'#114427':'#0e3b22')+'"/>'}
+  for(var i=0;2+i*Y/5<=H;i++){
+    var y=2+i*Y/5,major=i%5===0;
+    if(major)svg+='<line x1="0" x2="100" y1="'+y+'" y2="'+y+'" stroke="#fff" stroke-opacity=".5" stroke-width=".35"/>';
+    svg+='<line x1="1" x2="3" y1="'+y+'" y2="'+y+'" stroke="#fff" stroke-opacity=".4" stroke-width=".3"/><line x1="97" x2="99" y1="'+y+'" y2="'+y+'" stroke="#fff" stroke-opacity=".4" stroke-width=".3"/>';
+    svg+='<line x1="43.5" x2="45.5" y1="'+y+'" y2="'+y+'" stroke="#fff" stroke-opacity=".45" stroke-width=".3"/><line x1="54.5" x2="56.5" y1="'+y+'" y2="'+y+'" stroke="#fff" stroke-opacity=".45" stroke-width=".3"/>';
   }
-  var nums=[10,20,30,40,50,40,30,20,10];
-  nums.forEach(function(n,i){var y=8+(i+1)*10.2+1.6;
-    svg+='<text x="10" y="'+y+'" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="4.2" fill="#fff" fill-opacity=".38" text-anchor="middle">'+n+'</text>';
-    svg+='<text x="90" y="'+y+'" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="4.2" fill="#fff" fill-opacity=".38" text-anchor="middle">'+n+'</text>'});
-  svg+='<rect x=".2" y=".2" width="99.6" height="117.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".5"/>';
+  /* Line of scrimmage */
+  svg+='<line x1="0" x2="100" y1="2.6" y2="2.6" stroke="#7fb3ff" stroke-opacity=".55" stroke-width=".45"/>';
+  [35,40,45].forEach(function(n,i){var y=2+(i+1)*Y+1.5;
+    svg+='<text x="11" y="'+y+'" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="4.2" fill="#fff" fill-opacity=".3" text-anchor="middle">'+n+'</text>';
+    svg+='<text x="89" y="'+y+'" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="4.2" fill="#fff" fill-opacity=".3" text-anchor="middle">'+n+'</text>'});
+  svg+='<text x="50" y="'+(H-3)+'" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="5" letter-spacing="1.5" fill="'+team.c2+'" fill-opacity=".35" text-anchor="middle">'+team.abbr+'</text>';
+  svg+='<rect x=".2" y=".2" width="99.6" height="'+(H-.4)+'" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".5"/>';
   $("turf").innerHTML=svg;
 }
 
