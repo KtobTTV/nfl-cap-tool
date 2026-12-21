@@ -736,9 +736,48 @@ function faCard(){
     +'<a class="fa-go" href="#fa">Plan '+esc(team.abbr)+'\u2019s free agency \u2192</a></div>'
     +'<div class="fa-top" aria-label="Biggest '+(FAY-1)+' cap hits among upcoming free agents">'+top.map(function(e){return '<span><img src="'+logo(TEAMS[e.ti])+'" alt="'+TEAMS[e.ti].abbr+'"><b>'+esc(e.p.name)+'</b><em>'+e.p.pos+' \u00b7 '+money(e.p.c[0])+'</em></span>'}).join("")+'</div>';
 }
-/* What a free agent might cost: his current deal's average per year, or this season's cap hit if higher; never below the veteran minimum */
-var VMIN=1.3;
-function estCost(e){var P=PROF_DATA[TEAMS[e.ti].abbr],k=P&&P[e.p.id]&&P[e.p.id].k,apy=k&&k[2]?k[2]:0;return Math.round(Math.max(apy,e.p.c[0],VMIN)*10)/10}
+/* ---------- Market estimate ----------
+   1. The market: average per year of every veteran contract (not rookie deals) signed in the last four years, by position.
+   2. Quality, 0 to 1: 2026 stat ranks at his position, the size of his current veteran deal against that market,
+      and for rookie deals his draft round. Short seasons count less.
+   3. Price = the market at that quality, blended with his current deal for veterans, then cut for age past each position's peak. */
+var VMIN=1.3,MKT=null,NRK=null,MKTT={UFA:1,Extension:1,Franchise:1,RFA:1,SFA:1,Other:1},VETT={UFA:1,Extension:1,Franchise:1,RFA:1};
+var PEAK={RB:26,WR:29,CB:29,S:29,LB:29,EDGE:30,TE:30,IDL:30,QB:33,LT:32,RT:32,LG:32,RG:32,C:32},DRQ={1:.78,2:.62,3:.5,4:.4,5:.34};
+function buildMarket(){
+  if(MKT||Object.keys(PROF_DATA).length<TEAMS.length)return;MKT={};NRK={};
+  TEAMS.forEach(function(t){var P=PROF_DATA[t.abbr]||{};players(t).forEach(function(p){var pr=P[p.id]||{},k=pr.k;
+    if(k&&MKTT[k[5]]&&k[4]>=FAY-4&&k[2]>0)(MKT[p.g]=MKT[p.g]||[]).push(k[2]);
+    ((pr.s||{}).t||[]).forEach(function(st){if(st[2]){var key=p.g+"|"+st[0];NRK[key]=Math.max(NRK[key]||0,st[2])}});
+  })});
+  var ol=[];OLG.forEach(function(g){ol=ol.concat(MKT[g]||[])});ol.sort(function(a,b){return a-b});
+  Object.keys(MKT).forEach(function(g){MKT[g].sort(function(a,b){return a-b})});
+  OLG.forEach(function(g){if(!MKT[g]||MKT[g].length<15)MKT[g]=ol});
+}
+function quant(a,q){if(!a||!a.length)return VMIN;var x=Math.max(0,Math.min(1,q))*(a.length-1),i=Math.floor(x),f=x-i;return i+1>=a.length?a[i]:a[i]*(1-f)+a[i+1]*f}
+function estCost(e){
+  var P=PROF_DATA[TEAMS[e.ti].abbr],pr=P&&P[e.p.id];
+  buildMarket();
+  if(!MKT||!pr){e.why="";return Math.round(Math.max(e.p.c[0],VMIN)*10)/10}
+  var g=e.p.g,a=MKT[g]||[],k=pr.k,s=pr.s||{},b=pr.b,d=b&&b[3],typ=k&&k[5],gp=s.g||0;
+  var qs=(s.t||[]).filter(function(st){return st[2]&&NRK[g+"|"+st[0]]>=10}).map(function(st){return 1-(st[2]-1)/NRK[g+"|"+st[0]]});
+  var qst=qs.length?(qs[0]*2+sum(qs.slice(1)))/(qs.length+1):null,q,why;
+  if(VETT[typ]&&k[2]>0){
+    var below=0;a.forEach(function(v){if(v<k[2])below++});var qp=below/Math.max(1,a.length);
+    q=qst==null?qp:.6*qp+.4*qst;why="veteran deal";
+  }else if(typ==="Drafted"||typ==="UDFA"){
+    var qd=d&&d[1]?(DRQ[d[1]]||.26):.2;
+    q=qst!=null?.7*qst+.3*qd:qd*(.55+.45*Math.min(gp,17)/17);why="rookie deal";
+  }else{q=qst!=null?.8*qst:.08;why="min-level deal"}
+  if(gp<8)q*=.6+.05*gp;
+  var age=d&&d[0]?22+(FAY-d[0]):null,f=1;
+  if(age&&PEAK[g]&&age>PEAK[g])f=Math.max(.45,Math.pow(.88,age-PEAK[g]));
+  var v=quant(a,q);
+  if(VETT[typ]&&k[2]>0)v=.5*v+.5*k[2];
+  v=Math.max(VMIN,v*f);
+  e.why=why+(age?", about "+age+" in "+FAY:"")+(f<1?" (age discount)":"");
+  e.q=q;
+  return Math.round(v*10)/10;
+}
 var PROF_DATA={},allP=null;
 function loadAll(){if(!allP)allP=Promise.all(TEAMS.map(function(t){return loadProfiles(t.abbr).then(function(r){PROF_DATA[t.abbr]=r[0]},function(){})}));return allP}
 function statLine(e){var P=PROF_DATA[TEAMS[e.ti].abbr],s=P&&P[e.p.id]&&P[e.p.id].s;if(!s||!s.t||!s.t.length)return "";var t=s.t[0];
@@ -797,12 +836,12 @@ function renderPool(keepFocus){
   if(!rows.length)html+='<p class="msg">No free agents match.</p>';
   rows.forEach(function(e){
     var s=FA.sign[e.k],here=s&&s.t===team.abbr,from=TEAMS[e.ti],sl2=statLine(e);
-    html+='<div class="po-row"><img src="'+logo(from)+'" alt="'+from.abbr+'"><span><b>'+esc(e.p.name)+'</b><small>'+e.p.pos+' \u00b7 '+from.abbr+(sl2?' \u00b7 '+sl2:'')+'</small></span>'
-      +'<span class="am">'+money(here?s.cost:e.est)+'<small>'+(here?'signed':(loaded?'est. per year':'est.'))+'</small></span>'
+    html+='<div class="po-row"><img src="'+logo(from)+'" alt="'+from.abbr+'"><span><b>'+esc(e.p.name)+'</b><small>'+e.p.pos+' \u00b7 '+from.abbr+' \u00b7 '+money(e.p.c[0])+' in '+(FAY-1)+(sl2?' \u00b7 '+sl2:'')+'</small>'+(e.why?'<small>'+e.why+'</small>':'')+'</span>'
+      +'<span class="am">'+money(here?s.cost:e.est)+'<small>'+(here?'signed':(loaded?'market est.':'est.'))+'</small></span>'
       +(here?'<button class="rel" data-rel="'+esc(e.k)+'">Remove</button>':'<button data-sign="'+esc(e.k)+'" aria-label="Sign '+esc(e.p.name)+' for about '+money(e.est)+'">'+(from===team?'Re-sign':'Sign')+'</button>')
       +(s&&!here?'<span class="else">On '+s.t+'\u2019s plan. Signing him here moves him.</span>':'')+'</div>';
   });
-  html+='<p class="msg" style="font-size:12.5px">Cost estimate: his current contract\u2019s average per year or his '+(FAY-1)+' cap hit, whichever is higher (at least '+money(VMIN)+'). Change it under Your signings.</p></div>';
+  html+='<p class="msg" style="font-size:12.5px">'+(MKT?'Market estimate: what veteran '+(PO.ol?'linemen':GN[sl.g].toLowerCase())+' signed in the last four years earn per year, placed by his '+(FAY-1)+' stat ranks, his current deal and draft round, with a cut for age past the position\u2019s peak. A guide, not a prediction. Change any cost under Your signings.':'Loading contract details for the market estimate\u2026')+'</p></div>';
   var ae=document.activeElement,qid=ae&&ae.id;
   $("po").innerHTML=html;$("po-s").value=PO.sort;
   if(keepFocus&&qid==="po-q"){var q=$("po-q");q.focus();q.setSelectionRange(q.value.length,q.value.length)}
