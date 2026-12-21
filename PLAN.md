@@ -33,3 +33,12 @@ the AI Guided Rebuild is a rules model that runs in the browser; build all three
   Teams the user edited are left alone unless the cap forces a move.
 - AI Guided Rebuild: recommendations for cuts, re-signings with terms, players to let walk,
   free agent targets and draft picks, from the same rules model.
+
+## Status (2026-12-21)
+- Phase 1: live.
+- Phase 2: live (cuts, restructures, lengths, rules, Free agents tab, side panels, depth chart drag, plan files).
+- Phase 3: live. Mock draft on its own tab, prospects from our own average of three public boards
+  (The Draft Room, NFL Mock Draft, BigBoard.cc; their terms don't allow republishing a board, so only
+  names, positions, schools and our average order are stored, and the list is rebuilt by hand with
+  `python build_draft.py <dir of boards>`). Draft order and rookie pay refresh weekly.
+  Offseason simulator (re-sign and cut, three FA days, draft) and AI Guided Rebuild (rules) are in My GM.

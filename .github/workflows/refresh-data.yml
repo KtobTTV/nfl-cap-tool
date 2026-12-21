@@ -33,19 +33,22 @@ jobs:
       - name: Build player profiles (contract detail + nflverse stats)
         run: python profiles_build.py
 
+      - name: Refresh the draft order and rookie pay (prospect list stays as built by hand)
+        run: python build_draft.py
+
       - name: Rebuild page and publish if anything changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git add -N profiles
-          if git diff --quiet -- otc.json otc_detail.json profiles; then
+          if git diff --quiet -- otc.json otc_detail.json profiles draft.json; then
             echo "No contract or stats changes this week."
             exit 0
           fi
           python build_page.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add otc.json otc_detail.json profiles index.html
+          git add otc.json otc_detail.json profiles draft.json index.html
           git commit -m "Refresh contracts and stats ($(date -u +%Y-%m-%d))"
           git push
           # Pushes made with the workflow token don't always start a Pages build, so request one
