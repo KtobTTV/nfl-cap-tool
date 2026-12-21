@@ -44,6 +44,58 @@ button,select{font:inherit;color:inherit}
 #picker[hidden]{display:none}
 #profile{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
 #profile[hidden]{display:none}
+#pool{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
+#pool[hidden]{display:none}
+#app:not(.is-fa) .fa-only,#app.is-fa .main-only,#app.is-fa .yearsel,#app.is-fa .viewsw,#app.is-fa .filters,#app.is-fa .fsum{display:none!important}
+.fabar{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+.fabar .fat{flex:1;min-width:0}
+.fabar .fat b{display:block;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1}
+.fabar .fat span{display:block;color:var(--muted);font-size:12.5px;line-height:1.3}
+.faback,#fa-reset{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
+.faback:hover,#fa-reset:hover{border-color:var(--accent)}
+@media (min-width:1000px){.fabar{width:100%;max-width:640px;align-self:center}}
+.fa-card{grid-column:1/-1}
+.fa-card .fc{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:4px 0 6px}
+.fa-card .fc p{flex:1 1 280px;margin:0;font-size:14px;color:var(--muted);line-height:1.4}
+.fa-card .fc p b{color:var(--text);font-weight:600}
+.fa-go{flex:none;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:10px;background:var(--accent);color:var(--ink-a,#06080c);font-weight:700;text-decoration:none;font-size:14px}
+.fa-go:hover{filter:brightness(1.1)}
+.fa-top{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:2px 0 6px}
+.fa-top span{flex:none;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border:1px solid var(--line);border-radius:16px;font-size:12.5px;white-space:nowrap}
+.fa-top img{width:18px;height:18px;object-fit:contain}
+.fa-top b{font-weight:600}
+.fa-top em{font-style:normal;color:var(--muted)}
+.slot .chip.signed{border-top-color:#7ee0a1;background:rgba(14,40,26,.94)}
+.slot .chip.signed em{color:#9ff0bb}
+.slot .chip.signed::before{content:"NEW";position:absolute;top:-9px;right:-3px;padding:0 4px;border-radius:4px;background:#7ee0a1;color:#06080c;font-family:var(--body);font-size:9px;font-weight:700;letter-spacing:.06em;line-height:14px}
+#app.is-fa .slot.vacant .chip.open{border-top-color:#7ee0a1}
+#app.is-fa .slot.vacant .chip.open b{color:#9ff0bb}
+.po .po-tools{display:flex;gap:8px;padding:10px 0 6px;position:sticky;top:0;background:var(--panel);z-index:1}
+.po input[type=search],.po select{height:40px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;padding:0 10px;min-width:0}
+.po input[type=search]{flex:1}
+.po-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #1b2431}
+.po-row img{width:28px;height:28px;object-fit:contain}
+.po-row b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po-row small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po-row .am{text-align:right;font-family:var(--display);font-weight:700;font-size:18px;line-height:1.05}
+.po-row .am small{font-family:var(--body);font-weight:500;font-size:11px}
+.po-row button{height:36px;min-width:72px;padding:0 12px;border-radius:9px;border:1px solid #7ee0a1;background:rgba(126,224,161,.14);color:#c8f5d8;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.po-row button:hover{background:rgba(126,224,161,.26)}
+.po-row button.rel{border-color:var(--line);background:var(--panel2);color:var(--text)}
+.po-row .else{grid-column:2/-1;margin-top:-4px;font-size:12px;color:#ffd166}
+.po .po-cur{margin:10px 0 2px;font-size:13px;color:var(--muted)}
+.po .po-cur b{color:var(--text);font-weight:600}
+.fa-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid #1b2431}
+li:first-child>.fa-row{border-top:0}
+.fa-row img{width:24px;height:24px;object-fit:contain}
+.fa-row .nm{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fa-row .mt{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fa-row label{display:flex;align-items:center;gap:2px;font-family:var(--display);font-weight:700;font-size:16px}
+.fa-row input{width:62px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:15px;text-align:right;padding:0 6px}
+.fa-row .x,.fa-row .rs{height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.fa-row .rs{border-color:#7ee0a1;color:#c8f5d8;background:rgba(126,224,161,.12)}
+.fa-row .rs[disabled]{border-color:var(--line);color:var(--muted);background:none;cursor:default}
+.fa-row .am{font-family:var(--display);font-weight:700;font-size:16px;text-align:right}
 .pf{width:100%;max-width:640px;max-height:92%;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;overflow:hidden}
 .pf-h{flex:none;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
 .pf-h img{width:44px;height:44px;object-fit:contain;margin-top:2px}
@@ -121,6 +173,7 @@ button,select{font:inherit;color:inherit}
 .yearsel::after{content:"";position:absolute;right:13px;top:18px;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);pointer-events:none}
 </style>
 <div id="picker" hidden><div class="pk" role="dialog" aria-modal="true" aria-label="Choose a team"><header><span>Choose a team</span><button id="pk-close">Close</button></header><div class="list" id="pk-list"></div></div></div>
+<div id="pool" hidden><div class="pf po" role="dialog" aria-modal="true" aria-labelledby="po-h" id="po"></div></div>
 <div id="profile" hidden><div class="pf" role="dialog" aria-modal="true" aria-labelledby="pf-name" id="pf"></div></div>
 <div class="top">
   <button class="arrow" id="prev" aria-label="Previous team"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -129,6 +182,11 @@ button,select{font:inherit;color:inherit}
     <div class="sub"><span id="conf"></span><span class="tag" id="src" title="Real contracts from Over The Cap"></span></div>
   </div>
   <button class="arrow" id="next" aria-label="Next team"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+<div class="fabar fa-only" id="fabar">
+  <a class="faback" href="#">← Roster</a>
+  <div class="fat"><b id="fa-title">Free agency</b><span>Contracts ending this season are off the books. Choose a jersey to sign a free agent.</span></div>
+  <button type="button" id="fa-reset">Reset</button>
 </div>
 <div class="controls">
   <div class="seg" role="group" aria-label="Unit">
@@ -374,8 +432,11 @@ li:first-child>.bx-row{border-top:0}
 @media (prefers-reduced-motion:reduce){.lb .b,.lb .lv{transition:none}}
 </style>
 <div class="boxes" id="boxes">
-<section class="box" aria-labelledby="hits-h"><div class="bx-top"><h2 class="tlabel" id="hits-h">Biggest cap hits</h2><p class="bx-sum" id="hits-sum"></p></div><ol class="bx-list" id="hits"></ol></section>
-<section class="box" aria-labelledby="exp-h"><div class="bx-top"><h2 class="tlabel" id="exp-h">Contracts ending</h2><p class="bx-sum" id="exp-sum"></p></div><ol class="bx-list" id="exp"></ol></section>
+<section class="box fa-card main-only" id="fa-card" aria-labelledby="fc-h"></section>
+<section class="box fa-only" aria-labelledby="fs-h"><div class="bx-top"><h2 class="tlabel" id="fs-h">Your signings</h2><p class="bx-sum" id="fs-sum"></p></div><ol class="bx-list" id="fa-sign"></ol></section>
+<section class="box fa-only" aria-labelledby="fl-h"><div class="bx-top"><h2 class="tlabel" id="fl-h">Hitting free agency</h2><p class="bx-sum" id="fl-sum"></p></div><ol class="bx-list" id="fa-leave"></ol></section>
+<section class="box main-only" aria-labelledby="hits-h"><div class="bx-top"><h2 class="tlabel" id="hits-h">Biggest cap hits</h2><p class="bx-sum" id="hits-sum"></p></div><ol class="bx-list" id="hits"></ol></section>
+<section class="box main-only" aria-labelledby="exp-h"><div class="bx-top"><h2 class="tlabel" id="exp-h">Contracts ending</h2><p class="bx-sum" id="exp-sum"></p></div><ol class="bx-list" id="exp"></ol></section>
 <section class="tracker" aria-label="Salary cap tracker">
   <div class="trow">
     <div><div class="tlabel" id="t-label">Offense committed, 2026</div><div class="tbig" id="t-big"></div></div>
@@ -469,15 +530,35 @@ function players(team){
   });
 }
 function sum(a){return a.reduce(function(s,v){return s+v},0)}
+/* ---------- Free agency planner ----------
+   Pool: everyone on a roster this season with no cap number in any later season.
+   A plan signs pool players to one team for next season at a cost you can edit. */
+var FAY=YEARS[1],FA={sign:{},ver:0};
+try{FA.sign=JSON.parse(localStorage.getItem("fa-plan")||"{}")||{}}catch(e){}
+function faSave(){FA.ver++;acache={};try{localStorage.setItem("fa-plan",JSON.stringify(FA.sign))}catch(e){}}
+function faOn(){return S.mode==="fa"}
+var POOL=null,POOLK={};
+function pool(){
+  if(POOL)return POOL;POOL=[];
+  TEAMS.forEach(function(t,ti){players(t).forEach(function(p){if(p.c[0]>0&&!p.c.slice(1).some(Boolean)){var e={k:t.abbr+":"+p.id,p:p,ti:ti};POOL.push(e);POOLK[e.k]=e}})});
+  return POOL;
+}
+function signedPlayers(team){
+  pool();return Object.keys(FA.sign).filter(function(k){return FA.sign[k].t===team.abbr&&POOLK[k]}).map(function(k){
+    var e=POOLK[k],s=FA.sign[k];return {id:"fa:"+k,fk:k,name:e.p.name,pos:e.p.pos,g:s.g||e.p.g,c:[0,s.cost,0,0,0],thru:FAY,signed:true,from:TEAMS[e.ti]};
+  });
+}
+function rosterFor(team,y){return (faOn()&&y===FAY)?players(team).concat(signedPlayers(team)):players(team)}
+function signedTotal(team,y){return (faOn()&&y===FAY)?sum(signedPlayers(team).map(function(p){return p.c[1]})):0}
 function hitIn(p,y){return p.c[YEARS.indexOf(y)]||0}
 /* Fill each slot group by cap hit for the season: top N take the N jerseys, the rest stack behind them as depth */
 function assign(team,y){
-  var k=team.abbr+y;if(acache[k])return acache[k];
+  var k=team.abbr+y+(faOn()&&y===FAY?'fa'+FA.ver:'');if(acache[k])return acache[k];
   var out={},groups={};
   OFF.concat(DEF).forEach(function(s){out[s.id]=[];(groups[s.g]=groups[s.g]||[]).push(s.id)});
   Object.keys(groups).forEach(function(g){
     var ids=groups[g];
-    players(team).filter(function(p){return p.g===g&&hitIn(p,y)>0})
+    rosterFor(team,y).filter(function(p){return p.g===g&&hitIn(p,y)>0})
       .sort(function(a,b){return hitIn(b,y)-hitIn(a,y)})
       .forEach(function(p,i){out[ids[i%ids.length]].push({p:p,hit:hitIn(p,y)})});
   });
@@ -489,7 +570,7 @@ function unitTotal(team,slots,y){var t=0;slots.forEach(function(s){under(team,s.
 function otherTotal(team,y,off,def){
   var l=D.teams[team.abbr].liab[YEARS.indexOf(y)],sum=0;
   players(team).forEach(function(p){sum+=hitIn(p,y)});
-  return Math.max(0,((l!=null&&l>=sum)?l:sum)-off-def);
+  return Math.max(0,((l!=null&&l>=sum)?l:sum)-(off+def-signedTotal(team,y)));
 }
 
 /* ---------- Helpers ---------- */
@@ -505,7 +586,7 @@ function $(id){return document.getElementById(id)}
 
 /* ---------- State ---------- */
 var saved=(window.claude&&window.claude.hot&&window.claude.hot.data)||{};
-var S={t:saved.t|0,side:saved.side==="def"?"def":"off",year:YEARS.indexOf(saved.year)>=0?saved.year:2026,slot:saved.slot||"QB",view:saved.view==="list"?"list":"field",filter:null};
+var S={t:saved.t|0,side:saved.side==="def"?"def":"off",year:YEARS.indexOf(saved.year)>=0?saved.year:2026,slot:saved.slot||"QB",view:saved.view==="list"?"list":"field",filter:null,mode:"main"};
 if(S.t<0||S.t>=TEAMS.length)S.t=0;
 function persist(){try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(function(){return {t:S.t,side:S.side,year:S.year,slot:S.slot,view:S.view}})}catch(e){}}
 
@@ -562,9 +643,9 @@ function jersey(sl,list,y){
   var has=list.length>0,chips="";
   if(has){
     list.slice(0,3).forEach(function(o,i){
-      chips+='<span class="chip'+(i?' bk b'+i:'')+'" data-pid="'+esc(o.p.id)+'" title="'+esc(o.p.name)+': contract and stats" style="z-index:'+(9-i)+'"><b>'+esc(last(o.p.name))+'</b><em>'+money(o.hit)+'</em></span>';
+      chips+='<span class="chip'+(i?' bk b'+i:'')+(o.p.signed?' signed':'')+'" data-pid="'+esc(o.p.id)+'" title="'+esc(o.p.name)+': contract and stats" style="z-index:'+(9-i)+'"><b>'+esc(last(o.p.name))+'</b><em>'+money(o.hit)+'</em></span>';
     });
-  }else chips='<span class="chip open"><b>Open</b><em>&nbsp;</em></span>';
+  }else chips='<span class="chip open"><b>'+(faOn()?'Sign':'Open')+'</b><em>'+(faOn()?'a player':'&nbsp;')+'</em></span>';
   return '<button class="slot'+(has?'':' vacant')+'" data-id="'+sl.id+'" style="left:'+sl.x+'%;top:'+(sl.y*.88).toFixed(2)+'cqw" aria-pressed="'+(S.slot===sl.id)+'" tabindex="'+(S.slot===sl.id?0:-1)+'" aria-label="'+sl.n+', '+(has?list.map(function(o){return o.p.name+' '+money(o.hit)}).join(', '):'no one under contract in '+y)+'">'
    +'<svg viewBox="0 0 64 64" aria-hidden="true"><path class="shirt" d="'+SHIRT+'"/><path class="trim" d="M1 29 L12 33 L14 27 L8 14 Z M63 29 L52 33 L50 27 L56 14 Z"/><text x="32" y="43">'+sl.l+'</text></svg>'
    +chips+'</button>';
@@ -647,7 +728,104 @@ function applyFilter(){
 }
 $("filters").addEventListener("click",function(e){var b=e.target.closest("button[data-f]");if(!b)return;var k=b.getAttribute("data-f");S.filter=S.filter===k?null:k;applyFilter()});
 $("fsum").addEventListener("click",function(e){if(e.target.id==="fclear"){S.filter=null;applyFilter();$("filters").querySelector("button").focus()}});
+function faCard(){
+  var team=TEAMS[S.t],mine=pool().filter(function(e){return e.ti===S.t}),tot=sum(mine.map(function(e){return e.p.c[0]}));
+  var top=pool().slice().sort(function(a,b){return b.p.c[0]-a.p.c[0]}).slice(0,10);
+  $("fa-card").innerHTML='<div class="bx-top"><h2 class="tlabel" id="fc-h">Free agency '+FAY+'</h2><p class="bx-sum"><b>'+pool().length+'</b> players league-wide have no contract for '+FAY+'</p></div>'
+    +'<div class="fc"><p><b>'+mine.length+' '+esc(team.name)+'</b> contracts end after '+(FAY-1)+' (<b>'+money(tot)+'</b> in '+(FAY-1)+' cap hits). See the roster without them, then sign free agents into the open spots and watch the '+FAY+' cap space.</p>'
+    +'<a class="fa-go" href="#fa">Plan '+esc(team.abbr)+'\u2019s free agency \u2192</a></div>'
+    +'<div class="fa-top" aria-label="Biggest '+(FAY-1)+' cap hits among upcoming free agents">'+top.map(function(e){return '<span><img src="'+logo(TEAMS[e.ti])+'" alt="'+TEAMS[e.ti].abbr+'"><b>'+esc(e.p.name)+'</b><em>'+e.p.pos+' \u00b7 '+money(e.p.c[0])+'</em></span>'}).join("")+'</div>';
+}
+/* What a free agent might cost: his current deal's average per year, or this season's cap hit if higher; never below the veteran minimum */
+var VMIN=1.3;
+function estCost(e){var P=PROF_DATA[TEAMS[e.ti].abbr],k=P&&P[e.p.id]&&P[e.p.id].k,apy=k&&k[2]?k[2]:0;return Math.round(Math.max(apy,e.p.c[0],VMIN)*10)/10}
+var PROF_DATA={},allP=null;
+function loadAll(){if(!allP)allP=Promise.all(TEAMS.map(function(t){return loadProfiles(t.abbr).then(function(r){PROF_DATA[t.abbr]=r[0]},function(){})}));return allP}
+function statLine(e){var P=PROF_DATA[TEAMS[e.ti].abbr],s=P&&P[e.p.id]&&P[e.p.id].s;if(!s||!s.t||!s.t.length)return "";var t=s.t[0];
+  return t[1].toLocaleString()+' '+t[0].toLowerCase()+(t[2]?' ('+(t[3]?'T-':'')+ord(t[2])+')':'')}
+function renderFA(){
+  var team=TEAMS[S.t],y=FAY,cap=capFor(team,y),sp=signedPlayers(team),st=sum(sp.map(function(p){return p.c[1]}));
+  $("fa-title").textContent=team.abbr+" free agency, "+y;
+  $("fs-h").textContent="Your "+y+" signings";
+  $("fs-sum").innerHTML=sp.length?'<b>'+sp.length+'</b> \u00b7 <b>'+money(st)+'</b> in '+y+' cap hits':'';
+  $("fa-sign").innerHTML=sp.length?sp.map(function(p){
+    return '<li><div class="fa-row"><img src="'+logo(p.from)+'" alt="'+p.from.abbr+'"><span><span class="nm">'+esc(p.name)+'</span><span class="mt">'+p.pos+' \u00b7 '+(p.from===team?'re-signed':'from '+p.from.abbr)+' \u00b7 plays '+(GN[p.g]||p.g).toLowerCase().replace(/s$/,"")+'</span></span>'
+      +'<label>$<input type="number" inputmode="decimal" min="0.8" max="80" step="0.1" value="'+p.c[1]+'" data-fk="'+esc(p.fk)+'" aria-label="'+esc(p.name)+' '+y+' cap hit in millions">M</label>'
+      +'<button class="x" data-rel="'+esc(p.fk)+'" aria-label="Release '+esc(p.name)+'">Remove</button></div></li>'}).join("")
+    :'<li class="bx-empty">No signings yet. Choose a jersey on the field, or re-sign one of your own players.</li>';
+  var mine=pool().filter(function(e){return e.ti===S.t}).sort(function(a,b){return b.p.c[0]-a.p.c[0]});
+  $("fl-h").textContent="Leaving "+esc(team.abbr)+" after "+(y-1);
+  $("fl-sum").innerHTML=mine.length?'<b>'+mine.length+'</b> players \u00b7 <b>'+money(sum(mine.map(function(e){return e.p.c[0]})))+'</b> in '+(y-1)+' cap hits':'';
+  $("fa-leave").innerHTML=mine.length?mine.map(function(e){var s=FA.sign[e.k],here=s&&s.t===team.abbr;
+    return '<li><div class="fa-row"><img src="'+logo(team)+'" alt=""><span><span class="nm">'+esc(e.p.name)+'</span><span class="mt">'+e.p.pos+' \u00b7 '+money(e.p.c[0])+' in '+(y-1)+(s&&!here?' \u00b7 on '+s.t+'\u2019s plan':'')+'</span></span>'
+      +'<span class="am">'+(here?money(s.cost):'')+'</span><button class="rs" data-rs="'+esc(e.k)+'"'+(here?' disabled':'')+'>'+(here?'Re-signed':'Re-sign')+'</button></div></li>'}).join("")
+    :'<li class="bx-empty">No contracts end after '+(y-1)+'.</li>';
+}
+function faSign(k,g){var e=POOLK[k];if(!e)return;FA.sign[k]={t:TEAMS[S.t].abbr,cost:estCost(e),g:g||e.p.g};faSave()}
+$("fa-sign").addEventListener("change",function(e){var i=e.target.closest("input[data-fk]");if(!i)return;var v=Math.round(parseFloat(i.value)*10)/10,s=FA.sign[i.getAttribute("data-fk")];if(!s)return;if(!(v>=0.8))v=VMIN;s.cost=Math.min(v,80);faSave();renderAll(false);var n=document.querySelector('#fa-sign input[data-fk="'+CSS.escape(i.getAttribute("data-fk"))+'"]');if(n)n.focus()});
+$("fa-sign").addEventListener("click",function(e){var b=e.target.closest("[data-rel]");if(!b)return;delete FA.sign[b.getAttribute("data-rel")];faSave();renderAll(false)});
+$("fa-leave").addEventListener("click",function(e){var b=e.target.closest("[data-rs]");if(!b||b.disabled)return;var k=b.getAttribute("data-rs");loadAll().then(function(){faSign(k);renderAll(false)})});
+$("fa-reset").addEventListener("click",function(){var a=TEAMS[S.t].abbr,n=0;Object.keys(FA.sign).forEach(function(k){if(FA.sign[k].t===a){delete FA.sign[k];n++}});if(n){faSave();renderAll(false)}$("sr").textContent="Cleared "+n+" signings.";});
+
+/* ---------- Free-agent pool sheet ---------- */
+var PO=null;
+var OLG=["LT","LG","C","RG","RT"];
+function openPool(slotId,opener){
+  var sl=OFF.concat(DEF).filter(function(s){return s.id===slotId})[0];if(!sl)return;
+  PO={sl:sl,opener:opener,q:"",sort:"cost",ol:OLG.indexOf(sl.g)>=0};
+  $("pool").hidden=false;setInert(true,$("pool"));renderPool();
+  var x=$("po").querySelector(".po-x");if(x)x.focus();
+  loadAll().then(function(){if(PO)renderPool(true)});
+}
+function closePool(){if(!PO)return;var o=PO.opener;$("pool").hidden=true;setInert(false,$("pool"));PO=null;$("po").innerHTML="";if(o)refocus(focusKey(o))}
+function poolRows(){
+  var sl=PO.sl,q=PO.q.toLowerCase();
+  var rows=pool().filter(function(e){return (PO.ol?OLG.indexOf(e.p.g)>=0:e.p.g===sl.g)&&(!q||e.p.name.toLowerCase().indexOf(q)>=0)});
+  rows.forEach(function(e){e.est=estCost(e)});
+  if(PO.sort==="cost")rows.sort(function(a,b){return b.est-a.est});
+  else if(PO.sort==="name")rows.sort(function(a,b){return last(a.p.name).localeCompare(last(b.p.name))});
+  else rows.sort(function(a,b){function r(e){var P=PROF_DATA[TEAMS[e.ti].abbr],s=P&&P[e.p.id]&&P[e.p.id].s;return s&&s.t&&s.t[0]&&s.t[0][2]||999}return r(a)-r(b)||b.est-a.est});
+  return rows;
+}
+function renderPool(keepFocus){
+  if(!PO)return;var team=TEAMS[S.t],sl=PO.sl,cur=under(team,sl.id,FAY),rows=poolRows();
+  var space=teamSpace(team,FAY),loaded=Object.keys(PROF_DATA).length===TEAMS.length;
+  var html='<header class="pf-h"><img src="'+logo(team)+'" alt=""><div><h2 id="po-h">'+sl.n+'</h2><p class="ps">'+FAY+' free agents'+(PO.ol?' \u00b7 all offensive linemen':'')+'</p>'
+    +'<p>'+esc(team.abbr)+' '+FAY+' cap space: <b style="color:'+(space<0?'var(--over,#ff6b6b)':'var(--text)')+'">'+(space<0?'over by '+money(-space):money(space))+'</b></p></div><button class="po-x">Close</button></header><div class="pf-b">'
+    +'<p class="po-cur">'+(cur.length?'Here now: '+cur.map(function(o){return '<b>'+esc(o.p.name)+'</b> '+money(o.hit)+(o.p.signed?' (new)':'')}).join(', '):'<b>Open spot.</b> No one is under contract here for '+FAY+'.')+'</p>'
+    +'<div class="po-tools"><input type="search" id="po-q" placeholder="Search '+rows.length+' players" aria-label="Search free agents" value="'+esc(PO.q)+'"><select id="po-s" aria-label="Sort"><option value="cost">Highest cost</option><option value="stats">Best '+(FAY-1)+' stats</option><option value="name">Name</option></select></div>';
+  if(!rows.length)html+='<p class="msg">No free agents match.</p>';
+  rows.forEach(function(e){
+    var s=FA.sign[e.k],here=s&&s.t===team.abbr,from=TEAMS[e.ti],sl2=statLine(e);
+    html+='<div class="po-row"><img src="'+logo(from)+'" alt="'+from.abbr+'"><span><b>'+esc(e.p.name)+'</b><small>'+e.p.pos+' \u00b7 '+from.abbr+(sl2?' \u00b7 '+sl2:'')+'</small></span>'
+      +'<span class="am">'+money(here?s.cost:e.est)+'<small>'+(here?'signed':(loaded?'est. per year':'est.'))+'</small></span>'
+      +(here?'<button class="rel" data-rel="'+esc(e.k)+'">Remove</button>':'<button data-sign="'+esc(e.k)+'" aria-label="Sign '+esc(e.p.name)+' for about '+money(e.est)+'">'+(from===team?'Re-sign':'Sign')+'</button>')
+      +(s&&!here?'<span class="else">On '+s.t+'\u2019s plan. Signing him here moves him.</span>':'')+'</div>';
+  });
+  html+='<p class="msg" style="font-size:12.5px">Cost estimate: his current contract\u2019s average per year or his '+(FAY-1)+' cap hit, whichever is higher (at least '+money(VMIN)+'). Change it under Your signings.</p></div>';
+  var ae=document.activeElement,qid=ae&&ae.id;
+  $("po").innerHTML=html;$("po-s").value=PO.sort;
+  if(keepFocus&&qid==="po-q"){var q=$("po-q");q.focus();q.setSelectionRange(q.value.length,q.value.length)}
+}
+$("pool").addEventListener("click",function(e){
+  if(e.target===$("pool")||e.target.closest(".po-x")){closePool();return}
+  var b=e.target.closest("[data-sign]");if(b){var k=b.getAttribute("data-sign");loadAll().then(function(){faSign(k,PO&&PO.sl.g);var nm=POOLK[k].p.name;closePool();renderAll(false);$("sr").textContent="Signed "+nm+".";});return}
+  var r=e.target.closest("[data-rel]");if(r){delete FA.sign[r.getAttribute("data-rel")];faSave();renderAll(false);renderPool()}
+});
+$("pool").addEventListener("input",function(e){if(e.target.id==="po-q"){PO.q=e.target.value;renderPool(true)}});
+$("pool").addEventListener("change",function(e){if(e.target.id==="po-s"){PO.sort=e.target.value;renderPool();$("po-s").focus()}});
+
+/* ---------- Page mode: #fa is the free agency planner ---------- */
+function setMode(){
+  var fa=location.hash==="#fa";
+  if(fa&&S.mode!=="fa"){S.prevYear=S.year;S.year=FAY;S.view="field";S.filter=null}
+  else if(!fa&&S.mode==="fa"){S.year=S.prevYear||YEARS[0]}
+  S.mode=fa?"fa":"main";acache={};
+  $("app").classList.toggle("is-fa",fa);
+}
+window.addEventListener("hashchange",function(){setMode();renderAll(true);window.scrollTo(0,0)});
 function renderBoxes(){
+  faCard();
   var team=TEAMS[S.t],y=S.year,cap=capFor(team,y);
   var all=players(team).filter(function(p){return hitIn(p,y)>0}).sort(function(a,b){return hitIn(b,y)-hitIn(a,y)});
   var top=all.slice(0,10),tsum=sum(top.map(function(p){return hitIn(p,y)}));
@@ -815,7 +993,7 @@ function renderAll(full){
   $("b-off").setAttribute("aria-pressed",S.side==="off");$("b-def").setAttribute("aria-pressed",S.side==="def");
   $("v-field").setAttribute("aria-pressed",!list);$("v-list").setAttribute("aria-pressed",list);
   $("stage").hidden=list;$("app").classList.toggle("is-list",list);$("ledger").hidden=!list;
-  hidePosCard();renderField();renderBoxes();renderLedger();renderTracker();renderLeague();applyFilter();persist();
+  hidePosCard();renderField();if(faOn())renderFA();else renderBoxes();renderLedger();renderTracker();renderLeague();applyFilter();persist();
   refocus(fk);announce();
 }
 
@@ -856,7 +1034,8 @@ $("b-off").onclick=function(){side("off")};$("b-def").onclick=function(){side("d
 $("slots").addEventListener("click",function(e){
   var b=e.target.closest(".slot");if(!b)return;
   /* A name tag opens that player; the jersey opens the position's top player (highest cap hit) */
-  var chip=e.target.closest(".chip[data-pid]")||b.querySelector(".chip[data-pid]");
+  var chip=e.target.closest(".chip[data-pid]")||(faOn()?null:b.querySelector(".chip[data-pid]"));
+  if(faOn()&&(!chip||chip.classList.contains("signed"))){S.slot=b.getAttribute("data-id");hidePosCard();openPool(S.slot,b);return}
   S.slot=b.getAttribute("data-id");
   Array.prototype.forEach.call($("slots").children,function(c){c.setAttribute("aria-pressed",c===b);c.tabIndex=c===b?0:-1});
   persist();
@@ -866,6 +1045,7 @@ $("slots").addEventListener("click",function(e){
 document.addEventListener("keydown",function(e){
   if(!$("picker").hidden){if(e.key==="Escape")closePicker();return}
   if(!$("profile").hidden){if(e.key==="Escape")closeProfile();return}
+  if(!$("pool").hidden){if(e.key==="Escape")closePool();return}
   if(e.key==="Escape"&&S.filter){S.filter=null;applyFilter();return}
   if(e.altKey||e.ctrlKey||e.metaKey)return;
   var t=e.target;
@@ -1058,7 +1238,7 @@ $("stage").addEventListener("touchcancel",function(){sx=null},{passive:true});
 $("stage").addEventListener("touchend",function(e){if(sx===null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>90&&Math.abs(dx)>2.5*Math.abs(dy))go(dx<0?1:-1)},{passive:true});
 
 if(slotsFor().map(function(s){return s.id}).indexOf(S.slot)<0)S.slot=slotsFor()[0].id;
-renderAll(true);
+setMode();renderAll(true);
 })();
 </script>
 </body>
