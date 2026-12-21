@@ -27,7 +27,7 @@ button,select{font:inherit;color:inherit}
 <body>
 <div id="app">
 <style>
-#app{height:100%;max-width:640px;margin:0 auto;padding:10px 16px 12px;display:flex;flex-direction:column;gap:8px;position:relative}
+#app{min-height:100%;max-width:640px;margin:0 auto;padding:10px 16px 12px;display:flex;flex-direction:column;gap:8px;position:relative}
 .top{display:flex;align-items:center;gap:8px}
 .arrow{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);cursor:pointer;display:grid;place-items:center}
 .arrow:hover{border-color:var(--accent)}
@@ -51,7 +51,7 @@ button,select{font:inherit;color:inherit}
 .pk .sw.logo{width:34px;height:34px;margin:-3px;border:0;border-radius:0;background:none}
 .pk .sw img{display:block;width:100%;height:100%;object-fit:contain}
 .pk .ab{margin-left:auto;color:var(--muted);font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:.06em}
-.sub{display:flex;justify-content:center;gap:8px;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.sub{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;white-space:nowrap;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .tag{border:1px solid var(--line);border-radius:99px;padding:1px 8px;font-size:11px;color:var(--muted)}
 .controls{display:flex;gap:10px;align-items:center}
 .seg{flex:1;display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
@@ -87,6 +87,7 @@ button,select{font:inherit;color:inherit}
 .viewsw button[aria-pressed="true"]{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
 .viewsw svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
+#app.is-list{height:100%}
 .ledger{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .ledger .cap{padding:8px 12px 6px;color:var(--muted);font-size:12px}
 .ledger table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
@@ -120,13 +121,13 @@ button,select{font:inherit;color:inherit}
 </style>
 
 <style>
-.stage{flex:1;min-height:0;container-type:size;display:grid;place-items:center;position:relative;border-radius:16px;overflow:hidden;
+.stage{flex:none;padding:12px 0;display:grid;place-items:center;position:relative;border-radius:16px;overflow:hidden;
   background:radial-gradient(ellipse 70% 55% at 50% 45%,rgba(120,255,170,.14),rgba(6,8,12,0) 70%),#05070a}
-.field{width:min(100cqw,100cqh*100/118);aspect-ratio:100/118;position:relative;container-type:inline-size;border-radius:6px;
+.field{width:max(min(100%,320px),min(100%,calc((100vh - 210px)*100/118)));width:max(min(100%,320px),min(100%,calc((100svh - 210px)*100/118)));aspect-ratio:100/118;position:relative;container-type:inline-size;border-radius:6px;
   box-shadow:0 0 60px 6px rgba(110,255,160,.22),0 0 140px 20px rgba(110,255,160,.10)}
 .field svg.turf{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:6px}
 .field::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;background:radial-gradient(ellipse 85% 75% at 50% 48%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%)}
-.slot{position:absolute;z-index:2;transform:translateX(-50%);width:13.4cqw;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+.slot{position:absolute;z-index:2;transform:translateX(-50%);width:13.6cqw;min-width:44px;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
 .slot svg{width:72%;display:block;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));transition:transform .15s}
 .slot:hover svg{transform:translateY(-2px) scale(1.06)}
 .slot .shirt{fill:var(--c1);stroke:rgba(255,255,255,.75);stroke-width:2;stroke-linejoin:round}
@@ -137,8 +138,8 @@ button,select{font:inherit;color:inherit}
 .slot.vacant text{fill:rgba(255,255,255,.55)}
 .slot[aria-pressed="true"] .shirt{stroke:#fff;stroke-width:3}
 .slot[aria-pressed="true"] svg{filter:drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 2px #fff)}
-.slot .chip{position:relative;width:100%;margin-top:2px;padding:3px 3px 2px;border-radius:5px;background:rgba(5,8,12,.88);border-top:2px solid var(--accent);text-align:center;line-height:1.05;font-family:var(--display);font-weight:600;font-size:clamp(7.5px,2.45cqw,11px);letter-spacing:0}
-.slot .chip b{display:block;font-weight:600;color:#fff;white-space:nowrap;overflow:visible}
+.slot .chip{position:relative;width:100%;margin-top:2px;padding:3px 2px 2px;border-radius:5px;background:rgba(5,8,12,.88);border-top:2px solid var(--accent);text-align:center;line-height:1.05;font-family:var(--display);font-weight:600;font-size:clamp(10px,2.9cqw,13px);letter-spacing:0}
+.slot .chip b{display:block;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot .chip em{display:block;font-style:normal;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
 .slot .chip.bk{width:94%;margin-top:-3px;padding-top:5px;border-top-color:#3a475a;background:rgba(18,25,35,.92)}
 .slot .chip.bk b{color:#b9c6d6}
@@ -155,7 +156,7 @@ button,select{font:inherit;color:inherit}
 </div>
 
 <style>
-.sheet{flex:none;max-height:30%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;border-left:4px solid var(--accent)}
+.sheet{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px 8px;scroll-margin-bottom:12px}
 .sheet h2{margin:0;font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1}
 .sheet .hint{color:var(--muted);font-size:13px;margin:2px 0 6px}
 .pl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;border-top:1px solid var(--line)}
@@ -226,30 +227,30 @@ function capFor(team,y){var c=D.teams[team.abbr].cap[YEARS.indexOf(y)];return (!
 
 /* ---------- Slots: id, jersey label, full name, field x/y in %, OTC position group ---------- */
 var OFF=[
-{id:"QB",l:"QB",n:"Quarterback",x:38,y:56,g:"QB"},
-{id:"RB",l:"RB",n:"Running back",x:62,y:56,g:"RB"},
-{id:"WR1",l:"WR",n:"Wide receiver 1",x:8,y:20,g:"WR"},
-{id:"WR2",l:"WR",n:"Wide receiver 2",x:86,y:56,g:"WR"},
-{id:"WR3",l:"WR",n:"Wide receiver 3",x:14,y:56,g:"WR"},
-{id:"TE",l:"TE",n:"Tight end",x:92,y:20,g:"TE"},
-{id:"LT",l:"LT",n:"Left tackle",x:22,y:20,g:"LT"},
-{id:"LG",l:"LG",n:"Left guard",x:36,y:20,g:"LG"},
-{id:"C",l:"C",n:"Center",x:50,y:20,g:"C"},
-{id:"RG",l:"RG",n:"Right guard",x:64,y:20,g:"RG"},
-{id:"RT",l:"RT",n:"Right tackle",x:78,y:20,g:"RT"}
+{id:"QB",l:"QB",n:"Quarterback",x:38,y:51,g:"QB"},
+{id:"RB",l:"RB",n:"Running back",x:62,y:51,g:"RB"},
+{id:"WR1",l:"WR",n:"Wide receiver 1",x:8,y:16,g:"WR"},
+{id:"WR2",l:"WR",n:"Wide receiver 2",x:86,y:51,g:"WR"},
+{id:"WR3",l:"WR",n:"Wide receiver 3",x:14,y:51,g:"WR"},
+{id:"TE",l:"TE",n:"Tight end",x:92,y:16,g:"TE"},
+{id:"LT",l:"LT",n:"Left tackle",x:22,y:16,g:"LT"},
+{id:"LG",l:"LG",n:"Left guard",x:36,y:16,g:"LG"},
+{id:"C",l:"C",n:"Center",x:50,y:16,g:"C"},
+{id:"RG",l:"RG",n:"Right guard",x:64,y:16,g:"RG"},
+{id:"RT",l:"RT",n:"Right tackle",x:78,y:16,g:"RT"}
 ];
 var DEF=[
-{id:"DE1",l:"DE",n:"Edge rusher (left)",x:27,y:9,g:"EDGE"},
-{id:"DT1",l:"DT",n:"Interior lineman (left)",x:42,y:9,g:"IDL"},
-{id:"DT2",l:"DT",n:"Interior lineman (right)",x:58,y:9,g:"IDL"},
-{id:"DE2",l:"DE",n:"Edge rusher (right)",x:73,y:9,g:"EDGE"},
-{id:"MLB",l:"LB",n:"Linebacker (middle)",x:50,y:37,g:"LB"},
-{id:"OLB1",l:"LB",n:"Linebacker (left)",x:22,y:37,g:"LB"},
-{id:"OLB2",l:"LB",n:"Linebacker (right)",x:78,y:37,g:"LB"},
-{id:"CB1",l:"CB",n:"Cornerback (left)",x:8,y:9,g:"CB"},
-{id:"CB2",l:"CB",n:"Cornerback (right)",x:92,y:9,g:"CB"},
-{id:"FS",l:"S",n:"Safety (left)",x:36,y:65,g:"S"},
-{id:"SS",l:"S",n:"Safety (right)",x:64,y:65,g:"S"}
+{id:"DE1",l:"DE",n:"Edge rusher (left)",x:27,y:7,g:"EDGE"},
+{id:"DT1",l:"DT",n:"Interior lineman (left)",x:42,y:7,g:"IDL"},
+{id:"DT2",l:"DT",n:"Interior lineman (right)",x:58,y:7,g:"IDL"},
+{id:"DE2",l:"DE",n:"Edge rusher (right)",x:73,y:7,g:"EDGE"},
+{id:"MLB",l:"LB",n:"Linebacker (middle)",x:50,y:38,g:"LB"},
+{id:"OLB1",l:"LB",n:"Linebacker (left)",x:22,y:38,g:"LB"},
+{id:"OLB2",l:"LB",n:"Linebacker (right)",x:78,y:38,g:"LB"},
+{id:"CB1",l:"CB",n:"Cornerback (left)",x:8,y:7,g:"CB"},
+{id:"CB2",l:"CB",n:"Cornerback (right)",x:92,y:7,g:"CB"},
+{id:"FS",l:"S",n:"Safety (left)",x:36,y:69,g:"S"},
+{id:"SS",l:"S",n:"Safety (right)",x:64,y:69,g:"S"}
 ];
 /* List view sections, in OTC position order */
 var UNITS=[
@@ -346,12 +347,14 @@ function turf(team){
 }
 
 var SHIRT='M20 5 L7 11 L1 29 L12 33 L14 27 L14 58 L50 58 L50 27 L52 33 L63 29 L57 11 L44 5 C42 13 22 13 20 5 Z';
+/* Field chips: surname only (suffix like Jr./III dropped); full names live in the sheet, list and aria-label */
+function last(n){var p=n.split(" ").slice(1);if(p.length>1&&/^(Jr\.?|Sr\.?|II|III|IV|V)$/.test(p[p.length-1]))p.pop();return p.join(" ")||n}
 function short(n){var p=n.split(" ");return p[0].charAt(0)+". "+p.slice(1).join(" ")}
 function jersey(sl,list,y){
   var has=list.length>0,chips="";
   if(has){
     list.slice(0,3).forEach(function(o,i){
-      chips+='<span class="chip'+(i?' bk b'+i:'')+'" style="z-index:'+(9-i)+'"><b>'+short(o.p.name)+'</b><em>'+money(o.hit)+'</em></span>';
+      chips+='<span class="chip'+(i?' bk b'+i:'')+'" style="z-index:'+(9-i)+'"><b>'+esc(last(o.p.name))+'</b><em>'+money(o.hit)+'</em></span>';
     });
   }else chips='<span class="chip open"><b>Open</b><em>&nbsp;</em></span>';
   return '<button class="slot'+(has?'':' vacant')+'" data-id="'+sl.id+'" style="left:'+sl.x+'%;top:'+sl.y+'%" aria-pressed="'+(S.slot===sl.id)+'" aria-label="'+sl.n+', '+(has?list.map(function(o){return o.p.name+' '+money(o.hit)}).join(', '):'no one under contract in '+y)+'">'
@@ -449,7 +452,7 @@ function renderAll(full){
   $("year").value=String(S.year);
   $("b-off").setAttribute("aria-pressed",S.side==="off");$("b-def").setAttribute("aria-pressed",S.side==="def");
   $("v-field").setAttribute("aria-pressed",!list);$("v-list").setAttribute("aria-pressed",list);
-  $("stage").hidden=list;$("sheet").hidden=list;$("ledger").hidden=!list;
+  $("stage").hidden=list;$("app").classList.toggle("is-list",list);$("sheet").hidden=list;$("ledger").hidden=!list;
   renderField();renderSheet();renderLedger();renderTracker();persist();
 }
 
@@ -486,6 +489,8 @@ $("slots").addEventListener("click",function(e){
   S.slot=b.getAttribute("data-id");
   Array.prototype.forEach.call($("slots").children,function(c){c.setAttribute("aria-pressed",c===b)});
   renderSheet();persist();
+  var r=$("sheet").getBoundingClientRect();
+  if(r.top>innerHeight-36)window.scrollBy({top:r.top-innerHeight+Math.min(r.height,240),behavior:"smooth"});
 });
 document.addEventListener("keydown",function(e){
   if(!$("picker").hidden){if(e.key==="Escape")closePicker();return}
