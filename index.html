@@ -193,6 +193,7 @@ button.offered{border-color:var(--accent)!important;color:var(--accent-text)!imp
 .tr-sum{margin:6px 0 4px;font-size:13px;color:var(--muted)}.tr-sum b{color:var(--text)}
 .tp{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto}
 .tp label{flex-direction:row!important;align-items:center;gap:8px!important;min-height:36px;color:var(--text)!important;font-size:14px!important;cursor:pointer}
+.tp .tp-h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:8px 0 2px}
 .tp label span{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
 .tp input{width:18px;height:18px;accent-color:var(--accent)}
 .tr-v{margin:10px 0 0;padding:8px 10px;border-radius:8px;font-size:13.5px}
@@ -1332,7 +1333,8 @@ $("gm-file").addEventListener("change",function(){var f=this.files&&this.files[0
     FA.sim=(d.sim&&d.sim.stage>=0&&d.sim.stage<=5)?{stage:Math.floor(+d.sim.stage),recaps:Array.isArray(d.sim.recaps)?d.sim.recaps.filter(function(r){return r&&Array.isArray(r.items)}).map(function(r){return {st:+r.st||0,title:String(r.title||""),items:r.items.filter(function(i){return i&&ok.indexOf(i.t)>=0}).map(function(i){return {kd:String(i.kd),t:i.t,nm:String(i.nm||""),pos:String(i.pos||""),fr:String(i.fr||""),c:+i.c||0,y:+i.y||0,sv:+i.sv||0,n:+i.n||0,f:i.f?1:0}}),mine:(r.mine||[]).map(function(m){return {ok:m.ok?1:0,t:String(m.t||"")}})}}):[]}:null;
     FA.offers={};Object.keys(d.offers||{}).forEach(function(k){var o=d.offers[k];if(!o||ok.indexOf(k.split(":")[0])<0)return;Object.keys(o).forEach(function(t){var x=o[t];if(ok.indexOf(t)>=0&&x&&isFinite(x.cost)){(FA.offers[k]=FA.offers[k]||{})[t]={cost:Math.min(80,Math.max(.8,+x.cost)),yrs:Math.min(5,Math.max(1,+x.yrs||1)),g:String(x.g||"")}}})});
     FA.cut=clean(d.cut,true);FA.rs=clean(d.rs,true);FA.depth=clean(d.depth,false);
-    FA.draft=(d.draft&&Array.isArray(d.draft.res))?{res:d.draft.res.filter(function(r){return r&&ok.indexOf(r.t)>=0}).slice(0,224).map(function(r){return {t:r.t,i:(typeof r.i==="number"?r.i:null),g:String(r.g||""),pos:String(r.pos||""),u:!!r.u}}),own:(function(){var o={};Object.keys(d.draft.own||{}).forEach(function(n){if(n>=1&&n<=224&&ok.indexOf(d.draft.own[n])>=0)o[n]=d.draft.own[n]});return o})(),trades:(d.draft.trades||[]).filter(function(t){return t&&ok.indexOf(t.a)>=0&&ok.indexOf(t.b)>=0}).map(function(t){return {a:t.a,b:t.b,ga:(t.ga||[]).map(Number),gb:(t.gb||[]).map(Number),f:t.f?1:0}})}:null;
+    FA.draft=(d.draft&&Array.isArray(d.draft.res))?{res:d.draft.res.filter(function(r){return r&&ok.indexOf(r.t)>=0}).slice(0,224).map(function(r){return {t:r.t,i:(typeof r.i==="number"?r.i:null),g:String(r.g||""),pos:String(r.pos||""),u:!!r.u}}),own:(function(){var o={};Object.keys(d.draft.own||{}).forEach(function(n){if(n>=1&&n<=224&&ok.indexOf(d.draft.own[n])>=0)o[n]=d.draft.own[n]});return o})(),fut:(function(){var o={};Object.keys(d.draft.fut||{}).forEach(function(k){var a=k.split("-");if(a.length===3&&+a[1]>=1&&+a[1]<=7&&ok.indexOf(a[2])>=0&&ok.indexOf(d.draft.fut[k])>=0)o[k]=d.draft.fut[k]});return o})(),
+      trades:(d.draft.trades||[]).filter(function(t){return t&&ok.indexOf(t.a)>=0&&ok.indexOf(t.b)>=0}).map(function(t){function c(x){return /^\d{4}-\d-[A-Z]{2,3}$/.test(String(x))?String(x):+x}return {a:t.a,b:t.b,ga:(t.ga||[]).map(c),gb:(t.gb||[]).map(c),f:t.f?1:0}})}:null;
     faSave();if(d.name)$("gm-fname").value=d.name;
     var ti=ok.indexOf(d.team);if(ti>=0)S.t=ti;
     loadAll().then(function(){renderAll(false)});renderAll(false);
@@ -1390,7 +1392,15 @@ function nextUserPick(from){for(var n=from;n<=224;n++)if(userTeam(pickTeam(n)))r
 var DRF={pos:""},TR={a:"",b:"",ga:{},gb:{}};
 function drReady(){return DR&&Object.keys(PROF_DATA).length===TEAMS.length}
 function teamPicks(abbr,from){var o=[];for(var n=from;n<=224;n++)if(pickTeam(n)===abbr)o.push(n);return o}
-function sumVal(o){return Object.keys(o).reduce(function(s,n){return s+pickVal(+n)},0)}
+/* Future picks: the next two drafts, rounds 1-7. Key "2028-1-BUF" = BUF's own 2028 first-rounder.
+   Value: the slot this season's record points to (weaker teams pick earlier), discounted a year out (80%) or two (65%). */
+var FUTR=7;function FUTY(){return [FAY+1,FAY+2]}
+function futOwner(k){return (FA.draft&&FA.draft.fut&&FA.draft.fut[k])||k.split("-")[2]}
+function teamFut(abbr){var o=[];FUTY().forEach(function(y){for(var r=1;r<=FUTR;r++)TEAMS.forEach(function(t){var k=y+"-"+r+"-"+t.abbr;if(futOwner(k)===abbr)o.push(k)})});return o}
+function pickValKey(k){k=String(k);if(k.indexOf("-")<0)return pickVal(+k);var a=k.split("-"),y=+a[0],r=+a[1],slot=Math.round((r-1)*32+1+31*teamStr(a[2]));return pickVal(slot)*(y===FAY+1?.8:.65)}
+function ordR(r){return ["","1st","2nd","3rd","4th","5th","6th","7th"][r]||r+"th"}
+function pickLbl(k){k=String(k);if(k.indexOf("-")<0)return "#"+k;var a=k.split("-");return a[0]+" "+ordR(+a[1])+" ("+a[2]+")"}
+function sumVal(o){return Object.keys(o).reduce(function(s,n){return s+pickValKey(n)},0)}
 function tradeVerdict(){var ga=sumVal(TR.ga),gb=sumVal(TR.gb);
   if(!TR.b)return {ok:false,t:"Choose a trade partner."};
   if(!Object.keys(TR.ga).length&&!Object.keys(TR.gb).length)return {ok:false,t:"Choose the picks each side gives."};
@@ -1401,15 +1411,18 @@ function tradeVerdict(){var ga=sumVal(TR.ga),gb=sumVal(TR.gb);
 function tradeHTML(nx,clock){
   if(!TR.a||!userTeam(TR.a))TR.a=clock||TEAMS[S.t].abbr;
   var mineT=TEAMS.filter(function(t){return userTeam(t.abbr)}),others=TEAMS.filter(function(t){return t.abbr!==TR.a});
-  function list(abbr,side){var ps=teamPicks(abbr,nx),sel=side==="a"?TR.ga:TR.gb;
-    return ps.length?'<ul class="tp">'+ps.map(function(n){return '<li><label><input type="checkbox" data-tp="'+side+'" value="'+n+'"'+(sel[n]?' checked':'')+'> #'+n+' <small>round '+Math.ceil(n/32)+(pickTeam(n)!==origTeam(n)?' \u00b7 via '+origTeam(n):'')+'</small><span>'+Math.round(pickVal(n))+'</span></label></li>'}).join("")+'</ul>':'<p class="bx-sum">No picks left.</p>'}
+  function list(abbr,side){var ps=teamPicks(abbr,nx),fs=teamFut(abbr),sel=side==="a"?TR.ga:TR.gb;
+    function li(k,lbl,sub){return '<li><label><input type="checkbox" data-tp="'+side+'" value="'+k+'"'+(sel[k]?' checked':'')+'> '+lbl+' <small>'+sub+'</small><span>'+Math.round(pickValKey(k))+'</span></label></li>'}
+    var h='<ul class="tp">'+(ps.length?'<li class="tp-h">'+FAY+' draft</li>'+ps.map(function(n){return li(n,'#'+n,'round '+Math.ceil(n/32)+(pickTeam(n)!==origTeam(n)?' \u00b7 via '+origTeam(n):''))}).join(""):'');
+    FUTY().forEach(function(y){var ys=fs.filter(function(k){return +k.split("-")[0]===y});if(ys.length)h+='<li class="tp-h">'+y+' draft</li>'+ys.map(function(k){var a=k.split("-");return li(k,y+' '+ordR(+a[1]),a[2]===abbr?'own':'via '+a[2])}).join("")});
+    return h+'</ul>'}
   var v=tradeVerdict(),ga=sumVal(TR.ga),gb=sumVal(TR.gb);
   var h='<details class="trade"'+(TR.open?' open':'')+'><summary>Trade picks</summary>'
     +'<div class="tr-cols"><div><label>Your team <select id="tr-a">'+mineT.map(function(t){return '<option'+(t.abbr===TR.a?' selected':'')+'>'+t.abbr+'</option>'}).join("")+'</select></label><p class="tr-sum">Gives <b>'+Math.round(ga)+'</b> points</p>'+list(TR.a,"a")+'</div>'
     +'<div><label>Trade partner <select id="tr-b"><option value="">Choose a team</option>'+others.map(function(t){return '<option'+(t.abbr===TR.b?' selected':'')+'>'+t.abbr+'</option>'}).join("")+'</select></label>'+(TR.b?'<p class="tr-sum">Gives <b>'+Math.round(gb)+'</b> points</p>'+list(TR.b,"b"):'')+'</div></div>'
     +'<p class="tr-v '+(v.ok?'ok':'no')+'" role="status">'+esc(v.t)+'</p>'
     +'<div class="dr-act"><button class="pri" data-dr="propose"'+(TR.b&&(ga||gb)?'':' disabled')+'>Propose trade</button><button data-dr="force"'+(TR.b&&(ga||gb)?'':' disabled')+'>Force accept</button></div>'
-    +'<p class="bx-sum">Points follow a classic draft-value chart. Computer teams accept when they get at least 5% more value than they give. Force accept sends any trade through.</p></details>';
+    +'<p class="bx-sum">Points follow a classic draft-value chart. Future picks are valued at the slot this season\u2019s record points to, discounted 20% a year out and 35% two years out. Computer teams accept when they get at least 5% more value than they give. Force accept sends any trade through.</p></details>';
   return h;
 }
 function renderDraft(){
@@ -1437,7 +1450,7 @@ function renderDraft(){
       +'</tbody></table></div>';
   }
   if(nx<=224)h+=tradeHTML(nx,onClock?ct:"");
-  if((FA.draft.trades||[]).length)h+='<h3 class="rd">Trades</h3><ul class="tr-log">'+FA.draft.trades.map(function(t){return '<li>'+t.a+' sent #'+t.ga.join(", #")+(t.ga.length?'':'nothing')+' to '+t.b+' for #'+(t.gb.join(", #")||'nothing')+(t.f?' <small>(forced)</small>':'')+'</li>'}).join("")+'</ul>';
+  if((FA.draft.trades||[]).length)h+='<h3 class="rd">Trades</h3><ul class="tr-log">'+FA.draft.trades.map(function(t){return '<li>'+t.a+' sent '+(t.ga.map(pickLbl).join(", ")||'nothing')+' to '+t.b+' for '+(t.gb.map(pickLbl).join(", ")||'nothing')+(t.f?' <small>(forced)</small>':'')+'</li>'}).join("")+'</ul>';
   if(res.length){
     for(var r=Math.ceil(res.length/32);r>=1;r--){h+='<h3 class="rd">Round '+r+'</h3><ol>';
       for(var k=(r-1)*32+1;k<=Math.min(r*32,res.length);k++){var x=res[k-1],tt=teamBy(x.t),pr=x.i!=null?DR.pr[x.i]:null;
@@ -1462,8 +1475,10 @@ $("dr-box").addEventListener("click",function(e){
   else if(a==="cpu"){var r0=aiPick(ct,nx);r0.u=true;FA.draft.res.push(r0);RCACHE={};faSave();var p0=r0.i!=null?DR.pr[r0.i]:null;toast(ct+" took "+(p0?p0[0]+", "+p0[1]:"a "+(r0.pos||r0.g))+" at #"+nx+".")}
   else if(a==="propose"||a==="force"){var v=tradeVerdict();
     if(a==="propose"&&!v.ok){toast(v.t,true);return}
-    Object.keys(TR.ga).forEach(function(n){FA.draft.own[n]=TR.b});Object.keys(TR.gb).forEach(function(n){FA.draft.own[n]=TR.a});
-    FA.draft.trades=FA.draft.trades||[];FA.draft.trades.push({a:TR.a,b:TR.b,ga:Object.keys(TR.ga).map(Number),gb:Object.keys(TR.gb).map(Number),f:a==="force"&&!v.ok?1:0});
+    FA.draft.fut=FA.draft.fut||{};
+    function mv(k,to){if(k.indexOf("-")<0)FA.draft.own[k]=to;else if(k.split("-")[2]===to)delete FA.draft.fut[k];else FA.draft.fut[k]=to}
+    Object.keys(TR.ga).forEach(function(k){mv(k,TR.b)});Object.keys(TR.gb).forEach(function(k){mv(k,TR.a)});
+    FA.draft.trades=FA.draft.trades||[];FA.draft.trades.push({a:TR.a,b:TR.b,ga:Object.keys(TR.ga).map(function(k){return k.indexOf("-")<0?+k:k}),gb:Object.keys(TR.gb).map(function(k){return k.indexOf("-")<0?+k:k}),f:a==="force"&&!v.ok?1:0});
     toast("Trade done: "+TR.a+" and "+TR.b+" swapped picks.");TR.ga={};TR.gb={};faSave()}
   else if(b.hasAttribute("data-pick")){var i=+b.getAttribute("data-pick"),pr=DR.pr[i],nn=prNeed(needs(teamBy(ct)),pr[1]);
     FA.draft.res.push({t:ct,i:i,g:nn.g,u:true});RCACHE={};faSave();toast(ct+" drafted "+pr[0]+" at #"+nx+".")}
