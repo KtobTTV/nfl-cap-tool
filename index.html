@@ -133,13 +133,22 @@ button,select{font:inherit;color:inherit}
     <button id="v-list" aria-pressed="false" aria-label="List view" title="List view"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
   </div>
 </div>
+<button class="capstat" id="capstat" type="button"></button>
 <style>
+.capstat{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;margin-top:8px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font-size:13.5px;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
+.capstat .y{font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.03em}
+.capstat .t{flex:1;min-width:0;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.capstat .t b{color:var(--text);font-weight:600}
+.capstat .v{flex:none;font-weight:700}
+.capstat .v.over{color:#ff6b6b}
+.capstat svg{flex:none;width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .viewsw{flex:none;display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
 .viewsw button{border:0;background:transparent;width:38px;height:36px;border-radius:7px;cursor:pointer;display:grid;place-items:center;color:var(--muted)}
 .viewsw button[aria-pressed="true"]{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
 .viewsw svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
 #app.is-list{height:100%}
+@media (max-width:520px){#app.is-list .leg,#app.is-list .tnote{display:none}#app.is-list .tracker{padding:8px 12px}}
 .ledger{flex:1;min-height:0;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .ledger .cap{padding:8px 12px 6px;color:var(--muted);font-size:12px}
 .ledger table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
@@ -175,7 +184,7 @@ button,select{font:inherit;color:inherit}
 <style>
 .stage{flex:none;padding:12px 0;display:grid;place-items:center;position:relative;border-radius:16px;overflow:hidden;
   background:radial-gradient(ellipse 70% 55% at 50% 45%,rgba(120,255,170,.14),rgba(6,8,12,0) 70%),#05070a}
-.field{width:max(min(100%,320px),min(100%,calc((100vh - 210px)*100/118)));width:max(min(100%,320px),min(100%,calc((100svh - 210px)*100/118)));aspect-ratio:100/118;position:relative;container-type:inline-size;border-radius:6px;
+.field{width:max(min(100%,320px),min(100%,calc((100vh - 254px)*100/118)));width:max(min(100%,320px),min(100%,calc((100svh - 254px)*100/118)));aspect-ratio:100/118;position:relative;container-type:inline-size;border-radius:6px;
   box-shadow:0 0 60px 6px rgba(110,255,160,.22),0 0 140px 20px rgba(110,255,160,.10)}
 .field svg.turf{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:6px}
 .field::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;background:radial-gradient(ellipse 85% 75% at 50% 48%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%)}
@@ -190,10 +199,10 @@ button,select{font:inherit;color:inherit}
 .slot.vacant text{fill:rgba(255,255,255,.8)}
 .slot[aria-pressed="true"] .shirt{stroke:#fff;stroke-width:3}
 .slot[aria-pressed="true"] svg{filter:drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 2px #fff)}
-.slot .chip{position:relative;width:100%;margin-top:2px;padding:3px 2px 2px;border-radius:5px;background:rgba(5,8,12,.88);border-top:2px solid var(--accent);text-align:center;line-height:1.05;font-family:var(--display);font-weight:600;font-size:clamp(10px,2.9cqw,13px);letter-spacing:0}
+.slot .chip{position:relative;width:100%;margin-top:2px;padding:3px 2px 2px;border-radius:5px;background:rgba(5,8,12,.88);border-top:2px solid var(--accent);text-align:center;line-height:1.05;font-family:var(--display);font-weight:600;font-size:clamp(11.5px,3.25cqw,15px);letter-spacing:0}
 .slot .chip b{display:block;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot .chip em{display:block;font-style:normal;font-weight:700;color:var(--accent-text,var(--accent));font-variant-numeric:tabular-nums}
-.slot .chip.bk{width:94%;margin-top:-3px;padding-top:5px;border-top-color:#3a475a;background:rgba(18,25,35,.92)}
+.slot .chip.bk{font-size:.9em;width:94%;margin-top:-3px;padding-top:5px;border-top-color:#3a475a;background:rgba(18,25,35,.92)}
 .slot .chip.bk b{color:#b9c6d6}
 .slot .chip.bk em{color:#8a98aa}
 .slot .chip.bk.b2{width:88%}
@@ -313,17 +322,17 @@ var OFF=[
 {id:"RT",l:"RT",n:"Right tackle",x:78,y:16,g:"RT"}
 ];
 var DEF=[
-{id:"DE1",l:"DE",n:"Edge rusher (left)",x:27,y:7,g:"EDGE"},
-{id:"DT1",l:"DT",n:"Interior lineman (left)",x:42,y:7,g:"IDL"},
-{id:"DT2",l:"DT",n:"Interior lineman (right)",x:58,y:7,g:"IDL"},
-{id:"DE2",l:"DE",n:"Edge rusher (right)",x:73,y:7,g:"EDGE"},
-{id:"MLB",l:"LB",n:"Linebacker (middle)",x:50,y:38,g:"LB"},
-{id:"OLB1",l:"LB",n:"Linebacker (left)",x:22,y:38,g:"LB"},
-{id:"OLB2",l:"LB",n:"Linebacker (right)",x:78,y:38,g:"LB"},
-{id:"CB1",l:"CB",n:"Cornerback (left)",x:8,y:7,g:"CB"},
-{id:"CB2",l:"CB",n:"Cornerback (right)",x:92,y:7,g:"CB"},
-{id:"FS",l:"S",n:"Safety (left)",x:36,y:69,g:"S"},
-{id:"SS",l:"S",n:"Safety (right)",x:64,y:69,g:"S"}
+{id:"DE1",l:"DE",n:"Edge rusher (left)",x:27,y:9,g:"EDGE"},
+{id:"DT1",l:"DT",n:"Interior lineman (left)",x:42,y:9,g:"IDL"},
+{id:"DT2",l:"DT",n:"Interior lineman (right)",x:58,y:9,g:"IDL"},
+{id:"DE2",l:"DE",n:"Edge rusher (right)",x:73,y:9,g:"EDGE"},
+{id:"MLB",l:"LB",n:"Linebacker (middle)",x:50,y:43,g:"LB"},
+{id:"OLB1",l:"LB",n:"Linebacker (left)",x:22,y:43,g:"LB"},
+{id:"OLB2",l:"LB",n:"Linebacker (right)",x:78,y:43,g:"LB"},
+{id:"CB1",l:"CB",n:"Cornerback (left)",x:8,y:9,g:"CB"},
+{id:"CB2",l:"CB",n:"Cornerback (right)",x:92,y:9,g:"CB"},
+{id:"FS",l:"S",n:"Safety (left)",x:36,y:66,g:"S"},
+{id:"SS",l:"S",n:"Safety (right)",x:64,y:66,g:"S"}
 ];
 /* List view sections, in OTC position order */
 var UNITS=[
@@ -443,8 +452,19 @@ function jersey(sl,list,y){
 
 /* ---------- Render ---------- */
 function slotsFor(){return S.side==="off"?OFF:DEF}
+function hue(hex){var c=[1,3,5].map(function(i){return parseInt(hex.substr(i,2),16)/255}),mx=Math.max.apply(0,c),mn=Math.min.apply(0,c),d=mx-mn;
+  if(!d)return {h:0,s:0};var h=mx===c[0]?((c[1]-c[2])/d)%6:mx===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;h*=60;if(h<0)h+=360;return {h:h,s:d/(1-Math.abs(mx+mn-1))}}
+/* Red means "over the cap" in this app, so a red-hued team color is never the accent.
+   Use the first non-red team color, lightened until it shows up on the dark field. */
+function isRed(hex){var x=hue(hex);return x.s>.35&&(x.h<=22||x.h>=335)}
+function accentFor(team){
+  var c=[team.c1,team.c2].filter(function(x){return !isRed(x)})[0];
+  if(!c)return "#e8eef6";
+  var t=0,out=c;while(lum(out)<=.12&&t<.9){t+=.05;out=mix(c,t)}
+  return out;
+}
 function theme(team){
-  var r=document.documentElement.style,acc=lum(team.c1)>.12?team.c1:(lum(team.c2)>.12?team.c2:"#e8eef6");
+  var r=document.documentElement.style,acc=accentFor(team);
   r.setProperty("--c1",team.c1);r.setProperty("--c2",team.c2);r.setProperty("--accent",acc);
   r.setProperty("--ink1",ink(team.c1));r.setProperty("--ink-a",ink(acc));r.setProperty("--accent-text",textSafe(acc));
 }
@@ -495,6 +515,8 @@ function renderTracker(){
     +'<span><i style="background:#2f3b4d"></i>Special teams, injured reserve &amp; dead money <b>'+money(oth)+'</b></span>'
     +(over?'<span class="ov"><i class="stripe"></i>Over the cap <b>'+money(-space)+'</b></span>'
           :'<span><i style="background:#1b2431;border:1px solid #3a475a"></i>Cap space <b>'+money(space)+'</b></span>');
+  $("capstat").innerHTML='<span class="y">'+y+'</span><span class="t"><b>'+money(total)+'</b> of '+capTxt+'</span><span class="v'+(over?' over':'')+'">'+(over?'Over by '+money(-space):money(space)+' space')+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  $("capstat").setAttribute("aria-label",y+" team total "+money(total)+" of "+capTxt+". "+(over?"Over the cap by "+money(-space):"Cap space "+money(space))+". Show cap tracker");
   var note=$("t-note");
   if(est){
     note.hidden=false;
@@ -592,6 +614,7 @@ $("ledger").addEventListener("click",function(e){
   var pb=e.target.closest("[data-pid]");if(pb)openProfile(pb.getAttribute("data-pid"),pb);
 });
 $("sheet").addEventListener("click",function(e){var pb=e.target.closest("[data-pid]");if(pb)openProfile(pb.getAttribute("data-pid"),pb)});
+$("capstat").onclick=function(){var t=document.querySelector('.tracker');t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'end'})};
 $("b-off").onclick=function(){side("off")};$("b-def").onclick=function(){side("def")};
 $("slots").addEventListener("click",function(e){
   var b=e.target.closest(".slot");if(!b)return;
