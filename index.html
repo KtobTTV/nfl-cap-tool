@@ -280,15 +280,22 @@ button,select{font:inherit;color:inherit}
 .lg-sum{margin:0;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .lg-sum b{color:var(--text);font-weight:600}
 .lg-sum b.over{color:var(--over)}
-.lg-chart{position:relative;height:190px;margin:30px 0 24px;padding-left:40px;display:grid;grid-template-columns:repeat(32,1fr);gap:2px}
+.lg-scroll{padding-top:34px;margin-top:-4px}
+@media (max-width:620px){.lg-scroll .lg-chart{min-width:820px}.lg-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;margin:-4px -12px 0;padding:34px 12px 0}}
+.lg-chart{position:relative;height:190px;margin:0 0 34px;padding-left:40px;min-width:560px;display:grid;grid-template-columns:repeat(32,1fr);gap:2px}
 .lg-zero{position:absolute;left:40px;right:0;height:0;border-top:1px solid #5d6b7d;pointer-events:none}
 .lg-ax{position:absolute;left:0;font-size:11px;color:#8d9bb0;font-variant-numeric:tabular-nums;transform:translateY(-50%);pointer-events:none;width:36px;text-align:right}
 .lg-grid{position:absolute;left:40px;right:0;height:0;border-top:1px dashed #243040;pointer-events:none}
 .lb{position:relative;height:100%;padding:0;border:0;background:transparent;cursor:pointer;z-index:1}
-.lb .b{position:absolute;left:0;right:0;background:#3d4c61;transition:transform .16s ease,filter .16s ease,background .16s ease}
+.lb .b{position:absolute;left:0;right:0;background:var(--tc,#3d4c61);transition:transform .16s ease,filter .16s ease,background .16s ease}
 .lb .b.up{border-radius:4px 4px 0 0}
-.lb .b.dn{border-radius:0 0 4px 4px;background:rgba(255,107,107,.7)}
-.lb.me .b{background:var(--accent)}
+.lb .b.dn{border-radius:0 0 4px 4px}
+.lb.me .b{box-shadow:0 0 0 2px #fff}
+.lg-logo{position:absolute;left:50%;bottom:-26px;width:100%;max-width:22px;aspect-ratio:1;height:auto;transform:translateX(-50%);object-fit:contain;pointer-events:none;transition:transform .16s ease}
+.lb:hover .lg-logo,.lb:focus-visible .lg-logo,.lb.on .lg-logo{transform:translateX(-50%) scale(1.25)}
+.lb.me .lg-logo{width:130%;max-width:26px;bottom:-29px}
+.lg-red{position:absolute;left:40px;right:0;bottom:0;background:rgba(255,107,107,.07);pointer-events:none}
+.lg-redl{position:absolute;left:46px;bottom:4px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--over);pointer-events:none}
 .lb .lv{position:absolute;left:50%;transform:translate(-50%,4px);opacity:0;pointer-events:none;white-space:nowrap;padding:3px 7px;border-radius:6px;background:#eaf0f6;color:#06080c;font-size:12px;font-weight:700;line-height:1.15;text-align:center;font-variant-numeric:tabular-nums;transition:opacity .14s ease,transform .14s ease;z-index:3;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 .lb .lv small{display:block;font-size:11px;font-weight:600;letter-spacing:.05em}
 .lb.first .lv{left:0;transform:translate(0,4px)}.lb.last .lv{left:auto;right:0;transform:translate(0,4px)}
@@ -296,8 +303,7 @@ button,select{font:inherit;color:inherit}
 .lb:hover .lv,.lb:focus-visible .lv,.lb.on .lv{opacity:1;transform:translate(-50%,0)}
 .lb.first:hover .lv,.lb.first:focus-visible .lv,.lb.first.on .lv,.lb.last:hover .lv,.lb.last:focus-visible .lv,.lb.last.on .lv{transform:translate(0,0)}
 .lb:focus-visible{outline:none}
-.lb:focus-visible .b{box-shadow:0 0 0 2px #fff}
-.lg-me{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.04em;color:var(--text);white-space:nowrap;pointer-events:none}
+.lb:focus-visible .b{box-shadow:0 0 0 2px #fff,0 0 0 4px #06080c}
 #app.is-list .league{display:none}
 @media (prefers-reduced-motion:reduce){.lb .b,.lb .lv{transition:none}}
 </style>
@@ -313,7 +319,7 @@ button,select{font:inherit;color:inherit}
 </section>
 <section class="league" aria-labelledby="lg-h">
   <div class="lg-top"><h2 class="tlabel" id="lg-h">League cap space</h2><p class="lg-sum" id="lg-sum"></p></div>
-  <div class="lg-chart" id="lg-chart" role="group" aria-label="Cap space for all 32 teams, most to least"></div>
+  <div class="lg-scroll" id="lg-scroll"><div class="lg-chart" id="lg-chart" role="group" aria-label="Cap space for all 32 teams, most to least"></div></div>
 </section>
 </div>
 
@@ -441,7 +447,7 @@ function buildPicker(){
   var h="",d="";
   TEAMS.forEach(function(t,i){
     if(t.div!==d){d=t.div;h+="<h3>"+d+"</h3>"}
-    h+='<button class="row" data-i="'+i+'"><span class="sw logo" style="--sw:linear-gradient(135deg,'+t.c1+' 50%,'+t.c2+' 50%)"><img src="'+logo(t)+'" alt="" loading="lazy" onerror="this.parentNode.classList.remove(\'logo\');this.remove()"></span><span>'+t.name+'</span><span class="ab">'+t.abbr+'</span></button>';
+    h+='<button class="row" data-i="'+i+'"><span class="sw logo" style="--sw:linear-gradient(135deg,'+t.c1+' 50%,'+t.c2+' 50%)"><img src="'+logo(t)+'" alt="" onerror="this.parentNode.classList.remove(\'logo\');this.remove()"></span><span>'+t.name+'</span><span class="ab">'+t.abbr+'</span></button>';
   });
   $("pk-list").innerHTML=h;
 }
@@ -566,6 +572,8 @@ function renderTracker(){
 }
 function teamSpace(team,y){var off=unitTotal(team,OFF,y),def=unitTotal(team,DEF,y),oth=otherTotal(team,y,off,def);return capFor(team,y)-off-def-oth}
 var lgOn=-1;
+/* Each team's own color, lightened just enough to show on the dark panel */
+function barColor(t){var c=lum(t.c1)<.02&&lum(t.c2)>lum(t.c1)?t.c2:t.c1,k=0,out=c;while(lum(out)<.09&&k<.9){k+=.05;out=mix(c,k)}return out}
 function renderLeague(){
   var team=TEAMS[S.t],y=S.year,space=teamSpace(team,y),over=space<0;
   /* League comparison: every team's cap space this season, most to least */
@@ -584,12 +592,16 @@ function renderLeague(){
     var lbTop=neg?(zero-2):(zero-hgt-2);
     var val=(neg?'Over by '+money(-r.v):(proj?'Proj. ':'')+money(r.v));
     html+='<button class="lb'+(me?' me':'')+(k<2?' first':k>29?' last':'')+(lgOn===r.i?' on':'')+'" data-t="'+r.i+'" aria-label="'+esc(r.t.name)+', '+ord(k+1)+', '+(neg?'over the cap by '+money(-r.v):(proj?'projected cap space ':'cap space ')+money(r.v))+(me?' (this team)':'. Go to team')+'">'
-      +'<span class="b '+(neg?'dn':'up')+'" style="'+pos+'"></span>'
+      +'<span class="b '+(neg?'dn':'up')+'" style="'+pos+';--tc:'+barColor(r.t)+'"></span>'
       +'<span class="lv" style="bottom:'+(100-lbTop)+'%"><small>'+esc(r.t.abbr)+'</small>'+val+'</span>'
-      +(me?'<span class="lg-me" aria-hidden="true">'+esc(r.t.abbr)+'</span>':'')+'</button>';
+      +'<img class="lg-logo" src="'+logo(r.t)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></button>';
   });
   html+='<span class="lg-zero" style="top:'+zero+'%"></span>';
+  if(lo<0)html+='<span class="lg-red" style="top:'+zero+'%"></span><span class="lg-redl">Over the cap</span>';
   $("lg-chart").innerHTML=html;
+  /* On narrow screens the chart pans sideways: bring this team's bar into view */
+  var sc=$("lg-scroll"),mine=$("lg-chart").querySelector(".lb.me");
+  if(sc.scrollWidth>sc.clientWidth&&mine)sc.scrollLeft=mine.offsetLeft-sc.clientWidth/2+mine.offsetWidth/2;
 }
 $("lg-chart").addEventListener("click",function(e){
   var b=e.target.closest(".lb");if(!b)return;var i=+b.getAttribute("data-t");
