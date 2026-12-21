@@ -39,6 +39,43 @@ weeks = pd.read_csv(io.BytesIO(fetch(REL + "stats_player/stats_player_week_%d.cs
                     compression="gzip", usecols=["week", "season_type"], low_memory=False)
 through_week = int(weeks[weeks.season_type == "REG"].week.max())
 
+# ---- games played by season, last four seasons (team games: 17, or so far this season)
+GP_SEASONS = list(range(SEASON - 3, SEASON + 1))
+gp_by = {}
+for s in GP_SEASONS:
+    try:
+        d = st if s == SEASON else pd.read_csv(io.BytesIO(fetch(REL + "stats_player/stats_player_reg_%d.csv" % s)),
+                                               usecols=["player_id", "games"], low_memory=False)
+    except Exception as e:
+        print("no stats for", s, e, file=sys.stderr)
+        continue
+    for pid, gm in zip(d.player_id, d.games):
+        if pd.notna(gm):
+            gp_by.setdefault(pid, {})[s] = int(gm)
+try:
+    tw = pd.read_csv(io.BytesIO(fetch(REL + "stats_player/stats_player_week_%d.csv.gz" % SEASON)),
+                     compression="gzip", usecols=["week", "season_type", "team"], low_memory=False)
+    tw = tw[tw.season_type == "REG"]
+    team_games_now = tw.groupby("team").week.nunique().to_dict()
+except Exception:
+    team_games_now = {}
+
+
+# ---- Practice squad and other non-active players have no position on Over The Cap: take nflverse's
+POSMAP = {"ED": "EDGE"}
+pos_of = {}
+for r in hc.sort_values("year_signed").itertuples():
+    if isinstance(r.position, str) and r.position:
+        pos_of[str(r.otc_id)] = POSMAP.get(r.position, r.position)
+fixed = 0
+for t in teams.values():
+    for row in t["pl"]:
+        if row[1] == "?" and row[4] in pos_of:
+            row[1] = pos_of[row[4]]; fixed += 1
+(here / "otc.json").write_text(json.dumps(teams, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+print("positions filled from nflverse:", fixed, "still unknown:",
+      sum(1 for t in teams.values() for row in t["pl"] if row[1] == "?"), file=sys.stderr)
+
 # ---- contract summary + bio, by Over The Cap id (current deal = newest active row)
 hc = hc[hc.is_active].sort_values("year_signed")
 summary, gsis_of = {}, {}
@@ -64,7 +101,8 @@ for r in hc.itertuples():
     summary[oid] = {
         "h": past,
         "k": [int(r.years) if pd.notna(r.years) else None, r.value, r.apy, r.guaranteed, int(r.year_signed), kind],
-        "b": [r.height or None, r.weight or None, r.college or None, draft],
+        "b": [r.height or None, r.weight or None, r.college or None, draft,
+              str(r.date_of_birth)[:10] if isinstance(r.date_of_birth, str) or pd.notna(r.date_of_birth) else None],
     }
     if isinstance(r.gsis_id, str) and r.gsis_id:
         gsis_of[oid] = r.gsis_id
@@ -78,7 +116,8 @@ NFLV = {"QB": "QB", "RB": "RB", "FB": "RB", "WR": "WR", "TE": "TE", "OT": "OL", 
         "CB": "CB", "DB": "S", "SAF": "S", "S": "S", "FS": "S", "SS": "S", "K": "K", "P": "P", "LS": "LS"}
 group_of_gsis = {}
 for abbr, t in teams.items():
-    for name, pos, c, thru, oid in t["pl"]:
+    for row in t["pl"]:
+        name, pos, c, thru, oid = row[:5]
         g = gsis_of.get(oid)
         if g and pos in GROUP:
             group_of_gsis[g] = GROUP[pos]
@@ -131,11 +170,21 @@ for g, rows in SETS.items():
             ok &= qual(d)
         rank = v.where(ok).rank(ascending=False, method="min")
         tie = rank.map(rank[ok].value_counts()).fillna(0) > 1
-        for pid, val, rk, ti, q in zip(d.player_id, v, rank, tie, ok):
+        # Per game, for counting stats only: ranked among players with enough games to compare
+        pg = v / d.games.where(d.games > 0)
+        pok = ok & (d.games >= max(4, int(0.4 * through_week)))
+        pgr = pg.where(pok).rank(ascending=False, method="min")
+        pgt = pgr.map(pgr[pok].value_counts()).fillna(0) > 1
+        counting = not callable(qual)
+        for pid, val, rk, ti, q, pv, prk, pti in zip(d.player_id, v, rank, tie, ok, pg, pgr, pgt):
             if pd.isna(val):
                 val = 0
             rk = int(rk) if (pd.notna(rk) and qual != "norank") else 0
-            lines[pid].append([label, round(float(val), dec) if dec else int(round(val)), rk, 1 if (ti and rk) else 0])
+            line = [label, round(float(val), dec) if dec else int(round(val)), rk, 1 if (ti and rk) else 0]
+            if counting and pd.notna(pv):
+                prk = int(prk) if (pd.notna(prk) and qual != "norank") else 0
+                line += [round(float(pv), 2), prk, 1 if (pti and prk) else 0]
+            lines[pid].append(line)
     for pid, gm in zip(d.player_id, d.games):
         stats[pid] = {"g": int(gm), "t": lines[pid]}
 games = dict(zip(st.player_id, st.games.astype(int)))
@@ -145,17 +194,21 @@ outdir.mkdir(exist_ok=True)
 found = 0
 for abbr, t in teams.items():
     out = {}
-    for name, pos, c, thru, oid in t["pl"]:
+    for row in t["pl"]:
+        name, pos, c, thru, oid = row[:5]
         prof = {"d": detail.get(abbr, {}).get(oid, {})}
         prof.update(summary.get(oid, {}))
         g = gsis_of.get(oid)
+        if g in gp_by:
+            team = None
+            prof["gp"] = [[s, gp_by[g][s]] for s in GP_SEASONS if s in gp_by[g]]
         if g in stats:
             prof["s"] = stats[g]; found += 1
         elif g in games:
             prof["s"] = {"g": games[g], "t": []}; found += 1
         out[oid] = prof
     (outdir / (abbr + ".json")).write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
-(outdir / "meta.json").write_text(json.dumps({"season": SEASON, "week": through_week}), encoding="utf-8")
+(outdir / "meta.json").write_text(json.dumps({"season": SEASON, "week": through_week, "tg": team_games_now}), encoding="utf-8")
 
 total = sum(len(t["pl"]) for t in teams.values())
 print("profiles:", total, "with %d stats:" % SEASON, found, "through week", through_week)

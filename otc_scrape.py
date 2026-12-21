@@ -57,6 +57,9 @@ def row_detail(tr, cap):
             out.append(k(v) if v is not None else None)
     return out + [void]
 
+STATUS = {"Injured Reserve": "IR", "Practice Squad": "PS", "Non-Football Injury/Illness": "NFI",
+          "Physically Unable to Perform": "PUP", "Suspended": "SUSP", "Exempt": "EX", "Reserve/Exempt": "EX"}
+
 def pid(a):
     m = re.search(r"/player/[^/]+/(\d+)", a.get("href", "")) if a else None
     return m.group(1) if m else None
@@ -88,6 +91,24 @@ for abbr, name in TEAMS.items():
         if m: liab[y] = money(m.group(1))
         m = re.search(r"Team Cap Space:\s*(-?\(?\$[\d,]+\)?)", txt)
         if m: space[y] = money(m.group(1))
+        # Injured reserve, practice squad and other non-active lists: same players, tagged with their status
+        for tbl in sec.select("table.non-active"):
+            head = tbl.find_previous("h5")
+            code = STATUS.get(head.get_text(strip=True)) if head else None
+            if not code:
+                continue  # dead money and unknown lists are not players on the roster
+            for tr in tbl.find_all("tr"):
+                tds = tr.find_all("td")
+                if len(tds) < 2 or not tds[0].find("a"):
+                    continue
+                info = tds[0]
+                i = pid(info.find("a")) or info.get_text(strip=True)
+                cap = money(tds[1].get_text())
+                if cap is None:
+                    continue
+                p = players.setdefault(i, {"id": i, "n": info.get_text(strip=True), "pos": POS.get(i, "?"), "c": {}, "d": {}})
+                p["c"][y] = cap
+                p.setdefault("st", {})[y] = code
         for tbl in sec.select("table.contracted-players"):
             for tr in tbl.find_all("tr"):
                 info = tr.find("td", class_="player-information")
@@ -109,7 +130,11 @@ for abbr, name in TEAMS.items():
         if not any(y in p["c"] for y in SHOW):
             continue
         thru = max(p["c"])
-        pl.append([p["n"], p["pos"], [round(p["c"][y] / 1e6, 3) if y in p["c"] else 0 for y in SHOW], thru, p["id"]])
+        row = [p["n"], p["pos"], [round(p["c"][y] / 1e6, 3) if y in p["c"] else 0 for y in SHOW], thru, p["id"]]
+        st = p.get("st", {}).get(SHOW[0])
+        if st:
+            row.append(st)
+        pl.append(row)
         det[p["id"]] = {str(y): v for y, v in sorted(p["d"].items())}
     detail[abbr] = det
     pl.sort(key=lambda r: -max(r[2]))
