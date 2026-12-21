@@ -23,6 +23,7 @@ button,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #06080c}
 .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 </style>
 </head>
 <body>
@@ -50,11 +51,11 @@ button,select{font:inherit;color:inherit}
 .po-row button[disabled]{border-color:var(--line);background:none;color:var(--muted);cursor:default}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;max-width:min(560px,calc(100vw - 24px));padding:10px 14px;border-radius:10px;background:#1d2a1f;border:1px solid #7ee0a1;color:#e8f8ee;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 #toast.bad{background:#2a1717;border-color:#ff6b6b;color:#ffe3e3}
-.mv{display:inline-block;vertical-align:1px;font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:0 4px;border-radius:3px;line-height:15px;color:#06080c}
+.mv{display:inline-block;vertical-align:1px;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:0 4px;border-radius:3px;line-height:15px;color:#06080c}
 .mv-fa{background:#7ee0a1}.mv-re{background:#ffd166}.mv-cut{background:#ff8f8f}.mv-rs{background:#6fd3ff}
 .fa-row .ctl{display:flex;align-items:center;gap:4px}
 .fa-row select{height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:13px;padding:0 4px}
-.fa-row .am small{display:block;font-family:var(--body);font-weight:500;font-size:11px;color:var(--muted)}
+.fa-row .am small{display:block;font-family:var(--body);font-weight:500;font-size:12px;color:var(--muted)}
 .gm-act{margin:12px 0 4px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
 .gm-act h3{margin:0 0 6px!important}
 .gm-act .ga{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
@@ -75,11 +76,11 @@ button,select{font:inherit;color:inherit}
 .dr-box{grid-column:1/-1}
 .dr-box .dr-act{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
 .dr-box .dr-act button{height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.dr-box .dr-act button.pri{background:var(--accent);border-color:var(--accent);color:#06080c}
+.dr-box .dr-act button.pri{background:var(--accent);border-color:var(--accent);color:var(--ink-a)}
 .dr-box .clock{margin:4px 0 10px;padding:10px 12px;border-radius:12px;border:1px solid #ffd166;background:rgba(255,209,102,.08)}
 .dr-box .clock b{font-family:var(--display);font-size:20px;letter-spacing:.03em;text-transform:uppercase}
 .dr-box .needs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
-.dr-box .needs span{padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.dr-box .needs span{padding:2px 7px;border-radius:4px;border:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 .dr-box .needs span.hi{border-color:#ffb26b;color:#ffd7b0}
 .dr-box .flt{margin:0 0 8px}
 .dr-box .flt select{height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;padding:0 8px}
@@ -95,8 +96,8 @@ button,select{font:inherit;color:inherit}
 .dr-box ol li small{color:var(--muted)}
 .dr-box ol li.me{background:rgba(255,209,102,.09);border-radius:6px}
 .dr-box ol li.me .no{color:#ffd166}
-.dr-box .src{margin:12px 0 2px;color:var(--muted);font-size:12px;line-height:1.45}
-.dr-box .src a{color:inherit}
+.dr-box .src{margin:12px 0 2px;color:var(--muted);font-size:12.5px;line-height:1.45}
+.dr-box .src a{color:inherit;display:inline-block;padding:6px 0}
 .fa-list{grid-column:1/-1}
 .fa-list .flt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .fa-list .flt input,.fa-list .flt select{height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;padding:0 8px;min-width:0}
@@ -120,11 +121,20 @@ button,select{font:inherit;color:inherit}
 #slots .chip.dragging{opacity:.35}
 .gm-file{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 @media (min-width:1000px){.gm-file{width:100%;max-width:640px;align-self:center}}
-.gm-file .gmt{flex:1 1 100%;color:var(--muted);font-size:12.5px}
+.gm-file .gmt{flex:1 1 200px;color:var(--muted);font-size:13px}
+.gm-menu{flex:none;position:relative}
+.gm-menu>summary{list-style:none;min-height:40px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);font-size:14px;font-weight:600;cursor:pointer}
+.gm-menu>summary::-webkit-details-marker{display:none}
+.gm-menu>summary::after{content:"";width:6px;height:6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px)}
+.gm-menu[open]>summary{border-color:var(--accent)}
+.gm-mbody{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(320px,calc(100vw - 24px));display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.gm-mbody .gm-name{flex:1 1 100%}
+.gm-mbody button,.gm-mbody .gm-open{flex:1 1 auto;justify-content:center}
+.gm-mbody .danger{flex:1 1 100%;margin-top:6px;color:#ffb4b4;border-color:rgba(255,107,107,.4)}
 .gm-file .gmt b{color:var(--text)}
 .gm-file .gm-name{flex:1 1 160px;display:flex}
-.gm-file input[type=text]{flex:1;min-width:0;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;padding:0 10px}
-.gm-file button,.gm-file .gm-open{height:38px;display:inline-flex;align-items:center;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.gm-file input[type=text]{flex:1;min-width:0;height:40px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;padding:0 10px}
+.gm-file button,.gm-file .gm-open{min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .gm-file button:hover,.gm-file .gm-open:hover{border-color:var(--accent)}
 .gm-file input[type=file]:focus-visible+.gm-open,.gm-file .gm-open:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -133,37 +143,49 @@ button,select{font:inherit;color:inherit}
 .sim-h b{display:block;font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.04em;text-transform:uppercase}
 .sim-h span{display:block;color:var(--muted);font-size:13px;line-height:1.35;margin-top:2px}
 .sim-steps{list-style:none;display:flex;flex-wrap:wrap;gap:4px;margin:8px 0;padding:0}
-.sim-steps li{padding:3px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.sim-steps li{padding:4px 9px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 .sim-steps li.done{color:#9ff0bb;border-color:#2f6b47}
 .sim-steps li.done::before{content:"\2713  "}
 .sim-steps li.now{color:#06080c;background:#ffd166;border-color:#ffd166;font-weight:700}
 .sim-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .sim-a button{height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.sim-a button.pri{background:var(--accent);border-color:var(--accent);color:#06080c}
+.sim-a button.pri{background:var(--accent);border-color:var(--accent);color:var(--ink-a)}
 .sim-a button[disabled]{opacity:.6;cursor:progress}
 .sim-log{margin-top:8px;font-size:13px}
 .sim-log summary{cursor:pointer;color:var(--muted)}
 .sim-log ul{margin:6px 0 0;padding-left:18px;line-height:1.5}
-.rb-btn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 14px;border-radius:12px;border:1px solid #c9a7ff;background:rgba(201,167,255,.09);color:var(--text);font:inherit;text-align:left;cursor:pointer}
-.rb-btn b{font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.04em;text-transform:uppercase;color:#e2d2ff}
+.rb-btn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 14px;border-radius:12px;border:1px solid var(--accent-text);background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.rb-btn b{font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-text)}
 .rb-btn span{color:var(--muted);font-size:12.5px}
-.rb-btn:hover{background:rgba(201,167,255,.16)}
+.rb-btn:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.rb-btn.urgent{border-color:#ff6b6b;background:rgba(255,107,107,.1)}.rb-btn.urgent b{color:#ff9d9d}
 @media (min-width:1000px){.rb-btn,.rebuild{width:100%;max-width:640px;align-self:center}}
 .rebuild{padding:10px 12px;border:1px solid #c9a7ff;border-radius:12px;background:var(--panel)}
 .rebuild[hidden]{display:none!important}
 .rebuild .bx-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.rebuild .rb-x{height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;cursor:pointer}
+.rebuild .rb-x{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;cursor:pointer}
 .rb-sec h3{margin:12px 0 4px!important;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .rb-sec ul{list-style:none;margin:0;padding:0}
+.rb-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.rb-foot p{margin:0 auto 0 0;font-size:14px;color:var(--muted)}.rb-foot p b{color:var(--text)}.rb-foot b.pos{color:#7ee2a8}.rb-foot b.neg{color:#ff9d9d}
+.rb-foot button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.rb-foot button.pri{background:var(--accent);border-color:var(--accent);color:var(--ink-a)}
+.capwarn{margin:0 0 10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,107,107,.45);background:rgba(255,107,107,.08);font-size:14px;line-height:1.4}
+.capwarn b{color:#ff9d9d}
+.lnkb{border:0;background:none;padding:0;color:var(--accent-text);font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.sim-why{margin:8px 0 0;font-size:13.5px;color:#ffb4b4}
+.fa-list button.cant,.sim-a button[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.ga button.weak{opacity:.7}.ga .nosave{font-style:normal;color:#ffb4b4}
+#fa-list td.empty{padding:18px 8px;text-align:center;color:var(--muted)}
 .rb-sec li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #1b2431}
 .rb-sec li:first-child{border-top:0}
 .rb-sec li b{display:block;font-weight:600;font-size:14px}
 .rb-sec li small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
-.rb-sec li button{flex:none;height:34px;padding:0 12px;border-radius:8px;border:1px solid #c9a7ff;background:rgba(201,167,255,.12);color:#e2d2ff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.rb-sec li button{flex:none;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .gm-row{display:contents}
 #app.is-fa .gm-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-#app.is-fa .gm-row>.stage{grid-column:1/-1;grid-row:1;justify-self:center}
-@media (min-width:700px){#app.is-fa .gm-row>.stage{width:100%}}
+/* The stage sizes its field from its own width (cqw), so it must stretch: shrink-to-fit leaves it 0px wide */
+#app.is-fa .gm-row>.stage{grid-column:1/-1;grid-row:1;width:100%;justify-self:stretch}
 @media (min-width:1200px){#app.is-fa .gm-row{grid-template-columns:190px minmax(0,1fr) 190px}#app.is-fa .gm-row>.stage{grid-column:2}#gm-count{grid-column:1;grid-row:1}#gm-spend{grid-column:3;grid-row:1}}
 .gm-side{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 10px 8px;align-self:start;min-width:0}
 .gm-side h2{margin:0 0 6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -175,7 +197,7 @@ button,select{font:inherit;color:inherit}
 .gm-side .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent)}
 .gm-side .bar u{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1px dashed #c5d6ee}
 .gm-side .n{font-family:var(--display);font-weight:700;font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
-.gm-side .n small{font-family:var(--body);font-weight:500;font-size:11px;color:var(--muted)}
+.gm-side .n small{font-family:var(--body);font-weight:500;font-size:12px;color:var(--muted)}
 .gm-side li.thin .n{color:#ffb26b}
 .gm-side li.thin .bar i{background:#ffb26b}
 .gm-side .foot{margin:6px 0 0;color:var(--muted);font-size:11.5px;line-height:1.35}
@@ -198,7 +220,7 @@ button,select{font:inherit;color:inherit}
 .gpt td.miss.none{color:var(--muted);font-weight:400}
 .fabar{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
 .fabar .fat{flex:1;min-width:0}
-.fabar .fat b{display:block;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1}
+.fabar .fat h2{margin:0;display:block;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1}
 .fabar .fat span{display:block;color:var(--muted);font-size:12.5px;line-height:1.3}
 .faback,#fa-reset{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
 .faback:hover,#fa-reset:hover{border-color:var(--accent)}
@@ -238,7 +260,7 @@ button,select{font:inherit;color:inherit}
 .po-row b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .po-row small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .po-row .am{text-align:right;font-family:var(--display);font-weight:700;font-size:18px;line-height:1.05}
-.po-row .am small{font-family:var(--body);font-weight:500;font-size:11px}
+.po-row .am small{font-family:var(--body);font-weight:500;font-size:12px}
 .po-row button{height:36px;min-width:72px;padding:0 12px;border-radius:9px;border:1px solid #7ee0a1;background:rgba(126,224,161,.14);color:#c8f5d8;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .po-row button:hover{background:rgba(126,224,161,.26)}
 .po-row button.rel{border-color:var(--line);background:var(--panel2);color:var(--text)}
@@ -347,17 +369,19 @@ li:first-child>.fa-row{border-top:0}
 <a class="gm-btn main-only" id="gm-btn" href="#fa"><b>My GM</b><span id="gm-sub">Plan the offseason: re-sign, cut, sign free agents</span><i aria-hidden="true">→</i></a>
 <div class="fabar fa-only" id="fabar">
   <a class="faback" href="#">← Roster</a>
-  <div class="fat"><b id="fa-title">My GM</b><span>Contracts ending this season are off the books. Choose a jersey to sign a free agent, a name to cut or restructure, or drag a name to change the depth chart.</span></div>
-  <button type="button" id="fa-reset">Reset team</button>
+  <div class="fat"><h2 id="fa-title">My GM</h2><span>Contracts ending this season are off the books. Choose a jersey to sign a free agent, a name to cut or restructure, or drag a name to change the depth chart.</span></div>
 </div>
 <div class="gm-file fa-only">
   <span id="gm-teams" class="gmt"></span>
-  <label class="gm-name"><span class="vh">Save file name</span><input id="gm-fname" type="text" maxlength="60" placeholder="Save name, e.g. lions-2027" autocomplete="off"></label>
-  <button type="button" id="gm-save">Save to file</button>
-  <label class="gm-open" for="gm-file">Open file</label><input type="file" id="gm-file" accept=".json,application/json" class="vh">
+  <details class="gm-menu"><summary>Plan file</summary><div class="gm-mbody">
+    <label class="gm-name"><span class="vh">Save file name</span><input id="gm-fname" type="text" maxlength="60" placeholder="Save name, e.g. lions-2027" autocomplete="off"></label>
+    <button type="button" id="gm-save">Save to file</button>
+    <label class="gm-open" for="gm-file">Open file</label><input type="file" id="gm-file" accept=".json,application/json" class="vh">
+    <button type="button" id="fa-reset" class="danger">Reset this team</button>
+  </div></details>
 </div>
 <section class="sim fa-only" id="sim" aria-label="Offseason simulator"></section>
-<button type="button" class="rb-btn fa-only" id="rb-btn"><b>AI Guided Rebuild</b><span>Who to cut, restructure, re-sign, let walk, sign and draft</span></button>
+<button type="button" class="rb-btn fa-only" id="rb-btn" aria-expanded="false" aria-controls="rebuild"><b>AI Guided Rebuild</b><span id="rb-sub">Who to cut, restructure, re-sign, let walk, sign and draft</span></button>
 <section class="rebuild fa-only" id="rebuild" aria-label="AI Guided Rebuild suggestions" hidden></section>
 <div class="gm-tabs fa-only" role="tablist" aria-label="My GM">
   <button role="tab" id="tab-roster" data-tab="roster" aria-selected="true">Roster</button>
@@ -375,7 +399,7 @@ li:first-child>.fa-row{border-top:0}
     <button id="v-list" aria-pressed="false" aria-label="List view" title="List view"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
   </div>
 </div>
-<button class="capstat" id="capstat" type="button"></button>
+<div class="capwrap"><button class="capstat" id="capstat" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="capmenu"></button><div class="capmenu" id="capmenu" role="listbox" aria-label="Season" hidden></div></div>
 <div class="filters" id="filters" role="group" aria-label="Highlight players">
   <span class="fl">Highlight</span>
   <button class="fa-only" data-f="resg" aria-pressed="false" style="--hl:#ffd166">Re-signed</button>
@@ -390,6 +414,19 @@ li:first-child>.fa-row{border-top:0}
 </div>
 <p class="fsum" id="fsum" aria-live="polite" hidden></p>
 <style>
+.yearsel{display:none!important}
+.capwrap{position:relative}
+.capmenu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--panel);box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.capmenu .cm-h{display:grid;grid-template-columns:62px 1fr 1fr 1fr;gap:8px;padding:4px 10px 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.capmenu .cm-h span:not(:first-child),.capmenu .cm-r span:not(:first-child){text-align:right}
+.capmenu .cm-r{display:grid;grid-template-columns:62px 1fr 1fr 1fr;gap:8px;align-items:center;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--text);font:inherit;font-size:14px;font-variant-numeric:tabular-nums;text-align:left;cursor:pointer}
+.capmenu .cm-r:hover,.capmenu .cm-r:focus-visible{background:var(--panel2)}
+.capmenu .cm-r[aria-selected=true]{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 3px 0 0 var(--accent)}
+.capmenu .cm-r[aria-disabled=true]{cursor:default;opacity:.55}
+.capmenu .cm-y{font-family:var(--display);font-weight:700;font-size:17px}
+.capmenu .cm-r .neg{color:#ff6b6b}.capmenu .cm-r .pos{color:#7ee2a8}
+.capmenu .cm-r small{display:block;color:var(--muted);font-size:11.5px}
+.capmenu .cm-note{margin:6px 10px 2px;font-size:12px;color:var(--muted)}
 .capstat{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;margin-top:8px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font-size:13.5px;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
 .capstat .y{font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.03em}
 .capstat .t{flex:1;min-width:0;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -573,7 +610,7 @@ li:first-child>.fa-row{border-top:0}
 #app.filtering .stage{filter:saturate(.55)}
 #app.filtering .slot:not(.has-hl) svg{opacity:.3}
 #app.filtering .slot .chip:not(.hl){opacity:.25}
-#app.filtering .slot .chip.hl{opacity:1;background:color-mix(in srgb,var(--hl) 34%,#06080c);border-top-color:var(--hl);box-shadow:0 0 0 1.5px var(--hl),0 0 14px color-mix(in srgb,var(--hl) 45%,transparent)}
+#app.filtering .slot .chip.hl{opacity:1;background:color-mix(in srgb,var(--hl) 34%,#06080c);border-top-color:var(--hl);box-shadow:0 0 0 1.5px var(--hl)}
 #app.filtering .slot .chip.hl b,#app.filtering .slot .chip.hl em{color:#fff}
 #app.filtering .bx-row:not(.hl),#app.filtering .ledger tr.pr:not(.hl){opacity:.32}
 #app.filtering .bx-row.hl{box-shadow:inset 3px 0 0 var(--hl);background:color-mix(in srgb,var(--hl) 10%,transparent)}
@@ -865,9 +902,11 @@ function short(n){var p=n.split(" ");return p[0].charAt(0)+". "+p.slice(1).join(
 function jersey(sl,list,y){
   var has=list.length>0,chips="";
   if(has){
+    /* Two players with the same surname at one spot get initials so the tags differ */
+    var ln=list.slice(0,3).map(function(o){return last(o.p.name)}),dup=function(n){return ln.indexOf(n)!==ln.lastIndexOf(n)};
     list.slice(0,3).forEach(function(o,i){
       var stt=stOf(o.p,y),sg=o.p.drafted?' signed rookie':o.p.signed?(o.p.from===TEAMS[S.t]?' resigned':' signed'):'';
-      chips+='<span class="chip'+(i?' bk b'+i:'')+sg+'" data-pid="'+esc(o.p.id)+'" title="'+esc(o.p.name)+(stt?' ('+STN[stt]+')':'')+(sg===' resigned'?' (re-signed)':o.p.drafted?' (drafted, pick '+o.p.pick+')':sg?' (signed in free agency)':'')+': contract and stats" style="z-index:'+(9-i)+'">'+(stt?'<i class="stt s-'+stt+'">'+stt+'</i>':'')+'<b>'+esc(last(o.p.name))+'</b><em>'+money(o.hit)+'</em></span>';
+      chips+='<span class="chip'+(i?' bk b'+i:'')+sg+'" data-pid="'+esc(o.p.id)+'" title="'+esc(o.p.name)+(stt?' ('+STN[stt]+')':'')+(sg===' resigned'?' (re-signed)':o.p.drafted?' (drafted, pick '+o.p.pick+')':sg?' (signed in free agency)':'')+': contract and stats" style="z-index:'+(9-i)+'">'+(stt?'<i class="stt s-'+stt+'">'+stt+'</i>':'')+'<b>'+esc(dup(ln[i])?short(o.p.name):ln[i])+'</b><em>'+money(o.hit)+'</em></span>';
     });
   }else chips='<span class="chip open"><b>'+(faOn()?'Sign':'Open')+'</b><em>'+(faOn()?'a player':'&nbsp;')+'</em></span>';
   return '<button class="slot'+(has?'':' vacant')+'" data-id="'+sl.id+'" style="left:'+sl.x+'%;top:'+(((wideField()?0:sl.yp)||sl.y)*.88).toFixed(2)+'cqw" aria-pressed="'+(S.slot===sl.id)+'" tabindex="'+(S.slot===sl.id?0:-1)+'" aria-label="'+sl.n+', '+(has?list.map(function(o){var s=stOf(o.p,y);return o.p.name+' '+money(o.hit)+(s?' ('+STN[s]+')':'')+(o.p.signed?(o.p.from===TEAMS[S.t]?' (re-signed)':' (new signing)'):'')}).join(', '):'no one under contract in '+y)+'">'
@@ -968,38 +1007,74 @@ function faCard(){
    2. Quality, 0 to 1: 2026 stat ranks at his position, the size of his current veteran deal against that market,
       and for rookie deals his draft round. Short seasons count less.
    3. Price = the market at that quality, blended with his current deal for veterans, then cut for age past each position's peak. */
-var VMIN=1.3,MKT=null,NRK=null,MKTT={UFA:1,Extension:1,Franchise:1,RFA:1,SFA:1,Other:1},VETT={UFA:1,Extension:1,Franchise:1,RFA:1};
-var PEAK={RB:26,WR:29,CB:29,S:29,LB:29,EDGE:30,TE:30,IDL:30,QB:33,LT:32,RT:32,LG:32,RG:32,C:32},DRQ={1:.78,2:.62,3:.5,4:.4,5:.34};
+var VMIN=1.3,MKT=null,MK2=null,TOPV=null,NRK=null,MKTT={UFA:1,Extension:1,Franchise:1,RFA:1,SFA:1,Other:1},VETT={UFA:1,Extension:1,Franchise:1,RFA:1};
+/* League salary cap by year, so old deals are compared as a share of the cap they were signed under.
+   Through 2025: the official caps. Later years: the median team cap in the data (close to the base cap). */
+var LCAP0={2019:188.2,2020:198.2,2021:182.5,2022:208.2,2023:224.8,2024:255.4,2025:279.2},LCAPM={};
+function LC(y){if(LCAP0[y])return LCAP0[y];if(LCAPM[y])return LCAPM[y];var i=YEARS.indexOf(y);if(i<0)return LC(Math.min(Math.max(y,2019),YEARS[YEARS.length-1]));
+  var a=TEAMS.map(function(t){return D.teams[t.abbr].cap[i]}).filter(Boolean).sort(function(x,z){return x-z});return LCAPM[y]=a[a.length>>1]}
+function capShare(apy,y){return apy/LC(y)}
+var W2G={S:1,CB:1,LB:1},PEAK={RB:26,WR:29,CB:29,S:29,LB:29,EDGE:30,TE:30,IDL:30,QB:33,LT:32,RT:32,LG:32,RG:32,C:32},DRQ={1:.78,2:.62,3:.5,4:.4,5:.34};
 function buildMarket(){
-  if(MKT||Object.keys(PROF_DATA).length<TEAMS.length)return;MKT={};NRK={};
-  TEAMS.forEach(function(t){var P=PROF_DATA[t.abbr]||{};players(t).forEach(function(p){var pr=P[p.id]||{},k=pr.k;
-    if(k&&MKTT[k[5]]&&k[4]>=FAY-4&&k[2]>0)(MKT[p.g]=MKT[p.g]||[]).push(k[2]);
-    ((pr.s||{}).t||[]).forEach(function(st){if(st[2]){var key=p.g+"|"+st[0];NRK[key]=Math.max(NRK[key]||0,st[2])}});
+  if(MKT||Object.keys(PROF_DATA).length<TEAMS.length)return;MKT={};NRK={};MK2={};TOPV={};
+  TEAMS.forEach(function(t){var P=PROF_DATA[t.abbr]||{};players(t).forEach(function(p){var pr=P[p.id]||{},k=pr.k,d=pr.b&&pr.b[3];
+    if(k&&MKTT[k[5]]&&k[2]>0&&k[4]>=2019)(TOPV[p.g]=TOPV[p.g]||[]).push(capShare(k[2],k[4]));
+    if(k&&MKTT[k[5]]&&k[4]>=FAY-4&&k[2]>0){var sh=capShare(k[2],k[4]);(MKT[p.g]=MKT[p.g]||[]).push(sh);
+      /* Second contracts: a veteran deal signed 3 to 5 years after the draft */
+      if(d&&d[0]&&k[4]-d[0]>=3&&k[4]-d[0]<=5)(MK2[p.g]=MK2[p.g]||[]).push(sh)}
+    ((pr.s||{}).t||[]).forEach(function(st){var r=st[5]||st[2];if(r){var key=p.g+"|"+st[0];NRK[key]=Math.max(NRK[key]||0,r)}});
   })});
   var ol=[];OLG.forEach(function(g){ol=ol.concat(MKT[g]||[])});ol.sort(function(a,b){return a-b});
   Object.keys(MKT).forEach(function(g){MKT[g].sort(function(a,b){return a-b})});
   OLG.forEach(function(g){if(!MKT[g]||MKT[g].length<15)MKT[g]=ol});
+  var ol2=[];OLG.forEach(function(g){ol2=ol2.concat(MK2[g]||[])});ol2.sort(function(a,b){return a-b});
+  Object.keys(MK2).forEach(function(g){MK2[g].sort(function(a,b){return a-b})});
+  OLG.forEach(function(g){if(!MK2[g]||MK2[g].length<12)MK2[g]=ol2});
+  Object.keys(TOPV).forEach(function(g){TOPV[g].sort(function(a,b){return b-a})});
 }
-function quant(a,q){if(!a||!a.length)return VMIN;var x=Math.max(0,Math.min(1,q))*(a.length-1),i=Math.floor(x),f=x-i;return i+1>=a.length?a[i]:a[i]*(1-f)+a[i+1]*f}
+function quant(a,q){if(!a||!a.length)return 0;var x=Math.max(0,Math.min(1,q))*(a.length-1),i=Math.floor(x),f=x-i;return i+1>=a.length?a[i]:a[i]*(1-f)+a[i+1]*f}
 function estCost(e){
   var P=PROF_DATA[TEAMS[e.ti].abbr],pr=P&&P[e.p.id];
   buildMarket();
   if(!MKT||!pr){e.why="";return Math.round(Math.max(e.p.c[0],VMIN)*10)/10}
-  var g=e.p.g,a=MKT[g]||[],k=pr.k,s=pr.s||{},b=pr.b,d=b&&b[3],typ=k&&k[5],gp=s.g||0;
-  var qs=(s.t||[]).filter(function(st){return st[2]&&NRK[g+"|"+st[0]]>=10}).map(function(st){return 1-(st[2]-1)/NRK[g+"|"+st[0]]});
-  var qst=qs.length?(qs[0]*2+sum(qs.slice(1)))/(qs.length+1):null,q,why;
+  var g=e.p.g,a=MKT[g]||[],a2=null,k=pr.k,s=pr.s||{},b=pr.b,d=b&&b[3],typ=k&&k[5],gp=s.g||0;
+  /* Per-game ranks where we have them, so games missed don't sink a starter; tackles don't count double */
+  var sts=(s.t||[]).filter(function(st){return (st[5]||st[2])&&NRK[g+"|"+st[0]]>=10});
+  var qs=sts.map(function(st){return 1-((st[5]||st[2])-1)/NRK[g+"|"+st[0]]});
+  var w0=sts.length&&sts[0][0]!=="Tackles"?2:1;
+  var qst=qs.length?(qs[0]*w0+sum(qs.slice(1)))/(qs.length+w0-1):null,q,why;
   if(VETT[typ]&&k[2]>0){
-    var below=0;a.forEach(function(v){if(v<k[2])below++});var qp=below/Math.max(1,a.length);
+    var ksh=capShare(k[2],k[4]),below=0;a.forEach(function(v){if(v<ksh)below++});var qp=below/Math.max(1,a.length);
     q=qst==null?qp:.6*qp+.4*qst;why="veteran deal";
   }else if(typ==="Drafted"||typ==="UDFA"){
-    var qd=d&&d[1]?(DRQ[d[1]]||.26):.2;
-    q=qst!=null?.7*qst+.3*qd:qd*(.55+.45*Math.min(gp,17)/17);why="rookie deal";
+    /* Draft round matters less once he has three real seasons on tape */
+    var qd=d&&d[1]?(DRQ[d[1]]||.26):.2,seas=(pr.gp||[]).filter(function(x){return x[1]>=8}).length,wd=seas>=3?.15:.3;
+    q=qst!=null?(1-wd)*qst+wd*qd:qd*(.55+.45*Math.min(gp,17)/17);why="second-contract market";
+    if(MK2&&MK2[g]&&MK2[g].length>=12)a2=MK2[g];
   }else{q=qst!=null?.8*qst:.08;why="min-level deal"}
   if(gp<8)q*=.6+.05*gp;
   var age=d&&d[0]?22+(FAY-d[0]):null,f=1;
   if(age&&PEAK[g]&&age>PEAK[g])f=Math.max(.45,Math.pow(.88,age-PEAK[g]));
-  var v=quant(a,q);
-  if(VETT[typ]&&k[2]>0)v=.5*v+.5*k[2];
+  var cap=LC(FAY),v=quant(a,q)*cap;
+  /* Coming off a rookie deal: blend the whole veteran market with second contracts at his position.
+     The back seven lean fully on second contracts: their box-score stats (tackles) undersell starters. */
+  if(a2){var w2=W2G[g]||.3;v=w2*quant(a2,q)*cap+(1-w2)*v}
+  /* Pay follows rank: the Nth-ranked player earns about the Nth-highest deal at his position. Rank is his
+     average per-game rank (main stat counted twice); for the back seven, his three best ranks, since tackles undersell them.
+     The scale is every current veteran deal at the position as a share of its year's cap.
+     A young player coming off his rookie deal resets the market a little, as second contracts do. */
+  var T=TOPV&&TOPV[g];
+  if(sts.length&&T&&T.length>=15){
+    var rs=sts.map(function(st){return st[5]||st[2]}),R;
+    if(W2G[g]){rs=rs.slice().sort(function(x,z){return x-z}).slice(0,3);R=sum(rs)/rs.length}
+    else R=(rs[0]*2+sum(rs.slice(1)))/(rs.length+1);
+    var x=Math.min(R-1,T.length-1),i0=Math.floor(x),f0=x-i0;
+    var vr=(i0+1<T.length?T[i0]*(1-f0)+T[i0+1]*f0:T[i0])*cap;
+    if(!VETT[typ]&&age&&age<=26)vr*=1.05;
+    if(gp<8)vr*=.6+.05*gp;
+    v=.75*vr+.25*v;
+  }
+  if(VETT[typ]&&k[2]>0)v=.5*v+.5*ksh*cap;
   v=Math.max(VMIN,v*f);
   e.why=why+(age?", about "+age+" in "+FAY:"")+(f<1?" (age discount)":"");
   e.q=q;e.age=age;e.est=Math.round(v*10)/10;
@@ -1008,10 +1083,11 @@ function estCost(e){
 var PROF_DATA={},allP=null;
 function loadAll(){if(!allP)allP=Promise.all(TEAMS.map(function(t){return loadProfiles(t.abbr).then(function(r){PROF_DATA[t.abbr]=r[0]},function(){})}));return allP}
 function statLine(e){var P=PROF_DATA[TEAMS[e.ti].abbr],s=P&&P[e.p.id]&&P[e.p.id].s;if(!s||!s.t||!s.t.length)return "";var t=s.t[0];
+  if(t[5])return t[1].toLocaleString()+' '+t[0].toLowerCase()+' \u00b7 '+(+t[4]).toFixed(t[4]<10?2:1).replace(/\.?0+$/,'')+' a game ('+(t[6]?'T-':'')+ord(t[5])+')';
   return t[1].toLocaleString()+' '+t[0].toLowerCase()+(t[2]?' ('+(t[3]?'T-':'')+ord(t[2])+')':'')}
 /* ---------- Moves and NFL rules ---------- */
 var ROSTER_MAX=90,J1_MAX=2;
-function toast(msg,bad){var t=$("toast");t.textContent=msg;t.className=bad?"bad":"";t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){t.hidden=true},bad?5200:3200);$("sr").textContent=msg}
+function toast(msg,bad){msg=String(msg).replace(/\.\.(?=\s|$)/g,".");var t=$("toast");t.textContent=msg;t.className=bad?"bad":"";t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){t.hidden=true},bad?5200:3200);$("sr").textContent=msg}
 function rosterCount(team){return rosterFor(team,FAY).filter(function(p){return hitIn(p,FAY)>0}).length}
 function projYears(e){var a=e.age;if(e.est!=null&&e.est<2)return 1;if(!a)return 2;return a<=26?4:a<=28?3:a<=30?2:1}
 function profD(team,p){var P=PROF_DATA[team.abbr],r=P&&P[p.id];if(!r&&PF&&PF.p&&PF.p.id===p.id)r=PF.data;return r&&r.d&&r.d[FAY]}
@@ -1071,7 +1147,7 @@ function renderFA(){
     return '<li><div class="fa-row"><img src="'+logo(team)+'" alt=""><span><button class="nm lnk" data-pid="'+esc(e.p.id)+'" aria-label="'+esc(e.p.name)+', open profile">'+esc(e.p.name)+'</button><span>'+(e.p.st?' <i class="stt s-'+e.p.st+'">'+e.p.st+'</i>':'')+'</span><span class="mt">'+e.p.pos+' \u00b7 '+money(e.p.c[0])+' in '+(y-1)+(s&&!here?' \u00b7 signed by '+s.t:'')+'</span></span>'
       +'<span class="am">'+(here?money(s.cost)+'<small>'+s.yrs+' yr</small>':'')+'</span><button class="rs" data-rs="'+esc(e.k)+'"'+(s?' disabled':'')+'>'+(here?'Re-signed':s?'Gone':'Re-sign')+'</button></div></li>'}).join("")
     :'<li class="bx-empty">'+(mineAll.length?'No one leaving at '+FA.fl+'.':'No contracts end after '+(y-1)+'.')+'</li>';
-  renderSides();renderFile();renderSim();if(RB.open)renderRebuild();
+  renderSides();renderFile();renderSim();renderRebuild();
 }
 /* Side panels: players per position (vs a typical 53-man range) and planned cap share per position (vs league average) */
 var SIDEG=[["QB",["QB"],2,3],["RB",["RB"],3,4],["WR",["WR"],5,7],["TE",["TE"],3,4],["OL",["LT","LG","C","RG","RT"],8,10],["EDGE",["EDGE"],4,5],["IDL",["IDL"],4,6],["LB",["LB"],4,6],["CB",["CB"],5,6],["S",["S"],4,5],["ST",["K","P","LS"],3,3]];
@@ -1107,11 +1183,14 @@ function renderFAList(){
     +'<select id="fl2-amt" aria-label="Projected amount">'+AMTS.map(function(a){return '<option value="'+a[0]+'"'+(a[0]===FL2.amt?' selected':'')+'>'+a[1]+'</option>'}).join("")+'</select>'
     +'<select id="fl2-sort" aria-label="Sort"><option value="cost">Highest projected</option><option value="young"'+(FL2.sort==="young"?' selected':'')+'>Youngest</option><option value="name"'+(FL2.sort==="name"?' selected':'')+'>Name</option></select></div>'
     +'<div class="tw"><table><thead><tr><th>Player</th><th class="hide-s">'+(FAY-1)+' team</th><th class="r hide-s">Age</th><th class="r">Projected</th><th></th></tr></thead><tbody>';
-  rows.slice(0,FL2.n).forEach(function(e){var from=TEAMS[e.ti],s=FA.sign[e.k],sl=statLine(e);
+  var space=teamSpace(team,FAY),dm=dayMult();
+  if(space<0)html=html.replace('<div class="tw">','<div class="capwarn" role="note"><b>'+team.abbr+' is '+money(-space)+' over the '+FAY+' cap.</b> Signings are blocked until you clear space. <button class="lnkb" data-open-rb>See ways to get under it</button></div><div class="tw">');
+  if(!rows.length)html+='<tr><td colspan="5" class="empty">No free agents match these filters. <button class="lnkb" data-clear-fl>Clear filters</button></td></tr>';
+  rows.slice(0,FL2.n).forEach(function(e){var from=TEAMS[e.ti],s=FA.sign[e.k],sl=statLine(e),ask=Math.max(VMIN,Math.round(e.est*dm*10)/10),cant=!s&&ask>space;
     html+='<tr><td><img src="'+logo(from)+'" alt="'+from.abbr+'"><b>'+esc(e.p.name)+'</b><small>'+e.p.pos+(sl?' \u00b7 '+sl:'')+(e.cut?' \u00b7 released':'')+'</small></td>'
       +'<td class="hide-s">'+from.abbr+'<small>'+money(e.p.c[0])+' in '+(FAY-1)+'</small></td><td class="r hide-s">'+(e.age||'\u2013')+'</td>'
       +'<td class="r am">'+money(s?s.cost:e.est)+'<small>'+(s?s.yrs:projYears(e))+' yr'+((s?s.yrs:projYears(e))>1?'s':'')+'</small></td>'
-      +'<td class="r">'+(s?'<button disabled>'+(s.t===team.abbr?'Signed':s.t)+'</button>':'<button data-sign2="'+esc(e.k)+'" aria-label="Sign '+esc(e.p.name)+' to '+team.abbr+'">Sign</button>')+'</td></tr>'});
+      +'<td class="r">'+(s?'<button disabled>'+(s.t===team.abbr?'Signed':s.t)+'</button>':'<button data-sign2="'+esc(e.k)+'"'+(cant?' class="cant" aria-disabled="true"':'')+' aria-label="Sign '+esc(e.p.name)+' to '+team.abbr+(cant?' (not enough cap space)':'')+'">Sign</button>')+'</td></tr>'});
   html+='</tbody></table></div>'+(rows.length>FL2.n?'<p style="text-align:center;margin:8px 0 2px"><button id="fl2-more" class="faback" type="button">Show '+Math.min(60,rows.length-FL2.n)+' more</button></p>':'')
     +'<p class="bx-sum" style="margin:6px 0 2px">Projected length: about 4 years through age 26, 3 through 28, 2 through 30, then 1; deals under $2M are 1 year. Signing goes to '+esc(team.name)+'. Ages are estimated from draft year.</p>';
   $("fa-list").innerHTML=html;
@@ -1121,6 +1200,8 @@ $("fa-list").addEventListener("input",function(e){if(e.target.id==="fl2-q"){FL2.
 $("fa-list").addEventListener("change",function(e){var m={"fl2-pos":"pos","fl2-yrs":"yrs","fl2-amt":"amt","fl2-sort":"sort"}[e.target.id];if(m){FL2[m]=e.target.value;FL2.n=60;renderFAList()}});
 $("fa-list").addEventListener("click",function(e){
   if(e.target.id==="fl2-more"){FL2.n+=60;renderFAList();return}
+  if(e.target.closest("[data-clear-fl]")){FL2={q:"",pos:"",yrs:"",amt:"",sort:"cost",n:60};renderFAList();$("fl2-q").focus();return}
+  if(e.target.closest("[data-open-rb]")){S.gmTab="roster";RB.open=true;renderAll(false);$("rebuild").scrollIntoView({block:"start"});return}
   var b=e.target.closest("[data-sign2]");if(!b)return;var k=b.getAttribute("data-sign2");
   loadAll().then(function(){var err=signDefault(k);if(err){toast(err,true);return}toast("Signed "+POOLK[k].p.name+" to "+TEAMS[S.t].abbr+".");renderAll(false)})});
 document.querySelector(".gm-tabs").addEventListener("click",function(e){var b=e.target.closest("[data-tab]");if(!b)return;S.gmTab=b.getAttribute("data-tab");renderAll(false)});
@@ -1169,7 +1250,7 @@ function draftedFor(team){
 function needs(team){
   buildMarket();var ros=rosterFor(team,FAY).filter(function(p){return hitIn(p,FAY)>0}),n={};
   Object.keys(STARTN).forEach(function(g){
-    var a=(MKT&&MKT[g])||[],th=quant(a,.55),ps=ros.filter(function(p){return p.g===g});
+    var a=(MKT&&MKT[g])||[],th=quant(a,.55)*LC(FAY),ps=ros.filter(function(p){return p.g===g});
     var good=ps.filter(function(p){return (!p.drafted&&hitIn(p,FAY)>=th)||(p.drafted&&p.pick<=64)}).length+.5*ps.filter(function(p){return p.drafted&&p.pick>64&&p.pick<=128}).length;
     var miss=Math.max(0,STARTN[g]-good)/STARTN[g],depth=ps.length<STARTN[g]+1?.25:0;
     n[g]=Math.min(1,miss+depth);
@@ -1230,7 +1311,8 @@ function renderDraft(){
 $("dr-box").addEventListener("change",function(e){if(e.target.id==="dr-pos"){DRF.pos=e.target.value;renderDraft()}});
 $("dr-box").addEventListener("click",function(e){
   var b=e.target.closest("[data-dr],[data-pick]");if(!b||!drReady())return;var a=b.getAttribute("data-dr"),me=TEAMS[S.t].abbr;
-  if(a==="clear"){FA.draft=null;faSave();renderAll(false);toast("Cleared the mock draft.");return}
+  if(a==="clear"){if(!confirm("Clear this mock draft? All "+FA.draft.res.length+" picks will be lost."))return;FA.draft=null;faSave();renderAll(false);toast("Cleared the mock draft.");return}
+  if(a==="restart"&&FA.draft&&FA.draft.res.length&&!confirm("Restart the draft? The current "+FA.draft.res.length+" picks will be replaced."))return;
   if(a==="start"||a==="restart"){FA.draft={res:[]};drRun(true)}
   else if(a==="auto")drRun(false);
   else if(a==="auto1"){var r0=aiPick(me,drNext());r0.u=true;FA.draft.res.push(r0);drRun(true)}
@@ -1310,15 +1392,19 @@ function renderSim(){
     "Day 3: the leftovers are 15% cheaper.",
     "Make your picks on the Draft tab; the other teams pick for themselves.",
     "The offseason is done. Save it to a file to keep it."][st]+'</span></div>';
-  h+='<ol class="sim-steps">'+SIMST.map(function(s,i){return '<li class="'+(i<st?'done':i===st?'now':'')+'">'+s+'</li>'}).join("")+'</ol>';
-  h+='<div class="sim-a">'+(st<5?'<button class="pri" data-sim="next">'+(st===4?'Finish offseason':'Advance to '+SIMST[st+1].toLowerCase())+'</button>':'')+'<button data-sim="end">End simulation</button></div>';
+  h+='<ol class="sim-steps">'+SIMST.map(function(s,i){return '<li class="'+(i<st?'done':i===st?'now':'')+'"'+(i===st?' aria-current="step"':'')+'>'+(i<st?'<span class="vh">Done: </span>':'')+s+'</li>'}).join("")+'</ol>';
+  var spc=teamSpace(TEAMS[S.t],FAY),blocked=st===0&&spc<0,draftLeft=st===4&&(!FA.draft||drNext()<=224);
+  h+='<div class="sim-a">'+(st<5?'<button class="pri" data-sim="next"'+(blocked||draftLeft?' aria-disabled="true" aria-describedby="sim-why"':'')+'>'+(st===4?'Finish offseason':'Next: '+SIMST[st+1].toLowerCase())+'</button>':'')+'<button data-sim="end">End simulation</button></div>'
+    +(blocked?'<p class="sim-why" id="sim-why">'+me+' is '+money(-spc)+' over the '+FAY+' cap. Get under it to start free agency: <button class="lnkb" data-open-rb>see ways out</button></p>':'')
+    +(draftLeft?'<p class="sim-why" id="sim-why">Finish your picks on the Draft tab first.</p>':'');
   if(FA.sim.log&&FA.sim.log.length)h+='<details class="sim-log"'+(st>0?' open':'')+'><summary>Around the league: '+FA.sim.n+' moves'+(FA.sim.n>FA.sim.log.length?', biggest '+FA.sim.log.length:'')+'</summary><ul>'+FA.sim.log.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></details>';
   el.innerHTML=h;
 }
 $("sim").addEventListener("click",function(e){var b=e.target.closest("[data-sim]");if(!b)return;var a=b.getAttribute("data-sim");
   if(a==="start"){b.disabled=true;b.textContent="Loading every roster\u2026";Promise.all([loadAll(),loadDraft()]).then(function(){FA.sim={stage:0};faSave();renderAll(false);toast("Simulation started for "+TEAMS[S.t].abbr+".")});return}
   if(a==="end"){if(confirm("End the simulation and undo every move the computer made? Your own moves stay."))simClear();return}
-  if(a==="next"){b.disabled=true;b.textContent="Simulating\u2026";setTimeout(simAdvance,30)}});
+  if(a==="next"){if(b.getAttribute("aria-disabled")==="true"){var w=$("sim-why");toast(w?w.textContent:"Not yet.",true);return}b.disabled=true;b.textContent="Simulating\u2026";setTimeout(simAdvance,30)}});
+$("sim").addEventListener("click",function(e){if(e.target.closest("[data-open-rb]")){RB.open=true;renderRebuild();$("rebuild").scrollIntoView({block:"start"})}});
 /* ---------- AI Guided Rebuild ----------
    Suggestions from simple rules, all computed here in the browser:
    market value against cap hit (cuts), cap space (restructures), quality and age (re-sign or let walk),
@@ -1333,10 +1419,16 @@ function rebuildPlan(team){
     var r=rsInfo(team,p);if(r&&r.amt>=5&&e.q>=.55&&(!e.age||e.age<=31))out.rs.push({p:p,r:r});
   });
   out.cut.sort(function(a,b){return (b.hit-b.v)-(a.hit-a.v)});out.cut=out.cut.slice(0,5);
-  out.rs.sort(function(a,b){return b.r.save-a.r.save});out.rs=space<25?out.rs.slice(0,3):out.rs.slice(0,1);
+  out.rs.sort(function(a,b){return b.r.save-a.r.save});
+  /* Over the cap: restructure as many as it takes (up to 6); otherwise a few at most */
+  var freed=sum(out.cut.map(function(c){return c.save})),nrs=0,acc=space+freed;
+  out.rs=out.rs.filter(function(o){var take=acc<RBUF?nrs<6:nrs<(space<25?3:1);if(take){nrs++;acc+=o.r.save}return take});
   pool().filter(function(e){return e.ti===ti&&!e.cut&&!FA.sign[e.k]}).forEach(function(e){estCost(e);
     if(e.q>=.55&&(!e.age||e.age<=30))out.keep.push(e);else if(e.p.c[0]>=2)out.walk.push(e)});
-  out.keep.sort(function(a,b){return b.q-a.q});out.keep=out.keep.slice(0,6);
+  /* Re-sign the best while the room lasts; the rest move to "let walk" with the reason */
+  out.keep.sort(function(a,b){return b.q-a.q});var kept=[];
+  out.keep.forEach(function(e){if(kept.length<6&&acc-e.est>=RBUF){kept.push(e);acc-=e.est}else{e.why="No room: about "+money(e.est)+" a year";out.walk.unshift(e)}});
+  out.keep=kept;
   out.walk.sort(function(a,b){return b.p.c[0]-a.p.c[0]});out.walk=out.walk.slice(0,6);
   var nd=needs(team),budget=space+sum(out.cut.map(function(c){return c.save}))-sum(out.keep.map(function(e){return e.est}))-RBUF,used={};
   var hi=Object.keys(nd).filter(function(g){return nd[g]>=.5}).sort(function(a,b){return nd[b]-nd[a]});
@@ -1347,10 +1439,13 @@ function rebuildPlan(team){
     var taken=drTaken();
     DR.pr.forEach(function(p,i){if(taken[i]||i<first-6||out.draft.length>=4)return;var nn=prNeed(nd,p[1]);if(nn.v>=.5)out.draft.push({p:p,i:i,g:nn.g})});
     out.first=first}
-  out.space=space;out.hi=hi;return out;
+  out.space=space;out.hi=hi;
+  out.gain=sum(out.cut.map(function(c){return c.save}))+sum(out.rs.map(function(o){return o.r.save}))-sum(out.keep.map(function(e){return e.est}))-sum(out.fa.map(function(o){return o.e.est}));
+  return out;
 }
 function renderRebuild(){
-  var el=$("rebuild");if(!RB.open){el.hidden=true;return}el.hidden=false;
+  var el=$("rebuild"),sp=faOn()?teamSpace(TEAMS[S.t],FAY):0,rb=$("rb-btn");rb.setAttribute("aria-expanded",RB.open);
+  rb.classList.toggle("urgent",sp<0);$("rb-sub").textContent=sp<0?TEAMS[S.t].abbr+" is "+money(-sp)+" over the "+FAY+" cap. See the fastest ways under it":"Who to cut, restructure, re-sign, let walk, sign and draft";if(!RB.open){el.hidden=true;return}el.hidden=false;
   if(Object.keys(PROF_DATA).length<TEAMS.length||!DR){el.innerHTML='<p class="bx-sum">Reading every roster and the draft board\u2026</p>';Promise.all([loadAll(),loadDraft()]).then(function(){if(RB.open)renderRebuild()});return}
   var team=TEAMS[S.t],r=rebuildPlan(team);
   function row(t,sub,btn){return '<li><span><b>'+t+'</b><small>'+sub+'</small></span>'+(btn||'')+'</li>'}
@@ -1359,20 +1454,29 @@ function renderRebuild(){
     +'<p class="bx-sum">'+FAY+' cap space now: <b>'+(r.space<0?'\u2212':'')+money(Math.abs(r.space))+'</b>'+(r.hi.length?' \u00b7 biggest needs: '+r.hi.slice(0,5).map(function(g){return GN[g]||g}).join(", ").toLowerCase():'')+'. Suggestions come from simple rules: market value against cap hit, cap space, age and needs. Apply any of them, or none.</p>';
   h+=sec("Cut",r.cut.map(function(c){return row(esc(c.p.name)+' \u00b7 '+c.p.pos,'Saves '+money(c.save)+' in '+FAY+' \u00b7 '+c.why,'<button data-rb="cut" data-id="'+esc(c.p.id)+'">Cut</button>')}),"No one is clearly overpaid for what he\u2019d save.");
   h+=sec("Restructure",r.rs.map(function(o){return row(esc(o.p.name)+' \u00b7 '+o.p.pos,money(o.r.amt)+' of salary to a bonus over '+o.r.n+' yrs \u00b7 saves '+money(o.r.save)+' in '+FAY+', adds it to later years','<button data-rb="rs" data-id="'+esc(o.p.id)+'">Restructure</button>')}),"No restructure needed.");
-  h+=sec("Re-sign",r.keep.map(function(e){return row(esc(e.p.name)+' \u00b7 '+e.p.pos,projYears(e)+' yr at about '+money(e.est)+' a year \u00b7 '+(e.why||''),'<button data-rb="keep" data-k="'+esc(e.k)+'">Re-sign</button>')}),"No one leaving is worth keeping at his price.");
-  h+=sec("Let walk",r.walk.map(function(e){return row(esc(e.p.name)+' \u00b7 '+e.p.pos,money(e.p.c[0])+' in '+(FAY-1)+' \u00b7 market about '+money(e.est)+(e.age?' \u00b7 about '+e.age:''))}),"No one notable.");
+  h+=sec("Re-sign",r.keep.map(function(e){return row(esc(e.p.name)+' \u00b7 '+e.p.pos,projYears(e)+(projYears(e)>1?' yrs':' yr')+' at about '+money(e.est)+' a year \u00b7 '+(e.why||''),'<button data-rb="keep" data-k="'+esc(e.k)+'">Re-sign</button>')}),"No one leaving is worth keeping at his price.");
+  h+=sec("Let walk",r.walk.map(function(e){return row(esc(e.p.name)+' \u00b7 '+e.p.pos,money(e.p.c[0])+' in '+(FAY-1)+' \u00b7 market about '+money(e.est)+(e.age?' \u00b7 about '+e.age:'')+(e.why&&/^No room/.test(e.why)?' \u00b7 no room to keep him':''))}),"No one notable.");
   h+=sec("Free agents to target",r.fa.map(function(o){var e=o.e;return row(esc(e.p.name)+' \u00b7 '+e.p.pos+' \u00b7 '+TEAMS[e.ti].abbr,'Fills '+(GN[o.g]||o.g).toLowerCase()+' \u00b7 about '+money(e.est)+' a year, '+projYears(e)+' yr'+(statLine(e)?' \u00b7 '+statLine(e):''),'<button data-rb="sign" data-k="'+esc(e.k)+'">Sign</button>')}),"No affordable starters at your need positions.");
   h+=sec("Draft targets"+(r.first?' near pick #'+r.first:''),r.draft.map(function(o){return row(esc(o.p[0])+' \u00b7 '+o.p[1]+' \u00b7 '+esc(o.p[2]),'Board rank '+(o.i+1)+' \u00b7 fills '+(GN[o.g]||o.g).toLowerCase())}),"Take the best player available.");
+  var n=r.cut.length+r.rs.length+r.keep.length+r.fa.length,after=r.space+r.gain;
+  h+='<div class="rb-foot"><p>Applying all '+n+' moves: '+FAY+' space <b>'+(r.space<0?'\u2212':'')+money(Math.abs(r.space))+'</b> \u2192 <b class="'+(after<0?'neg':'pos')+'">'+(after<0?'\u2212':'')+money(Math.abs(after))+'</b></p>'
+    +(RB.undo?'<button data-rb="undo-all">Undo apply all</button>':'')+(n?'<button class="pri" data-rb="all">Apply all '+n+'</button>':'')+'</div>';
   el.innerHTML=h;
 }
 $("rebuild").addEventListener("click",function(e){var b=e.target.closest("[data-rb]");if(!b)return;var a=b.getAttribute("data-rb"),team=TEAMS[S.t],err="",msg="";
   if(a==="close"){RB.open=false;renderRebuild();$("rb-btn").focus();return}
+  if(a==="all"){var r=rebuildPlan(team),snap=JSON.stringify({sign:FA.sign,cut:FA.cut,rs:FA.rs}),ok=0,fails=[];
+    r.cut.forEach(function(c){var x=gmCut(c.p,false);x?fails.push(x):ok++});
+    r.rs.forEach(function(o){var x=gmRestructure(o.p);x?fails.push(x):ok++});
+    r.keep.map(function(e){return {e:e}}).concat(r.fa).forEach(function(o){var x=signDefault(o.e.k,o.g);x?fails.push(o.e.p.name):ok++});
+    RB.undo=snap;renderAll(false);toast("Applied "+ok+" moves."+(fails.length?" "+fails.length+" couldn\u2019t be made: "+fails.slice(0,2).join("; "):""),!!fails.length);return}
+  if(a==="undo-all"){var u=JSON.parse(RB.undo);FA.sign=u.sign;FA.cut=u.cut;FA.rs=u.rs;RB.undo=null;faSave();renderAll(false);toast("Undid the batch.");return}
   var p=b.hasAttribute("data-id")?players(team).filter(function(x){return x.id===b.getAttribute("data-id")})[0]:null;
   if(a==="cut"){err=gmCut(p,false);msg="Cut "+p.name+"."}
   if(a==="rs"){err=gmRestructure(p);msg="Restructured "+p.name+"."}
   if(a==="keep"||a==="sign"){var k=b.getAttribute("data-k");err=signDefault(k);msg=(a==="keep"?"Re-signed ":"Signed ")+POOLK[k].p.name+"."}
   if(err){toast(err,true);return}toast(msg);renderAll(false)});
-$("rb-btn").addEventListener("click",function(){RB.open=!RB.open;renderRebuild();if(RB.open)$("rebuild").scrollIntoView({block:"start",behavior:"smooth"})});
+$("rb-btn").addEventListener("click",function(){RB.open=!RB.open;renderRebuild();if(RB.open)$("rebuild").scrollIntoView({block:"start",behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 function signDefault(k,g){var e=POOLK[k];var c=Math.max(VMIN,Math.round(estCost(e)*dayMult()*10)/10);return gmSign(k,g,c,projYears(e))}
 $("fa-sign").addEventListener("change",function(e){
   var i=e.target.closest("input[data-fk]"),sel=e.target.closest("select[data-yrs]");
@@ -1389,6 +1493,7 @@ $("fa-leave").addEventListener("click",function(e){var pb=e.target.closest("butt
 $("fs-f").addEventListener("change",function(){FA.fs=this.value;renderFA()});
 $("fl-f").addEventListener("change",function(){FA.fl=this.value;renderFA()});
 $("fa-reset").addEventListener("click",function(){var a=TEAMS[S.t].abbr,n=0;
+  if(!confirm("Clear every move for "+a+"? Signings, cuts, restructures and depth changes for this team are removed."))return;
   ["sign","cut","rs"].forEach(function(t){Object.keys(FA[t]).forEach(function(k){if((t==="sign"?FA.sign[k].t:k.split(":")[0])===a){delete FA[t][k];n++}})});
   delete FA.depth[a];faSave();renderAll(false);toast("Cleared "+n+" moves for "+a+".")});
 
@@ -1512,7 +1617,7 @@ function renderTracker(){
     +(over?'<span class="ov"><i class="stripe"></i>Over the cap <b>'+money(-space)+'</b></span>'
           :'<span><i style="background:#1b2431;border:1px solid #3a475a"></i>Cap space <b>'+money(space)+'</b></span>');
   $("capstat").innerHTML='<span class="y">'+y+'</span><span class="t"><b>'+money(total)+'</b> of '+capTxt+'</span><span class="v'+(over?' over':'')+'">'+(over?'Over by '+money(-space):money(space)+' space')+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-  $("capstat").setAttribute("aria-label",y+" team total "+money(total)+" of "+capTxt+". "+(over?"Over the cap by "+money(-space):"Cap space "+money(space))+". Show cap tracker");
+  $("capstat").setAttribute("aria-label",y+" team total "+money(total)+" of "+capTxt+". "+(over?"Over the cap by "+money(-space):"Cap space "+money(space))+". Choose a season");
   var note=$("t-note");
   if(est){
     note.hidden=false;
@@ -1654,7 +1759,25 @@ $("slots").addEventListener("mouseleave",hidePosCard);
 $("slots").addEventListener("mouseout",function(e){if(!e.relatedTarget||!e.relatedTarget.closest||!e.relatedTarget.closest(".slot"))hidePosCard()});
 $("slots").addEventListener("focusin",function(e){var s=e.target.closest(".slot");if(s&&s.matches(":focus-visible"))showPosCard(s)});
 $("slots").addEventListener("focusout",hidePosCard);
-$("capstat").onclick=function(){var t=document.querySelector('.tracker');t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'end'})};
+/* The cap button is the season picker: it previews every season's total, cap and space */
+function capMenuHTML(){
+  var team=TEAMS[S.t],fa=faOn();
+  var h='<div class="cm-h" aria-hidden="true"><span>Season</span><span>Committed</span><span>Cap</span><span>Space</span></div>';
+  YEARS.forEach(function(y){
+    var cap=capFor(team,y),off=unitTotal(team,OFF,y),def=unitTotal(team,DEF,y),tot=off+def+otherTotal(team,y,off,def),sp=cap-tot,sel=y===S.year,dis=fa&&y!==FAY;
+    h+='<button type="button" class="cm-r" role="option" data-y="'+y+'" aria-selected="'+sel+'"'+(dis?' aria-disabled="true"':'')+'><span class="cm-y">'+y+'</span><span>'+money(tot)+'</span><span>'+money(cap)+(capEst(y)?'<small>est.</small>':'')+'</span><span class="'+(sp<0?'neg':'pos')+'">'+(sp<0?'\u2212':'')+money(Math.abs(sp))+'</span></button>'});
+  if(fa)h+='<p class="cm-note">My GM plans the '+FAY+' offseason. Go back to the roster to view other seasons.</p>';
+  return h}
+function capMenu(open){var m=$("capmenu"),b=$("capstat");if(open==null)open=m.hidden;
+  if(open){m.innerHTML=capMenuHTML();m.hidden=false;b.setAttribute("aria-expanded","true");var s=m.querySelector('[aria-selected=true]')||m.querySelector('.cm-r');if(s)s.focus()}
+  else{m.hidden=true;b.setAttribute("aria-expanded","false")}}
+$("capstat").onclick=function(){capMenu()};
+$("capmenu").addEventListener("click",function(e){var r=e.target.closest(".cm-r");if(!r||r.getAttribute("aria-disabled")==="true")return;
+  S.year=+r.getAttribute("data-y");$("year").value=String(S.year);capMenu(false);renderAll(false);$("capstat").focus()});
+$("capmenu").addEventListener("keydown",function(e){var rs=[].slice.call(this.querySelectorAll(".cm-r")),i=rs.indexOf(document.activeElement);
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();var n=rs[Math.max(0,Math.min(rs.length-1,i+(e.key==="ArrowDown"?1:-1)))];if(n)n.focus()}
+  if(e.key==="Escape"){capMenu(false);$("capstat").focus()}});
+document.addEventListener("click",function(e){if(!$("capmenu").hidden&&!e.target.closest(".capwrap"))capMenu(false)});
 $("b-off").onclick=function(){side("off")};$("b-def").onclick=function(){side("def")};
 /* ---------- Drag a name tag to another spot on the depth chart ----------
    Mouse: drag past a few pixels. Touch: press and hold, then drag. Dropping on a tag puts the player
@@ -1787,8 +1910,9 @@ function gmHTML(p,P){
   if(hit>0){
     var d=P.d&&P.d[y];if(!d)return h+'<p>No '+y+' contract details to plan with.</p></section>';
     var dead=d[9]/1000,j1=d[11]/1000,r=rsInfo(team,p),rs=FA.rs[k];
-    h+='<div class="ga"><button data-gm="cut"><b>Cut</b><small>'+money(dead)+' dead money \u00b7 '+(hit-dead>=0?'saves '+money(hit-dead):'costs '+money(dead-hit))+' in '+y+'</small></button>'
-      +'<button data-gm="cutj1"><b>Cut, June 1</b><small>'+money(j1)+' dead in '+y+' + '+money(Math.max(0,dead-j1))+' in '+(y+1)+' \u00b7 '+(hit-j1>=0?'saves '+money(hit-j1):'costs '+money(j1-hit))+' in '+y+'</small></button>';
+    function cutNote(s){return s<.5?'<em class="nosave">'+(s<=-.05?'Costs '+money(-s)+' in '+y:'No '+y+' savings')+'</em>':'saves '+money(s)+' in '+y}
+    h+='<div class="ga"><button data-gm="cut"'+(hit-dead<.5?' class="weak"':'')+'><b>Cut</b><small>'+money(dead)+' dead money \u00b7 '+cutNote(hit-dead)+'</small></button>'
+      +'<button data-gm="cutj1"'+(hit-j1<.5?' class="weak"':'')+'><b>Cut, June 1</b><small>'+money(j1)+' dead in '+y+' + '+money(Math.max(0,dead-j1))+' in '+(y+1)+' \u00b7 '+cutNote(hit-j1)+'</small></button>';
     if(rs)h+='<button data-gm="undo-rs"><b>Undo restructure</b><small>Currently saves '+money(rs.amt-rs.amt/rs.n)+' in '+y+'</small></button>';
     else if(r&&r.amt>=1)h+='<button data-gm="rs"><b>Restructure</b><small>'+money(r.amt)+' of base salary to a bonus over '+r.n+' yrs'+(r.voids?' ('+r.voids+' void)':'')+' \u00b7 saves '+money(r.save)+' in '+y+'</small></button>';
     h+='</div>'+depthHTML(p);
@@ -1805,7 +1929,12 @@ function gmHTML(p,P){
 }
 function depthHTML(p){
   var unit=OFF.some(function(s){return s.g===p.g})||OLG.indexOf(p.g)>=0?OFF:DEF;
-  return '<div class="rsl"><label>Depth chart <select id="gm-depth"><option value="">Move to\u2026</option>'+unit.map(function(s){return '<option value="'+s.id+'">'+esc(s.n)+', top</option>'}).join("")+'</select></label></div>';
+  /* His own position and its neighbours first; every other spot stays reachable under "Other spots" */
+  var FAM=[OLG,["CB","S"],["EDGE","IDL"],["LB","EDGE"],["WR","TE"],["RB","WR"]];
+  function near(g){return g===p.g||FAM.some(function(f){return f.indexOf(g)>=0&&f.indexOf(p.g)>=0})}
+  function opt(s){return '<option value="'+s.id+'">'+esc(s.n)+', top</option>'}
+  var a=unit.filter(function(s){return near(s.g)}),b=unit.filter(function(s){return !near(s.g)});
+  return '<div class="rsl"><label>Depth chart <select id="gm-depth"><option value="">Move to\u2026</option>'+a.map(opt).join("")+(b.length?'<optgroup label="Other spots">'+b.map(opt).join("")+'</optgroup>':'')+'</select></label></div>';
 }
 function renderProfile(){
   if(!PF)return;
