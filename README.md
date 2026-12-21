@@ -17,6 +17,10 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 
 ## Refreshing the data
 
+A GitHub Action (`.github/workflows/refresh-data.yml`) pulls fresh contracts every Monday and republishes the site when anything changed. To refresh right away, open the **Actions** tab, pick **Refresh contract data**, and click **Run workflow**.
+
+To refresh by hand instead:
+
 Requires Python 3 with `beautifulsoup4`.
 
 ```

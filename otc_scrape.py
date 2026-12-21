@@ -90,4 +90,11 @@ for abbr, name in TEAMS.items():
     out[abbr] = {"cap": cap, "liab": [round(liab[y] / 1e6, 3) if y in liab else None for y in SHOW], "pl": pl}
     print(abbr, len(pl), cap, file=sys.stderr)
 
+# Sanity check before overwriting good data: a site change or a blocked request should fail loudly
+total = sum(len(t["pl"]) for t in out.values())
+assert len(POS) > 1000, "positions table looks empty (%d)" % len(POS)
+assert all(len(t["pl"]) >= 30 for t in out.values()), "a team came back with too few players"
+assert all(t["cap"][0] for t in out.values()), "missing current-season cap for a team"
+print("players:", total, file=sys.stderr)
+
 json.dump(out, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
