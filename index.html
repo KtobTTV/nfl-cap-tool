@@ -1037,7 +1037,7 @@ function estCost(e){
   var P=PROF_DATA[TEAMS[e.ti].abbr],pr=P&&P[e.p.id];
   buildMarket();
   if(!MKT||!pr){e.why="";return Math.round(Math.max(e.p.c[0],VMIN)*10)/10}
-  var g=e.p.g,a=MKT[g]||[],a2=null,k=pr.k,s=pr.s||{},b=pr.b,d=b&&b[3],typ=k&&k[5],gp=s.g||0;
+  e.rk=null;var g=e.p.g,a=MKT[g]||[],a2=null,k=pr.k,s=pr.s||{},b=pr.b,d=b&&b[3],typ=k&&k[5],gp=s.g||0;
   /* Per-game ranks where we have them, so games missed don't sink a starter; tackles don't count double */
   var sts=(s.t||[]).filter(function(st){return (st[5]||st[2])&&NRK[g+"|"+st[0]]>=10});
   var qs=sts.map(function(st){return 1-((st[5]||st[2])-1)/NRK[g+"|"+st[0]]});
@@ -1054,7 +1054,9 @@ function estCost(e){
   }else{q=qst!=null?.8*qst:.08;why="min-level deal"}
   if(gp<8)q*=.6+.05*gp;
   var age=d&&d[0]?22+(FAY-d[0]):null,f=1;
+  /* Age: young players get a small premium (more prime years ahead), then pay falls each year past the position's peak */
   if(age&&PEAK[g]&&age>PEAK[g])f=Math.max(.45,Math.pow(.88,age-PEAK[g]));
+  else if(age&&age<=25)f=1.04;else if(age===26)f=1.02;
   var cap=LC(FAY),v=quant(a,q)*cap;
   /* Coming off a rookie deal: blend the whole veteran market with second contracts at his position.
      The back seven lean fully on second contracts: their box-score stats (tackles) undersell starters. */
@@ -1065,18 +1067,26 @@ function estCost(e){
      A young player coming off his rookie deal resets the market a little, as second contracts do. */
   var T=TOPV&&TOPV[g];
   if(sts.length&&T&&T.length>=15){
-    var rs=sts.map(function(st){return st[5]||st[2]}),R;
+    /* Production: per-game rank (how good when on the field) blended with season-total rank (how much he produced) */
+    /* Totals count less when he missed games, since games missed are already priced in below */
+    var wt=W2G[g]?0:.45*Math.min(1,gp/14);
+    /* Rate stats (yards per catch) are left out: they reward low volume */
+    var rsts=sts.some(function(st){return st[5]})?sts.filter(function(st){return st[5]}):sts;
+    var rs=rsts.map(function(st){return st[5]&&st[2]?(1-wt)*st[5]+wt*st[2]:(st[5]||st[2])}),R;
     if(W2G[g]){rs=rs.slice().sort(function(x,z){return x-z}).slice(0,3);R=sum(rs)/rs.length}
     else R=(rs[0]*2+sum(rs.slice(1)))/(rs.length+1);
     var x=Math.min(R-1,T.length-1),i0=Math.floor(x),f0=x-i0;
     var vr=(i0+1<T.length?T[i0]*(1-f0)+T[i0+1]*f0:T[i0])*cap;
-    if(!VETT[typ]&&age&&age<=26)vr*=1.05;
     if(gp<8)vr*=.6+.05*gp;
+    /* Track record: games in the last two full seasons; one healthy, productive year is paid less than three */
+    var hist=(pr.gp||[]).filter(function(x){return x[0]<FAY-1}).slice(-2),hg=sum(hist.map(function(x){return x[1]}));
+    var avail=hist.length?Math.min(1,hg/(17*hist.length)):.7;vr*=.88+.12*avail;
+    e.rk=Math.round(R);
     v=.75*vr+.25*v;
   }
   if(VETT[typ]&&k[2]>0)v=.5*v+.5*ksh*cap;
   v=Math.max(VMIN,v*f);
-  e.why=why+(age?", about "+age+" in "+FAY:"")+(f<1?" (age discount)":"");
+  e.why=why+(e.rk?", production about "+ord(e.rk)+" at "+(GN[g]?GN[g].toLowerCase().replace(/ies$/,"y").replace(/s$/,""):g):"")+(age?", about "+age+" in "+FAY:"")+(f<1?" (age discount)":f>1?" (youth premium)":"");
   e.q=q;e.age=age;e.est=Math.round(v*10)/10;
   return e.est;
 }
