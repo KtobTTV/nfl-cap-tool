@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NFL cap field</title>
+<title>NFL Cap Field: team contracts by season</title>
 <meta name="claude:search" content="An interactive NFL roster and salary cap explorer on a dark stadium-style screen. Cycle through all 32 teams, switch between offense and defense, pick a season, and tap any jersey on a lit football field to see who is under contract at that position. A tracker at the bottom shows committed salary against the cap. Uses real contract data from Over The Cap. Similar to a depth chart or Over The Cap style tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,12 +20,15 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;-webkit-tap-highlight-color:transparent}
 button,select{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #06080c}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
+<h1 class="sr">NFL cap field: salary cap contracts by team, position and season</h1>
+<div class="sr" id="sr" aria-live="polite" aria-atomic="true"></div>
 <style>
 #app{min-height:100%;max-width:640px;margin:0 auto;padding:10px 16px 12px;display:flex;flex-direction:column;gap:8px;position:relative}
 .top{display:flex;align-items:center;gap:8px}
@@ -61,7 +64,7 @@ button,select{font:inherit;color:inherit}
 .yearsel select{appearance:none;-webkit-appearance:none;height:44px;padding:0 34px 0 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-family:var(--display);font-weight:600;font-size:20px;letter-spacing:.04em;cursor:pointer}
 .yearsel::after{content:"";position:absolute;right:13px;top:18px;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);pointer-events:none}
 </style>
-<div id="picker" hidden><div class="pk" role="dialog" aria-label="Choose a team"><header><span>Choose a team</span><button id="pk-close">Close</button></header><div class="list" id="pk-list"></div></div></div>
+<div id="picker" hidden><div class="pk" role="dialog" aria-modal="true" aria-label="Choose a team"><header><span>Choose a team</span><button id="pk-close">Close</button></header><div class="list" id="pk-list"></div></div></div>
 <div class="top">
   <button class="arrow" id="prev" aria-label="Previous team"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="teamwrap">
@@ -88,7 +91,7 @@ button,select{font:inherit;color:inherit}
 .viewsw svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
 #app.is-list{height:100%}
-.ledger{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.ledger{flex:1;min-height:0;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .ledger .cap{padding:8px 12px 6px;color:var(--muted);font-size:12px}
 .ledger table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
 .ledger col.c-pos{width:42px}.ledger col.c-y{width:13%}
@@ -107,11 +110,11 @@ button,select{font:inherit;color:inherit}
 .ledger td.who button{display:block;width:100%;border:0;background:transparent;text-align:left;cursor:pointer;padding:6px}
 .ledger td.who b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ledger td.who span{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ledger td.who button:hover b{color:var(--accent)}
+.ledger td.who button:hover b{color:var(--accent-text,var(--accent))}
 .ledger td.y{text-align:right;font-family:var(--display);font-weight:600;font-size:16px;padding-right:8px}
-.ledger td.y.na{color:#3a475a;font-weight:500}
+.ledger td.y.na{color:#7a8798;font-weight:500}
 .ledger td.y.cur,.ledger tr.tot td.y.cur{background:color-mix(in srgb,var(--accent) 14%,transparent)}
-.ledger tr.done td.pos,.ledger tr.done td.who{opacity:.45}
+.ledger tr.done td.who b{color:#8a98aa;font-weight:500}
 .ledger tr.tot td{border-top:1px solid var(--line);background:var(--panel2);font-weight:700}
 .ledger tr.tot td.lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .ledger tr.tot td.y{font-weight:700}
@@ -133,14 +136,14 @@ button,select{font:inherit;color:inherit}
 .slot .shirt{fill:var(--c1);stroke:rgba(255,255,255,.75);stroke-width:2;stroke-linejoin:round}
 .slot .trim{fill:var(--c2)}
 .slot text{font-family:var(--display);font-weight:700;font-size:19px;fill:var(--ink1);text-anchor:middle;letter-spacing:.02em}
-.slot.vacant .shirt{fill:rgba(10,14,20,.7);stroke:rgba(255,255,255,.45);stroke-dasharray:4 3}
+.slot.vacant .shirt{fill:rgba(10,14,20,.8);stroke:rgba(255,255,255,.8);stroke-dasharray:4 3}
 .slot.vacant .trim{display:none}
-.slot.vacant text{fill:rgba(255,255,255,.55)}
+.slot.vacant text{fill:rgba(255,255,255,.8)}
 .slot[aria-pressed="true"] .shirt{stroke:#fff;stroke-width:3}
 .slot[aria-pressed="true"] svg{filter:drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 2px #fff)}
 .slot .chip{position:relative;width:100%;margin-top:2px;padding:3px 2px 2px;border-radius:5px;background:rgba(5,8,12,.88);border-top:2px solid var(--accent);text-align:center;line-height:1.05;font-family:var(--display);font-weight:600;font-size:clamp(10px,2.9cqw,13px);letter-spacing:0}
 .slot .chip b{display:block;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.slot .chip em{display:block;font-style:normal;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.slot .chip em{display:block;font-style:normal;font-weight:700;color:var(--accent-text,var(--accent));font-variant-numeric:tabular-nums}
 .slot .chip.bk{width:94%;margin-top:-3px;padding-top:5px;border-top-color:#3a475a;background:rgba(18,25,35,.92)}
 .slot .chip.bk b{color:#b9c6d6}
 .slot .chip.bk em{color:#8a98aa}
@@ -165,11 +168,11 @@ button,select{font:inherit;color:inherit}
 .pl .hit{font-family:var(--display);font-weight:700;font-size:22px;text-align:right;font-variant-numeric:tabular-nums;line-height:1}
 .pl .role{color:var(--muted);font-size:11px;text-align:right;letter-spacing:.06em;text-transform:uppercase}
 .yrs{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:3px}
-.yrs i{display:block;height:16px;border-radius:3px;background:#1b2431;font-style:normal;font-size:10px;line-height:16px;text-align:center;color:#5d6b7d}
+.yrs i{display:block;height:16px;border-radius:3px;background:#1b2431;font-style:normal;font-size:10px;line-height:16px;text-align:center;color:#8d9bb0}
 .yrs i.on{background:#2b4160;color:#c5d6ee}
 .yrs i.now{background:var(--accent);color:var(--ink-a,#06080c);font-weight:700}
 </style>
-<section class="sheet" id="sheet" aria-live="polite"></section>
+<section class="sheet" id="sheet" aria-label="Selected position"></section>
 <section class="ledger" id="ledger" aria-label="Roster by season" hidden></section>
 
 <style>
@@ -287,6 +290,7 @@ function players(team){
     return {name:r[0],pos:r[1],g:r[1]==="FB"?"RB":r[1],c:r[2],thru:(r[3]>2030&&last===4)?r[3]:(last>=0?YEARS[last]:r[3])};
   });
 }
+function sum(a){return a.reduce(function(s,v){return s+v},0)}
 function hitIn(p,y){return p.c[YEARS.indexOf(y)]||0}
 /* Fill each slot group by cap hit for the season: top N take the N jerseys, the rest stack behind them as depth */
 function assign(team,y){
@@ -312,7 +316,12 @@ function otherTotal(team,y,off,def){
 
 /* ---------- Helpers ---------- */
 function lum(hex){var c=[1,3,5].map(function(i){var v=parseInt(hex.substr(i,2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
-function ink(hex){return lum(hex)>.35?"#06080c":"#ffffff"}
+function cr(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+/* Text on a team-color fill: whichever of white or near-black reads better */
+function ink(hex){return cr(hex,"#ffffff")>=cr(hex,"#06080c")?"#ffffff":"#06080c"}
+function mix(hex,t){return "#"+[1,3,5].map(function(i){var v=parseInt(hex.substr(i,2),16);return ("0"+Math.round(v+(255-v)*t).toString(16)).slice(-2)}).join("")}
+/* Team color used as text on the dark panels: lightened until it reaches 4.5:1 */
+function textSafe(hex){var t=0,c=hex;while(cr(c,"#0f141b")<4.5&&t<1){t+=.05;c=mix(hex,t)}return c}
 function money(m){return "$"+m.toFixed(1)+"M"}
 function $(id){return document.getElementById(id)}
 
@@ -338,10 +347,11 @@ function openPicker(){
   buildPicker();
   var rows=$("pk-list").querySelectorAll(".row");
   Array.prototype.forEach.call(rows,function(r){r.setAttribute("aria-current",+r.getAttribute("data-i")===S.t)});
-  $("picker").hidden=false;
+  $("picker").hidden=false;setInert(true);
   var cur=rows[S.t];if(cur){cur.scrollIntoView({block:"center"});cur.focus({preventScroll:true})}
 }
-function closePicker(){$("picker").hidden=true;$("team").focus()}
+function setInert(on){Array.prototype.forEach.call($("app").children,function(c){if(c!==$("picker")&&c.tagName!=="STYLE")c.inert=on})}
+function closePicker(){$("picker").hidden=true;setInert(false);$("team").focus()}
 $("year").innerHTML=YEARS.map(function(y){return '<option value="'+y+'">'+y+(capEst(y)?' (est.)':'')+'</option>'}).join("");
 
 function turf(team){
@@ -359,7 +369,6 @@ function turf(team){
   nums.forEach(function(n,i){var y=8+(i+1)*10.2+1.6;
     svg+='<text x="10" y="'+y+'" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="4.2" fill="#fff" fill-opacity=".38" text-anchor="middle">'+n+'</text>';
     svg+='<text x="90" y="'+y+'" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="4.2" fill="#fff" fill-opacity=".38" text-anchor="middle">'+n+'</text>'});
-  svg+='<line id="los" x1="0" x2="100" y1="'+(S.side==="off"?66.5:66.5)+'" y2="66.5" stroke="'+team.c2+'" stroke-width=".7" stroke-dasharray="2 1.5" opacity=".0"/>';
   svg+='<rect x=".2" y=".2" width="99.6" height="117.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".5"/>';
   $("turf").innerHTML=svg;
 }
@@ -375,7 +384,7 @@ function jersey(sl,list,y){
       chips+='<span class="chip'+(i?' bk b'+i:'')+'" style="z-index:'+(9-i)+'"><b>'+esc(last(o.p.name))+'</b><em>'+money(o.hit)+'</em></span>';
     });
   }else chips='<span class="chip open"><b>Open</b><em>&nbsp;</em></span>';
-  return '<button class="slot'+(has?'':' vacant')+'" data-id="'+sl.id+'" style="left:'+sl.x+'%;top:'+sl.y+'%" aria-pressed="'+(S.slot===sl.id)+'" aria-label="'+sl.n+', '+(has?list.map(function(o){return o.p.name+' '+money(o.hit)}).join(', '):'no one under contract in '+y)+'">'
+  return '<button class="slot'+(has?'':' vacant')+'" data-id="'+sl.id+'" style="left:'+sl.x+'%;top:'+sl.y+'%" aria-pressed="'+(S.slot===sl.id)+'" tabindex="'+(S.slot===sl.id?0:-1)+'" aria-label="'+sl.n+', '+(has?list.map(function(o){return o.p.name+' '+money(o.hit)}).join(', '):'no one under contract in '+y)+'">'
    +'<svg viewBox="0 0 64 64" aria-hidden="true"><path class="shirt" d="'+SHIRT+'"/><path class="trim" d="M1 29 L12 33 L14 27 L8 14 Z M63 29 L52 33 L50 27 L56 14 Z"/><text x="32" y="43">'+sl.l+'</text></svg>'
    +chips+'</button>';
 }
@@ -385,13 +394,14 @@ function slotsFor(){return S.side==="off"?OFF:DEF}
 function theme(team){
   var r=document.documentElement.style,acc=lum(team.c1)>.12?team.c1:(lum(team.c2)>.12?team.c2:"#e8eef6");
   r.setProperty("--c1",team.c1);r.setProperty("--c2",team.c2);r.setProperty("--accent",acc);
-  r.setProperty("--ink1",ink(team.c1));r.setProperty("--ink-a",ink(acc));
+  r.setProperty("--ink1",ink(team.c1));r.setProperty("--ink-a",ink(acc));r.setProperty("--accent-text",textSafe(acc));
 }
 function renderField(){
   var team=TEAMS[S.t],slots=slotsFor();
-  $("slots").innerHTML=slots.map(function(sl){return jersey(sl,under(team,sl.id,S.year),S.year)}).join("");
+  $("slots").innerHTML=slots.slice().sort(function(a,b){return a.y-b.y||a.x-b.x}).map(function(sl){return jersey(sl,under(team,sl.id,S.year),S.year)}).join("");
 }
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function yrsLabel(p){var on=YEARS.filter(function(y){return hitIn(p,y)>0});return on.length?'Under contract in '+on.join(', '):'Not under contract 2026 to 2030'}
 function yrStrip(p){return YEARS.map(function(y){return '<i class="'+(hitIn(p,y)>0?(y===S.year?'now':'on'):'')+'">'+String(y).slice(2)+'</i>'}).join("")}
 function renderSheet(){
   var team=TEAMS[S.t],sl=slotsFor().filter(function(s){return s.id===S.slot})[0]||slotsFor()[0];
@@ -404,7 +414,7 @@ function renderSheet(){
     list.forEach(function(o,i){
       var p=o.p;
       html+='<div class="pl"><div><div class="nm">'+esc(p.name)+'</div><div class="meta">'+p.pos+' \u00b7 contract through '+p.thru+'</div></div>'
-        +'<div><div class="hit">'+money(o.hit)+'</div><div class="role">'+(i===0?'Highest cap hit':'Also here')+'</div></div><div class="yrs">'+yrStrip(p)+'</div></div>';
+        +'<div><div class="hit">'+money(o.hit)+'</div><div class="role">'+(i===0?'Highest cap hit':'Also here')+'</div></div><div class="yrs" role="img" aria-label="'+yrsLabel(p)+'">'+yrStrip(p)+'</div></div>';
     });
   }
   $("sheet").innerHTML=html;
@@ -439,6 +449,15 @@ function renderTracker(){
     note.textContent="Over The Cap hasn\u2019t projected the "+y+" cap yet, so this uses its $352.0M figure for 2028 plus 5% a year. Few contracts run to "+y+" so far, which is why cap space looks large; it will shrink as teams sign and extend players.";
   }else note.hidden=true;
 }
+/* One short line for screen readers whenever team, unit, season or view changes */
+var lastSaid="",booted=false;
+function announce(){
+  var team=TEAMS[S.t],y=S.year,cap=capFor(team,y),off=unitTotal(team,OFF,y),def=unitTotal(team,DEF,y),oth=otherTotal(team,y,off,def),space=cap-off-def-oth;
+  var msg=team.name+", "+(S.side==="off"?"offense":"defense")+", "+y+(S.view==="list"?", list view":"")+". "
+    +(S.side==="off"?money(off):money(def))+" committed. "+(space<0?"Over the cap by "+money(-space):"Cap space "+money(space))+(capEst(y)?", estimated cap.":".");
+  if(booted&&msg!==lastSaid)$("sr").textContent=msg;
+  lastSaid=msg;booted=true;
+}
 /* Which jersey a player is on in the selected season (falls back to the first jersey of their position group) */
 function slotOf(team,p){
   var a=assign(team,S.year),all=OFF.concat(DEF),id=null;
@@ -449,14 +468,14 @@ function slotOf(team,p){
 /* List view: every player under contract 2026-30, grouped by unit and position, cap hit per season ($M) */
 function renderLedger(){
   var team=TEAMS[S.t],ps=players(team);
-  var h='<div class="cap">Cap hit by season, in $M. Tap a season to switch years; tap a player to see them on the field. Source: Over The Cap, '+D.asOf+'.</div>'
+  var h='<div class="cap">Cap hit by season, in $M. Choose a season to switch years, or a player to see them on the field. Source: Over The Cap, '+D.asOf+'.</div>'
     +'<table><colgroup><col class="c-pos"><col>'+YEARS.map(function(){return '<col class="c-y">'}).join("")+'</colgroup>'
     +'<thead><tr><th>Pos</th><th>Player</th>'+YEARS.map(function(y){return '<th class="y"><button data-year="'+y+'" aria-pressed="'+(y===S.year)+'" aria-label="Season '+y+'">\u2019'+String(y).slice(2)+'</button></th>'}).join("")+'</tr></thead>';
   UNITS.forEach(function(u){
     var tot=YEARS.map(function(){return 0}),rows="",count=0;
     u[2].forEach(function(pos){
       ps.filter(function(p){return p.pos===pos})
-        .sort(function(a,b){return (hitIn(b,S.year)-hitIn(a,S.year))||(Math.max.apply(0,b.c)-Math.max.apply(0,a.c))})
+        .sort(function(a,b){return sum(b.c)-sum(a.c)||a.name.localeCompare(b.name)})
         .forEach(function(p,i){
           var now=hitIn(p,S.year)>0;if(now)count++;
           var cells=YEARS.map(function(y,k){
@@ -467,7 +486,7 @@ function renderLedger(){
           var slot=u[0]==="st"?null:slotOf(team,p),
               who='<b><span class="full">'+esc(p.name)+'</span><span class="short">'+esc(short(p.name))+'</span></b><span>Contract thru '+p.thru+'</span>';
           rows+='<tr class="'+(i===0?'first':'')+(now?'':' done')+'"><td class="pos">'+pos+'</td><td class="who">'
-            +(slot?'<button data-side="'+u[0]+'" data-slot="'+slot+'" aria-label="'+esc(p.name)+', '+pos+', show on field">'+who+'</button>':'<div class="nb">'+who+'</div>')
+            +(slot?'<button data-side="'+u[0]+'" data-slot="'+slot+'" data-p="'+esc(p.name)+'" aria-label=""'+esc(p.name)+', '+pos+', show on field">'+who+'</button>':'<div class="nb">'+who+'</div>')
             +'</td>'+cells+'</tr>';
         });
     });
@@ -476,7 +495,20 @@ function renderLedger(){
   });
   $("ledger").innerHTML=h+'</table>';
 }
+function focusKey(a){
+  if(!a||a===document.body)return null;
+  if(a.matches(".slot"))return '.slot[data-id="'+a.getAttribute("data-id")+'"]';
+  if(a.hasAttribute("data-year"))return '#ledger [data-year="'+a.getAttribute("data-year")+'"]';
+  if(a.hasAttribute("data-p"))return '#ledger [data-p="'+CSS.escape(a.getAttribute("data-p"))+'"]';
+  return null;
+}
+function refocus(k){
+  if(!k)return;
+  var el=document.querySelector(k)||(k.indexOf(".slot")===0?document.querySelector('.slot[tabindex="0"]'):null);
+  if(el&&!el.closest("[hidden]"))el.focus({preventScroll:true});
+}
 function renderAll(full){
+  var fk=focusKey(document.activeElement);
   var team=TEAMS[S.t],list=S.view==="list";
   theme(team);
   if(full!==false){turf(team);$("team-name").textContent=team.name;$("team-logo").hidden=false;$("team-logo").src=logo(team);$("conf").textContent=team.div;$("src").textContent="Over The Cap \u00b7 "+D.asOf}
@@ -485,6 +517,7 @@ function renderAll(full){
   $("v-field").setAttribute("aria-pressed",!list);$("v-list").setAttribute("aria-pressed",list);
   $("stage").hidden=list;$("app").classList.toggle("is-list",list);$("sheet").hidden=list;$("ledger").hidden=!list;
   renderField();renderSheet();renderLedger();renderTracker();persist();
+  refocus(fk);announce();
 }
 
 /* ---------- Events ---------- */
@@ -494,7 +527,7 @@ $("team").onclick=openPicker;$("pk-close").onclick=closePicker;
 $("picker").addEventListener("click",function(e){
   if(e.target===$("picker"))return closePicker();
   var r=e.target.closest(".row");if(!r)return;
-  S.t=+r.getAttribute("data-i");$("picker").hidden=true;renderAll(true);$("team").focus();
+  S.t=+r.getAttribute("data-i");closePicker();renderAll(true);
 });
 $("year").onchange=function(){S.year=+$("year").value;renderAll(false)};
 function side(s){
@@ -513,24 +546,44 @@ $("ledger").addEventListener("click",function(e){
   if(yb){var top=$("ledger").scrollTop;S.year=+yb.getAttribute("data-year");renderAll(false);$("ledger").scrollTop=top;return}
   var pb=e.target.closest("[data-slot]");if(!pb)return;
   S.side=pb.getAttribute("data-side");S.slot=pb.getAttribute("data-slot");S.view="field";renderAll(false);
+  var js=document.querySelector('.slot[data-id="'+S.slot+'"]');if(js)js.focus();
 });
 $("b-off").onclick=function(){side("off")};$("b-def").onclick=function(){side("def")};
 $("slots").addEventListener("click",function(e){
   var b=e.target.closest(".slot");if(!b)return;
   S.slot=b.getAttribute("data-id");
-  Array.prototype.forEach.call($("slots").children,function(c){c.setAttribute("aria-pressed",c===b)});
+  Array.prototype.forEach.call($("slots").children,function(c){c.setAttribute("aria-pressed",c===b);c.tabIndex=c===b?0:-1});
   renderSheet();persist();
   var r=$("sheet").getBoundingClientRect();
   if(r.top>innerHeight-36)window.scrollBy({top:r.top-innerHeight+Math.min(r.height,240),behavior:"smooth"});
 });
 document.addEventListener("keydown",function(e){
   if(!$("picker").hidden){if(e.key==="Escape")closePicker();return}
-  if(e.target&&/SELECT|INPUT/.test(e.target.tagName))return;
-  if(e.key==="ArrowLeft")go(-1);else if(e.key==="ArrowRight")go(1);
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  var t=e.target;
+  if(t.matches&&t.matches(".slot")&&/^Arrow/.test(e.key)){e.preventDefault();moveSlot(t,e.key);return}
+  var teamCtl=t===document.body||t===document.documentElement||t.id==="prev"||t.id==="next"||t.id==="team";
+  if(!teamCtl)return;
+  if(e.key==="ArrowLeft"){e.preventDefault();go(-1)}else if(e.key==="ArrowRight"){e.preventDefault();go(1)}
 });
-var sx=null;
-$("stage").addEventListener("touchstart",function(e){sx=e.touches[0].clientX},{passive:true});
-$("stage").addEventListener("touchend",function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>70)go(dx<0?1:-1)},{passive:true});
+/* Spatial move between jerseys: nearest jersey in the arrow's direction */
+function moveSlot(from,key){
+  var a=from.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+20,best=null,bd=1e9;
+  Array.prototype.forEach.call($("slots").children,function(c){
+    if(c===from)return;
+    var r=c.getBoundingClientRect(),dx=r.left+r.width/2-ax,dy=r.top+20-ay,along,across;
+    if(key==="ArrowRight"){along=dx;across=dy}else if(key==="ArrowLeft"){along=-dx;across=dy}
+    else if(key==="ArrowDown"){along=dy;across=dx}else{along=-dy;across=dx}
+    if(along<=4)return;
+    var d=along+Math.abs(across)*2.5;if(d<bd){bd=d;best=c}
+  });
+  if(!best)return;
+  from.tabIndex=-1;best.tabIndex=0;best.focus();
+}
+var sx=null,sy=0;
+$("stage").addEventListener("touchstart",function(e){if(e.touches.length>1){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$("stage").addEventListener("touchcancel",function(){sx=null},{passive:true});
+$("stage").addEventListener("touchend",function(e){if(sx===null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>90&&Math.abs(dx)>2.5*Math.abs(dy))go(dx<0?1:-1)},{passive:true});
 
 if(slotsFor().map(function(s){return s.id}).indexOf(S.slot)<0)S.slot=slotsFor()[0].id;
 renderAll(true);
