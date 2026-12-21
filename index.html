@@ -1554,12 +1554,24 @@ function draftedFor(team){
     out.push({id:"dr:"+n,name:pr?pr[0]:"Round "+Math.ceil(n/32)+" pick",pos:pr?pr[1]:r.pos,g:r.g,c:[0,pay[0],pay[1],pay[2],pay[3]],thru:FAY+3,drafted:true,signed:true,pick:n,from:team,school:pr?pr[2]:""})});
   return out;
 }
-/* Need, 0 to 1, per slot group: starters missing, judged by pay against the position's market (or a high pick) */
+/* Is he a starter? His 2027 pay, his market value or his production says so. One rule for the draft room, computer teams
+   and the summary, so a good player on a cheap rookie deal counts. What the plan can't change is worked out once. */
+var STQ={};
+/* The three inside line spots share one pay bar: right guard alone has too few veteran deals to set a fair one */
+var INOL=["LG","C","RG"];
+function starterPay(g){if(!MKT)return 0;var a=INOL.indexOf(g)<0?MKT[g]||[]:[].concat.apply([],INOL.map(function(x){return MKT[x]||[]})).sort(function(x,y){return x-y});return quant(a,.55)*LC(FAY)}
+function isStarter(team,p,th){
+  if(hitIn(p,FAY)>=th)return true;
+  var k=(p.fk||team.abbr+":"+p.id)+"|"+p.g;if(k in STQ)return STQ[k];
+  var e=p.fk?POOLK[p.fk]:{p:p,ti:TEAMS.indexOf(team)};if(!e)return false;
+  var v=estCost(e),r=v>=.8*th||e.q>=.5;if(Object.keys(PROF_DATA).length===TEAMS.length)STQ[k]=r;return r;
+}
+/* Need, 0 to 1, per slot group: the share of starters missing, plus a little for thin depth. High picks count as starters */
 function needs(team){
   buildMarket();var ros=rosterFor(team,FAY).filter(function(p){return hitIn(p,FAY)>0}),n={};
   Object.keys(STARTN).forEach(function(g){
-    var a=(MKT&&MKT[g])||[],th=quant(a,.55)*LC(FAY),ps=ros.filter(function(p){return p.g===g});
-    var good=ps.filter(function(p){return (!p.drafted&&hitIn(p,FAY)>=th)||(p.drafted&&p.pick<=64)}).length+.5*ps.filter(function(p){return p.drafted&&p.pick>64&&p.pick<=128}).length;
+    var th=starterPay(g),ps=ros.filter(function(p){return p.g===g});
+    var good=ps.filter(function(p){return p.drafted?p.pick<=64:isStarter(team,p,th)}).length+.5*ps.filter(function(p){return p.drafted&&p.pick>64&&p.pick<=128}).length;
     var miss=Math.max(0,STARTN[g]-good)/STARTN[g],depth=ps.length<STARTN[g]+1?.25:0;
     n[g]=Math.min(1,miss+depth);
   });
@@ -1736,7 +1748,9 @@ function bidModel(day,lim){
   var avail=pool().filter(function(e){return !FA.sign[e.k]}).map(function(e){e.est=estCost(e);return e});
   return {day:day,nOff:[0,4,3,4][day],teams:TEAMS.filter(function(t){return !userTeam(t.abbr)}).map(function(team){
     var ti=TEAMS.indexOf(team),budget=teamSpace(team,FAY)-rookRes(team.abbr),room=ROSTER_MAX-rosterCount(team);if(budget<VMIN||room<=0)return null;
-    var nd=needs(team),c=avail.map(function(e){if(e.ti===ti&&e.cut)return null;var nn=nd[e.p.g]||0;if(nn<.25&&day<3)return null;
+    var nd=needs(team),c=avail.map(function(e){if(e.ti===ti&&e.cut)return null;var nn=nd[e.p.g]||0;
+      /* Players worth $12M+ a year draw bids even from teams that are set there: everyone upgrades for a star, except at quarterback */
+      if(e.est>=12&&e.p.g!=="QB")nn=Math.max(nn,.7);if(nn<.25&&day<3)return null;
       if(lim&&askPrice(e,day)*.94>budget+.05)return null;return {e:e,b:(e.q+.05)*(.4+nn)}}).filter(Boolean);
     if(lim)c=c.sort(function(a,b){return b.b-a.b}).slice(0,lim);
     return {t:team.abbr,budget:budget,room:room,c:c}}).filter(Boolean)};
@@ -1768,7 +1782,7 @@ function faDayRun(day,items,mine){
   });
   FA.offers={};
 }
-/* After the draft, computer teams look at the leftovers, but only to fill a real hole:
+/* After the draft, computer teams look at the leftovers, mainly to fill a real hole (a team with $10M to spare may add one backup):
    at least one starter missing at his position after free agency and the rookies, a player good enough to start
    (top half of his position by our estimate), not past his position's peak by more than two years,
    on a 1-2 year deal at 70% of his estimate, with $4M of cap space and two roster spots kept free for the season.
@@ -1781,8 +1795,12 @@ function aiLeftovers(items){
     /* Unsigned this late, the market has passed him by: 70% of his estimate */
     var price=Math.max(VMIN,Math.round(e.est*.7*10)/10),best=null,bn=0;
     TEAMS.forEach(function(t,ti){if(userTeam(t.abbr)||(made[t.abbr]||0)>=2||(e.ti===ti&&e.cut))return;
-      if(rosterCount(t)>ROSTER_MAX-2||teamSpace(t,FAY)-price<4)return;
-      var n=needs(t)[e.p.g]||0;if(n<.33)return;n+=Math.random()*.1;if(n>bn){bn=n;best=t}});
+      var sp=teamSpace(t,FAY)-price;if(rosterCount(t)>ROSTER_MAX-2||sp<4)return;
+      var n=needs(t)[e.p.g]||0;
+      /* No hole there: only a team with $10M still to spare adds him, as its one quality backup. Never a second quarterback */
+      if(n<.33){if(sp<10||e.p.g==="QB"||!STARTN[e.p.g])return;var th=starterPay(e.p.g);
+        if(rosterFor(t,FAY).filter(function(p){return p.g===e.p.g&&hitIn(p,FAY)>0&&(p.drafted?p.pick<=64:isStarter(t,p,th))}).length>STARTN[e.p.g])return;n=.1}
+      n+=Math.random()*.1;if(n>bn){bn=n;best=t}});
     if(!best)return;var y=Math.min(2,projYears(e));
     FA.sign[e.k]={t:best.abbr,cost:price,g:e.p.g,yrs:y,ai:1};RCACHE={};acache={};made[best.abbr]=(made[best.abbr]||0)+1;
     items.push(recItem(TEAMS[e.ti].abbr===best.abbr?"re":"sg",best.abbr,e,price,y));
@@ -1884,15 +1902,14 @@ var r=e&&offerRead(k,o,t),me=t===TEAMS[S.t].abbr,nm=esc(e?e.p.name:k);
 }
 /* ---------- End-of-offseason summary ----------
    Worked out from the plan as it stands, so it stays right if you sign someone or undo a move afterwards. */
-/* Starters per position: his 2027 pay, his market value or his production says starter, or he's a top-64 rookie.
-   Unlike needs(), a good player on a cheap rookie deal counts. */
+/* Starters per position, by the same rule as needs(); later rookies are listed as in the mix */
 function starterCount(team,ros){
-  buildMarket();var ti=TEAMS.indexOf(team),out={};
+  buildMarket();var out={};
   Object.keys(STARTN).forEach(function(g){
-    var th=quant((MKT&&MKT[g])||[],.55)*LC(FAY),have=0,mix=[];
+    var th=starterPay(g),have=0,mix=[];
     ros.forEach(function(p){if(p.g!==g||!(hitIn(p,FAY)>0))return;
       if(p.drafted){if(p.pick<=64)have++;else mix.push(p.school?p.name:"");return}
-      var e=p.fk?POOLK[p.fk]:{p:p,ti:ti},v=estCost(e);if(hitIn(p,FAY)>=th||v>=.8*th||e.q>=.5)have++});
+      if(isStarter(team,p,th))have++});
     out[g]={have:Math.min(have,STARTN[g]),want:STARTN[g],mix:mix}});
   return out;
 }
