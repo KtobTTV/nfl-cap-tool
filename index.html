@@ -156,9 +156,9 @@ button,select{font:inherit;color:inherit}
 .viewsw svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
 #app.is-list{height:100%}
+@media (max-width:520px){#app.is-list .leg,#app.is-list .tnote{display:none}#app.is-list .tracker{padding:8px 12px}}
 @media (max-width:520px){.stage{margin:0 -16px;border-radius:0}}
 @media (min-width:700px){.stage{align-self:center;width:min(calc(100vw - 32px),880px)}}
-@media (max-width:520px){#app.is-list .leg,#app.is-list .tnote{display:none}#app.is-list .tracker{padding:8px 12px}}
 .ledger{flex:1;min-height:0;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .ledger .cap{padding:8px 12px 6px;color:var(--muted);font-size:12px}
 .ledger table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
@@ -274,6 +274,32 @@ button,select{font:inherit;color:inherit}
 .leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .leg b{color:var(--text);font-weight:600}
 .leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.league{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px;--over:#ff6b6b}
+.lg-top h2{margin:0;font-weight:600}
+.lg-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}
+.lg-sum{margin:0;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lg-sum b{color:var(--text);font-weight:600}
+.lg-sum b.over{color:var(--over)}
+.lg-chart{position:relative;height:190px;margin:30px 0 24px;padding-left:40px;display:grid;grid-template-columns:repeat(32,1fr);gap:2px}
+.lg-zero{position:absolute;left:40px;right:0;height:0;border-top:1px solid #5d6b7d;pointer-events:none}
+.lg-ax{position:absolute;left:0;font-size:11px;color:#8d9bb0;font-variant-numeric:tabular-nums;transform:translateY(-50%);pointer-events:none;width:36px;text-align:right}
+.lg-grid{position:absolute;left:40px;right:0;height:0;border-top:1px dashed #243040;pointer-events:none}
+.lb{position:relative;height:100%;padding:0;border:0;background:transparent;cursor:pointer;z-index:1}
+.lb .b{position:absolute;left:0;right:0;background:#3d4c61;transition:transform .16s ease,filter .16s ease,background .16s ease}
+.lb .b.up{border-radius:4px 4px 0 0}
+.lb .b.dn{border-radius:0 0 4px 4px;background:rgba(255,107,107,.7)}
+.lb.me .b{background:var(--accent)}
+.lb .lv{position:absolute;left:50%;transform:translate(-50%,4px);opacity:0;pointer-events:none;white-space:nowrap;padding:3px 7px;border-radius:6px;background:#eaf0f6;color:#06080c;font-size:12px;font-weight:700;line-height:1.15;text-align:center;font-variant-numeric:tabular-nums;transition:opacity .14s ease,transform .14s ease;z-index:3;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.lb .lv small{display:block;font-size:11px;font-weight:600;letter-spacing:.05em}
+.lb.first .lv{left:0;transform:translate(0,4px)}.lb.last .lv{left:auto;right:0;transform:translate(0,4px)}
+.lb:hover .b,.lb:focus-visible .b,.lb.on .b{transform:scaleX(1.45);filter:brightness(1.35)}
+.lb:hover .lv,.lb:focus-visible .lv,.lb.on .lv{opacity:1;transform:translate(-50%,0)}
+.lb.first:hover .lv,.lb.first:focus-visible .lv,.lb.first.on .lv,.lb.last:hover .lv,.lb.last:focus-visible .lv,.lb.last.on .lv{transform:translate(0,0)}
+.lb:focus-visible{outline:none}
+.lb:focus-visible .b{box-shadow:0 0 0 2px #fff}
+.lg-me{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.04em;color:var(--text);white-space:nowrap;pointer-events:none}
+#app.is-list .league{display:none}
+@media (prefers-reduced-motion:reduce){.lb .b,.lb .lv{transition:none}}
 </style>
 <section class="tracker" aria-label="Salary cap tracker">
   <div class="trow">
@@ -284,6 +310,10 @@ button,select{font:inherit;color:inherit}
   <div class="bar" id="t-bar" role="img"></div>
   <div class="leg" id="t-leg"></div>
   <p class="tnote" id="t-note" hidden></p>
+</section>
+<section class="league" aria-labelledby="lg-h">
+  <div class="lg-top"><h2 class="tlabel" id="lg-h">League cap space</h2><p class="lg-sum" id="lg-sum"></p></div>
+  <div class="lg-chart" id="lg-chart" role="group" aria-label="Cap space for all 32 teams, most to least"></div>
 </section>
 </div>
 
@@ -534,6 +564,39 @@ function renderTracker(){
     note.textContent="Over The Cap hasn\u2019t projected the "+y+" cap yet, so this uses its $352.0M figure for 2028 plus 5% a year. Few contracts run to "+y+" so far, which is why cap space looks large; it will shrink as teams sign and extend players.";
   }else note.hidden=true;
 }
+function teamSpace(team,y){var off=unitTotal(team,OFF,y),def=unitTotal(team,DEF,y),oth=otherTotal(team,y,off,def);return capFor(team,y)-off-def-oth}
+var lgOn=-1;
+function renderLeague(){
+  var team=TEAMS[S.t],y=S.year,space=teamSpace(team,y),over=space<0;
+  /* League comparison: every team's cap space this season, most to least */
+  var proj=y>YEARS[0],rows=TEAMS.map(function(t,i){return {i:i,t:t,v:teamSpace(t,y)}}).sort(function(a,b){return b.v-a.v});
+  var hi=Math.max(0,rows[0].v),lo=Math.min(0,rows[31].v),span=(hi-lo)||1,zero=hi/span*100;
+  var rank=rows.findIndex(function(r){return r.i===S.t})+1,nOver=rows.filter(function(r){return r.v<0}).length;
+  var med=(rows[15].v+rows[16].v)/2;
+  $("lg-h").textContent=(proj?"Projected cap space, ":"Cap space, ")+y;
+  $("lg-sum").innerHTML='<b>'+esc(team.abbr)+'</b> '+ord(rank)+' of 32 \u00b7 '+(over?'<b class="over">over by '+money(-space)+'</b>':'<b>'+money(space)+'</b>')
+    +' \u00b7 league median '+money(med)+(nOver?' \u00b7 '+nOver+' team'+(nOver>1?'s':'')+' over':'');
+  var html='';
+  [hi,lo].forEach(function(v,k){if(k===1&&!v)return;var top=(hi-v)/span*100;html+='<span class="lg-grid" style="top:'+top+'%"></span><span class="lg-ax" style="top:'+top+'%">'+(v<0?'\u2212':'')+'$'+Math.round(Math.abs(v))+'M</span>'});
+  rows.forEach(function(r,k){
+    var neg=r.v<0,hgt=Math.abs(r.v)/span*100,me=r.i===S.t;
+    var pos=neg?'top:'+zero+'%;height:'+hgt+'%':'bottom:'+(100-zero)+'%;height:'+hgt+'%';
+    var lbTop=neg?(zero-2):(zero-hgt-2);
+    var val=(neg?'Over by '+money(-r.v):(proj?'Proj. ':'')+money(r.v));
+    html+='<button class="lb'+(me?' me':'')+(k<2?' first':k>29?' last':'')+(lgOn===r.i?' on':'')+'" data-t="'+r.i+'" aria-label="'+esc(r.t.name)+', '+ord(k+1)+', '+(neg?'over the cap by '+money(-r.v):(proj?'projected cap space ':'cap space ')+money(r.v))+(me?' (this team)':'. Go to team')+'">'
+      +'<span class="b '+(neg?'dn':'up')+'" style="'+pos+'"></span>'
+      +'<span class="lv" style="bottom:'+(100-lbTop)+'%"><small>'+esc(r.t.abbr)+'</small>'+val+'</span>'
+      +(me?'<span class="lg-me" aria-hidden="true">'+esc(r.t.abbr)+'</span>':'')+'</button>';
+  });
+  html+='<span class="lg-zero" style="top:'+zero+'%"></span>';
+  $("lg-chart").innerHTML=html;
+}
+$("lg-chart").addEventListener("click",function(e){
+  var b=e.target.closest(".lb");if(!b)return;var i=+b.getAttribute("data-t");
+  /* Touch screens have no hover: the first tap shows the value, a second tap opens the team */
+  if(matchMedia("(hover: none)").matches&&lgOn!==i){lgOn=i;Array.prototype.forEach.call($("lg-chart").querySelectorAll(".lb"),function(x){x.classList.toggle("on",x===b)});return}
+  lgOn=-1;if(i===S.t)return;S.t=i;S.slot=null;renderAll(true);
+});
 /* One short line for screen readers whenever team, unit, season or view changes */
 var lastSaid="",booted=false;
 function announce(){
@@ -594,7 +657,7 @@ function renderAll(full){
   $("b-off").setAttribute("aria-pressed",S.side==="off");$("b-def").setAttribute("aria-pressed",S.side==="def");
   $("v-field").setAttribute("aria-pressed",!list);$("v-list").setAttribute("aria-pressed",list);
   $("stage").hidden=list;$("app").classList.toggle("is-list",list);$("sheet").hidden=list;$("ledger").hidden=!list;
-  renderField();renderSheet();renderLedger();renderTracker();persist();
+  renderField();renderSheet();renderLedger();renderTracker();renderLeague();persist();
   refocus(fk);announce();
 }
 
