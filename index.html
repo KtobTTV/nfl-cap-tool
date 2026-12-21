@@ -1199,7 +1199,8 @@ function gmSign(k,g,cost,yrs){
   if(e.cut&&e.ti===S.t)return "You released "+e.p.name+" in this plan. Undo the cut instead.";
   if(!s&&rosterCount(team)>=ROSTER_MAX)return "The "+FAY+" roster is full ("+ROSTER_MAX+" players). Cut someone first.";
   if(!s&&st===0&&e.ti!==S.t)return "Free agency opens on day 1. Right now "+ab+" can re-sign only its own players; advance to free agency to make offers.";
-  if(!s&&st>=4)return "Free agency is over in this offseason.";
+  /* After day 3: the leftovers sign straight away, at day-3 prices, if the money is close to what they ask */
+  if(!s&&st>=4){var ask4=askPrice((estCost(e),e),3);if(cost<ask4*ACC[3])return e.p.name+" turns it down: he wants at least "+money(Math.round(ask4*ACC[3]*10)/10)+" a year.";}
   if(!s&&st>=1&&st<=3){
     if(rosterCount(team)+offerCount(ab)-(myOffer(k,ab)?1:0)>=ROSTER_MAX)return "The "+FAY+" roster is full ("+ROSTER_MAX+" players), counting your open offers. Cut someone or withdraw an offer.";
     var room=teamSpace(team,FAY)-offerSum(ab,k);
@@ -1297,7 +1298,7 @@ function renderFAList(){
     html+='<tr><td><img src="'+logo(from)+'" alt="'+from.abbr+'"><b>'+esc(e.p.name)+'</b><small>'+e.p.pos+(sl?' \u00b7 '+sl:'')+(e.cut?' \u00b7 released':'')+'</small></td>'
       +'<td class="hide-s">'+from.abbr+'<small>'+money(e.p.c[0])+' in '+(FAY-1)+'</small></td><td class="r hide-s">'+(e.age||'\u2013')+'</td>'
       +'<td class="r am">'+money(s?s.cost:e.est)+'<small>'+(s?s.yrs:projYears(e))+' yr'+((s?s.yrs:projYears(e))>1?'s':'')+'</small></td>'
-      +'<td class="r">'+(s?'<button disabled>'+(s.t===team.abbr?'Signed':s.t)+'</button>':myOffer(e.k)?'<button class="offered" data-wd="'+esc(e.k)+'" aria-label="Withdraw your offer to '+esc(e.p.name)+'">Offered \u00b7 undo</button>':'<button data-sign2="'+esc(e.k)+'"'+(cant||/Day|Closed/.test(signLbl(e))?' class="cant" aria-disabled="true"':'')+' aria-label="'+signLbl(e)+' '+esc(e.p.name)+' to '+team.abbr+(cant?' (not enough cap space)':'')+'">'+signLbl(e)+'</button>')+'</td></tr>'});
+      +'<td class="r">'+(s?'<button disabled>'+(s.t===team.abbr?'Signed':s.t)+'</button>':myOffer(e.k)?'<button class="offered" data-wd="'+esc(e.k)+'" aria-label="Withdraw your offer to '+esc(e.p.name)+'">Offered \u00b7 undo</button>':'<button data-sign2="'+esc(e.k)+'"'+(cant||/Day/.test(signLbl(e))?' class="cant" aria-disabled="true"':'')+' aria-label="'+signLbl(e)+' '+esc(e.p.name)+' to '+team.abbr+(cant?' (not enough cap space)':'')+'">'+signLbl(e)+'</button>')+'</td></tr>'});
   html+='</tbody></table></div>'+(rows.length>FL2.n?'<p style="text-align:center;margin:8px 0 2px"><button id="fl2-more" class="faback" type="button">Show '+Math.min(60,rows.length-FL2.n)+' more</button></p>':'')
     +'<p class="bx-sum" style="margin:6px 0 2px">Projected length: about 4 years through age 26, 3 through 28, 2 through 30, then 1; deals under $2M are 1 year. Signing goes to '+esc(team.name)+'. Ages are estimated from draft year.</p>';
   $("fa-list").innerHTML=html;
@@ -1495,7 +1496,7 @@ var DAYX=[1,1.12,1,.85],ACC=[1,.97,.9,.8];
 function simOn(){return !!(FA.sim&&FA.sim.stage!=null)}
 function simEnsure(){if(!simOn())FA.sim={stage:0,recaps:[]};if(!FA.sim.recaps)FA.sim.recaps=[];if(!FA.offers)FA.offers={}}
 function faDayN(){return simOn()&&FA.sim.stage>=1&&FA.sim.stage<=3?FA.sim.stage:0}
-function dayMult(){var d=faDayN();return d?DAYX[d]:1}
+function dayMult(){var d=faDayN();return d?DAYX[d]:simOn()&&FA.sim.stage>=4?DAYX[3]:1}
 function userTeam(abbr){return abbr===TEAMS[S.t].abbr||edited(abbr)}
 var RBUF=4; /* cap room kept for the rookie class, in $M */
 function recItem(kd,abbr,e,c,y){return {kd:kd,t:abbr,nm:e.p.name,pos:e.p.pos,fr:TEAMS[e.ti].abbr,c:c,y:y}}
@@ -1609,8 +1610,8 @@ function renderSim(){
     "Day 1 of free agency. Make offers from the Free agents tab or a jersey. When you advance, each player picks the best offer: money first, then years, then how good the team is. Asking prices run 12% over estimate today.",
     "Day 2. Asking prices settle at the estimate, and players accept a little less than they ask.",
     "Day 3, the last day. The leftovers are 15% cheaper and take less than they ask. Advancing goes to the draft.",
-    "The draft. Pick for your teams on the Draft tab, trade picks, or let the computer pick. Rookie contracts go on the roster as you draft.",
-    "The offseason is done. Rookie contracts are on the roster. Save it to a file to keep it."][st]+'</span></div>';
+    "The draft. Pick for your teams on the Draft tab, trade picks, or let the computer pick. Rookie contracts go on the roster as you draft. Players still unsigned after day 3 sign right away at 15% under estimate.",
+    "The offseason is done. Rookie contracts are on the roster. Leftover free agents still sign right away at 15% under estimate. Save it to a file to keep it."][st]+'</span></div>';
   h+='<ol class="sim-steps">'+SIMST.map(function(s,i){return '<li class="'+(i<st?'done':i===st?'now':'')+'"'+(i===st?' aria-current="step"':'')+'>'+(i<st?'<span class="vh">Done: </span>':'')+s+'</li>'}).join("")+'</ol>';
   if(st>=1&&st<=3){var ks=Object.keys(FA.offers).filter(function(k){return Object.keys(FA.offers[k]).some(userTeam)});
     h+='<div class="offers"><b>Your offers ('+ks.length+')</b>'+(ks.length?'<ul>'+ks.map(function(k){var e=POOLK[k];return Object.keys(FA.offers[k]).map(function(t){var o=FA.offers[k][t];return '<li><span>'+t+' \u2192 <b>'+esc(e?e.p.name:k)+'</b> '+(e?e.p.pos:'')+' \u00b7 '+o.yrs+' yr \u00b7 '+money(o.cost)+'/yr'+(e?' <small>(asks about '+(estCost(e),money(askPrice(e,st)))+')</small>':'')+'</span><button data-wd="'+esc(k)+'" data-wt="'+t+'">Withdraw</button></li>'}).join("")}).join("")+'</ul>':'<p class="bx-sum">None yet. Open the Free agents tab or tap an open jersey to make one.</p>')+'</div>'}
@@ -1705,7 +1706,7 @@ $("rebuild").addEventListener("click",function(e){var b=e.target.closest("[data-
   if(err){toast(err,true);return}toast(msg);renderAll(false)});
 $("rb-btn").addEventListener("click",function(){RB.open=!RB.open;renderRebuild();if(RB.open)$("rebuild").scrollIntoView({block:"start",behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 function sMsg(k,verb){var e=POOLK[k],o=myOffer(k);return gmSign.offer&&o?"Offered "+e.p.name+" "+o.yrs+" yr at "+money(o.cost)+" a year. He decides when you advance the day.":verb+" "+e.p.name+"."}
-function signLbl(e){var st=simOn()?FA.sim.stage:0;return st===0?(e.ti===S.t?"Re-sign":"Day 1"):st<=3?"Offer":"Closed"}
+function signLbl(e){var st=simOn()?FA.sim.stage:0;return st===0?(e.ti===S.t?"Re-sign":"Day 1"):st<=3?"Offer":"Sign"}
 function signDefault(k,g){var e=POOLK[k];var c=Math.max(VMIN,Math.round(estCost(e)*dayMult()*10)/10);return gmSign(k,g,c,projYears(e))}
 $("fa-sign").addEventListener("change",function(e){
   var i=e.target.closest("input[data-fk]"),sel=e.target.closest("select[data-yrs]");
