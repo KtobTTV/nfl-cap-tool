@@ -1692,10 +1692,12 @@ function simEnsure(){if(!simOn())FA.sim={stage:0,recaps:[]};if(!FA.sim.recaps)FA
 function faDayN(){return simOn()&&FA.sim.stage>=1&&FA.sim.stage<=3?FA.sim.stage:0}
 function dayMult(){var d=faDayN();return d?DAYX[d]:simOn()&&FA.sim.stage>=4?DAYX[3]:1}
 function userTeam(abbr){return abbr===TEAMS[S.t].abbr||edited(abbr)}
-var RBUF=4; /* cap room kept for the rookie class, in $M */
+var RBUF=4; /* cap room the AI Guided Rebuild keeps free, in $M */
+/* Cap room a computer team holds back: what its own remaining picks will cost, plus $1M */
+function rookRes(abbr){if(!DR)return 12;var c=0;for(var n=drNext();n<=224;n++)if(pickTeam(n)===abbr)c+=(DR.pay[n-1]||DR.pay[DR.pay.length-1])[0];return Math.round((c+1)*10)/10}
 function recItem(kd,abbr,e,c,y){return {kd:kd,t:abbr,nm:e.p.name,pos:e.p.pos,fr:TEAMS[e.ti].abbr,c:c,y:y}}
 function aiResign(team,ti,items){
-  var space=teamSpace(team,FAY)-RBUF;
+  var space=teamSpace(team,FAY)-rookRes(team.abbr);
   pool().filter(function(e){return e.ti===ti&&!e.cut&&!FA.sign[e.k]}).map(function(e){estCost(e);return e})
     .filter(function(e){return e.q>=.55&&(!e.age||e.age<=30)}).sort(function(a,b){return b.q-a.q})
     .forEach(function(e){if(e.est>space||Math.random()>.75)return;var y=projYears(e);
@@ -1733,7 +1735,7 @@ function askPrice(e,day){return Math.max(VMIN,Math.round(e.est*DAYX[day]*10)/10)
 function bidModel(day,lim){
   var avail=pool().filter(function(e){return !FA.sign[e.k]}).map(function(e){e.est=estCost(e);return e});
   return {day:day,nOff:[0,4,3,4][day],teams:TEAMS.filter(function(t){return !userTeam(t.abbr)}).map(function(team){
-    var ti=TEAMS.indexOf(team),budget=teamSpace(team,FAY)-RBUF,room=ROSTER_MAX-rosterCount(team);if(budget<VMIN||room<=0)return null;
+    var ti=TEAMS.indexOf(team),budget=teamSpace(team,FAY)-rookRes(team.abbr),room=ROSTER_MAX-rosterCount(team);if(budget<VMIN||room<=0)return null;
     var nd=needs(team),c=avail.map(function(e){if(e.ti===ti&&e.cut)return null;var nn=nd[e.p.g]||0;if(nn<.25&&day<3)return null;
       if(lim&&askPrice(e,day)*.94>budget+.05)return null;return {e:e,b:(e.q+.05)*(.4+nn)}}).filter(Boolean);
     if(lim)c=c.sort(function(a,b){return b.b-a.b}).slice(0,lim);
@@ -1793,12 +1795,12 @@ function overTeam(){
 function simAdvance(){
   simEnsure();var st=FA.sim.stage,me=TEAMS[S.t],items=[],mine=[],ov;
   if(st>=1&&st<=3&&(ov=overTeam())){renderAll(false);toast(capWhy(ov,st),true);return}
-  /* Records and the draft order come from the draft file, and records sway players, so every free agency day needs it */
-  if(st>=1&&st<=3&&!drReady()){Promise.all([loadDraft(),loadAll()]).then(simAdvance,function(){renderAll(false);toast("The draft file didn\u2019t load, so the day can\u2019t be played. Check your connection and try again.",true)});return}
+  /* Records and the draft order come from the draft file, and records sway players, so every free agency day needs it; before that, computer teams budget for their picks */
+  if(st<=3&&!drReady()){Promise.all([loadDraft(),loadAll()]).then(simAdvance,function(){renderAll(false);toast("The draft file didn\u2019t load, so the offseason can\u2019t move on. Check your connection and try again.",true)});return}
   if(st===0){
     if(teamSpace(me,FAY)<0){toast(me.abbr+" is "+money(-teamSpace(me,FAY))+" over the "+FAY+" cap. NFL teams must be under it when the league year starts: cut or restructure first.",true);renderSim();return}
     Object.keys(FA.sign).forEach(function(k){var s=FA.sign[k],e=POOLK[k];if(!s.ai&&e&&TEAMS[e.ti].abbr===s.t)items.push(recItem("re",s.t,e,s.cost,s.yrs))});
-    TEAMS.forEach(function(t,ti){if(userTeam(t.abbr)){if(t!==me)aiCapFix(t,0,items,true);return}aiCapFix(t,RBUF+2,items);aiResign(t,ti,items)});
+    TEAMS.forEach(function(t,ti){if(userTeam(t.abbr)){if(t!==me)aiCapFix(t,0,items,true);return}aiCapFix(t,rookRes(t.abbr)+2,items);aiResign(t,ti,items)});
     FA.sim.recaps.push({st:0,title:"Before free agency: re-signings, restructures and releases",items:items,mine:[]});
   }else if(st>=1&&st<=3){
     faDayRun(st,items,mine);FA.sim.recaps.push({st:st,title:SIMST[st]+": who signed where",items:items,mine:mine});
@@ -1809,7 +1811,9 @@ function simAdvance(){
     FA.draft.res.forEach(function(r,i){var pr=r.i!=null?DR.pr[r.i]:null,pay=DR.pay[i]||DR.pay[DR.pay.length-1];items.push({kd:"dr",t:r.t,nm:pr?pr[0]:"Round "+Math.ceil((i+1)/32)+" pick",pos:pr?pr[1]:(r.pos||r.g),n:i+1,c:pay[0],y:4})});
     TEAMS.filter(function(t){return userTeam(t.abbr)}).forEach(function(t){var d=draftedFor(t);if(d.length)mine.push({ok:1,t:t.abbr+" rookie class: "+d.length+" players, "+money(sum(d.map(function(p){return p.c[1]})))+" in "+FAY+" cap hits, now on the roster."})});
     FA.sim.recaps.push({st:4,title:"The draft: every pick and its rookie contract",items:items,mine:mine});
-    var lo=[];aiLeftovers(lo);FA.sim.recaps.push({st:5,title:"After the draft: computer teams sign leftovers to fill holes",items:lo,mine:[]});
+    /* Computer teams follow the same rule as yours: anyone still over the cap restructures or cuts to get under it */
+    var lo=[];TEAMS.forEach(function(t){if(!userTeam(t.abbr))aiCapFix(t,0,lo,true)});
+    aiLeftovers(lo);FA.sim.recaps.push({st:5,title:"After the draft: computer teams get under the cap and fill holes",items:lo,mine:[]});
   }
   FA.sim.stage=st+1;RCO={};RB.undo={};S.gmTab="recaps";faSave();renderAll(false);window.scrollTo(0,0);
   toast(st===4?"Offseason complete. Here\u2019s your summary.":SIMST[st]+" done. Now: "+SIMST[FA.sim.stage]+".");
