@@ -1,5 +1,9 @@
-"""Rate every player from 40 to 99 for how good he is right now. 70 is an average starter at his position.
+"""Rate every player from 40 to 99 for how good he is right now.
 
+Players in madden.json (Electronic Arts' ratings, used with its permission; see madden_build.py) get their Madden rating
+and skills. Everyone else on a roster gets the estimate below, moved onto Madden's scale at his position.
+
+The estimate, where 70 is an average starter:
 Two views are mixed. One is learned from past seasons: which ratings, stats, snaps and honors went with a good
 rating the year after. The other is what the league would pay him (contract_model.py). Age is set to 27 for
 everyone in both, because growth and decline are played out in My GM, not baked into the rating.
@@ -133,7 +137,26 @@ def build(season):
     f = pd.concat([pd.read_csv(cm.get(f"stats_player/stats_player_reg_{y}.csv"), low_memory=False).assign(w=w) for y, w in ((season, 3), (season - 1, 2), (season - 2, 1))])
     f = f[(f.position == "QB") & (f.attempts.fillna(0) >= 20)]; f = f.assign(id=f.player_id.map(oid), yd=f.w * f.rushing_yards.fillna(0), gm=f.w * f.games).dropna(subset=["id"]).groupby("id")[["yd", "gm"]].sum()
     run = {str(int(i)): round(float(x.yd / x.gm), 1) for i, x in f.iterrows() if x.gm and str(int(i)) in out}
-    return {"season": season, "skills": {g: [n for _, n in SKILLS[SRC.get(g, g)]] for g in N if SRC.get(g, g) in SKILLS}, "run": run, "r": out}
+    names, src = {g: [n for _, n in SKILLS[SRC.get(g, g)]] for g in N if SRC.get(g, g) in SKILLS}, None
+    if (here / "madden.json").exists():
+        out, names, src = madden(out, dict(zip(P.id, P.g)), json.loads((here / "madden.json").read_text(encoding="utf-8")))
+    return {"season": season, "src": src, "skills": names, "run": run, "r": out}
+
+
+def madden(est, pos, M):
+    """Madden's rating where there is one. The rest follow how our estimates line up with Madden's at the position"""
+    out = {}
+    for g in sorted(set(pos.values())):
+        ids = [i for i in est if pos[i] == g]; have = [i for i in ids if i in M["r"]]; k = len(M["skills"].get(g, []))
+        f = IsotonicRegression(out_of_bounds="clip").fit([est[i][0] for i in have], [M["r"][i][0] for i in have]) if len(have) > 7 else None
+        # What the skills of a player near the bottom of the list look like next to his overall
+        low = sorted(have, key=lambda i: M["r"][i][0])[:max(8, len(have) // 3)]; off = [np.mean([M["r"][i][1][j] - M["r"][i][0] for i in low]) for j in range(k)] if low else [0] * k
+        for i in ids:
+            if i in M["r"]:
+                o, s = M["r"][i]; out[i] = [max(40, o), 0, [min(99, max(40, v)) for v in s]]
+            else:
+                o = float(f.predict([est[i][0]])[0]) if f else est[i][0]; out[i] = [int(np.clip(round(o), 40, 99)), 1, [int(np.clip(round(o + d), 40, 99)) for d in off]]
+    return out, M["skills"], M["src"]
 
 
 def skills(i, g, o, past, season):
