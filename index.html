@@ -151,6 +151,7 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 .trd .sg-f label{white-space:nowrap}.trd-cap{margin:10px 0 0;font-size:14px;color:var(--muted)}.trd-cap b{color:var(--text)}.trd-cap b.neg{color:#ff8f8f}
 .fo-c{margin:0 0 12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.fo-c h3{margin:0;font-size:17px;font-weight:600}.fo-c h3 small,.fo-c h4 small{font-weight:400;color:var(--muted);font-size:14px;margin-left:8px}.fo-c h4{margin:16px 0 6px;font-size:14px;font-weight:600}.fo-c>p{margin:6px 0 0;max-width:75ch;line-height:1.5;color:var(--muted)}.fo-c>p b{color:var(--text)}.fo-n{margin:0 0 12px;max-width:75ch;line-height:1.5;color:var(--muted)}.fo-n b{color:var(--text)}
 .fo-c .sea-h{max-width:none}.gm-sea .fo-p{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.gm-sea .fo-p.three{grid-template-columns:repeat(3,minmax(0,1fr))}.gm-sea .fo-p.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}.gm-sea .fo-p button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;height:auto;min-height:64px;padding:10px 12px;text-align:left;white-space:normal;line-height:1.35}.fo-p small{color:var(--muted);font-size:13px;font-weight:400}.fo-p em{margin-top:auto;padding-top:4px;font-style:normal;font-size:13px;font-weight:600}.gm-sea .fo-p button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.ho+.ho{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}.ho-c p{margin:6px 0 0;max-width:75ch;line-height:1.5;color:var(--muted)}.ho-c p b,.ho-c .pnm{color:var(--text)}.ho-b,.ho-l>p:last-child{display:flex;flex-wrap:wrap;gap:8px}.ho-b{margin-top:12px}.ho .sea-h{margin-top:10px}.ho .sea-h li{align-items:center}.ho .sea-h li>span:first-child{display:flex;align-items:center;gap:8px}.gm-sea .ho-c .pri{background:var(--accent);border-color:var(--accent);color:var(--ink-a)}
 .gm-sea .gr{color:#7ee2a8}.gm-sea .dc{color:#ff9d9d}.gm-sea .fo-m{display:flex;align-items:center;gap:10px}.fo-m i{font-style:normal;font-weight:600}
 .fo-w{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0 32px}.fo-l{list-style:none;margin:0;padding:0}.fo-l li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.fo-l li.me{box-shadow:inset 3px 0 0 var(--accent);padding-left:12px}.fo-l p{margin:0;line-height:1.45}.fo-l img{flex:none;width:28px;height:28px}.fo-k em{margin-left:12px;min-width:34px;text-align:right;font-style:normal;font-size:13px;font-weight:600}
 @media (max-width:760px){.gm-sea .fo-p{grid-template-columns:repeat(2,minmax(0,1fr))}.fo-w{grid-template-columns:minmax(0,1fr)}}@media (max-width:560px){.gm-sea .fo-p.three,.gm-sea .fo-p.two{grid-template-columns:minmax(0,1fr)}.gm-sea .fo-m{flex-wrap:wrap}}
@@ -1427,6 +1428,7 @@ function planDelta(team,y){
     if(r)t+=rsDelta(r)[i];if(FA.ext[key]&&!c)t+=FA.ext[key].dl[i]});
   trdList().forEach(function(x){x.mv.forEach(function(m){if(m.a===team.abbr)t-=m.go[i];if(m.b===team.abbr)t+=m.tk[i]})});
   trdList().slice().reverse().forEach(function(x){x.mv.forEach(function(m){if(done[m.pid])return;done[m.pid]=1;var c=m.b===team.abbr&&FA.cut[m.b+":"+m.pid];if(c)t+=(c.dead[i-1]||0)-m.tk[i]})});
+  if(y===FAY)t+=hoPay(team.abbr);
   return t;
 }
 function signedTotal(team,y){return planDelta(team,y)}
@@ -1830,10 +1832,10 @@ function teamOvr(team){
 var WOVR={k:""};
 function weekOvr(team){
   var w=seaWk();if(!RAT||!w||w>=SEND)return null;var k=FA.ver+"|"+FAY+"|"+w;
-  if(WOVR.k!==k){WOVR={k:k,t:{}};var hu=injNow(null,w);TEAMS.forEach(function(t){var out={},by={};hu.forEach(function(x){if(x[0]===t.abbr)out[x[1]]=1});
+  if(WOVR.k!==k){WOVR={k:k,t:{}};var hu=injNow(null,w);TEAMS.forEach(function(t){var out={},by={};hu.forEach(function(x){if(x[0]===t.abbr)out[x[1]]=1});var nh=Object.keys(out).length;hoOut(t.abbr,w+1).forEach(function(e){out[e.id]=1});
       rosterFor(t,FAY).forEach(function(p){if(hitIn(p,FAY)>0&&STARTN[p.g]&&p.pos!=="FB"&&!out[injId(p)])(by[p.g]=by[p.g]||[]).push(ovr(p)||NOR)});
       if(ownChart(t.abbr))by=chartTop(t,w,out);var v=strOf(by,hcOf(t.abbr),NOR,1),o=v[0],d=v[1];
-      WOVR.t[t.abbr]={off:Math.round(o),def:Math.round(d),raw:.55*o+.45*d,all:Math.round(.55*o+.45*d),n:Object.keys(out).length}});
+      WOVR.t[t.abbr]={off:Math.round(o),def:Math.round(d),raw:.55*o+.45*d,all:Math.round(.55*o+.45*d),n:nh}});
     TEAMS.forEach(function(t){var x=WOVR.t[t.abbr];x.rank=1+TEAMS.filter(function(u){return WOVR.t[u.abbr].raw>x.raw+1e-9}).length})}
   return WOVR.t[team.abbr];
 }
@@ -2458,7 +2460,7 @@ function goBack(){
   var p=prevTop();if(!p)return;var nm=backLbl().slice(13);
   if(!confirm("Undo back to "+nm+"? Every move since then is erased, for every team, and the computer teams will choose again when you move on."))return;
   var g=JSON.parse(p.s);PREV.pop();DRU=[];
-  ["sign","cut","rs","ext","depth","ros","offers","walk","ctl"].forEach(function(k){FA[k]=g[k]||{}});FA.draft=g.draft||null;FA.sim=g.sim;
+  ["sign","cut","rs","ext","depth","ros","offers","walk","ctl"].forEach(function(k){FA[k]=g[k]||{}});FA.draft=g.draft||null;FA.sim=g.sim;FA.season=null;
   RB.undo={};RCO={};RCF={};ACT.warn=false;TR={a:"",b:"",ga:{},gb:{}};S.gmTab=STAGETAB[p.st];
   prevSave();faSave();renderAll(false);window.scrollTo(0,0);toast("Undone. You\u2019re back at "+nm+".");goFocus(curTab());
 }
@@ -3791,7 +3793,7 @@ function seaBy(t,w,xtra){
 function bySort(a,b){return (a.ps||0)-(b.ps||0)||b.o-a.o||(b.pay||0)-(a.pay||0)||(a.id<b.id?-1:1)}
 /* The same players at other ratings: d gives the points each one has gained or lost since kickoff */
 function byAt(by,d){var o={};Object.keys(by).forEach(function(g){o[g]=by[g].map(function(q){if(q.b==null)return q;var z=Object.create(q);z.o=cl99(q.b+d(q.id));return z}).sort(bySort)});return o}
-function outIn(ab,w){var o={};(FA.season.inj||[]).forEach(function(x){if(x[0]===ab&&x[4]<=w&&x[4]+x[5]>w)o[x[1]]=1});return o}
+function outIn(ab,w){var o={};(FA.season.inj||[]).forEach(function(x){if(x[0]===ab&&x[4]<=w&&x[4]+x[5]>w)o[x[1]]=1});hoOut(ab,w).forEach(function(e){o[e.id]=1});return o}
 /* ---------- Signings during the season ----------
    A free agent signed after week w plays from week w+1, for the weeks that are left of a one-year price. What he adds is
    worked out for the weeks to come only, so games already played never change. He can get hurt like anyone else.
@@ -3925,7 +3927,7 @@ function seaAll(){
 function seaSeason(){if(!FA.seed)FA.seed=newSeed();if(!FA.season||FA.season.y!==FAY){FA.season={y:FAY,seed:FA.seed,w:0,mv:1};faSave()}return FA.season}
 /* Play on to week w. The rosters are fixed the moment week 1 kicks off */
 function seaPlay(w){var s=seaSeason();if(!s.s){if(RAT)cpuCuts();var gl={};TEAMS.forEach(function(t){gl[t.abbr]=goalsFor(t.abbr).map(function(g){return g[0]==="cap"?["cap",g[1],teamSpace(t,FAY)>=g[1]-.05?1:0]:g})});s.goal=gl;s.gr=devDraw();var h=injDraw(seaSch());s.inj=h.inj;s.adj=h.adj;s.k0=h.k0;s.s=seaStr(true);s.ro=stCastNow();SEAC={k:""}}
-  w=Math.min(SEND,w);while(s.w<w){if(RAT){if(overRos())break;rosWeek(s);foRun(s.w+1)}s.w++;if(RAT)foAfter(s.w);if(s.inj&&s.w<SWK&&RAT)seaAI(s.w)}LOCK={k:""};if(s.w===SEND&&!s.aw&&RAT)s.aw=seaAwards();return s}
+  w=Math.min(SEND,w);while(s.w<w){if(RAT){if(overRos())break;if(!s.w)hoKick();rosWeek(s);foRun(s.w+1)}s.w++;if(RAT)foAfter(s.w);if(RAT&&s.inj)hoCpu(s.w);if(s.inj&&s.w<SWK&&RAT)seaAI(s.w)}LOCK={k:""};if(s.w===SEND&&!s.aw&&RAT)s.aw=seaAwards();return s}
 function cleanSea(s){if(!s||typeof s!=="object")return null;var o={y:Math.round(+s.y),seed:Math.round(+s.seed),w:Math.round(+s.w),mv:1},was=!s.mv,rr=function(g,v){return was?oldR(g,v):v};if(!(o.y>2000&&o.y<2100&&o.seed>0&&o.seed<1e10&&o.w>=0&&o.w<=22))return null;
   if(s.s){if(s.gr&&typeof s.gr==="object"){o.gr={};Object.keys(s.gr).slice(0,4000).forEach(function(k){var v=Math.round(+s.gr[k]);if(/^[\w-]{1,24}$/.test(k)&&v>=-120&&v<=120&&v)o.gr[k]=v})}
     o.s={};if(!TEAMS.every(function(t){var v=s.s[t.abbr];if(!Array.isArray(v)||!isFinite(v[0])||!isFinite(v[1]))return false;o.s[t.abbr]=[0,1].map(function(i){return Math.max(-40,Math.min(40,+v[i]))});return true}))return null;
@@ -3940,7 +3942,7 @@ function cleanSea(s){if(!s||typeof s!=="object")return null;var o={y:Math.round(
     if(s.aw&&o.w===22)o.aw=cleanAw(s.aw,was);if(o.aw&&!o.aw.ap.length)delete o.aw;
     if(s.goal&&typeof s.goal==="object"){o.goal={};TEAMS.forEach(function(t){var a=s.goal[t.abbr],T=["win","round","cap","keep","rival","off","def","home","ap"];if(!Array.isArray(a)||a.length!==3||!a.every(function(g,i){return Array.isArray(g)&&T.indexOf(g[0])>=(i?2:0)&&(g[0]==="keep"?/^[A-Z]{2,3}:[\w-]{1,24}$/.test(g[1]):g[0]==="rival"?!!teamBy(g[1]):g[1]>=0&&g[1]<=32&&(g[0]!=="round"||g[1]<=2))}))return;
       o.goal[t.abbr]=a.map(function(g){return g[0]==="keep"?[g[0],g[1],String(g[2]||"him").slice(0,60)]:g[0]==="rival"?[g[0],g[1]]:g[0]==="cap"?[g[0],Math.round(+g[1]),g[2]?1:0]:[g[0],Math.round(+g[1])]})})}
-  }else o.w=0;if(s.gm)o.gm=cleanGm(s.gm);return o}
+  }else o.w=0;if(s.gm)o.gm=cleanGm(s.gm);if(Array.isArray(s.ho))o.ho=cleanHo(s.ho,o.w);return o}
 function wlt(r){return r.w+"\u2013"+r.l+(r.x?"\u2013"+r.x:"")}
 var OUTT=["lost in the wild card round","lost in the divisional round","lost the conference championship","lost the Super Bowl","won the Super Bowl"];
 /* What the next step is called */
@@ -3979,6 +3981,7 @@ function renderSeason(){
   if(w&&w<SEND)h+=stGameLine(me)+devLine(me,w);
   if(FA.season.inj&&w&&w<SEND&&(w<SWK||A.out[me]>=w-SWK)){var hu=injNow(me,w).sort(function(a,b){return b[7]-a[7]});
     h+='<p class="sea-i">'+(hu.length?'<b>Out for '+(w<SWK?'week '+(w+1):'the next round')+':</b> '+hu.slice(0,5).map(function(x){return (x[4]===w+1?'<i>New</i> ':'')+plB(x[2],x[3],x[0],x[1])+' <span>('+x[3]+', '+esc(x[6])+', '+(irOf(x)?'injured reserve, ':'')+injBack(x)+')</span>'}).join('; ')+(hu.length>5?'; and '+(hu.length-5)+' more':'')+'. '+(seaOpen(me)&&SEAV.tab!=="sign"?'<button type="button" class="lnkb" data-seat="sign">Find a replacement</button> \u00b7 ':'')+'<button type="button" class="lnkb" data-hurtf>See all injuries</button>':'<b>No starters hurt.</b>')+'</p>'}
+  if(!over&&userTeam(me))h+=hoLine(me);
   h+=ownHTML(team);
   h+='<div class="sea-t" role="group" aria-label="Season views">'+[["week","This week"],["news","News"],["games","Scores"],["sched",me+" schedule"],["stats","Stats"],["standings","Standings"],["playoffs","Playoffs"],["hist","History"]].concat(w&&w<SEND?[["sign","Sign players"],["trade","Trade"]]:[]).map(function(t){return '<button type="button" data-seat="'+t[0]+'" aria-pressed="'+(SEAV.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
   if((SEAV.tab==="sign"||SEAV.tab==="trade")&&(!w||w>=SEND))SEAV.tab="games";
@@ -4096,16 +4099,16 @@ function trdSees(ab,give,get){
   give.ps.forEach(function(p){gone[injId(p)]=1});var sty=function(x){return x.age>=29?Math.min(1.08,Math.max(.92,G.old)):x.age<=26?Math.min(1.06,G.yng):1},
     raw=function(p,o){var x=trdVal(p,o),n=x.now>0?x.now*(md==="buy"?1.3:md==="sell"?.6:1):x.now;return {x:x,v:n+x.fut}},pk=function(k){return trdPick(k)*G.fut*(md==="buy"?.95:md==="sell"?1.06:1)};
   var left={};Object.keys(by).forEach(function(g){left[g]=by[g].filter(function(q){return !gone[q.id]})});
-  var ins=get.ps.map(function(p){var r=raw(p,get.ab),v=r.v;if(v<=0)return v;v*=sty(r.x);if(!STARTN[p.g])return v;
+  var ins=get.ps.map(function(p){var r=raw(p,get.ab),v=r.v;if(v<=0)return v;v*=sty(r.x)*(hoLive(get.ab,injId(p))?.92:1);if(!STARTN[p.g])return v;
       var up=(left[p.g]||[]).filter(function(q){return q.o>=r.x.o}).length,n=STARTN[p.g],f=up<n?1.05:p.g==="QB"?.45:up<n+1?.8:.55;return v*(r.x.age<=24&&p.g!=="QB"?Math.max(.85,f):f)}).concat(get.pk.map(pk)).sort(function(x,y){return y-x});
   /* Five spare parts don't add up to a star: after the best two, each small extra piece counts for less */
   var gave=sum(give.ps.map(function(p){var r=raw(p,ab),v=r.v,L=by[p.g]||[],i=L.map(function(q){return q.id}).indexOf(injId(p));if(i>=0&&i<STARTN[p.g]&&p.pos!=="FB")v=Math.max(v,15);if(v<=0)return v;
       /* Never below what anyone else would say he's worth, and more for a starter they can't replace */
-      v=Math.max(v*sty(r.x),r.x.v);if(!STARTN[p.g])return v;var nx=(left[p.g]||[])[Math.max(0,STARTN[p.g]-1)];
+      v=Math.max(v*sty(r.x),r.x.v);if(hoLive(ab,injId(p)))v*=.9;if(!STARTN[p.g])return v;var nx=(left[p.g]||[])[Math.max(0,STARTN[p.g]-1)];
       if(i>=0&&i<STARTN[p.g]){v*=1+Math.min(.15,Math.max(0,eS(p.g,r.x.o)-(nx?eS(p.g,nx.o):45))/100);if(p.g==="QB"&&eS("QB",r.x.o)>=80)v*=1.3}
       return v*(gmOf(ab).s==="own"?1.06:1)})),gp=sum(give.pk.map(function(k){return Math.max(pk(k),trdPick(k))}));gave+=gp;
   var got=sum(ins.map(function(v,i){return v>0&&v<gave*.2?v*[1,1,.85,.65,.45,.3][Math.min(5,i)]:v}));
-  Object.keys(left).forEach(function(g){left[g]=left[g].slice()});var io=JSON.parse(JSON.stringify(out)),ho=outIn(get.ab,w+1);get.ps.forEach(function(p){if(!STARTN[p.g]||p.pos==="FB")return;var id=injId(p);(left[p.g]=left[p.g]||[]).push({id:id,g:p.g,o:ovr(p)||NOR,ix:0});if(ho[id])io[id]=1});
+  Object.keys(left).forEach(function(g){left[g]=left[g].slice()});var io=JSON.parse(JSON.stringify(out)),ho=outIn(get.ab,w+1),sit={};hoOut(get.ab,w+1).forEach(function(e){sit[e.id]=1});get.ps.forEach(function(p){if(!STARTN[p.g]||p.pos==="FB")return;var id=injId(p);(left[p.g]=left[p.g]||[]).push({id:id,g:p.g,o:ovr(p)||NOR,ix:0});if(ho[id]&&!sit[id])io[id]=1});
   Object.keys(left).forEach(function(g){left[g].sort(function(x,y){return y.o-x.o})});var dl=val(lineupOf(left,io,W))-v0;
   var ask=G.ask+(sameDiv(ab,get.ab)?.05:0)+.03*trdList().filter(function(x){return !x.f&&(x.a===ab||x.b===ab)&&(x.a===get.ab||x.b===get.ab)}).length;
   /* Getting worse this season costs extra, most of all for a team in the race. Shedding a bad contract is worth something, but never all of it */
@@ -4136,17 +4139,17 @@ function trdSigs(){return Object.keys(FA.sign).filter(function(k){return FA.sign
 function trdDo(a,b,ga,gb,force){
   var s=FA.season,w=seaWk();if(!w||w>=SEND||!s.inj)return "Trades aren\u2019t open right now.";
   var v=trdVerdict(a,b,ga,gb);if(!v.any||(!v.ok&&!force))return v.t;
-  var P=v.P,snap=JSON.stringify([s.inj,s.sg||null]),mv=P.A.mv.concat(P.B.mv);
+  var P=v.P,snap=JSON.stringify([s.inj,s.sg||null,s.ho||null]),mv=P.A.mv.concat(P.B.mv);
   s.tr=s.tr||[];s.tr.push({w:w,a:a,b:b,ka:P.A.pk,kb:P.B.pk,f:v.ok?0:1,mv:mv});
   /* An injury he has goes with him. The old team keeps the weeks he already missed; later ones are drawn again at his new team */
-  mv.forEach(function(m){var add=[];s.inj=s.inj.filter(function(x){return !(x[1]===m.id&&x[4]>w+1)});
+  mv.forEach(function(m){hoMoved(m,w);var add=[];s.inj=s.inj.filter(function(x){return !(x[1]===m.id&&x[4]>w+1)});
     s.inj.forEach(function(x){if(x[0]!==m.a||x[1]!==m.id||x[4]+x[5]<=w+1)return;if(x[4]===w+1){x[0]=m.b;return}
       var gone=w+1-x[4];add.push([m.b,x[1],x[2],x[3],w+1,x[5]===99?99:x[5]-gone,x[6],x[7]]);x[5]=gone});s.inj=s.inj.concat(add)});
   trdReset();if(mv.length){rosDone(a);rosDone(b)}
   own(a);faSave();TRU={w:w,seed:s.seed,n:s.tr.length,g:trdSigs(),s:snap};return ""}
 /* The last trade can be taken back until the next game, signing or release */
 function trdCanUndo(){var s=FA.season;return !!(TRU&&s&&s.tr&&TRU.seed===s.seed&&TRU.w===seaWk()&&TRU.n===s.tr.length&&TRU.g===trdSigs())}
-function trdUndo(){if(!trdCanUndo())return;var s=FA.season,o=JSON.parse(TRU.s);var x=s.tr.pop();s.inj=o[0];if(o[1])s.sg=o[1];else delete s.sg;TRU=null;trdReset();if(x.mv.length){rosDone(x.a);rosDone(x.b)}faSave()}
+function trdUndo(){if(!trdCanUndo())return;var s=FA.season,o=JSON.parse(TRU.s);var x=s.tr.pop();s.inj=o[0];if(o[1])s.sg=o[1];else delete s.sg;if(o[2])s.ho=o[2];else delete s.ho;TRU=null;trdReset();if(x.mv.length){rosDone(x.a);rosDone(x.b)}faSave()}
 function trdLog(x,ab){
   var f=function(from){return x.mv.filter(function(m){return m.a===from}).map(function(m){return plB(m.n,m.g,m.b,m.pid)+' <small>'+m.g+'</small>'}).concat((from===x.a?x.ka:x.kb).map(pickLbl)).join(", ")||"nothing"},o=x.b===ab?x.a:x.b,me=x.b===ab?x.b:x.a;
   return '<li>After week '+x.w+', '+me+' sent '+f(me)+' to '+o+' for '+f(o)+(x.f?' <small>(forced)</small>':'')+'</li>'}
@@ -4154,7 +4157,7 @@ function trdHTML(me,w){
   if(!FA.season.inj)return '<p class="bx-sum">This season kicked off before trades were added. The next one will have them.</p>';
   if(!(TRS.a===me&&TRS.y===FAY))TRS={a:me,y:FAY,b:TRS.b===me?"":TRS.b,ga:{},gb:{},fa:"",fb:""};
   var b=TRS.b,late=w>TDL,h='<div class="trd"><p class="bx-sum">'+(late?'The trade deadline passed after week '+TDL+', so other teams have stopped dealing. You can still force a trade through.':'Trade players and future picks until the deadline after week '+TDL+'. New players suit up '+(w<SWK?'in week '+(w+1):'next round')+'. Points put players and picks on one scale: about 3,000 for the first pick in a draft, 600 for the end of round 1.')+'</p>';
-  h+='<p class="sg-f"><label for="trd-b">Trade with</label><select id="trd-b"><option value="">Choose a team</option>'+TEAMS.filter(function(t){return t.abbr!==me}).map(function(t){return '<option value="'+t.abbr+'"'+(t.abbr===b?' selected':'')+'>'+esc(t.name)+'</option>'}).join("")+'</select></p>';
+  h+='<p class="sg-f"><label for="trd-b">Trade with</label><select id="trd-b"><option value="">Choose a team</option>'+TEAMS.filter(function(t){return t.abbr!==me}).map(function(t){return '<option value="'+t.abbr+'"'+(t.abbr===b?' selected':'')+'>'+esc(t.name)+'</option>'}).join("")+'</select></p>'+hoWanted(me,w);
   if(b){
     /* Anything that has moved since it was ticked no longer counts */
     [["ga",me],["gb",b]].forEach(function(x){var has=trdHas(x[1]);Object.keys(TRS[x[0]]).forEach(function(k){if(k.slice(0,2)==="p:"?!has[k]:futOwner(k)!==x[1]||+k.slice(0,4)<=FAY)delete TRS[x[0]][k]})});
@@ -4848,7 +4851,7 @@ function gdPaint(){
   gdSize();gdBtn();gdBar();gdChart();gdPane()}
 function gdPreHTML(){
   var G=GD.G,g=G.g,w=GD.w,sky=GD.fx.sky,card=function(o){var ab=G.ab[o],t=teamBy(ab),h=hcOf(ab),on=G.T.cast[o],b=function(re){return on.filter(function(q){return re.test(q.g)}).sort(function(a,b){return (b.g==="QB"?1:0)-(a.g==="QB"?1:0)||b.o-a.o})[0]},P=[b(/^QB$/),b(/^(RB|WR|TE)$/),b(/^(EDGE|IDL|LB|CB|S)$/)].filter(Boolean),n=injNow(ab,w-1).length;
-      return '<section style="--t:'+t.c1+';--t2:'+t.c2+';--ti:'+ink(t.c1)+'"><header><img src="'+logo(t)+'" alt=""><h3>'+esc(t.name)+'</h3><p>'+(w>1?gdRec(ab,w)+' \u00b7 ':'')+(w===SEND?t.div.slice(0,3)+' champions':o?'Away':'Home')+'</p></header><p>Coach '+esc(h.name)+'<br><small>'+HOF[h.o].n+', '+hcDef(h,1)+'</small></p><ul>'+P.map(function(q){return '<li><b>'+esc(q.n)+'</b> <small>'+q.g+'</small></li>'}).join("")+'</ul><p><small>'+(n?pl2(n,"starter")+' out hurt':'No starters hurt')+'</small></p></section>'},p=Math.round(100*G.wp0),fv=p>=50?0:1;
+      return '<section style="--t:'+t.c1+';--t2:'+t.c2+';--ti:'+ink(t.c1)+'"><header><img src="'+logo(t)+'" alt=""><h3>'+esc(t.name)+'</h3><p>'+(w>1?gdRec(ab,w)+' \u00b7 ':'')+(w===SEND?t.div.slice(0,3)+' champions':o?'Away':'Home')+'</p></header><p>Coach '+esc(h.name)+'<br><small>'+HOF[h.o].n+', '+hcDef(h,1)+'</small></p><ul>'+P.map(function(q){return '<li><b>'+esc(q.n)+'</b> <small>'+q.g+'</small></li>'}).join("")+'</ul><p><small>'+(n?pl2(n,"starter")+' out hurt':'No starters hurt')+hoOut(ab,w).map(function(e){return '<br>'+esc(e.n)+' ('+e.g+') is holding out'}).join("")+'</small></p></section>'},p=Math.round(100*G.wp0),fv=p>=50?0:1;
   return '<div class="gd-pre"><p class="gd-k">'+gdTitle()+(sky?' \u00b7 '+(sky==="snow"?"Snow":"Rain")+' in the forecast':'')+'</p><div class="gd-v">'+card(1)+'<i>'+(w===SEND?"vs":"at")+'</i>'+card(0)+'</div><p class="gd-k">'+(p>45&&p<55?"This one is a coin flip.":esc(teamBy(G.ab[fv]).name)+" are favored, with a "+(fv?100-p:p)+"% chance to win.")+'</p><div class="gd-go"><button type="button" class="pri" data-gd="full">Watch the whole game</button><button type="button" data-gd="key">Watch the big plays</button><button type="button" data-gd="end">Just show me the final</button></div></div>'}
 function gdDoneHTML(){var G=GD.G,b=gdBest(G),U=gdUpTo(G,G.E.length).t,tp=b.tp,w=G.g.hs>=G.g.as?0:1,row=function(l,f){return '<tr><td>'+f(U[1],1)+'</td><th scope="row">'+l+'</th><td>'+f(U[0],0)+'</td></tr>'};
   return '<div class="gd-dn"><h3>'+esc(gdHead(G))+'</h3>'+(b.pl?'<p><b>Player of the game:</b> '+esc(b.pl.q.n)+' <span>('+b.pl.q.g+', '+stLine(b.pl)+')</span></p>':'')+(tp?'<p><b>Turning point:</b> '+esc(tp.tx)+' <span>('+gdQ(tp.q)+' '+gdClk(tp.ck)+')</span> <button type="button" class="lnkb" data-gdj="'+tp.i+'">Watch it</button></p>':'')+'<div class="gd-go"><button type="button" class="pri" data-gd="close">Back to the season</button><button type="button" data-gd="full">Watch from kickoff</button><button type="button" data-gd="key">Watch the big plays</button></div>'+gdLine()
@@ -5152,14 +5155,14 @@ function foPlan(ab,w){
 /* ---------- Mood ---------- */
 function foType(id){return ["win","win","pay","pay","calm","calm","lead","star"][Math.floor(rng("mind|"+id)()*8)]}
 function foRoom(ab){
-  var w=seaWk(),A=seaAll(),R=A.wk?seaRec(A.wk,w):null,r=R&&R[ab],n=r?r.w+r.l+r.x:0,wp=n?((r.w+.5*r.x)/n-.5)*Math.min(1,n/5):0,M=foT(ab).m,by={},o=[];
+  var w=seaWk(),A=seaAll(),R=A.wk?seaRec(A.wk,w):null,r=R&&R[ab],n=r?r.w+r.l+r.x:0,wp=n?((r.w+.5*r.x)/n-.5)*Math.min(1,n/5):0,M=((FA.fo||{})[ab]||{m:{}}).m,by={},o=[];
   rosterFor(teamBy(ab),FAY).forEach(function(p){if(hitIn(p,FAY)>0&&STARTN[p.g]&&p.pos!=="FB"&&wkOf(p)<=w)(by[p.g]=by[p.g]||[]).push({p:p,o:ovr(p)||NOR})});
   Object.keys(by).forEach(function(g){by[g].sort(function(a,b){return b.o-a.o}).slice(0,STARTN[g]+1).forEach(function(q,i){
     var p=q.p,id=injId(p),ty=foType(id),st=i<STARTN[g],e=EST[id],ys=p.c.filter(function(v){return v>0}),pay=sum(ys)/Math.max(1,ys.length),val=e?e[0]*LC(FAY):0,why=[];
     if(!st&&q.o<by[g][STARTN[g]-1].o-3)return;
-    var a=wp*(ty==="win"?44:ty==="calm"?14:26),b=val>=4&&!p.drafted?Math.max(-16,Math.min(8,(pay/val-1)*(ty==="pay"?30:16)))*(e[2]<=24?.3:1) /* rookie deals are what they are */:0,c=st?ty==="star"?2:5:ty==="star"?-16:-9,d=M[id]||0;
+    var a=wp*(ty==="win"?44:ty==="calm"?14:26),b=hoPaid(ab,id)?2:val>=4&&!p.drafted?Math.max(-16,Math.min(8,(pay/val-1)*(ty==="pay"?30:16)))*(e[2]<=24?.3:1) /* rookie deals are what they are */:0,c=st?ty==="star"?2:5:ty==="star"?-16:-9,d=M[id]||0;
     if(a>5)why.push("likes winning");if(a<-5)why.push("tired of losing");if(b<-5)why.push("feels underpaid");if(b>5)why.push("happy with his deal");if(!st)why.push("wants to start");if(d>5)why.push("trusts you");if(d<-5)why.push("upset with you");
-    o.push({id:id,pid:p.id,n:p.name,g:g,o:q.o,st:st,ty:ty,age:e&&e[2],m:Math.round(Math.max(0,Math.min(100,60+(ty==="calm"?5:0)+a+b+c+d))),und:b<-5,why:why})})});
+    o.push({id:id,pid:p.id,n:p.name,g:g,o:q.o,st:st,ty:ty,age:e&&e[2],m:Math.round(Math.max(0,Math.min(100,60+(ty==="calm"?5:0)+a+b+c+d))),und:b<-5,b:b,val:val,pay:pay,why:why})})});
   var W=o.map(function(x){return (x.st?1:.4)*(x.ty==="lead"?2:1)});o.avg=o.length?Math.round(sum(o.map(function(x,i){return x.m*W[i]}))/sum(W)):60;return o}
 function foMood(ab,id,d){var m=foT(ab).m;m[id]=Math.max(-40,Math.min(40,Math.round(((m[id]||0)+d)*10)/10))}
 function moodW(v){return v>=75?"great":v>=60?"good":v>=48?"restless":v>=35?"unhappy":"fed up"}
@@ -5193,8 +5196,8 @@ function foChoose(ab,w,i){
   if(x.r!=null){var ch=x.r+(e.k==="skid"&&foRoom(ab).some(function(q){return q.ty==="lead"&&q.st})?.2:0)+foT(ab).s[3]*.05;ok=foR(ab,w,"luck")()<ch?1:0;K.ev[4]=ok;x=ok?x.y:x.n}
   foFx(ab,w,K.ev,x)}
 /* One private talk a week. It works more often on some people than on others */
-function foOdds(ab,q){return Math.min(.92,{win:.6,pay:.45,calm:.75,lead:.7,star:.5}[q.ty]+.08*foT(ab).s[3])}
-function foTalk(ab,w,id){var K=foK(ab,w),q=foRoom(ab).filter(function(x){return x.id===id})[0];if(K.tk||!q)return;var ok=foR(ab,w,"talk"+id)()<foOdds(ab,q)?1:0;K.tk=[id,q.n,ok];foMood(ab,id,ok?12:-4)}
+function foOdds(ab,q){return Math.min(.92,{win:.6,pay:.45,calm:.75,lead:.7,star:.5}[q.ty]+.08*foT(ab).s[3])*(hoLive(ab,q.id)||!seaWk()&&(hoCamp(ab)||{}).id===q.id?.6:1)}
+function foTalk(ab,w,id){var K=foK(ab,w),q=foRoom(ab).filter(function(x){return x.id===id})[0];if(K.tk||!q)return;var ok=foR(ab,w,"talk"+id)()<foOdds(ab,q)?1:0;K.tk=[id,q.n,ok];foMood(ab,id,ok?12:-4);if(ok)hoCalm(ab,id)}
 /* ---------- Weekly goal ---------- */
 function foGoal(ab,w){var g=foGame(ab,w);if(!g)return null;var r=foR(ab,w,"goal"),op=g.h===ab?g.a:g.h,s=seaStr(false),d=s[ab][0]+s[ab][1]-s[op][0]-s[op][1],u=r();return d>5&&u<.5?["by",7]:u<.34?["pts",d>0?27:24]:u<.67?["def",d>0?17:20]:["win",0]}
 function foGoalT(g){return g[0]==="by"?"Win by "+g[1]+" or more":g[0]==="pts"?"Score at least "+g[1]+" points":g[0]==="def"?"Allow "+g[1]+" points or fewer":"Win the game"}
@@ -5215,7 +5218,7 @@ function foAfter(w){
     if(g&&g.hs!=null){var h=g.h===ab,u=h?g.hs:g.as,v=h?g.as:g.hs;gl=foGoal(ab,w);S1.f+=-5+1.2*L+FOP[K.p==null?1:K.p][2];if(u>v)T.p+=1;if(foMet(gl,u,v)){T.p+=2;K.gl=1}else K.gl=0;
       if(K.bet){if(u>v)T.p+=2;foRoom(ab).forEach(function(q){foMood(ab,q.id,u>v?8:-8)})}}
     else S1.f+=22;
-    S1.f=Math.round(Math.max(0,Math.min(100,S1.f))*10)/10;Object.keys(T.m).forEach(function(i){T.m[i]=Math.round(T.m[i]*9)/10;if(Math.abs(T.m[i])<1)delete T.m[i]})})}
+    S1.f=Math.round(Math.max(0,Math.min(100,S1.f))*10)/10;Object.keys(T.m).forEach(function(i){T.m[i]=Math.round(T.m[i]*9)/10;if(Math.abs(T.m[i])<1)delete T.m[i]});if(FA.season.inj)hoStep(ab,w)})}
 /* Between seasons: half of every grudge is forgotten, and a good coordinator on a team that went far can be hired away */
 function foCommit(A,mv){
   var F={};foTeams().forEach(function(ab){if(mv[ab])return;var T=foT(ab),n={p:T.p,s:T.s.slice(),m:{}},r=rng(FA.seed+"|"+FAY+"|hired away|"+ab);Object.keys(T.m).forEach(function(i){var v=Math.round(T.m[i]*5)/10;if(Math.abs(v)>=1)n.m[i]=v});
@@ -5236,6 +5239,7 @@ function weekHTML(me,w){
   if(T.nt)h+='<p class="fo-n">Your '+FOS[T.nt-1][0].toLowerCase()+' was hired away to be a head coach this offseason. His replacement is two levels lower.</p>';
   if(w){var G=foGame(me,w),kl=S1.k[w],gv=FA.season.gv&&FA.season.gv[me]&&FA.season.gv[me][w];
     if(G&&kl&&gv&&kl.o)h+='<p class="fo-n"><b>'+cap1(foWk(w))+':</b> '+FOO[kl.o][0].toLowerCase()+' and '+FOD[kl.d][0].toLowerCase()+'. Your week was worth '+foPts(gv[0])+' points on offense and '+foPts(gv[1])+' on defense. Goal ('+foGoalT(foGoal(me,w)).toLowerCase()+'): '+(kl.gl?'met, 2 staff points.':'missed.')+'</p>'}
+  if(!done)h+=hoHTML(me,w,K);
   if(done)h+='<p class="bx-sum">'+me+'\u2019s season is over, so there is no game to plan. You can still spend staff points below.</p>';
   else if(bye)h+='<section class="fo-c"><h3>'+cap1(foWk(n))+(w>=SWK?': first-round bye':': bye week')+'</h3><p>No game. The team gets a lot of its legs back.</p></section>';
   else{var o=teamBy(P.op),hc=hcOf(P.op),seg=function(sd,O){var c=K[sd];return '<div class="fo-p" role="group" aria-label="'+(sd==="o"?"Offense":"Defense")+' plan">'+Object.keys(O).map(function(k){var rd=foRead(P[sd].rd[k]),tp=k==="bal"?0:foTape(me,n,sd,k);return '<button type="button" data-fo="'+sd+'" data-v="'+k+'" aria-pressed="'+(c===k)+'"><b>'+O[k][0]+'</b><small>'+O[k][1]+'</small><em class="'+(k==="bal"?"":rd[1])+'">'+(k==="bal"?"Safe":rd[0])+(tp?' \u00b7 used '+tp+' in a row':'')+(!c&&P[sd].pick===k?' \u00b7 staff pick':'')+'</em></button>'}).join("")+'</div>'};
@@ -5248,14 +5252,103 @@ function weekHTML(me,w){
   h+='<section class="fo-c"><h3>Locker room <small>Team mood: '+moodW(room.avg)+' ('+room.avg+')</small></h3><p>'+(K.tk?'You talked with <b>'+esc(K.tk[1])+'</b> this week. '+(K.tk[2]?'It helped.':'It didn\u2019t help.'):done?'Moods carry into next season, though half of every grudge is forgotten.':'You have time for one private talk a week. The number is the chance that it helps.')+'</p><h4>Least happy</h4><ul class="sea-h">'+low.map(function(q){return pr(q,1)}).join("")+'</ul><h4>Happiest</h4><ul class="sea-h">'+hi.map(function(q){return pr(q)}).join("")+'</ul></section>';
   h+='<section class="fo-c"><h3>Staff <small>'+T.p+' staff point'+(T.p===1?'':'s')+' to spend</small></h3><p>A win earns 1 point and the weekly goal earns 2.</p><ul class="sea-h">'+FOS.map(function(x,i){var l=T.s[i],c=FOC[l];return '<li><span><b>'+x[0]+'</b> <small>Level '+l+' of 3 \u00b7 '+x[1]+'</small></span><span>'+(c?'<button type="button" data-fo="s" data-v="'+i+'"'+(T.p<c?' disabled':'')+' aria-label="Improve '+x[0].toLowerCase()+' for '+c+' points">Improve \u00b7 '+c+'</button>':'Best there is')+'</span></li>'}).join("")+'</ul></section>';
   return h}
+/* ---------- Holdouts and trade demands ----------
+   A star who feels badly underpaid can stay home from opening day. One whose mood sinks during the season asks for a trade,
+   and if nothing changes he may stop playing. Either way there are four ways out: pay him (a raise for this season only,
+   on this year's cap; an extension works too until kickoff), talk him round, trade him, or wait. Stars on computer teams
+   that are losing ask out too, and their teams settle for a little less.
+   Saved: FA.season.ho=[{t: team, id: the lasting id, pid: his id on this roster, n, g, o, s: "ask", "out" or "" once settled,
+   w: weeks played when it began, f: [[first week missed, first week back]], pay: his raise in $M, l: [[weeks played, what happened]]}] */
+var HOO={k:""};
+function hoL(){var s=FA.season;return faOn()&&s&&s.y===FAY&&s.ho||[]}
+function hoLive(ab,id){return hoL().filter(function(e){return e.t===ab&&e.id===id&&e.s})[0]||null}
+function hoMan(ab,id){return rosterFor(teamBy(ab),FAY).filter(function(p){return injId(p)===id&&hitIn(p,FAY)>0})[0]||null}
+/* This team's open cases, for men still on the roster */
+function hoTeam(ab){return hoL().filter(function(e){return e.t===ab&&e.s&&hoMan(ab,e.id)})}
+function hoOut(ab,w){return hoL().filter(function(e){return e.t===ab&&e.f.some(function(x){return x[0]<=w&&w<x[1]})})}
+function hoPaid(ab,id){return hoL().some(function(e){return e.t===ab&&e.id===id&&e.pay})}
+function hoPay(ab){return sum(hoL().filter(function(e){return e.t===ab}).map(function(e){return e.pay||0}))}
+function hoNew(ab,q,s,k,w){var S1=FA.season,e={t:ab,id:q.id,pid:q.pid,n:q.n,g:q.g,o:q.o,s:s,w:w,f:s==="out"?[[w+1,99]]:[],pay:0,l:[[w,k]]};(S1.ho=S1.ho||[]).push(e);return e}
+function hoSit(e,w){e.s="out";e.f.push([w+1,99]);e.l.push([w,"out"])}
+function hoEnd(e,k,w){var x=e.f[e.f.length-1];if(e.s==="out"&&x&&x[1]===99)x[1]=w+1;e.s="";if(k)e.l.push([w,k])}
+/* The lineup for the weeks to come, after someone leaves or comes back */
+function hoSet(ab){RCACHE={};acache={};pcache={};WOVR={k:""};FOCA={k:""};if(FA.season.s)seaWork(ab)}
+function hoStar(q){return q.st&&eS(q.g,q.o)>=80}
+/* Before kickoff: the one player, if any, who won't report. He has to be close enough to the end of his deal to extend. An extension, a raise or a good talk settles it first */
+function hoCamp(ab){
+  if(!seaSt()||seaWk()||!RAT||!userTeam(ab))return null;seaSeason();var had={};hoL().forEach(function(e){if(e.t===ab)had[e.id]=1});
+  return foRoom(ab).filter(function(q){return hoStar(q)&&q.b<=-11&&q.age>24&&q.val-q.pay>=5&&!FA.ext[ab+":"+q.pid]&&q.pid.slice(0,3)!=="fa:"&&/^(pay|star|win)$/.test(q.ty)&&foR(ab,0,"camp"+q.id)()<.5&&players(teamBy(ab)).some(function(p){return p.id===q.pid&&!extWhy(teamBy(ab),p)})}).filter(function(q){return !had[q.id]}).sort(function(a,b){return a.b-b.b||b.o-a.o})[0]||null}
+function hoKick(){foTeams().forEach(function(ab){var q=hoL().some(function(e){return e.t===ab})?null:hoCamp(ab);if(q){hoNew(ab,q,"out","out",0);foMood(ab,q.id,-6);hoSet(ab)}})}
+/* After each game of a team you run */
+function hoStep(ab,w){
+  var room=foRoom(ab),at={},ch=false;room.forEach(function(q){at[q.id]=q});
+  hoL().filter(function(e){return e.t===ab&&e.s}).forEach(function(e){var q=at[e.id],r=foR(ab,w,"wants"+e.id)(),n=w-e.l[e.l.length-1][0];
+    if(!hoMan(ab,e.id)){hoEnd(e,"",w);ch=true;return}
+    if(e.s==="out"){if(w>=SWK-1||r<.08+.07*n){hoEnd(e,"back",w);foMood(ab,e.id,8);ch=true}else room.forEach(function(x){if(x.id!==e.id)foMood(ab,x.id,-.6)});return}
+    if(q&&q.m>=59)hoEnd(e,"calm",w);else if(w>TDL)hoEnd(e,"stay",w);else if(n>=2&&q&&q.m<48&&r<.35){hoSit(e,w);ch=true}});
+  if(w>=2&&w<TDL&&!hoL().some(function(e){return e.t===ab&&(e.s||w-e.l[e.l.length-1][0]<4)})){
+    var c=room.filter(function(q){return hoStar(q)&&q.m<53&&!hoPaid(ab,q.id)}).sort(function(a,b){return a.m-b.m||b.o-a.o})[0];if(c&&foR(ab,w,"asks out")()<.5)hoNew(ab,c,"ask","ask",w)}
+  if(ch)hoSet(ab)}
+/* Unhappy stars elsewhere: at most one a team each season, and six at a time */
+function hoCpu(w){
+  var L=hoL().filter(function(e){return !userTeam(e.t)});if(w>TDL){L.forEach(function(e){if(e.s)hoEnd(e,"",w)});return}if(w<3||w>=TDL)return;var n=L.filter(function(e){return e.s}).length;
+  TEAMS.forEach(function(t){var ab=t.abbr;if(n>=6||userTeam(ab)||L.some(function(e){return e.t===ab})||foR(ab,w,"asks out")()>=.3)return;
+    var c=foRoom(ab).filter(function(q){return hoStar(q)&&q.m<45&&q.g!=="QB"}).sort(function(a,b){return a.m-b.m||b.o-a.o})[0];if(c){hoNew(ab,c,"ask","ask",w);n++}})}
+/* A raise for this season: half of what separates his deal from his price, for the weeks that are left */
+function hoRaise(q){return Math.max(.3,Math.round(Math.max(1,q.val-q.pay)*.5*Math.max(1,SWK-seaWk())/SWK*10)/10)}
+function hoDoPay(ab,id){
+  var w=seaWk(),q=foRoom(ab).filter(function(x){return x.id===id})[0],e=hoLive(ab,id);if(!q)return "He isn\u2019t on the team any more.";var c=hoRaise(q),sp=teamSpace(teamBy(ab),FAY);
+  if(c>sp+.001)return "Not enough cap space: the raise costs "+money(c)+" and "+ab+" has "+(sp>0?money(sp):"none")+".";
+  if(!e)e=hoNew(ab,q,"","paid",w);else hoEnd(e,"paid",w);e.pay=c;foMood(ab,id,14);hoSet(ab);return ""}
+function hoCalm(ab,id){var e=hoLive(ab,id),q=hoCamp(ab);if(e)hoEnd(e,"calm",seaWk());else if(q&&q.id===id)hoNew(ab,q,"","calm",0);else return;foMood(ab,id,6);hoSet(ab)}
+/* He goes to his new team ready to play */
+function hoMoved(m,w){var e=hoLive(m.a,m.id);if(e)hoEnd(e,"trade",w)}
+/* The best packages of picks other teams would really accept for him, checked by the same rules as any trade */
+function hoOffers(me,e){
+  var p=hoMan(me,e.id),k=[FA.ver,me,e.id,seaWk()].join("|");if(HOO.k===k)return HOO.v;if(!p||seaWk()>TDL||!seaWk())return [];
+  var o=[],key={};key["p:"+p.id]=1;TEAMS.forEach(function(t){var b=t.abbr;if(b===me||userTeam(b))return;
+    var s=trdSees(b,{ab:b,ps:[],pk:[]},{ab:me,ps:[p],pk:[]}),G=gmSt(b),md=trdMode(b),top=s.got/s.ask;if(!(top>0))return;
+    var ks=teamFut(b).map(function(x){var v=trdPick(x);return {k:x,v:v,c:Math.max(v,v*G.fut*(md==="buy"?.95:md==="sell"?1.06:1))}}),best=null,tr=function(l){var c=sum(l.map(function(x){return x.c})),v=sum(l.map(function(x){return x.v}));if(c<=top&&(!best||v>best.v))best={b:b,v:v,ks:l.map(function(x){return x.k})}};
+    ks.forEach(function(x,i){tr([x]);for(var j=i+1;j<ks.length;j++)tr([x,ks[j]])});if(best)o.push(best)});
+  o.sort(function(a,b){return b.v-a.v||(a.b<b.b?-1:1)});var out=[];for(var i=0;i<o.length&&out.length<3;i++){var gb={};o[i].ks.forEach(function(x){gb[x]=1});if(trdVerdict(me,o[i].b,key,gb).ok)out.push(o[i])}
+  HOO={k:k,v:out};return out}
+var HOS=""; /* whose offers are open */
+function hoHTML(me,w,K){
+  var L=hoTeam(me),c=hoCamp(me),room=foRoom(me),h="",it=L.map(function(e){return {id:e.id,s:e.s,e:e,q:room.filter(function(q){return q.id===e.id})[0]}});if(c)it.push({id:c.id,s:"camp",q:c});
+  var li=it.map(function(x){var q=x.q;if(!q)return "";var p=hoMan(me,x.id),cost=hoRaise(q),sp=teamSpace(teamBy(me),FAY),canExt=x.s==="camp"&&players(teamBy(me)).some(function(z){return z.id===q.pid})&&!extWhy(teamBy(me),p),n=x.e?w-x.e.l[x.e.l.length-1][0]:0,op=HOS===x.id&&x.s!=="camp",of=op?hoOffers(me,x.e):[];
+    var hd=x.s==="camp"?'won\u2019t play without a better deal. If nothing changes he sits out from week 1.':x.s==="out"?'is holding out'+(n?', '+pl2(n,"week")+' so far':'')+'. He won\u2019t play until this is settled.':'has asked for a trade. He is still playing, but he may stop.';
+    return '<div class="ho"><p><b>'+plB(q.n,q.g,me,q.pid)+'</b> <small>'+q.g+' \u00b7 '+q.o+'</small> '+hd+'</p><p class="ho-w">'+(q.why.length?cap1(esc(q.why.join(", ")))+'. ':'')+'He makes about '+money(q.pay)+' a year'+(q.val>=1?', and players like him get about '+money(q.val):'')+'.</p><div class="ho-b">'
+      +(canExt?'<button type="button" class="pri" data-ext="'+esc(q.pid)+'">Extend him</button>':'')
+      +'<button type="button" data-ho="pay" data-v="'+esc(x.id)+'"'+(cost>sp+.001?' disabled':'')+'>Raise for this season \u00b7 '+money(cost)+'</button>'
+      +(K.tk?'':'<button type="button" data-fo="t" data-v="'+esc(x.id)+'">Talk \u00b7 '+Math.round(foOdds(me,q)*100)+'%</button>')
+      +(x.s!=="camp"&&w<=TDL?'<button type="button" data-ho="see" data-v="'+esc(x.id)+'" aria-expanded="'+op+'">'+(op?'Hide trade offers':'See trade offers')+'</button>':'')+'</div>'+(cost>sp+.001?'<p>You have '+(sp>0?money(sp):'no')+' cap space, so the raise doesn\u2019t fit.</p>':'')
+      +(op?of.length?'<ul class="sea-h">'+of.map(function(o,i){return '<li><span>'+seaTm(o.b,true)+' <small>'+o.ks.map(pickLbl).join(" and ")+'</small></span><span><button type="button" data-ho="take" data-v="'+esc(x.id)+'" data-i="'+i+'" aria-label="Trade '+esc(q.n)+' to '+esc(teamBy(o.b).name)+'">Take it</button></span></li>'}).join("")+'</ul>':'<p>No team would give up a pick for him right now. You can still build a deal on the Trades view.</p>':'')+'</div>'}).join("");
+  if(li)h='<section class="fo-c ho-c"><h3>'+(it.length>1?'Unhappy stars':it[0].s==="ask"?'Trade demand':'Holdout')+'</h3>'+li+'<p>You can also wait. '+(it.some(function(x){return x.s!=="ask"})?'Holdouts usually come back within a couple of months, and never later than the end of the regular season.':'Winning and a better mood can change his mind.')+'</p></section>';
+  return h}
+/* On the Trades view: stars elsewhere whose teams will listen */
+function hoWanted(me,w){if(w>TDL)return "";var L=hoL().filter(function(e){return e.t!==me&&!userTeam(e.t)&&e.s&&hoMan(e.t,e.id)});if(!L.length)return "";
+  return '<div class="ho-l"><h3 class="rd">Asking for a trade</h3><p class="bx-sum">Their teams take about 10% less for them.</p><p>'+L.map(function(e){return '<button type="button" data-ho="want" data-v="'+esc(e.id)+'" data-t="'+e.t+'"><b>'+esc(e.n)+'</b> <small>'+e.g+' \u00b7 '+e.o+' \u00b7 '+e.t+'</small></button>'}).join("")+'</p></div>'}
+function hoLine(me){var L=hoTeam(me),c=hoCamp(me);if(!L.length&&!c)return "";return '<p class="sea-i"><b>'+(c||L.some(function(e){return e.s==="out"})?'Holdout':'Trade demand')+':</b> '+L.map(function(e){return plB(e.n,e.g,me,e.pid)+' <span>('+e.g+', '+(e.s==="out"?'not playing':'wants a trade')+')</span>'}).concat(c?[plB(c.n,c.g,me,c.pid)+' <span>('+c.g+', wants a new deal)</span>']:[]).join("; ")+'. '+(SEAV.tab==="week"?'':'<button type="button" class="lnkb" data-seat="week">Settle it</button>')+'</p>'}
+var HOT={ask:function(p,t){return p+" has asked "+t+" for a trade."},out:function(p,t){return p+" is holding out on "+t+"."},back:function(p,t){return p+" has ended his holdout and is back with "+t+"."},paid:function(p,t){return t+" gave "+p+" a raise."},calm:function(p,t){return p+" and "+t+" have patched things up."},stay:function(p,t){return p+" wasn\u2019t traded and will finish the year with "+t+"."}};
+/* Runs while the page is still loading, so it can't lean on anything set further down */
+function cleanHo(l,w){var ID=/^[\w-]{1,24}$/,PID=/^(fa:[A-Z]{2,3}:[\w-]{1,24}|dr:\d{1,3}|[\w-]{1,24})$/,GP=/^(QB|RB|WR|TE|LT|LG|C|RG|RT|EDGE|IDL|LB|CB|S)$/,n=function(v,a,b){v=Math.round(+v);return isFinite(v)?Math.max(a,Math.min(b,v)):a};
+  return l.slice(0,200).filter(function(e){return e&&teamBy(e.t)&&ID.test(e.id)&&PID.test(e.pid)&&GP.test(e.g)&&Array.isArray(e.f)&&Array.isArray(e.l)}).map(function(e){return {t:e.t,id:String(e.id),pid:String(e.pid),n:String(e.n==null?"":e.n).slice(0,60),g:e.g,o:n(e.o,40,99),s:e.s==="ask"||e.s==="out"?e.s:"",w:n(e.w,0,w),
+    f:e.f.slice(0,9).filter(Array.isArray).map(function(x){return [n(x[0],1,23),n(x[1],1,99)]}),pay:Math.max(0,Math.min(60,+e.pay||0)),l:e.l.slice(0,20).filter(function(x){return Array.isArray(x)&&/^(ask|out|back|paid|calm|stay|trade)$/.test(x[1])}).map(function(x){return [n(x[0],0,w),x[1]]})}}).filter(function(e){return e.l.length})}
+$("gm-sea").addEventListener("click",function(e){
+  var b=e.target.closest("[data-ho]");if(!b||b.disabled)return;var a=b.getAttribute("data-ho"),id=b.getAttribute("data-v"),me=TEAMS[S.t].abbr,x=hoLive(me,id),wk=function(){goFocus($("gm-sea").querySelector('.sea-t [data-seat="'+SEAV.tab+'"]'))};
+  if(a==="want"){var t=b.getAttribute("data-t"),q=hoMan(t,id);if(!q)return;TRS.b=t;TRS.gb={};TRS.gb["p:"+q.id]=1;TRS.fb="";trdDraw("#trd-b");return}
+  if(!userTeam(me))return;
+  if(a==="see"){HOS=HOS===id?"":id;renderSeason();goFocus(this.querySelector('[data-ho="see"][data-v="'+CSS.escape(id)+'"]'));return}
+  if(a==="pay"){var nm=(foRoom(me).filter(function(q){return q.id===id})[0]||{}).n,er=hoDoPay(me,id);if(er){toast(er,true);return}faSave();renderAll(false);toast(nm+" got his raise and is ready to play.");wk();return}
+  if(a==="take"&&x){var o=hoOffers(me,x)[+b.getAttribute("data-i")],p=hoMan(me,id),ga={},gb={};if(!o||!p)return;ga["p:"+p.id]=1;o.ks.forEach(function(k){gb[k]=1});var r=trdDo(me,o.b,ga,gb,false);if(r){toast(r,true);return}HOS="";SEAV.tab="trade";renderAll(false);toast("Traded "+p.name+" to "+o.b+" for "+o.ks.map(pickLbl).join(" and ")+".");wk()}});
 /* ---------- News ----------
    Written from the results, so nothing about it is saved. */
 function foRank(w){var A=seaAll(),R=A.wk?seaRec(A.wk,w):null,s=seaStr(false),v={};TEAMS.forEach(function(t){var a=t.abbr,r=R&&R[a],n=r?r.w+r.l+r.x:0,k=n/(n+5);v[a]=(1-k)*(s[a][0]+s[a][1])+k*(n?(r.pf-r.pa)/n*.7+(r.p-.5)*12:0)});return TEAMS.map(function(t){return t.abbr}).sort(function(a,b){return v[b]-v[a]||(a<b?-1:1)})}
 function newsFor(k,me){
-  var A=seaAll(),L=[],nm=function(a){return '<b>'+esc(teamBy(a).name.split(" ").pop())+'</b>'},s=seaStr(false),add=function(p,t,a){L.push({p:p+((a||[]).indexOf(me)>=0?30:0),t:t,a:a||[]})},sc=function(g){return Math.max(g.hs,g.as)+'\u2013'+Math.min(g.hs,g.as)+(g.ot?' in overtime':'')},win=function(g){return g.hs>=g.as?[g.h,g.a]:[g.a,g.h]};
+  var A=seaAll(),L=[],nm=function(a){return '<b>'+esc(teamBy(a).name.split(" ").pop())+'</b>'},s=seaStr(false),add=function(p,t,a){L.push({p:p+((a||[]).indexOf(me)>=0?30:0),t:t,a:a||[]})},sc=function(g){return Math.max(g.hs,g.as)+'\u2013'+Math.min(g.hs,g.as)+(g.ot?' in overtime':'')},win=function(g){return g.hs>=g.as?[g.h,g.a]:[g.a,g.h]},hoN=function(e){e.l.forEach(function(x){if(x[0]===k&&HOT[x[1]])add(x[1]==='ask'||x[1]==='out'?67:47,HOT[x[1]](plB(e.n,e.g,e.t,e.pid)+' ('+e.g+')','the '+nm(e.t)).replace(/^the/,'The'),[e.t])})};
   if(!k){Object.keys(FA.sign).map(function(i){return {s:FA.sign[i],e:(pool(),POOLK[i])}}).filter(function(x){return x.e&&!x.s.wk&&TEAMS[x.e.ti].abbr!==x.s.t}).sort(function(a,b){return b.s.cost-a.s.cost}).slice(0,6).forEach(function(x,i){add(60-i,nm(x.s.t)+' signed '+plB(x.e.p.name,x.e.p.pos,x.s.t,x.e.p.id)+' for '+money(x.s.cost)+' a year.',[x.s.t])});
     TEAMS.forEach(function(t){var a=t.abbr;if(hcGet(a).y===FAY)add(50,nm(a)+' start over with a new coach, '+esc(hcOf(a).name)+'.',[a])});
-    var pr=foRank(0);add(55,nm(pr[0])+' open the year on top of our rankings, ahead of '+nm(pr[1])+' and '+nm(pr[2])+'.',[pr[0]])}
+    hoL().forEach(hoN);var pr=foRank(0);add(55,nm(pr[0])+' open the year on top of our rankings, ahead of '+nm(pr[1])+' and '+nm(pr[2])+'.',[pr[0]])}
   else{var G=k<=SWK?A.wk[k-1]:A.po[k-SWK-1];
     if(k===SEND)add(100,nm(A.ch)+' win the Super Bowl, '+sc(G[0])+' over '+nm(win(G[0])[1])+'.',win(G[0]));
     else if(k>SWK)G.forEach(function(g){var x=win(g);add(80,nm(x[0])+' move on, '+sc(g)+' over '+nm(x[1])+'.',x)});
@@ -5271,6 +5364,7 @@ function newsFor(k,me){
       b.sort(function(a,c){return c[0]-a[0]}).forEach(function(x){var g=SOFF[x[1].q.g]!=null?1:0;if(seen[g]||seen.n>=2)return;seen[g]=1;seen.n=(seen.n||0)+1;add(66,(g?'Offensive':'Defensive')+' player of the week: '+plB(x[1].q.n,x[1].q.g,x[1].q.t,x[1].q.id)+', '+x[1].q.t+' ('+stLine(x[1])+').',[x[1].q.t])})}
     injJoin(FA.season.inj||[]).filter(function(x){return x[4]===k+1&&x[5]>=3&&eS(x[3],x[7])>=84}).sort(function(a,b){return b[7]-a[7]}).slice(0,4).forEach(function(x){add(58,nm(x[0])+' lose '+plB(x[2],x[3],x[0],x[1])+' ('+x[3]+', '+esc(x[6])+'), '+injBack(x)+'.',[x[0]])});
     trdList().filter(function(x){return x.w===k&&x.mv.length}).forEach(function(x){var l=x.mv.slice().sort(function(a,b){return b.o-a.o}),m=l[0],n=l.length-1+x.ka.length+x.kb.length;add(68,nm(m.b)+' traded for '+plB(m.n,m.g,m.b,m.pid)+' of '+nm(m.a)+(n?', part of a deal with '+pl2(n,'other piece'):'')+'.',[m.b,m.a])});
+    hoL().forEach(hoN);
     pool();Object.keys(FA.sign).forEach(function(i){var x=FA.sign[i],e=POOLK[i];if(x.wk===k&&e)add(45,nm(x.t)+' signed '+plB(e.p.name,e.p.pos,x.t,e.p.id)+' off the street.',[x.t])})}
   return L.sort(function(a,b){return b.p-a.p}).slice(0,10)}
 function newsHTML(me,w){
@@ -5713,7 +5807,7 @@ function seaOn(){return seaSt()&&seaWk()<SEND}
 function chartNow(team,y,B){
   if(!faOn()||y!==FAY||!RAT||!seaOn())return B;
   var ab=team.abbr,st=rosterSt(team),pg=chartPins(ab),hu={},out={},by=function(g){return function(a,b){return (a.ps||0)-(b.ps||0)||(rateAt(b.p,g)||0)-(rateAt(a.p,g)||0)||(b.p.apy||b.hit)-(a.p.apy||a.hit)||(injId(a.p)<injId(b.p)?-1:1)}};
-  injNow(ab,seaWk()).forEach(function(x){hu[x[1]]=1});
+  injNow(ab,seaWk()).forEach(function(x){hu[x[1]]=1});hoOut(ab,seaWk()+1).forEach(function(e){hu[e.id]=1});
   Object.keys(STARTN).forEach(function(g){
     var ids=chartIds(g),all=[],bad=[];
     ids.forEach(function(s){out[s]=[];B[s].forEach(function(o){var id=injId(o.p);if(st.ir[id])return;var q={p:o.p,hit:o.hit,s:s};if(st.ps[id])q.ps=1;if(hu[id]){q.hurt=1;bad.push(q)}else all.push(q)})});
@@ -5792,10 +5886,10 @@ var DCM=false;
 function renderDepth(){
   var el=$("gm-dc");if(!faOn()||S.gmTab!=="roster"){el.innerHTML="";return}
   var team=TEAMS[S.t],ab=team.abbr,y=S.year,cur=y===FAY,st=rosterSt(team),a=assign(team,y),w=seaWk(),on=seaOn(),mg=DCM&&relOk()&&cur&&userTeam(ab),hu={},R=FA.ros[ab]||{},over=cur&&FA.sim&&FA.sim.stage>=4&&w<SEND?st.over:0;
-  injNow(ab,w).forEach(function(x){hu[x[1]]=x});
+  injNow(ab,w).forEach(function(x){hu[x[1]]=x});var hd={};if(cur&&w&&w<SEND)hoOut(ab,w+1).forEach(function(e){hd[e.id]=1});
   function row(o,i,g,mv){var p=o.p,id=injId(p),x=cur&&w<SEND?hu[id]:null,r=rateAt(p,g),off=(p.pos==="FB"?"RB":p.g)!==g,ti=S.t+":"+p.id,ps=cur&&st.ps[id],c=mg&&!st.ir[id]?relCost(team,p):null;
     return '<li class="dc-r'+(mv?' can':'')+'" data-pid="'+esc(p.id)+'">'+(mv?'<button type="button" class="dc-h" aria-label="Move '+esc(p.name)+'. Use the up and down arrow keys">\u2261</button>':'')+(r?'<b class="ov'+(r>=85?' hi':'')+'"><i class="vh">Rated </i>'+r+'</b>':'<b class="ov">\u2013</b>')
-      +'<span class="dc-n">'+(p.fk||p.drafted?plB(p.name,p.pos,ab,p.id):'<button type="button" class="pnm" data-pf="'+esc(ti)+'" aria-label="'+esc(p.name)+', open profile">'+esc(p.name)+'</button>')+'<small>'+[p.pos+(off?' playing '+g:''),ps?'practice squad':'',x?'<span class="hu">'+esc(x[6])+', '+injBack(x)+'</span>':''].filter(Boolean).join(' \u00b7 ')+'</small></span><span class="am">'+money(o.hit)+'</span>'
+      +'<span class="dc-n">'+(p.fk||p.drafted?plB(p.name,p.pos,ab,p.id):'<button type="button" class="pnm" data-pf="'+esc(ti)+'" aria-label="'+esc(p.name)+', open profile">'+esc(p.name)+'</button>')+'<small>'+[p.pos+(off?' playing '+g:''),ps?'practice squad':'',hd[id]?'<span class="hu">holding out</span>':'',x?'<span class="hu">'+esc(x[6])+', '+injBack(x)+'</span>':''].filter(Boolean).join(' \u00b7 ')+'</small></span><span class="am">'+money(o.hit)+'</span>'
       +(mg&&c?'<span class="dc-x"><button type="button" data-dcps="'+esc(p.id)+'">'+(ps?'Make active':'Practice squad')+'</button><button type="button" data-dcrel="'+esc(p.id)+'">Release, '+(hitIn(p,FAY)-c[0]>=.05?'saves '+money(hitIn(p,FAY)-c[0]):'saves nothing')+'</button></span>':'')+'</li>'}
   function card(sl){var g=sl.g,l=a[sl.id];return '<section class="dc-s" data-id="'+sl.id+'"><h3>'+esc(sl.n)+(g==="CB"&&sl.id==="CB1"?'<small>Three corners play: both starters and the best backup</small>':sl.id==="MLB"?'<small>The best two of your three starting linebackers count most</small>':'')+'</h3>'+(l.length?'<ol>'+l.map(function(o,i){return row(o,i,g,cur)}).join("")+'</ol>':'<p class="none">No one here yet. Drag someone in or sign a player.</p>')+'</section>'}
   var used=(FA.season&&FA.season.inj||[]).filter(function(x){return x[0]===ab&&x[5]<99&&x[4]<=w&&x[4]+x[5]<=w+1&&irOf(x)}).length;
