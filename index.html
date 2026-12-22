@@ -138,6 +138,10 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 @media (max-width:560px){.sea-h li{flex-direction:column}}
 .hi-n{margin:14px 0 12px}.hi{border-top:1px solid var(--line)}.hi:last-child{border-bottom:1px solid var(--line)}.hi summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:52px;padding:8px 0;cursor:pointer;list-style:none}.hi summary::-webkit-details-marker{display:none}.hi summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);margin:0 2px 0 4px}.hi[open]>summary::before{transform:rotate(45deg)}.hi summary>b{font-family:var(--display);font-size:22px}.hi summary>span{display:flex;align-items:center;gap:8px;font-weight:600}.hi summary>small{font-size:14px;color:var(--muted)}
 .hi-b{padding:0 0 18px}.hi-b p{margin:0;color:var(--muted)}.hi-a{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:10px 24px}.hi-a dt{font-size:13px;color:var(--muted)}.hi-a dd{margin:1px 0 0}.hi-p{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:0 24px}.hi-p li{padding:6px 0}.hi-b small{font-size:13px;color:var(--muted)}.hi-b .mine b{color:#ffd166}.hi-l{float:right;margin-left:16px}
+.hi-b .hi-s{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+#app.is-past :is(.gm-row,.controls,.filters,.fsum,.capwrap,#fs-box,.tracker,.league,.stage,.ledger,.boxes,.rs-head){display:none!important}
+.pa-y{display:flex;gap:6px;overflow-x:auto;padding:2px}.gm-past button:not(.pnm){flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font:inherit;cursor:pointer}.gm-past .pa-y button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}.gm-past h2{margin:0}.gm-past .sea-top{margin-top:16px}.gm-past .rd small{font-size:13px;font-weight:400;color:var(--muted)}
+.pa-g,.pa-p{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:0 24px}.pa-g{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}.pa-g li,.pa-p li{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line)}.pa-g li>i,.pa-p li>i{flex:none;width:44px;font-style:normal;color:var(--muted)}.pa-g img{width:22px;height:22px;vertical-align:middle;margin:0 4px}.pa-g b{margin-left:auto}.pa-g b.w{color:#7ee2a8}.pa-g b.l{color:#ff9d9d}.pa-p span{flex:1;min-width:0}.pa-p small{display:block;font-size:13px;color:var(--muted)}.pa-p em{width:58px;font-style:normal;text-align:right}.pa-g,.pa-p{font-variant-numeric:tabular-nums}
 .sg-f{display:flex;align-items:center;gap:10px;margin:12px 0 4px;color:var(--muted)}.sg-f select{height:44px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;padding:0 10px;min-width:0;flex:0 1 300px}.sea-h.sg-l li{flex-flow:row nowrap;align-items:center}.sg-l em{display:block;font-style:normal;font-size:14px;color:var(--muted)}.sg-l em.up{color:#7fe0a3}.sg-b{display:flex;align-items:center;gap:12px;flex:none}.sg-b i{font-style:normal;color:var(--text);font-variant-numeric:tabular-nums}.sg-b button{min-width:64px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--accent);color:var(--ink-a);font:inherit;font-weight:700;cursor:pointer}.sg-b button[disabled]{background:var(--panel2);color:var(--muted);cursor:default;font-weight:500}
 @media (max-width:560px){.sea-t [data-seat=sign]{grid-column:1/-1}}
 .ow{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.ow summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;min-height:48px;padding:8px 14px;cursor:pointer;list-style:none}.ow summary::-webkit-details-marker{display:none}.ow summary>span{color:var(--muted)}.ow .ow-t{margin-left:auto;color:var(--text)}.ow-t b{font-size:18px}.ow-t.t-a b{color:#7ee2a8}.ow-t.t-b b{color:#ffd166}.ow-t.t-c b{color:#ff9d9d}.ow-t small{color:var(--muted)}
@@ -594,6 +598,8 @@ li:first-child>.fa-row{border-top:0}
 .fa-list .d1{color:var(--muted);font-size:13px;white-space:nowrap}
 .sh{max-width:520px}.sh-h{grid-template-columns:1fr auto;align-items:center}.sh .pf-b{padding-bottom:16px}
 .sh-pic{margin-top:14px;min-height:200px}.sh-pic img{display:block;width:auto;max-width:100%;height:auto;max-height:58vh;margin:0 auto;border-radius:8px}
+.sh-pic.many{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity}.sh-pic.many img{flex:none;max-width:82%;margin:0;scroll-snap-align:start}
+.sh-y{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}.sh-y span{flex-basis:100%;font-weight:600}.sh-y small{font-weight:400;color:var(--muted)}.sh-y button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font:inherit;cursor:pointer}.sh-y button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.sh-y button[aria-pressed="true"]::before{content:"\2713  "}
 .sh-go{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.sh-go a,.sh-go button,.sh-pic button{flex:1 1 140px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}
 .sh-go .pri{background:var(--accent);border-color:var(--accent);color:var(--ink-a)}.sh-n{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.4;text-align:center}.sh-n:empty{display:none}
 .ps-w{margin-top:12px}.ps-w h3{margin:0 0 6px;font-size:14px;font-weight:600}.ps-w p{margin:6px 0 0;color:var(--muted);font-size:13px}
@@ -744,6 +750,7 @@ b.ov.ov.ov{display:inline-block;width:auto;font-size:12px;color:var(--text)}b.ov
 <section class="gm-offers fa-only" id="gm-offers" aria-label="Your offers"></section>
 <div class="ga-bar fa-only" id="gm-act" role="region" aria-label="Next step" aria-live="polite"></div>
 <section class="rebuild fa-only" id="rebuild" role="dialog" aria-label="AI Guided Rebuild suggestions" hidden></section>
+<section class="gm-past fa-only" id="gm-past" aria-label="Rosters by season" hidden></section>
 <div class="controls">
   <div class="seg" role="group" aria-label="Unit">
     <button id="b-off" aria-pressed="true">Offense</button>
@@ -2938,9 +2945,10 @@ function shareStats(team){
     lost:leaving(team).map(function(e){return {e:e,s:FA.sign[e.k]}}).filter(function(o){return o.s&&o.s.t!==ab}).sort(function(a,b){return b.s.cost-a.s.cost}),
     space:teamSpace(team,FAY),done:simOn()&&FA.sim.stage===5}
 }
-function drawShare(team,lg){
-  var W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;
-  var x=c.getContext("2d"),s=shareStats(team),ab=team.abbr,D7='700 ',DF='px "Barlow Condensed","Arial Narrow",sans-serif',BF='px "Barlow",system-ui,sans-serif';
+/* c0 is a seaCard. Once games are played the picture is taller, with every score under the field */
+function drawShare(c0,lg){
+  var team=c0.team,wks=c0.g.length>0,SX=!wks?0:c0.w<SWK?352:450,W=1080,H=1350+SX,c=document.createElement("canvas");c.width=W;c.height=H;
+  var x=c.getContext("2d"),D7='700 ',DF='px "Barlow Condensed","Arial Narrow",sans-serif',BF='px "Barlow",system-ui,sans-serif';
   function T(t,px,py,size,col,o){o=o||{};var sz=size,f=function(){x.font=(o.b?"600 ":D7)+sz+(o.b?BF:DF)};f();while(o.max&&x.measureText(t).width>o.max&&sz>size*.55){sz-=1;f()}
     if(o.max&&x.measureText(t).width>o.max){while(t.length>2&&x.measureText(t+"\u2026").width>o.max)t=t.slice(0,-1);t=t.replace(/[ ,]+$/,"")+"\u2026"}
     x.fillStyle=col;x.textAlign=o.a||"left";x.textBaseline="alphabetic";x.fillText(t,px,py);return x.measureText(t).width}
@@ -2949,10 +2957,10 @@ function drawShare(team,lg){
   /* Header in the team's color */
   var ik=ink(team.c1);x.fillStyle=team.c1;x.fillRect(0,0,W,176);x.fillStyle=team.c2;x.fillRect(0,176,W,8);
   if(lg){x.fillStyle="#fff";x.beginPath();x.arc(98,88,64,0,7);x.fill();var k=Math.min(104/lg.width,104/lg.height);x.drawImage(lg,98-lg.width*k/2,88-lg.height*k/2,lg.width*k,lg.height*k)}
-  var lx=lg?186:44,sp=(s.space<-.05?"\u2212":"")+money(Math.abs(s.space));
+  var lx=lg?186:44,sp=(c0.s<-.05?"\u2212":"")+money(Math.abs(c0.s));
   T(team.name.toUpperCase(),lx,92,76,ik,{max:836-lx-20});
-  T(FAY+(s.done?(seaWk()>=SWK?" season: "+wlt(seaAll().rec[ab])+", "+seaFate(seaAll(),ab,seaWk()):" offseason, rebuilt in My GM"):" rebuild in progress in My GM"),lx,136,30,ik,{b:1,max:836-lx-20});
-  T(sp,1036,92,76,ik,{a:"right",max:190});T(FAY+" cap space",1036,136,26,ik,{b:1,a:"right",max:200});
+  T(wks?c0.y+" season: "+c0.fate:c0.y+(seaSt()?" offseason, rebuilt in My GM":" rebuild in progress in My GM"),lx,136,30,ik,{b:1,max:836-lx-20});
+  T(wks?c0.rec:sp,1036,92,76,ik,{a:"right",max:190});T(wks?sp+" cap space":c0.y+" cap space",1036,136,26,ik,{b:1,a:"right",max:200});
   /* Field: defense on top, offense below, facing each other */
   var ft=184,fh=566,los=ft+280;x.save();x.beginPath();x.rect(0,ft,W,fh);x.clip();
   for(var i=0;i<8;i++){x.fillStyle=i%2?"#114427":"#0e3b22";x.fillRect(0,ft+i*71,W,71)}
@@ -2960,63 +2968,82 @@ function drawShare(team,lg){
   x.fillStyle="rgba(127,179,255,.75)";x.fillRect(0,los-2,W,4);x.restore();
   var shirt=new Path2D(SHIRT),trim=new Path2D("M1 29 L12 33 L14 27 L8 14 Z M63 29 L52 33 L50 27 L56 14 Z");
   function man(sl,cx,top){
-    var o=under(team,sl.id,FAY)[0],p=o&&o.p,tag=p?(p.drafted?SHC.dr:p.signed?(p.from===team?SHC.re:SHC.fa):""):"";
+    var p=c0.p.filter(function(q){return q[7]===sl.id})[0],tag=p&&p[5]?SHC[FINT[p[5]]]:"";
     x.save();x.translate(cx-32,top);x.fillStyle=p?team.c1:"rgba(255,255,255,.1)";x.fill(shirt);if(p){x.fillStyle=team.c2;x.fill(trim)}
     x.lineWidth=1.6;x.strokeStyle="rgba(255,255,255,.75)";x.stroke(shirt);x.restore();
     T(sl.l,cx,top+44,24,p?ik:"rgba(255,255,255,.75)",{a:"center"});
     var w=102;x.fillStyle="#0a0e14";box(cx-w/2,top+60,w,48,7);x.fill();if(tag){x.fillStyle=tag;box(cx-w/2,top+60,w,5,2);x.fill()}
-    T(p?last(p.name):"Open",cx,top+84,22,tag||"#fff",{a:"center",max:w-8});T(p?money(o.hit):"no starter",cx,top+103,18,"#b9c4d2",{a:"center",b:1,max:w-8})}
+    T(p?last(p[1]):"Open",cx,top+84,22,tag||"#fff",{a:"center",max:w-8});T(p?money(p[4]):"no starter",cx,top+103,18,"#b9c4d2",{a:"center",b:1,max:w-8})}
   var DY={FS:12,SS:12,OLB1:34,MLB:34,OLB2:34,CB1:138,CB2:138},OY={WR3:26,WR2:26,QB:148,RB:148};
   DEF.forEach(function(sl){man(sl,Math.max(58,Math.min(W-58,sl.x/100*W)),ft+(DY[sl.id]||162))});
   OFF.forEach(function(sl){man(sl,Math.max(58,Math.min(W-58,sl.x/100*W)),los+(OY[sl.id]||12))});
+  /* Week by week: six to a row, then the playoffs */
+  if(wks){var gw=157,gh=88;T("Week by week",44,800,38,"#fff");T(c0.rec,W-44,800,38,"#fff",{a:"right"});
+    c0.g.forEach(function(g){var po=g.i>=SWK,n=po?g.i-SWK:g.i,l=44+(po?n*(241.5+9):n%6*(gw+10)),t=816+(po?3:Math.floor(n/6))*(gh+10),tw=po?240:gw,r=cardRes(g),k=r.charAt(0);
+      x.fillStyle=k==="W"?"#123d2a":k==="L"?"#42202a":"#151c26";box(l,t,tw,gh,8);x.fill();
+      var lw=T(po?["Wild card","Divisional","Conference","Super Bowl"][n]:String(g.i+1),l+10,t+34,24,"#b9c4d2");
+      if(g.o)T(g.at+" "+g.o,l+tw-10,t+34,28,"#fff",{a:"right",max:tw-lw-28});
+      T(g.o?r||"Not played":"Bye",l+10,t+73,r?32:24,k==="W"?"#7ee2a8":k==="L"?"#ffb3b3":"#b9c4d2",{max:tw-20})});
+    if(c0.w>=SWK&&!c0.g.some(function(g){return g.i>=SWK})){x.fillStyle="#151c26";box(44,816+3*(gh+10),W-88,gh,8);x.fill();T("Missed the playoffs",W/2,816+3*(gh+10)+55,30,"#b9c4d2",{a:"center"})}}
   /* The moves: three columns whose colors match the tags on the field */
-  var y0=800,cw=312;
-  [["Re-signed",s.re,SHC.re],["Signed",s.fa,SHC.fa],["Drafted",s.dr,SHC.dr]].forEach(function(g,i){
+  var y0=800+SX,cw=312;
+  FINC.map(function(n,i){return [n,c0.p.filter(function(p){return p[5]===i+1}).sort(function(a,b){return i===2?a[6]-b[6]:b[6]-a[6]}),SHC[FINT[i+1]]]}).forEach(function(g,i){
     var l=44+i*(cw+28),n=g[1].length;x.fillStyle=g[2];x.fillRect(l,y0-38,cw,4);
     T(g[0],l,y0+6,38,g[2]);T(String(n),l+cw,y0+6,38,"#fff",{a:"right"});
-    if(!n){T(i===2&&!(FA.draft&&drNext()>1)?"Draft still to come":"No one",l,y0+50,25,"#8b97a8",{b:1});return}
-    var lim=n>7?6:7;g[1].slice(0,lim).forEach(function(p,j){var y=y0+50+j*40,v=p.drafted?"#"+p.pick:money(p.apy),vw;
-      vw=T(v,l+cw,y,27,"#b9c4d2",{a:"right"});var pw=T(p.pos,l,y,22,"#8b97a8",{});T(p.name,l+Math.max(pw,46)+8,y,26,"#fff",{b:1,max:cw-Math.max(pw,46)-8-vw-12})});
+    if(!n){T(i===2&&c0.live&&!(FA.draft&&drNext()>1)?"Draft still to come":"No one",l,y0+50,25,"#8b97a8",{b:1});return}
+    var lim=n>7?6:7;g[1].slice(0,lim).forEach(function(p,j){var y=y0+50+j*40,v=p[5]===3?"#"+p[6]:money(p[6]),vw;
+      vw=T(v,l+cw,y,27,"#b9c4d2",{a:"right"});var pw=T(p[2],l,y,22,"#8b97a8",{});T(p[1],l+Math.max(pw,46)+8,y,26,"#fff",{b:1,max:cw-Math.max(pw,46)-8-vw-12})});
     if(n>lim)T("and "+(n-lim)+" more",l,y0+50+lim*40,24,"#8b97a8",{b:1})});
   function line(lbl,names,y){var w=T(lbl,44,y,30,"#fff");T(names,44+w+16,y,26,"#b9c4d2",{b:1,max:W-88-w-16})}
-  function few(a,f){return a.slice(0,3).map(f).join(", ")+(a.length>3?" and "+(a.length-3)+" more":"")}
-  x.fillStyle="#263041";x.fillRect(44,1118,W-88,2);var ly=1164;
-  if(s.cut.length){line("Released",few(s.cut,function(p){return p.name}),ly);ly+=46}
-  if(s.lost.length){line("Lost",few(s.lost,function(o){return o.e.p.name+" ("+o.s.t+")"}),ly);ly+=46}
-  if(ly===1164)T("No one released or lost to another team.",44,ly,26,"#b9c4d2",{b:1});
+  function few(a){return a[1].join(", ")+(a[0]>3?" and "+(a[0]-3)+" more":"")}
+  x.fillStyle="#263041";x.fillRect(44,1118+SX,W-88,2);var ly=1164+SX;
+  if(c0.cut[0]){line("Released",few(c0.cut),ly);ly+=46}
+  if(c0.lost[0]){line("Lost",few(c0.lost),ly);ly+=46}
+  if(ly===1164+SX)T("No one released or lost to another team.",44,ly,26,"#b9c4d2",{b:1});
   x.fillStyle="#151c26";x.fillRect(0,H-84,W,84);T("Build yours",44,H-31,36,"#fff");T("ktobttv.github.io/nfl-cap-tool",W-44,H-32,28,"#b9c4d2",{b:1,a:"right"});
   return c;
 }
-function shareAlt(team){var s=shareStats(team);return team.name+", "+FAY+" rebuild: starting lineup on a field, "+s.re.length+" re-signed, "+s.fa.length+" signed, "+s.dr.length+" drafted, "+(s.space<0?"minus ":"")+money(Math.abs(s.space))+" of cap space."}
-function openShare(from){
-  var team=TEAMS[S.t],tok=++SHN;SH={from:from,team:team};$("toast").hidden=true;$("share").hidden=false;setInert(true,$("share"));
-  $("sh").innerHTML='<header class="pf-h sh-h"><h2 id="sh-t">Share your rebuild</h2><button data-sh="close">Close</button></header><div class="pf-b"><div class="sh-pic"><p class="msg" role="status">Drawing your team\u2026</p></div><div class="sh-go"></div><p class="sh-n" role="status"></p></div>';
-  $("sh").querySelector("[data-sh=close]").focus();
+function shareAlt(c){var n=[1,2,3].map(function(k){return c.p.filter(function(p){return p[5]===k}).length});return c.team.name+", "+c.y+(c.g.length?" season: "+c.rec+", "+c.fate+". Starting lineup on a field, every score by week, ":" rebuild: starting lineup on a field, ")+n[0]+" re-signed, "+n[1]+" signed, "+n[2]+" drafted, "+(c.s<0?"minus ":"")+money(Math.abs(c.s))+" of cap space."}
+function openShare(from,y){
+  var team=TEAMS[S.t],ys=[FAY].concat(finYears(team.abbr));SH={from:from,team:team,ys:[ys.indexOf(y)>=0?y:FAY],pics:[]};$("toast").hidden=true;$("share").hidden=false;setInert(true,$("share"));
+  $("sh").innerHTML='<header class="pf-h sh-h"><h2 id="sh-t">Save or share your team</h2><button data-sh="close">Close</button></header><div class="pf-b">'
+    +(ys.length>1?'<div class="sh-y" role="group" aria-label="Seasons to include"><span>Seasons <small>pick one or more</small></span>'+ys.map(function(v){return '<button type="button" data-shy="'+v+'">'+v+(v===FAY&&seaWk()<SEND?' now':' final')+'</button>'}).join("")+'</div>':'')
+    +'<div class="sh-pic"></div><div class="sh-go"></div><p class="sh-n" role="status"></p></div>';
+  $("sh").querySelector("[data-sh=close]").focus();makeShare()}
+function freeShare(p){setTimeout(function(){p.forEach(function(x){URL.revokeObjectURL(x.url)})},5000)}
+/* One picture for each season picked */
+function makeShare(){
+  var tok=++SHN,team=SH.team,q=function(c){return $("sh").querySelector(c)};freeShare(SH.pics);SH.pics=[];
+  Array.prototype.forEach.call($("sh").querySelectorAll("[data-shy]"),function(b){b.setAttribute("aria-pressed",SH.ys.indexOf(+b.getAttribute("data-shy"))>=0)});
+  q(".sh-pic").className="sh-pic";q(".sh-pic").innerHTML='<p class="msg" role="status">Drawing your team\u2026</p>';q(".sh-go").innerHTML="";q(".sh-n").textContent="";
   var F=document.fonts?Promise.all(['700 40px "Barlow Condensed"','600 26px "Barlow"'].map(function(f){return document.fonts.load(f).catch(function(){})})):Promise.resolve();
-  Promise.all([loadAll(),loadDraft(),loadImg("https://a.espncdn.com/i/teamlogos/nfl/500/"+(ESPN[team.abbr]||team.abbr.toLowerCase())+".png"),F]).then(function(r){
-    if(tok!==SHN||!SH)return;return new Promise(function(ok,no){drawShare(team,r[2]).toBlob(function(b){b?ok(b):no()},"image/png")})})
-  .then(function(b){if(!b||tok!==SHN||!SH)return;
-    SH.file=new File([b],team.abbr.toLowerCase()+"-"+FAY+"-rebuild.png",{type:"image/png"});SH.url=URL.createObjectURL(b);
-    var can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[SH.file]}))}catch(e){}
-    var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),cp=!can&&!!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
-    $("sh").querySelector(".sh-pic").innerHTML='<img src="'+SH.url+'" width="1080" height="1350" alt="'+esc(shareAlt(team))+'">';
+  Promise.all([loadAll(),loadDraft(),loadImg("https://a.espncdn.com/i/teamlogos/nfl/500/"+(ESPN[team.abbr]||team.abbr.toLowerCase())+".png"),loadRatings(),F]).then(function(r){
+    if(tok!==SHN||!SH)return null;
+    return SH.ys.slice().sort().reduce(function(pr,y){return pr.then(function(l){if(tok!==SHN||!SH)return l;var c=seaCard(team,y);
+      return new Promise(function(ok,no){var cv=drawShare(c,r[2]);cv.toBlob(function(b){if(!b){no();return}
+        var f=new File([b],team.abbr.toLowerCase()+"-"+y+(c.g.length?"-season":"-rebuild")+".png",{type:"image/png"});l.push({y:y,file:f,url:URL.createObjectURL(b),alt:shareAlt(c),h:cv.height});ok(l)},"image/png")})})},Promise.resolve([]))})
+  .then(function(l){if(!l)return;if(tok!==SHN||!SH){freeShare(l);return}
+    SH.pics=l;var fs=l.map(function(p){return p.file}),many=l.length>1,can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:fs}))}catch(e){}
+    var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),cp=!many&&!can&&!!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
+    q(".sh-pic").classList.toggle("many",many);q(".sh-pic").innerHTML=l.map(function(p){return '<img src="'+p.url+'" width="1080" height="'+p.h+'" alt="'+esc(p.alt)+'">'}).join("");
     /* On an iPhone a download lands in Files, not Photos, so the share menu's Save Image is the way in */
-    $("sh").querySelector(".sh-go").innerHTML=(can?'<button class="pri" data-sh="go">Share or text it</button>':'')+(can&&ios?'':'<a class="'+(can?'':'pri')+'" href="'+SH.url+'" download="'+SH.file.name+'">Save image</a>')+(cp?'<button data-sh="copy">Copy image</button>':'');
-    $("sh").querySelector(".sh-n").textContent=can&&ios?"To keep it in your camera roll, choose Save Image in the menu that opens.":can?"":"To text it, save the image and attach it to a message.";
-    if(document.activeElement===document.body||document.activeElement.getAttribute("data-sh")==="close")$("sh").querySelector(".sh-go").firstChild.focus()})
-  .catch(function(){if(tok===SHN&&SH)$("sh").querySelector(".sh-pic").innerHTML='<p class="msg" role="alert">The image couldn\u2019t be made. Check your connection, then try again.</p><button data-sh="retry">Try again</button>'});
+    q(".sh-go").innerHTML=(can?'<button class="pri" data-sh="go">Share or text '+(many?'them':'it')+'</button>':'')+(can&&ios?'':l.map(function(p){return '<a class="'+(can?'':'pri')+'" href="'+p.url+'" download="'+p.file.name+'">Save '+(many?p.y:'')+' image</a>'}).join(""))+(cp?'<button data-sh="copy">Copy image</button>':'');
+    q(".sh-n").textContent=can&&ios?"To keep "+(many?"them":"it")+" in your camera roll, choose Save "+(many?l.length+" Images":"Image")+" in the menu that opens.":can?"":many?"Each season is its own picture. Save them, then attach them to a message.":"To text it, save the image and attach it to a message.";
+    if(document.activeElement===document.body||document.activeElement.getAttribute("data-sh")==="close")q(".sh-go").firstChild.focus()})
+  .catch(function(e){if(e)console.error(e);if(tok===SHN&&SH)q(".sh-pic").innerHTML='<p class="msg" role="alert">The image couldn\u2019t be made. Check your connection, then try again.</p><button data-sh="retry">Try again</button>'});
 }
-function closeShare(){if(!SH)return;var f=SH.from,u=SH.url;SH=null;SHN++;$("share").hidden=true;$("sh").innerHTML="";setInert(false,$("share"));if(u)setTimeout(function(){URL.revokeObjectURL(u)},5000);
+function closeShare(){if(!SH)return;var f=SH.from;freeShare(SH.pics);SH=null;SHN++;$("share").hidden=true;$("sh").innerHTML="";setInert(false,$("share"));
   var el=f&&document.querySelector(f);if(el&&el.offsetParent!==null)el.focus({preventScroll:true})}
 $("share").addEventListener("click",function(e){
   if(!SH)return;if(e.target===$("share")){closeShare();return}
+  var sy=e.target.closest("[data-shy]");if(sy){var y=+sy.getAttribute("data-shy"),i=SH.ys.indexOf(y);if(i<0)SH.ys.push(y);else if(SH.ys.length>1)SH.ys.splice(i,1);else return;makeShare();return}
   var b=e.target.closest("[data-sh]");if(!b)return;var a=b.getAttribute("data-sh"),n=$("sh").querySelector(".sh-n");
   if(a==="close")closeShare();
-  else if(a==="retry")openShare(SH.from);
-  else if(a==="go")navigator.share({files:[SH.file]}).catch(function(er){if(er&&er.name==="AbortError")return;if(n)n.textContent="Your phone didn\u2019t open its share menu. Press and hold the picture to save or send it."});
-  else if(a==="copy")navigator.clipboard.write([new ClipboardItem({"image/png":SH.file})]).then(function(){n.textContent="Copied. Paste it into a message."},function(){n.textContent="Copying was blocked. Save the image instead."});
+  else if(a==="retry")makeShare();
+  else if(a==="go")navigator.share({files:SH.pics.map(function(p){return p.file})}).catch(function(er){if(er&&er.name==="AbortError")return;if(n)n.textContent="Your phone didn\u2019t open its share menu. Press and hold the picture to save or send it."});
+  else if(a==="copy")navigator.clipboard.write([new ClipboardItem({"image/png":SH.pics[0].file})]).then(function(){n.textContent="Copied. Paste it into a message."},function(){n.textContent="Copying was blocked. Save the image instead."});
 });
-$("app").addEventListener("click",function(e){var b=e.target.closest("[data-share]");if(!b)return;var d=b.closest("details");if(d)d.open=false;openShare(d?".gm-menu>summary":'[data-share="'+b.getAttribute("data-share")+'"]')});
+$("app").addEventListener("click",function(e){var b=e.target.closest("[data-share]");if(!b)return;var d=b.closest(".gm-menu");if(d)d.open=false;var sy=b.getAttribute("data-shy");openShare(d?".gm-menu>summary":'[data-share="'+b.getAttribute("data-share")+'"]'+(sy?'[data-shy="'+sy+'"]':''),sy?+sy:S.past)});
 /* ---------- AI Guided Rebuild ----------
    Suggestions from simple rules, all computed here in the browser:
    market value against cap hit (cuts), cap space (restructures), quality and age (re-sign or let walk),
@@ -3338,7 +3365,7 @@ function rollover0(){
     pr:DR.pr.map(function(p,i){return {g:p[1],s:i+Math.random()*24}}).sort(function(a,b){return a.s-b.s}).map(function(o){return [madeUp(used),o.g,"made-up prospect"]})};
   /* Season notes for each team: who moved the most */
   var kp={};TEAMS.forEach(function(t){w.D.teams[t.abbr].pl.forEach(function(r){kp[r[4]]=1})});w.cs=careers(kp);
-  w.mv=1;w.hist=histAll();w.last={ch:A.ch,out:A.out};w.log={};TEAMS.forEach(function(t){var l=log.filter(function(x){return x.t===t.abbr});l.forEach(function(x){var e=RT[x.id];x.ra=e?e[3]:0;x.rb=e?e[0]:0;x.d=e?x.rb-x.ra:x.b-x.a});l=l.filter(function(x){return Math.max(x.ra,x.rb)>=58||!RT[x.id]});l.sort(function(a,b){return b.d-a.d||b.b-a.b});
+  w.mv=1;w.hist=histAll();snapKeep(w);w.last={ch:A.ch,out:A.out};w.log={};TEAMS.forEach(function(t){var l=log.filter(function(x){return x.t===t.abbr});l.forEach(function(x){var e=RT[x.id];x.ra=e?e[3]:0;x.rb=e?e[0]:0;x.d=e?x.rb-x.ra:x.b-x.a});l=l.filter(function(x){return Math.max(x.ra,x.rb)>=58||!RT[x.id]});l.sort(function(a,b){return b.d-a.d||b.b-a.b});
     var f=function(x){return [x.n,x.p,x.a,x.b,x.ra,x.rb]};w.log[t.abbr]={up:l.slice(0,3).filter(function(x){return x.d>=1}).map(f),dn:l.slice(-3).reverse().filter(function(x){return x.d<=-1}).map(f)}});
   var ctl=FA.ctl;TEAMS.forEach(function(t){ctl[t.abbr]=userTeam(t.abbr)?"user":"cpu"});
   var OC=ownCommit();Object.keys(OC.mv).forEach(function(a){ctl[a]="cpu";ctl[OC.mv[a]]="user"});if(OC.to)S.t=TEAMS.indexOf(teamBy(OC.to));
@@ -3350,7 +3377,7 @@ function rollover0(){
 /* Clear what belongs to the offseason on screen, then redraw from the world the plan is now in */
 function newYear(){prevClear();RB.undo={};RCO={};RCF={};ACT.warn=false;FA.fl="";FA.fs="";TR={a:"",b:"",ga:{},gb:{}};DRF.pos="";S.gmTab="resign";applyWorld(true);S.year=FAY;saveWorld();faSave();renderAll(true)}
 function saveWorld(){try{if(WORLD)localStorage.setItem("gm-world",JSON.stringify(WORLD));else localStorage.removeItem("gm-world");return true}
-  catch(e){try{localStorage.removeItem("gm-world")}catch(x){}setTimeout(function(){toast("This browser has no room to keep a "+FAY+" build. Use Plan file, then Save to file, before you leave.",true)},50);return false}}
+  catch(e){if(finTrim(WORLD.hist))return saveWorld();try{localStorage.removeItem("gm-world")}catch(x){}setTimeout(function(){toast("This browser has no room to keep a "+FAY+" build. Use Plan file, then Save to file, before you leave.",true)},50);return false}}
 function nextSeason(){
   simEnsure();if(FA.sim.stage!==5)return;if(seaWk()<SEND){S.gmTab="season";renderAll(false);return}
   var ow=ownWait();if(ow.length){S.t=TEAMS.indexOf(teamBy(ow[0]));S.gmTab="season";OWNO=true;renderAll(true);toast(ow[0]+"\u2019s owner let you go. Pick your next step first.",true);var oj=$("gm-sea").querySelector(".ow");if(oj){oj.scrollIntoView({block:"center"});goFocus(oj.querySelector("[data-job]"))}return}
@@ -3915,7 +3942,69 @@ function cleanHist(h,was){
   if(!Array.isArray(h))return null;var n=function(v,a,b){v=Math.round(+v);return isFinite(v)?Math.min(b,Math.max(a,v)):a};
   return h.slice(-60).filter(function(e){return e&&e.y>2000&&e.y<2200&&teamBy(e.ch)&&e.tm&&TEAMS.every(function(t){return Array.isArray(e.tm[t.abbr])})}).map(function(e){
     var tm={},c=cleanAw(e,was);TEAMS.forEach(function(t){var x=e.tm[t.abbr];tm[t.abbr]=[n(x[0],0,17),n(x[1],0,17),n(x[2],0,17),n(x[3],-1,4)]});
-    return {y:Math.round(+e.y),ch:e.ch,sb:Array.isArray(e.sb)&&teamBy(e.sb[0])&&teamBy(e.sb[1])?[e.sb[0],e.sb[1],n(e.sb[2],0,99),n(e.sb[3],0,99),e.sb[4]?1:0]:null,tm:tm,aw:c.aw,ap:c.ap,ld:cleanLd(e.ld),us:(Array.isArray(e.us)?e.us:[]).filter(teamBy)}})}
+    return {y:Math.round(+e.y),ch:e.ch,sb:Array.isArray(e.sb)&&teamBy(e.sb[0])&&teamBy(e.sb[1])?[e.sb[0],e.sb[1],n(e.sb[2],0,99),n(e.sb[3],0,99),e.sb[4]?1:0]:null,tm:tm,aw:c.aw,ap:c.ap,ld:cleanLd(e.ld),us:(Array.isArray(e.us)?e.us:[]).filter(teamBy),fin:cleanFin(e.fin)}})}
+/* ---------- Finished seasons, kept in full ----------
+   When the league moves on a year, every team's final roster and every score go in the history entry as fin:
+   g = 22 rounds (18 weeks, 4 playoff rounds) of [home, away, home points, away points, overtime]
+   t = per team: s cap space, p players [id, name, position, rating, cap hit, how he came, his price or pick, field spot],
+       c and l = players released and lost, as [how many, first three]
+   The last five seasons keep all 32 teams; older ones keep only the teams you ran, so a long run still fits in the browser. */
+var FINN=5,FINT=["","re","fa","dr"],FINC=["Re-signed","Signed","Drafted"];
+/* Scores as the page may show them after week w: played games have points, the next round only its teams */
+function finGames(A,w){var o=[],f=function(g){return [g.h,g.a,g.hs,g.as,g.ot?1:0]};
+  for(var i=0;i<SEND;i++)o.push(i<SWK?(i<w?A.wk[i].map(f):A.sch[i].map(function(g){return [g[0],g[1]]})):i<w?A.po[i-SWK].map(f):i===w&&A.po?A.po[i-SWK].map(function(g){return [g.h,g.a]}):[]);
+  return o}
+function finTeam(team,names){
+  var s=shareStats(team),spot={},few=function(a,f){return [a.length,a.slice(0,3).map(f)]};
+  OFF.concat(DEF).forEach(function(sl){var o=under(team,sl.id,FAY)[0];if(o)spot[o.p.id]=sl.id});
+  return {s:Math.round(s.space*10)/10,c:few(s.cut,function(p){return p.name}),l:few(s.lost,function(o){return o.e.p.name+" ("+o.s.t+")"}),
+    p:rosterFor(team,FAY).filter(function(p){return !p.cutPlan&&hitIn(p,FAY)>0}).map(function(p){var id=injId(p),k=p.drafted?3:p.signed?(p.from===team?1:2):0,r=names&&names[id];return [id,r?r[0]:p.name,r?r[1]:p.pos,ovr(p)||0,Math.round(hitIn(p,FAY)*100)/100,k,k===3?p.pick:k?Math.round(p.apy*100)/100:0,spot[p.id]||""]})}}
+function snapKeep(w){
+  var h=w.hist,e=h[h.length-1],nm={};if(!e||e.y!==FAY)return;
+  /* Late rookies get their names and exact spots as the league moves on, so use those */
+  TEAMS.forEach(function(t){w.D.teams[t.abbr].pl.forEach(function(r){nm[r[4]]=r})});
+  e.fin={g:finGames(seaAll(),SEND),t:{}};TEAMS.forEach(function(t){e.fin.t[t.abbr]=finTeam(t,nm)});
+  h.slice(0,-FINN).forEach(function(x){finMine(x)})}
+function finMine(e){if(!e.fin)return false;var n=0;Object.keys(e.fin.t).forEach(function(a){if(e.us.indexOf(a)<0){delete e.fin.t[a];n++}});return n>0}
+/* Out of room: drop other teams' old rosters first, then the oldest of yours. True if something went */
+function finTrim(h){h=h||[];for(var i=0;i<h.length;i++)if(finMine(h[i]))return true;for(i=0;i<h.length;i++)if(h[i].fin){delete h[i].fin;return true}return false}
+function cleanFin(f){
+  if(!f||!Array.isArray(f.g)||f.g.length!==SEND||!f.t||typeof f.t!=="object")return undefined;
+  var n=function(v,a,b){v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):a},tx=function(v){return String(v==null?"":v).slice(0,60)},spot={},o={g:[],t:{}};OFF.concat(DEF).forEach(function(s){spot[s.id]=1});
+  var few=function(x){return Array.isArray(x)&&Array.isArray(x[1])?[Math.round(n(x[0],0,99)),x[1].slice(0,3).map(tx)]:[0,[]]};
+  o.g=f.g.map(function(r){return (Array.isArray(r)?r:[]).slice(0,16).filter(function(g){return Array.isArray(g)&&teamBy(g[0])&&teamBy(g[1])}).map(function(g){return [g[0],g[1],Math.round(n(g[2],0,99)),Math.round(n(g[3],0,99)),g[4]?1:0]})});
+  TEAMS.forEach(function(t){var x=f.t[t.abbr];if(!x||!Array.isArray(x.p))return;o.t[t.abbr]={s:n(x.s,-999,999),c:few(x.c),l:few(x.l),p:x.p.slice(0,120).filter(function(p){return Array.isArray(p)&&/^[\w-]{1,24}$/.test(p[0])&&/^[A-Z]{1,4}$/.test(p[2])}).map(function(p){return [String(p[0]),tx(p[1]),p[2],Math.round(n(p[3],0,99)),n(p[4],0,200),Math.round(n(p[5],0,3)),n(p[6],0,300),spot[p[7]]?p[7]:""]})}});
+  return o}
+/* Seasons with a kept roster for a team, newest first. This year's comes from the live plan */
+function finYears(ab){return histAll().filter(function(e){return e.y<FAY&&e.fin&&e.fin.t[ab]}).map(function(e){return e.y}).reverse()}
+/* One team's season, live or finished, in one shape for the picture and the Roster tab */
+function seaCard(team,y){
+  var ab=team.abbr,live=y===FAY,w=live?seaWk():SEND,e=live?null:histAll().filter(function(x){return x.y===y})[0],A=live&&seaSt()&&drReady()&&RAT?seaAll():null,
+    T=live?finTeam(team):e.fin.t[ab],G=live?(w&&A?finGames(A,w):null):e.fin.g,c={team:team,y:y,live:live,w:w,done:w>=SEND,s:T.s,cut:T.c,lost:T.l,p:T.p,rec:"",fate:"",g:[]};
+  if(!live){c.rec=rec3(e.tm[ab]);c.fate=e.tm[ab][3]<0?"missed the playoffs":OUTT[e.tm[ab][3]]}
+  else if(G){c.rec=wlt(seaRec(A.wk,w)[ab]);c.fate=w>=SWK?seaFate(A,ab,w):"after week "+w}
+  if(G)for(var i=0;i<Math.min(SEND,Math.max(SWK,w+1));i++){var g=G[i].filter(function(q){return q[0]===ab||q[1]===ab})[0],hm=g&&g[0]===ab;
+    if(!g){if(i<SWK||(i===SWK&&G[SWK+1].some(function(q){return q[0]===ab||q[1]===ab}))||(i===SWK&&/bye/.test(c.fate)))c.g.push({i:i});continue}
+    c.g.push({i:i,o:hm?g[1]:g[0],at:i===SEND-1?"vs":hm?"vs":"at",u:g[2]==null?null:hm?g[2]:g[3],v:g[2]==null?null:hm?g[3]:g[2],ot:g[4]})}
+  return c}
+function cardRes(g){return g.u==null?"":(g.u>g.v?"W ":g.u<g.v?"L ":"T ")+Math.max(g.u,g.v)+"\u2013"+Math.min(g.u,g.v)+(g.ot?" OT":"")}
+function cardWk(i){return i<SWK?String(i+1):["WC","DIV","CONF","SB"][i-SWK]}
+/* The Roster tab's season switch: this year's roster, or any finished one with its results */
+function renderPast(){
+  var el=$("gm-past"),team=TEAMS[S.t],ab=team.abbr,H=histAll().filter(function(e){return e.y<FAY}),on=S.gmTab==="roster"&&H.length>0;
+  if(!on)S.past=0;var ys=on?finYears(ab):[],gone=S.past&&ys.indexOf(S.past)<0;
+  $("app").classList.toggle("is-past",!!S.past);el.hidden=!on;if(!on){el.innerHTML="";return}
+  var all=H.map(function(e){return e.y}).reverse(),h='<div class="pa-y" role="group" aria-label="Season">'+[FAY].concat(all).map(function(y){return '<button type="button" data-past="'+(y===FAY?0:y)+'" aria-pressed="'+((S.past||FAY)===y)+'">'+y+(y===FAY&&seaWk()<SEND?' now':' final')+'</button>'}).join("")+'</div>';
+  if(gone)h+='<p class="bx-sum">'+S.past+' isn\u2019t saved for '+ab+'. Full rosters are kept for seasons finished from now on: all 32 teams for the last '+FINN+' seasons, and the teams you ran before that.</p>';
+  else if(S.past){var c=seaCard(team,S.past);
+    h+='<div class="sea-top"><div><h2 id="pa-h">'+ab+' '+c.y+' final roster</h2><p><b>'+c.rec+'</b> \u00b7 '+c.fate+' \u00b7 '+(c.s<0?'\u2212':'')+money(Math.abs(c.s))+' of cap space</p></div><div class="sea-b"><button type="button" data-share="past">Save as an image</button></div></div>'
+      +'<h3 class="rd">Week by week</h3><ol class="pa-g">'+c.g.map(function(g){var r=cardRes(g);return '<li><i>'+cardWk(g.i)+'</i>'+(g.o?'<span>'+g.at+' <img src="'+logo(teamBy(g.o))+'" alt="">'+g.o+'</span><b class="'+(r.charAt(0)==="W"?'w':r.charAt(0)==="L"?'l':'')+'">'+r+'</b>':'<span>Bye</span>')+'</li>'}).join("")+'</ol>'
+      +[["Offense",OFF],["Defense",DEF],["Special teams",null]].map(function(u){var gs=u[1]?u[1].map(function(s){return s.g}).filter(function(g,i,a){return a.indexOf(g)===i}):["K","P","LS"],
+          l=c.p.filter(function(p){return gs.indexOf(p[2]==="FB"?"RB":p[2])>=0}).sort(function(a,b){var i=gs.indexOf(a[2]==="FB"?"RB":a[2]),j=gs.indexOf(b[2]==="FB"?"RB":b[2]);return i-j||(b[7]?1:0)-(a[7]?1:0)||b[3]-a[3]||b[4]-a[4]});
+        return '<h3 class="rd">'+u[0]+' <small>'+pl2(l.length,"player")+'</small></h3><ul class="pa-p">'+l.map(function(p){return '<li><i>'+p[2]+'</i><span>'+plB(p[1],p[2],ab,p[0])+'<small>'+[p[7]?'Starter':'',p[5]?FINC[p[5]-1]+(p[5]===3?' #'+p[6]:''):''].filter(Boolean).join(' \u00b7 ')+'</small></span>'+(p[3]?'<b class="ov'+(p[3]>=85?' hi':'')+'"><i class="vh">Rated </i>'+p[3]+'</b>':'')+'<em>'+money(p[4])+'</em></li>'}).join("")+'</ul>'}).join("")}
+  el.innerHTML=h}
+$("gm-past").addEventListener("click",function(e){var b=e.target.closest("[data-past]");if(!b)return;S.past=+b.getAttribute("data-past");renderAll(false);goFocus(this.querySelector('[data-past="'+S.past+'"]'))});
+$("gm-sea").addEventListener("click",function(e){var b=e.target.closest("[data-hpast]");if(!b)return;S.past=+b.getAttribute("data-hpast");S.gmTab="roster";renderAll(false);window.scrollTo(0,Math.max(0,$("gm-past").getBoundingClientRect().top+window.scrollY-10));goFocus($("pa-h"))});
 function rec3(x){return x[0]+"\u2013"+x[1]+(x[2]?"\u2013"+x[2]:"")}
 var HISO={};
 function histHTML(me){
@@ -3925,7 +4014,7 @@ function histHTML(me){
   var most=Object.keys(ch).sort(function(a,b){return ch[b]-ch[a]});if(H.length>2&&ch[most[0]]>1)h+='<p class="bx-sum">Most titles in this run: '+most.filter(function(a){return ch[a]===ch[most[0]]}).map(function(a){return esc(teamBy(a).name)}).join(", ")+' ('+ch[most[0]]+').</p>';
   H.forEach(function(e,i){var r=e.tm[me],c=teamBy(e.ch),op=HISO[e.y]!=null?HISO[e.y]:i===0,f=e.sb,opp=f?(f[0]===e.ch?f[1]:f[0]):"";
     var who=function(q){return '<span class="'+(q[3]===me?'mine':'')+'"><b>'+plB(q[1],q[2],q[3],q[0])+'</b> <small>'+q[2]+' \u00b7 '+q[3]+' \u00b7 rated '+q[4]+(q[5]?'<br>'+esc(q[5]):'')+'</small></span>'};
-    h+='<details class="hi" data-hy="'+e.y+'"'+(op?' open':'')+'><summary><b>'+e.y+'</b><span><img src="'+logo(c)+'" alt="">'+esc(c.name)+'</span><small>'+me+' '+rec3(r)+', '+(r[3]<0?'missed the playoffs':OUTT[r[3]])+'</small></summary><div class="hi-b">'
+    h+='<details class="hi" data-hy="'+e.y+'"'+(op?' open':'')+'><summary><b>'+e.y+'</b><span><img src="'+logo(c)+'" alt="">'+esc(c.name)+'</span><small>'+me+' '+rec3(r)+', '+(r[3]<0?'missed the playoffs':OUTT[r[3]])+'</small></summary><div class="hi-b">'+(e.y<FAY&&e.fin&&e.fin.t[me]?'<p class="hi-s"><button type="button" data-hpast="'+e.y+'">'+me+' roster and scores</button><button type="button" data-share="hist" data-shy="'+e.y+'">Save as an image</button></p>':'')
       +(f?'<p>The '+esc(c.name)+' beat the '+esc(teamBy(opp).name)+' '+Math.max(f[2],f[3])+'\u2013'+Math.min(f[2],f[3])+(f[4]?' in overtime':'')+' in the Super Bowl.</p>':'')
       +(Object.keys(e.aw).length?'<h3 class="rd">Awards</h3><dl class="hi-a">'+AWN.filter(function(a){return e.aw[a[0]]}).map(function(a){return '<div><dt>'+a[1]+'</dt><dd>'+who(e.aw[a[0]])+'</dd></div>'}).join("")+'</dl>':'<p>Awards weren\u2019t given out in this season.</p>')
       +(e.ld?'<h3 class="rd">League leaders</h3><dl class="hi-a">'+STL.filter(function(c){return e.ld[c[0]]}).map(function(c){var q=e.ld[c[0]];return '<div><dt>'+c[1]+'</dt><dd><span class="'+(q[3]===me?'mine':'')+'"><b>'+plB(q[1],q[2],q[3],q[0])+'</b> <small>'+q[2]+' \u00b7 '+q[3]+' \u00b7 '+nf(q[4])+'</small></span></dd></div>'}).join("")+'</dl>':'')
@@ -4287,7 +4376,7 @@ function renderAll(full){
   $("v-field").setAttribute("aria-pressed",!list);$("v-list").setAttribute("aria-pressed",list);
   $("stage").hidden=list;$("app").classList.toggle("is-list",list);$("ledger").hidden=!list;
   hidePosCard();renderField();if(faOn()){simEnsure();try{localStorage.setItem("gm-team",team.abbr)}catch(e){}if(!S.gmTab||["season","resign","fa","rework","draft","roster","recaps"].indexOf(S.gmTab)<0||(S.gmTab==="season"&&!seaSt()&&!histAll().length)||(locked()&&/^(resign|fa|rework|draft)$/.test(S.gmTab)))S.gmTab=stageTab();renderFA();var tb=S.gmTab;["season","resign","fa","rework","draft","roster","recaps"].forEach(function(t){$("app").classList.toggle("tab-"+t,tb===t);$("tab-"+t).setAttribute("aria-selected",tb===t);$("tab-"+t).tabIndex=tb===t?0:-1});
-    lockCheck();renderRsHead();renderOffers();renderRecaps();if(tb==="season")renderSeason();renderAct();renderRival();gmTabs();if(tb==="fa")renderFAList();if(tb==="draft")renderDraft();if(tb==="rework")renderRework()}else{["tab-fa","tab-rework","tab-draft","tab-roster","tab-resign","tab-recaps","tab-season"].forEach(function(c){$("app").classList.remove(c)});renderBoxes();gmCard()}renderLedger();renderTracker();renderLeague();applyFilter();persist();
+    lockCheck();renderPast();renderRsHead();renderOffers();renderRecaps();if(tb==="season")renderSeason();renderAct();renderRival();gmTabs();if(tb==="fa")renderFAList();if(tb==="draft")renderDraft();if(tb==="rework")renderRework()}else{["tab-fa","tab-rework","tab-draft","tab-roster","tab-resign","tab-recaps","tab-season","is-past"].forEach(function(c){$("app").classList.remove(c)});renderBoxes();gmCard()}renderLedger();renderTracker();renderLeague();applyFilter();persist();
   refocus(fk);announce();
 }
 
