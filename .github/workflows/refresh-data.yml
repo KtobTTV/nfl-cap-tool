@@ -41,9 +41,13 @@ jobs:
         continue-on-error: true
         run: python contract_model.py
 
+      - name: Pick up Madden's latest ratings update, if there's a new one (keeps the last one if this fails)
+        continue-on-error: true
+        run: python madden_build.py
+
       - name: Rate every player (keeps last week's ratings if this fails)
         continue-on-error: true
-        run: python ratings_build.py && python -m unittest tests.test_ratings.Ratings.test_everyone_rated_in_range tests.test_ratings.Ratings.test_average_starter tests.test_ratings.Ratings.test_madden_players_keep_their_madden_rating tests.test_ratings.Ratings.test_backups_can_be_told_apart tests.test_ratings.Ratings.test_skills_match_names || (git checkout -- ratings.json; exit 1)
+        run: python ratings_build.py && python -m unittest tests.test_ratings.Ratings.test_everyone_rated_in_range tests.test_ratings.Ratings.test_average_starter tests.test_ratings.Ratings.test_madden_players_keep_their_madden_rating tests.test_ratings.Ratings.test_backups_can_be_told_apart tests.test_ratings.Ratings.test_skills_match_names || (git checkout -- ratings.json madden.json; exit 1)
 
       - name: Refresh the draft order and rookie pay (prospect list stays as built by hand)
         run: python build_draft.py
@@ -53,14 +57,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           git add -N profiles
-          if git diff --quiet -- otc.json otc_detail.json profiles draft.json estimates.json honors.json ratings.json league_cap.json; then
+          if git diff --quiet -- otc.json otc_detail.json profiles draft.json estimates.json honors.json ratings.json madden.json league_cap.json; then
             echo "No contract or stats changes this week."
             exit 0
           fi
           python build_page.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add otc.json otc_detail.json profiles draft.json estimates.json honors.json ratings.json league_cap.json index.html
+          git add otc.json otc_detail.json profiles draft.json estimates.json honors.json ratings.json madden.json league_cap.json index.html
           git commit -m "Refresh contracts and stats ($(date -u +%Y-%m-%d))"
           git push
           # Pushes made with the workflow token don't always start a Pages build, so request one

@@ -4227,7 +4227,7 @@ function renderProfile(){
   }
   html+='</div>';
   var target=P&&P.d&&P.d[PF.y]&&P.d[PF.y][8]?PF.y:PF.y0,where=slotFor(team,p,target);
-  html+='<footer class="pf-f"><small>Contracts: Over The Cap. Stats: nflverse. Ratings: Madden NFL 27, \u00a9 Electronic Arts. Players it doesn\u2019t list: our estimate, built on <a href="https://github.com/sumeru-26/NFL-Ratings" target="_blank" rel="noopener">NFL-Ratings</a> (MIT license).</small>'+(where?'<button class="pf-field" data-y="'+target+'">Show on field</button>':'')+'</footer>';
+  html+='<footer class="pf-f"><small>Contracts: Over The Cap. Stats: nflverse. Ratings: '+esc(((RAT&&RAT.src)||'Madden NFL').split(',')[0])+', \u00a9 Electronic Arts. Players it doesn\u2019t list: our estimate, built on <a href="https://github.com/sumeru-26/NFL-Ratings" target="_blank" rel="noopener">NFL-Ratings</a> (MIT license).</small>'+(where?'<button class="pf-field" data-y="'+target+'">Show on field</button>':'')+'</footer>';
   var had=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#pf")?focusInPf(document.activeElement):null;
   $("pf").innerHTML=html;
   if(had){var el=$("pf").querySelector(had);if(el)el.focus()}
