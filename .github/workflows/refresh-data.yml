@@ -25,13 +25,17 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install beautifulsoup4 pandas pyarrow
+        run: pip install beautifulsoup4 pandas pyarrow scikit-learn
 
       - name: Pull contracts from Over The Cap
         run: python otc_scrape.py otc.json otc_detail.json
 
       - name: Build player profiles (contract detail + nflverse stats)
         run: python profiles_build.py
+
+      - name: Price every player for next offseason (keeps last week's prices if this fails)
+        continue-on-error: true
+        run: python contract_model.py
 
       - name: Refresh the draft order and rookie pay (prospect list stays as built by hand)
         run: python build_draft.py
@@ -41,14 +45,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           git add -N profiles
-          if git diff --quiet -- otc.json otc_detail.json profiles draft.json; then
+          if git diff --quiet -- otc.json otc_detail.json profiles draft.json estimates.json; then
             echo "No contract or stats changes this week."
             exit 0
           fi
           python build_page.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add otc.json otc_detail.json profiles draft.json index.html
+          git add otc.json otc_detail.json profiles draft.json estimates.json index.html
           git commit -m "Refresh contracts and stats ($(date -u +%Y-%m-%d))"
           git push
           # Pushes made with the workflow token don't always start a Pages build, so request one

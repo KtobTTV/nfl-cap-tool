@@ -1,0 +1,200 @@
+"""Estimate what every player would sign for next offseason.
+
+A model trained on every free agent deal and extension signed since 2015 (nflverse's copy of
+Over The Cap's contract history), matched only to what was known before each deal was signed:
+snap share, availability, production against the rest of the position (including coverage and
+pressure numbers for defenders), age, draft slot, earlier pay, and the position's going rate.
+Prices are a share of the salary cap, so old and new deals compare fairly.
+
+Usage (after otc_scrape.py and profiles_build.py):
+    python contract_model.py              writes estimates.json
+    python contract_model.py --backtest   trains on earlier years only and checks each later class
+
+estimates.json: {"y": season priced, "e": {otc id: [share of cap, years, age, snap share last season,
+snap share this season, production percentile]}}
+"""
+import io, json, os, pathlib, sys, urllib.request, warnings
+from concurrent.futures import ThreadPoolExecutor
+import numpy as np, pandas as pd
+from sklearn.ensemble import ExtraTreesRegressor, HistGradientBoostingRegressor
+warnings.filterwarnings("ignore")
+here = pathlib.Path(__file__).parent
+REL = "https://github.com/nflverse/nflverse-data/releases/download/"
+CACHE = os.environ.get("NFLVERSE_CACHE")   # optional folder, so repeat runs don't download again
+BLOB = {}
+
+
+def fetch(path):
+    c = pathlib.Path(CACHE) / path.replace("/", "_") if CACHE else None
+    if c and c.exists():
+        return c.read_bytes()
+    req = urllib.request.Request(REL + path, headers={"User-Agent": "nfl-cap-tool"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        d = r.read()
+    if c:
+        c.write_bytes(d)
+    return d
+
+
+def get(path):
+    return io.BytesIO(BLOB[path])
+
+
+G={"QB":"QB","RB":"RB","FB":"FB","WR":"WR","TE":"TE","LT":"OT","RT":"OT","LG":"IOL","RG":"IOL","C":"IOL","OL":"IOL","OT":"OT","G":"IOL",
+ "ED":"EDGE","EDGE":"EDGE","IDL":"IDL","LB":"LB","CB":"CB","S":"S","K":"ST","P":"ST","LS":"LS"}
+CAP={2011:120.4,2012:120.6,2013:123,2014:133,2015:143.28,2016:155.27,2017:167,2018:177.2,2019:188.2,2020:198.2,2021:182.5,2022:208.2,2023:224.8,2024:255.4,2025:279.2}
+def load(last):
+    hc=pd.read_parquet(get("contracts/historical_contracts.parquet")).sort_values("year_signed");pl=pd.read_csv(get("players/players.csv"),low_memory=False)
+    for y in range(2015,last+1):
+        if y not in CAP:
+            z=hc[(hc.year_signed==y)&(hc.apy_cap_pct>.05)];CAP[y]=float((z.apy/z.apy_cap_pct).median())
+    b=hc.groupby("otc_id").last().reset_index()
+    pl["otc_id"]=pd.to_numeric(pl.otc_id,errors="coerce")
+    m=pl.dropna(subset=["otc_id"]).drop_duplicates("otc_id").set_index("otc_id")
+    b["gsis"]=b.gsis_id.where(b.gsis_id.notna(),b.otc_id.map(m.gsis_id))
+    g2p=pl.dropna(subset=["gsis_id","pfr_id"]).drop_duplicates("gsis_id").set_index("gsis_id").pfr_id
+    gb=pl.dropna(subset=["gsis_id"]).drop_duplicates("gsis_id").set_index("gsis_id")
+    b["pfr"]=b.gsis.map(g2p);b["birth"]=pd.to_datetime(b.gsis.map(gb.birth_date),errors="coerce")
+    b["rook"]=b.draft_year.fillna(b.gsis.map(gb.rookie_season));b["g"]=b.position.map(G)
+    # contracts
+    rows=[]
+    for x in b.dropna(subset=["contract_history"]).itertuples():
+        for c in x.contract_history:
+            if c.get("year_signed") and c.get("apy"): rows.append((x.otc_id,int(c["year_signed"]),c["contract_type"],c["yrs"],c["total"],c["apy"],c["guarantees"],c["status"],c["team"]))
+    c=pd.DataFrame(rows,columns=["otc_id","Y","type","yrs","total","apy","gtd","status","team"])
+    c["share"]=c.apy/c.Y.map(CAP)
+    # snaps by season
+    S=[]
+    for y in range(2013,last+1):
+        d=pd.read_csv(get(f"snap_counts/snap_counts_{y}.csv"));d=d[d.game_type=="REG"]
+        d["sn"]=d[["offense_snaps","defense_snaps"]].max(axis=1);d["pc"]=d[["offense_pct","defense_pct"]].max(axis=1)
+        tg=d.groupby("team").week.nunique().median()
+        a=d.groupby("pfr_player_id").agg(gp=("week","nunique"),pct=("pc","mean"),tot=("pc","sum"),st=("pc",lambda v:(v>=.5).sum()),stp=("st_pct","mean"),late=("pc",lambda v:v.tail(6).mean())).reset_index()
+        a["gp"]/=tg;a["tot"]/=tg;a["st"]/=tg;a["season"]=y;S.append(a)
+    S=pd.concat(S).rename(columns={"pfr_player_id":"pfr"})
+    A={k:pd.read_csv(get(f"pfr_advstats/advstats_season_{k}.csv"),low_memory=False) for k in ["def","rec","rush","pass"]}
+    T=[]
+    for y in range(2012,last+1):
+        d=pd.read_csv(get(f"stats_player/stats_player_reg_{y}.csv"),low_memory=False).rename(columns={"player_id":"gsis"});d["season"]=y;T.append(d)
+    T=pd.concat(T)
+    return b,c,S,A,T
+def seasons(b,S,A,T):
+    ids=b.dropna(subset=["gsis"]).drop_duplicates("gsis")[["otc_id","gsis","pfr","g"]]
+    s=ids.merge(S,on="pfr",how="left").dropna(subset=["season"])
+    t=T.copy();n=t.games.clip(lower=1)
+    f=lambda c:t[c].fillna(0) if c in t else 0
+    o=pd.DataFrame({"gsis":t.gsis,"season":t.season,"n":n})
+    o["tk"]=(f("def_tackles_solo")+f("def_tackles_with_assist")+f("def_tackle_assists"))/n
+    for k,c in dict(sk="def_sacks",qh="def_qb_hits",tfl="def_tackles_for_loss",it="def_interceptions",pd="def_pass_defended",ff="def_fumbles_forced",ry="receiving_yards",rc="receptions",rt="receiving_tds",tg="targets",ru="rushing_yards",rutd="rushing_tds",py="passing_yards",pt="passing_tds",pi="passing_interceptions",repa="receiving_epa",ruepa="rushing_epa",pepa="passing_epa",yac="receiving_yards_after_catch",fd="receiving_first_downs").items(): o[k]=f(c)/n
+    for k,c in dict(tsh="target_share",wopr="wopr",racr="racr",cpoe="passing_cpoe").items(): o[k]=t[c] if c in t else np.nan
+    o["ypt"]=(f("receiving_yards")/f("targets").where(f("targets")>=15)) ; o["ypc"]=f("rushing_yards")/f("carries").where(f("carries")>=40)
+    o["fgp"]=f("fg_made")/f("fg_att").where(f("fg_att")>=8)
+    s=s.merge(o.drop_duplicates(["gsis","season"]),on=["gsis","season"],how="left")
+    d=A["def"].rename(columns={"pfr_id":"pfr"})
+    d=d.assign(c_ypt=(d.yds/d.tgt.where(d.tgt>=20)),c_rat=d.rat.where(d.tgt>=20),c_cmp=d.cmp_percent.where(d.tgt>=20),c_tgt=d.tgt/d.g,c_yds=d.yds/d.g,prs=d.prss/d.g,hur=d.hrry/d.g,mt=d.m_tkl_percent)[["pfr","season","c_ypt","c_rat","c_cmp","c_tgt","c_yds","prs","hur","mt"]].drop_duplicates(["pfr","season"])
+    s=s.merge(d,on=["pfr","season"],how="left")
+    r=A["rec"].rename(columns={"pfr_id":"pfr"});r=r.assign(drp=r.drop_percent.where(r.tgt>=20),r_rat=r.rat.where(r.tgt>=20),adot=r.adot)[["pfr","season","drp","r_rat","adot"]].drop_duplicates(["pfr","season"])
+    s=s.merge(r,on=["pfr","season"],how="left")
+    met=[c for c in s.columns if c not in("otc_id","gsis","pfr","g","season","n")]
+    # production as a percentile among regulars at the position that season
+    out=s[["otc_id","season","g","gp","pct","tot","st","stp","late"]].copy()
+    reg=(s.tot>.2)
+    USE={"QB":["py","pt","pepa","cpoe","ru"],"RB":["ru","rutd","ypc","ry","ruepa"],"FB":["ru","ry"],"WR":["ry","rc","wopr","ypt","rt","r_rat"],"TE":["ry","rc","tsh","ypt","rt"],"OT":[],"IOL":[],
+     "EDGE":["sk","prs","qh","tfl","hur"],"IDL":["sk","prs","tfl","qh","tk"],"LB":["tk","tfl","sk","c_rat","pd"],"CB":["c_ypt","c_rat","c_yds","pd","it"],"S":["c_rat","c_ypt","tk","it","pd"],"ST":["fgp"],"LS":[]}
+    inv={"c_ypt","c_rat","c_yds","c_cmp"}
+    for i in range(6): out[f"m{i}"]=np.nan
+    for g,ms in USE.items():
+        for i,mm in enumerate(ms):
+            k=(s.g==g)
+            def rk(z):
+                ref=z[mm][z.tot>.2].dropna().sort_values().values
+                if len(ref)<8: return pd.Series(np.nan,index=z.index)
+                q=np.searchsorted(ref,z[mm].values,side="right")/len(ref);q=np.where(z[mm].isna(),np.nan,q);return pd.Series(1-q if mm in inv else q,index=z.index)
+            for y,z in s[k].groupby("season"): out.loc[z.index,f"m{i}"]=rk(z)
+    out["mavg"]=out[[f"m{i}" for i in range(6)]].mean(axis=1)
+    return out
+MK=["gp","pct","tot","st","stp","late"]+[f"m{i}" for i in range(6)]+["mavg"]
+def market(c,b):
+    v=c[c.type.isin(["UFA","Extension","SFA"])].merge(b[["otc_id","g"]],on="otc_id").drop_duplicates(["otc_id","Y","apy"])
+    lv={}
+    for Y in range(2015,2029):
+        for g,z in v[(v.Y<Y)&(v.Y>=Y-3)].groupby("g"):
+            a=np.sort(z.share.values)[::-1];lv[(Y,g)]=(a[:5].mean(),a[:15].mean(),a[:40].mean())
+    return lv
+def frame(keys,b,c,sea,lv):
+    """keys: otc_id, Y -> one row of what was known before Y"""
+    k=keys.merge(b[["otc_id","player","g","position","birth","rook","draft_overall"]],on="otc_id").reset_index(drop=True)
+    k["age"]=k.Y+.2-(k.birth.dt.year+k.birth.dt.dayofyear/365);k["exp"]=k.Y-k.rook
+    k["age"]=k.age.fillna(k.exp+22.7);k["pick"]=k.draft_overall.fillna(280)
+    sx=sea.set_index(["otc_id","season"]);sx=sx[~sx.index.duplicated()]
+    for l in (1,2,3):
+        z=sx.reindex(pd.MultiIndex.from_arrays([k.otc_id,k.Y-l]))
+        for m in MK: k[f"{m}_{l}"]=z[m].values
+        for m in ["gp","tot","st"]: k[f"{m}_{l}"]=k[f"{m}_{l}"].fillna(0).where(k.exp>=l)
+    w=np.array([.5,.3,.2])
+    for m in ["tot","st","mavg","m0","m1"]:
+        a=k[[f"{m}_{l}" for l in(1,2,3)]].values;ww=np.where(np.isnan(a),0,w);k[m+"_w"]=np.nansum(a*w,axis=1)/np.where(ww.sum(1)>0,ww.sum(1),np.nan);k[m+"_mx"]=np.nanmax(np.where(np.isnan(a),-1,a),axis=1)
+    k["prod"]=k.mavg_w*k.tot_w
+    p=c[~c.type.isin(["Practice"])].sort_values(["Y","apy"])
+    p2=p.rename(columns={"Y":"pY"});kk=k.reset_index()[["index","otc_id","Y"]].merge(p2,on="otc_id");kk=kk[kk.pY<kk.Y].groupby("index").last()
+    k["psh"]=kk.share.reindex(k.index);k["pago"]=k.Y-kk.pY.reindex(k.index);k["prk"]=kk.type.isin(["Drafted","UDFA"]).reindex(k.index).astype(float)
+    mx=k.reset_index()[["index","otc_id","Y"]].merge(p2[~p2.type.isin(["Drafted","UDFA"])],on="otc_id");mx=mx[mx.pY<mx.Y].groupby("index").share.max();k["pmax"]=mx.reindex(k.index)
+    L=np.array([lv.get((y,g),(np.nan,)*3) for y,g in zip(k.Y,k.g)]);k["l5"],k["l15"],k["l40"]=L[:,0],L[:,1],L[:,2]
+    k["psr"]=k.psh/k.l15;k["pmr"]=k.pmax/k.l15
+    return k
+def targets(c,first=2015):
+    v=c[c.type.isin(["UFA","Extension","SFA","Transition"])&(c.Y>=first)].copy()
+    v=v.sort_values("apy").drop_duplicates(["otc_id","Y"],keep="last");return v
+
+DROP={"otc_id","Y","type","yrs","share","apy","gtd","player","g","position","birth","rook","draft_overall"}
+def extra(X):
+    X["lt"]=(X.position=="LT").astype(float);X["ctr"]=(X.position=="C").astype(float)
+    X["snapsum"]=X[["tot_1","tot_2","tot_3"]].sum(axis=1);X["yng"]=((X.age<=27.5)&(X.exp<=5)).astype(float);return X
+def matrix(X,F,GS):
+    Z=X[F].astype(float).copy()
+    for g in GS: Z["g_"+g]=(X.g==g).astype(float)
+    return Z
+def model(tr,te):
+    """Price as a multiple of the position's going rate (average of its 15 biggest deals of the last three years)"""
+    F=[c for c in tr.columns if c not in DROP];GS=sorted(tr.g.unique());A,B=matrix(tr,F,GS),matrix(te,F,GS)
+    y=np.log(tr.share/tr.l15);w=(.25+np.clip(tr.share*330/8,0,6))*np.where(tr.type=="SFA",.6,1)*.93**(tr.Y.max()-tr.Y)
+    kw=dict(learning_rate=.04,max_iter=350,max_leaf_nodes=14,min_samples_leaf=12,l2_regularization=4,max_features=.35)
+    h=np.mean([np.log(HistGradientBoostingRegressor(loss="gamma",random_state=s,**kw).fit(A,np.exp(y),sample_weight=w).predict(B)) for s in range(4)],axis=0)
+    et=ExtraTreesRegressor(400,min_samples_leaf=2,max_features=.4,n_jobs=-1,random_state=1).fit(A.fillna(-1),y,sample_weight=w)
+    p=np.exp(.6*h+.4*et.predict(B.fillna(-1)))*te.l15.values
+    v=(tr.type!="SFA")&tr.yrs.between(1,6)
+    A2,B2=A[v].assign(pr=tr.share[v]/tr.l15[v]),B.assign(pr=p/te.l15.values)
+    n=HistGradientBoostingRegressor(random_state=0,learning_rate=.05,max_iter=150,max_leaf_nodes=10,min_samples_leaf=25).fit(A2,tr.yrs[v].clip(upper=5)).predict(B2)
+    return p,n
+
+
+def main():
+    season=json.loads((here/"profiles"/"meta.json").read_text(encoding="utf-8"))["season"];nxt=season+1
+    paths=["contracts/historical_contracts.parquet","players/players.csv"]+[f"pfr_advstats/advstats_season_{k}.csv" for k in ("def","rec","rush","pass")]
+    paths+=[f"snap_counts/snap_counts_{y}.csv" for y in range(2013,season+1)]+[f"stats_player/stats_player_reg_{y}.csv" for y in range(2012,season+1)]
+    with ThreadPoolExecutor(8) as ex: BLOB.update(zip(paths,ex.map(fetch,paths)))
+    b,c,S,A,T=load(season);sea=seasons(b,S,A,T);lv=market(c,b);tg=targets(c)
+    X=extra(frame(tg[["otc_id","Y"]],b,c,sea,lv).merge(tg[["otc_id","Y","type","yrs","share","apy","gtd"]],on=["otc_id","Y"]))
+    X=X[X.g.notna()&(X.g!="LS")&X.l15.notna()].reset_index(drop=True)
+    if "--backtest" in sys.argv:
+        R=[]
+        for Y in range(season-2,season+1):
+            te=X[X.Y==Y].copy();te["p"],te["n"]=model(X[X.Y<Y],te);R.append(te)
+        R=pd.concat(R);cap=R.Y.map(CAP);R["est"]=R.p*cap;big=R[R.apy>=5];top=R[R.est>=15]
+        print("deals %d, correlation %.2f, average miss $%.2fM"%(len(R),np.corrcoef(R.est,R.apy)[0,1],(R.est-R.apy).abs().mean()))
+        print("deals of $5M+: %d, median miss $%.1fM, within 25%%: %d%%, within 40%%: %d%%"%(len(big),(big.est-big.apy).abs().median(),100*((big.est/big.apy-1).abs()<=.25).mean(),100*((big.est/big.apy-1).abs()<=.4).mean()))
+        print("priced at $15M+: %d, average estimate $%.1fM, average real deal $%.1fM"%(len(top),top.est.mean(),top.apy.mean()))
+        q=big[big.type!="SFA"];print("length: average miss %.2f years"%(q.n.round().clip(1,5)-q.yrs).abs().mean());R.to_pickle(os.environ["BT_OUT"]) if os.environ.get("BT_OUT") else None
+        return
+    teams=json.loads((here/"otc.json").read_text(encoding="utf-8"));ids=sorted({int(r[4]) for t in teams.values() for r in t["pl"]})
+    P=extra(frame(pd.DataFrame({"otc_id":ids,"Y":nxt}),b,c,sea,lv));P=P[P.g.notna()&P.l15.notna()&(P.g!="LS")].reset_index(drop=True)
+    p,n=model(X,P);out={};q=lambda v:None if v!=v else round(float(v),2)
+    for i,r in enumerate(P.itertuples()):
+        out[str(r.otc_id)]=[round(float(p[i]),5),int(np.clip(round(n[i]),1,5)),int(r.age) if r.age==r.age else None,q(r.pct_2),q(r.pct_1),q(r.mavg_1 if r.mavg_1==r.mavg_1 else r.mavg_2)]
+    assert len(out)>1500 and .1<max(v[0] for v in out.values())<.35, "estimates look wrong, keeping the old file"
+    (here/"estimates.json").write_text(json.dumps({"y":nxt,"e":out},separators=(",",":"),ensure_ascii=False),encoding="utf-8")
+    print("estimates:",len(out))
+
+
+if __name__ == "__main__":
+    main()

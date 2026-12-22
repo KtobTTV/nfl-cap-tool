@@ -14,6 +14,7 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - Contracts and cap numbers come from [Over The Cap](https://overthecap.com). The date on the page shows when they were pulled.
 - The cap for 2026–2027 is each team's adjusted cap, and 2028 is Over The Cap's projection. 2029–2030 are estimates (+5% a year).
 - Contract summaries, player bios and season stats come from [nflverse](https://github.com/nflverse/nflverse-data) (open data; its contract data is also from Over The Cap). Stat ranks compare players at the same position league-wide; rate stats need a minimum number of attempts.
+- Contract estimates in My GM come from `contract_model.py`, trained on every free agent deal and extension signed since 2015 (nflverse's contract history, snap counts, stats and Pro Football Reference advanced stats). `python contract_model.py --backtest` checks it against classes it wasn't trained on.
 - Jerseys on the field are filled by cap hit, not the team's actual depth chart.
 - Team logos load from ESPN's image server. They are the property of their teams and the NFL.
 
@@ -23,12 +24,13 @@ A GitHub Action (`.github/workflows/refresh-data.yml`) pulls fresh contracts and
 
 To refresh by hand instead:
 
-Requires Python 3 with `beautifulsoup4`, `pandas` and `pyarrow`.
+Requires Python 3 with `beautifulsoup4`, `pandas`, `pyarrow` and `scikit-learn`.
 
 ```
 python otc_scrape.py otc.json otc_detail.json
 python profiles_build.py
+python contract_model.py
 python build_page.py
 ```
 
-Then commit and push `index.html`, `otc.json`, `otc_detail.json` and the `profiles` folder.
+Then commit and push `index.html`, `otc.json`, `otc_detail.json`, `estimates.json` and the `profiles` folder.
