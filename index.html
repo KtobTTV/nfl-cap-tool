@@ -1069,6 +1069,7 @@ html:has(#app.is-fa){scroll-padding:12px 0 calc(var(--acth,70px) + 28px)}
 .st-g li{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;border-bottom:1px solid var(--line)}.st-g li small{color:var(--muted);font-size:13px;white-space:nowrap}.st-g li b{margin-left:auto;font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums}
 .gm-sea .st-n{min-height:0;text-align:left;font-weight:600;color:var(--text);text-decoration:none}.gm-sea button.st-n{min-height:44px}.gm-sea button.st-n:hover{text-decoration:underline}
 .st-g .st-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dv{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}.dv.up,.rt-p b.gr{color:#7fe0a3}.dv.dn,.rt-p b.dc{color:#ff9d8a}.gm-sea .sea-i .dv{padding:0;background:none;font-size:inherit}.gm-sea .sea-i .dv.up{color:#7fe0a3}.gm-sea .sea-i .dv.dn{color:#ff9d8a}.rt-p b .dv{color:inherit}.nw,.st-w .gpt td:first-child{white-space:nowrap}.pf-jump{margin:0}.pf-jump .lnkb{min-height:44px}#pf-con{outline:0;scroll-margin-top:8px}.inj-t td:nth-child(2),.inj-t th:nth-child(2){text-align:left}.gpt small{color:var(--muted)}
 .st-w{overflow-x:auto}.st-t{width:100%;max-width:760px;border-collapse:collapse;font-variant-numeric:tabular-nums}.st-t th{padding:6px;text-align:right;font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line)}.st-t td{padding:0 6px;height:44px;text-align:right;border-bottom:1px solid #1b2431;white-space:nowrap}.st-t th:first-child,.st-t td:first-child{text-align:left;padding-left:0}.st-t small{color:var(--muted)}
 @media (max-width:560px){.st-w .gpt th,.st-w .gpt td{padding-left:3px;padding-right:3px}.st-w .gpt th{letter-spacing:.02em}.st-b{gap:8px}.st-s{width:100%}.st-s button{flex:1;padding:0 6px}.st-t td,.st-t th{padding-left:4px;padding-right:4px;font-size:14px}.st-t td:first-child{white-space:normal}.sea-t [data-seat=hist]{grid-column:1/-1}}
 @media (pointer:coarse),(max-width:699.98px){#app #team,.pf-h button,.capstat,.filters button,.plp-chips button,.plp-ys button,.fa-go,.recap .lnkb,.recap summary{min-height:44px}.filters button{border-radius:22px}.seg button,.viewsw button{height:42px}.viewsw button{width:44px}.ledger{--lh:44px}.lg-scroll .lg-chart{min-width:900px}.lg-scroll{overflow-x:auto;overflow-y:hidden;margin:-4px -12px 0;padding:34px 12px 0}.rc-f button{min-height:44px}}
@@ -1646,8 +1647,12 @@ function priceOvr(g,v){
 }
 function rkVal(g,n,z){var k=RKV[band(RKV.map(function(r){return r[0]}),n)],t={},all=0,m=0;Object.keys(STARTN).forEach(function(x){t[x]=quant((MKT||{})[x]||[],.85);all+=t[x];m++});
   g=g==="T"?"LT":g==="IOL"?"C":g;var f=all?Math.min(1.5,Math.max(.5,(t[g]||all/m)/(all/m))):1;return k[1]*f/330*Math.exp(k[2]*(z||0))}
-/* {o: overall, q: 1 when it's mostly a guess, s: skills} or null */
+/* {o: overall, q: 1 when it's mostly a guess, s: skills} or null. rInfo is his rating now, rInfo0 the one he started the season with */
 function rInfo(p){
+  var r=rInfo0(p),d=r&&faOn()&&seaWk()?devAt(injId(p),seaWk()):0;if(!d)return r;var f=function(v){return Math.min(99,Math.max(40,v+d))};
+  return {o:f(r.o),q:r.q,s:r.s.map(f),pot:r.pot==null?r.pot:Math.max(r.pot,f(r.o)),pv:r.pv}}
+function ovr0(p){var r=rInfo0(p);return r?r.o:null}
+function rInfo0(p){
   if(!RAT||!p)return null;if(p.fk&&POOLK[p.fk])p=POOLK[p.fk].p;
   var cl=function(v){return Math.min(99,Math.max(40,v))},o;
   if(p.drafted){o=priceOvr(p.g,rkVal(p.g,p.rk||p.pick));return o==null?null:{o:o,q:1,s:[]}}
@@ -1671,12 +1676,38 @@ function potOf(id,g,m,age){var o=eS(g,m),t=POTG[band(POTG.map(function(x){return
 /* What scouts would say: a range that holds the real number and narrows each year */
 function potRng(id,o,pot,age){var w=age<=21?5:{22:4,23:4,24:3,25:2}[age],f=(rng(FA.seed+"|scout|"+id)()-.5)*w,lo=Math.max(o,Math.round(pot+f-w));return [lo,Math.max(lo,Math.min(99,Math.round(pot+f+w)))]}
 function growR(id,g,age,b,hurt,tr){
-  b={o:eS(g,b.o),pot:b.pot==null?null:eS(g,b.pot)};var z=rgauss(rng(FA.seed+"|"+FAY+"|grow|"+id)),mu,avg,sd,o;
+  b={o:eS(g,b.o),pot:b.pot==null?null:eS(g,b.pot)};var z=.8*rgauss(rng(FA.seed+"|"+FAY+"|grow|"+id))+.6*rgauss(rng(FA.seed+"|"+FAY+"|year|"+id)),mu,avg,sd,o; /* the second part is the luck behind his stats, so a big year lifts his rating */
   if(young(age)){var i=band(POTG.map(function(x){return x[0]}),age);mu=(b.pot-b.o)*POTK[i]-.03*Math.max(0,b.o-75);avg=POTG[i][1]*Math.min(1,(104-b.o)/38)*POTK[i];sd=3.6}
   else{mu=AGEM[band(AGEP,age)];if(g==="QB")mu*=.5;else if(g==="RB"&&age>=27)mu*=1.6;else if(g==="K"||g==="P"||g==="LS")mu*=.2;mu-=.035*(b.o-60);avg=mu;sd=b.o<52?3:4.4}
   if(hurt)mu-=age>=28?2.5:1.5;if((tr==="teach"&&young(age))||(tr==="vet"&&age>=29))mu+=1;
   o=b.o+mu+sd*z;return {o:mS(g,o),z:Math.max(-2.5,Math.min(2.5,(o-b.o-avg)/(sd+.6)))};
 }
+/* ---------- Week to week ----------
+   Part of a year's growth or decline shows up during the season, the rest in the offseason. How much each player moves by
+   the end of week 18 is drawn at kickoff and saved with the season (season.gr, in tenths of a point). How he gets there is
+   his own: some never move, some climb or slip a little at a time, some jump within two or three weeks, some start fast or
+   finish strong, and some run hot and cold on the way. A rookie moves from where his draft spot put him toward how good he
+   really is. Weeks missed with an injury don't count, so a hurt player stands still. Nothing moves in the playoffs. */
+function devKind(id){var r=rng(FA.seed+"|"+FAY+"|path|"+id),u=r(),k=u<.24?"none":u<.55?"steady":u<.77?"burst":u<.89?"late":"early";return {k:k,c:3.5+r()*11,f:k==="none"?0:k==="burst"?.8+.2*r():.5+.35*r(),a:r()<.3?.4+.45*r():0,p:5+4*r(),h:r()*6.28}}
+function devRook(k){return -1.6*Math.log(1-.97*rng(FA.seed+"|"+FAY+"|rook|"+k)())}
+function devDraw(){
+  var o={};TEAMS.forEach(function(t){var tr=hcOf(t.abbr).t;rosterFor(t,FAY).forEach(function(p){if(!(hitIn(p,FAY)>0)||wkOf(p))return;var id=injId(p),b=rInfo0(p),q=devKind(id),d;if(!b||!q.f)return;
+    if(p.drafted){if(!p.pk)return;var e=prTrue(p.pk,p.g,p.rk);if(e.o==null)return;d=e.o-b.o;d=Math.min(12,(d<0?d*.5:d)+devRook(id))}
+    else{var x=EST[id],G=RG[p.pos]||p.pos,age=(x&&x[2])||26;if(!x)return;if(young(age)&&b.pot==null)b.pot=potOf(id,G,b.o,age);d=growR(id,G,age,b,0,tr).o-b.o}
+    d=Math.round(d*q.f*10);if(d)o[id]=Math.max(-120,Math.min(120,d))})});
+  return o}
+/* Whole points gained or lost after n weeks he was healthy for */
+function devVal(id,n){
+  var T=FA.season.gr[id];if(!T||n<=0)return 0;var q=devKind(id),x=Math.min(1,n/SWK),s=function(v){return 1/(1+Math.exp(-(v-q.c)/.6))};
+  return Math.round(T/10*(q.k==="burst"?(s(x*SWK)-s(0))/(s(SWK)-s(0)):q.k==="late"?Math.pow(x,2.4):q.k==="early"?1-Math.pow(1-x,2.4):x)+q.a*Math.sin(3.1416*x)*Math.sin(6.2832*x*SWK/q.p+q.h))}
+var DVI={};
+function devOut(id,w){var s=FA.season,I=s.inj||[];if(DVI.i!==I||DVI.n!==I.length){DVI={i:I,n:I.length,m:{}};I.forEach(function(x){(DVI.m[x[1]]=DVI.m[x[1]]||[]).push(x)})}
+  return sum((DVI.m[id]||[]).map(function(x){return Math.max(0,Math.min(w+1,x[4]+x[5])-x[4])}))}
+/* The change in his rating since kickoff, after w weeks. 0 for men signed during the season and for seasons kicked off before this existed */
+function devAt(id,w){var s=FA.season;if(!s||s.y!==FAY||!s.gr||!s.gr[id])return 0;w=Math.min(SWK,w);return devVal(id,w-devOut(id,w))}
+function devOn(){return faOn()&&seaWk()>0&&!!FA.season.gr}
+function sgnN(n){return (n>0?"+":n<0?"\u2212":"")+Math.abs(n)}
+function dvB(n,l){return '<i class="dv'+(n>0?' up':n<0?' dn':'')+'">'+(l?'<span class="vh">'+l+' </span>':'')+sgnN(n)+'</i>'}
 /* Speed and power go first, know-how holds: past 28 the physical skills carry more of a drop */
 function growSk(id,g,age,sk,d){var n=RAT.skills[g]||[],ph=n.filter(function(x){return PHYS.test(x)}).length,r=rng(FA.seed+"|"+FAY+"|sk|"+id),a=age>=28&&ph&&ph<n.length?1.2:0;
   return sk.map(function(v,i){return cl99(v+d+(PHYS.test(n[i])?-a:a*ph/(n.length-ph))+rgauss(r)*1.2)})}
@@ -1690,7 +1721,7 @@ function potShow(p){
   if(!RAT||!MKT||!p||!faOn())return null;if(p.fk&&POOLK[p.fk])p=POOLK[p.fk].p;
   if(p.drafted){if(!p.pk)return null;var t=prTrue(p.pk,p.g,p.rk);return t.o==null?null:potRng("pr"+p.pk,40,t.pot,21)}
   var x=EST[p.id],r=rInfo(p);if(!x||!r||!young(x[2])||/^(K|P|LS)$/.test(p.pos))return null;
-  var pot=r.pot!=null?r.pot:potOf(p.id,p.pos,r.o,x[2]);return potRng(p.id,r.o,pot,x[2])}
+  var pot=r.pot!=null?r.pot:potOf(p.id,p.pos,ovr0(p),x[2]);return potRng(p.id,r.o,pot,x[2])}
 function potTxt(p){var r=potShow(p);return r?'<i class="ptl">potential '+(r[0]===r[1]?r[0]:r[0]+'\u2013'+r[1])+'</i> \u00b7 ':''}
 /* For "highest rated" lists: kickers, punters and long snappers after everyone else */
 function ovSort(p){return (ovr(p)||0)-(/^(K|P|LS)$/.test(p.pos)?100:0)}
@@ -1702,8 +1733,8 @@ function prRange(i,g){if(!RAT||!MKT)return "";var a=priceOvr(g==="T"?"LT":g==="I
 var NOR=66;
 var SOFF={QB:.3,RB:.07,WR:.24,TE:.07,LT:.08,RT:.07,LG:.055,C:.06,RG:.055},SDEF={EDGE:.29,IDL:.2,LB:.13,CB:.23,S:.15};
 function teamOvr(team){
-  if(!RAT)return null;pool();var k=FA.ver+"|"+FAY+"|"+faOn();
-  if(SOVR.k!==k){SOVR={k:k,t:{}};TEAMS.forEach(function(t){var by={},b0={};rosterFor(t,FAY).forEach(function(p){if(hitIn(p,FAY)>0&&STARTN[p.g]&&p.pos!=="FB")(by[p.g]=by[p.g]||[]).push(ovr(p)||NOR);if(hitIn(p,FAY)>0&&STARTN[p.g]&&p.pos!=="FB"&&!wkOf(p))(b0[p.g]=b0[p.g]||[]).push(eS(p.g,ovr(p)||NOR))});
+  if(!RAT)return null;pool();var k=FA.ver+"|"+FAY+"|"+faOn()+"|"+seaWk();
+  if(SOVR.k!==k){SOVR={k:k,t:{}};TEAMS.forEach(function(t){var by={},b0={};rosterFor(t,FAY).forEach(function(p){if(hitIn(p,FAY)>0&&STARTN[p.g]&&p.pos!=="FB")(by[p.g]=by[p.g]||[]).push(ovr(p)||NOR);if(hitIn(p,FAY)>0&&STARTN[p.g]&&p.pos!=="FB"&&!wkOf(p))(b0[p.g]=b0[p.g]||[]).push(eS(p.g,ovr0(p)||NOR))});
       var h=hcOf(t.abbr),v=strOf(by,h,NOR,1),e=strOf(b0,h,45),o=v[0],d=v[1];SOVR.t[t.abbr]={ox:e[0],dx:e[1],off:Math.round(o),def:Math.round(d),raw:.55*o+.45*d,all:Math.round(.55*o+.45*d)}});
     TEAMS.forEach(function(t){var x=SOVR.t[t.abbr];x.rank=1+TEAMS.filter(function(u){return SOVR.t[u.abbr].raw>x.raw+1e-9}).length})}
   return SOVR.t[team.abbr];
@@ -3286,7 +3317,7 @@ function fillRosters(T,w,SPENT){
 /* Move the whole league on a year. Needs the draft finished and every profile loaded */
 function rollover(){return seeded("rollover",rollover0)}
 function rollover0(){
-  seaPlay(SEND);var A=seaAll(),HURT={},SPENT={};Object.keys(FA.sign).forEach(function(k){var x=FA.sign[k];if(x.wk)SPENT[x.t]=(SPENT[x.t]||0)+x.cost});(FA.season.inj||[]).forEach(function(x){if(x[5]===99)HURT[x[1]]=1});pool();var y0=FAY,ny=YEARS[4]+1,rec={},T={seen:{},n:{},sp:{}},lc={},log=[],used={},depth={},RT={},RK={};
+  seaPlay(SEND);var A=seaAll(),HURT={},SPENT={};Object.keys(FA.sign).forEach(function(k){var x=FA.sign[k];if(x.wk)SPENT[x.t]=(SPENT[x.t]||0)+x.cost});(FA.season.inj||[]).forEach(function(x){if(x[5]===99)HURT[x[1]]=1});pool();var y0=FAY,ny=YEARS[4]+1,rec={},T={seen:{},n:{},sp:{}},lc={},log=[],used={},depth={},RT={},RK={},OH={},gd=FA.season.gr;
   TEAMS.forEach(function(t){var r=A.rec[t.abbr];rec[t.abbr]=[r.w,r.l,r.x,r.pf-r.pa]});
   [-1,0,1,2,3,4].forEach(function(i){var y=YEARS[0]+i;lc[y]=y>2028?Math.round(352*Math.pow(1.05,y-2028)*10)/10:LC(y)});if(ACTIVE)Object.keys(ACTIVE.lc).forEach(function(y){if(lc[y]==null)lc[y]=ACTIVE.lc[y]});
   lc[ny]=Math.round(352*Math.pow(1.05,ny-2028)*10)/10;
@@ -3316,10 +3347,10 @@ function rollover0(){
     var G=RG[g]||g;
     if(!x&&m.n&&m.a[2]===y0){var q=RK[id]||{k:y0+"|"+id,rk:m.n},tr=prTrue(q.k,g,q.rk);
       nx=[Math.round(Math.min(TOPS[g]||.1,Math.max(.0036,rkVal(g,q.rk,tr.z)))*1e5)/1e5,0,23];
-      if(tr.o!=null){var b0=priceOvr(g,rkVal(g,q.rk));RT[id]=[tr.o,0,tr.pot,b0,newSk(id,G,tr.o)]}}
-    else if(x){var b=RAT&&rInfo({id:id,pos:r[1]}),age=x[2]||26,gr=null;
+      if(tr.o!=null){var b0=priceOvr(g,rkVal(g,q.rk)),en=cl99(b0+devAt(id,SWK)),ro=gd?Math.max(en-3,Math.min(en+5,tr.o+devRook(id))):tr.o;RT[id]=[ro,0,Math.max(tr.pot,cl99(ro)),en,newSk(id,G,ro)];OH[id]=[y0,b0,en]}}
+    else if(x){var b=RAT&&rInfo0({id:id,pos:r[1]}),age=x[2]||26,gr=null;
       if(b){if(young(age)&&b.pot==null)b.pot=potOf(id,G,b.o,age);gr=growR(id,G,age,b,HURT[id],hcOf(t.abbr).t);
-        RT[id]=[gr.o,0,young(age+1)?Math.max(b.pot,gr.o):null,b.o,b.s.length?growSk(id,G,age,b.s,gr.o-b.o):newSk(id,G,gr.o)]}
+        RT[id]=[gr.o,0,young(age+1)?Math.max(b.pot,gr.o):null,cl99(b.o+devAt(id,SWK)),b.s.length?growSk(id,G,age,b.s,gr.o-b.o):newSk(id,G,gr.o)];OH[id]=[y0,b.o,RT[id][3]]}
       nx=develop(x,g,gr&&gr.z);log.push({t:t.abbr,id:id,n:r[0],p:r[1],a:Math.round(x[0]*LC(y0)*10)/10,b:Math.round(nx[0]*lc[y0+1]*10)/10})}else return;
     w.EST[id]=nx})});
   /* The same for ratings: an average starter stays where he is today, position by position, and the best stay as far above him as today's are */
@@ -3337,8 +3368,8 @@ function rollover0(){
   w.DR={year:y0+1,season:y0,order:ord,rec:rec,payFrom:DR.payFrom,pay:DR.pay.map(function(p){return p.map(function(v){return Math.round(v*gr*100)/100})}),own:own,fut:fut,
     pr:DR.pr.map(function(p,i){return {g:p[1],s:i+Math.random()*24}}).sort(function(a,b){return a.s-b.s}).map(function(o){return [madeUp(used),o.g,"made-up prospect"]})};
   /* Season notes for each team: who moved the most */
-  var kp={};TEAMS.forEach(function(t){w.D.teams[t.abbr].pl.forEach(function(r){kp[r[4]]=1})});w.cs=careers(kp);
-  w.mv=1;w.hist=histAll();w.last={ch:A.ch,out:A.out};w.log={};TEAMS.forEach(function(t){var l=log.filter(function(x){return x.t===t.abbr});l.forEach(function(x){var e=RT[x.id];x.ra=e?e[3]:0;x.rb=e?e[0]:0;x.d=e?x.rb-x.ra:x.b-x.a});l=l.filter(function(x){return Math.max(x.ra,x.rb)>=58||!RT[x.id]});l.sort(function(a,b){return b.d-a.d||b.b-a.b});
+  var kp={};TEAMS.forEach(function(t){w.D.teams[t.abbr].pl.forEach(function(r){kp[r[4]]=1})});w.cs=careers(kp);w.oh=ovHist(kp,OH);
+  w.mv=1;w.hist=histAll();w.last={ch:A.ch,out:A.out};w.log={};TEAMS.forEach(function(t){var l=log.filter(function(x){return x.t===t.abbr});l.forEach(function(x){var e=RT[x.id];x.ra=e?(OH[x.id]?OH[x.id][1]:e[3]):0;x.rb=e?e[0]:0;x.d=e?x.rb-x.ra:x.b-x.a});l=l.filter(function(x){return Math.max(x.ra,x.rb)>=58||!RT[x.id]});l.sort(function(a,b){return b.d-a.d||b.b-a.b});
     var f=function(x){return [x.n,x.p,x.a,x.b,x.ra,x.rb]};w.log[t.abbr]={up:l.slice(0,3).filter(function(x){return x.d>=1}).map(f),dn:l.slice(-3).reverse().filter(function(x){return x.d<=-1}).map(f)}});
   var ctl=FA.ctl;TEAMS.forEach(function(t){ctl[t.abbr]=userTeam(t.abbr)?"user":"cpu"});
   var OC=ownCommit();Object.keys(OC.mv).forEach(function(a){ctl[a]="cpu";ctl[OC.mv[a]]="user"});if(OC.to)S.t=TEAMS.indexOf(teamBy(OC.to));
@@ -3530,11 +3561,14 @@ function signHTML(me,w){
   return h+(a.length?'<h3 class="rd">'+me+' signings this season</h3>'+mv(a):'')+(z.length?'<h3 class="rd">Signed by other teams</h3>'+mv(z.slice(0,8)):'');
 }
 function injDraw(sch){
-  var inj=[],adj={};TEAMS.forEach(function(t){
-    var ab=t.abbr,r=rng(FA.seed+"|"+FAY+"|hurt|"+ab),by={},back={},A=adj[ab]={};
+  var inj=[],adj={},gr=FA.season.gr;TEAMS.forEach(function(t){
+    var ab=t.abbr,r=rng(FA.seed+"|"+FAY+"|hurt|"+ab),by={},back={},miss={},A=adj[ab]={};
     by=seaBy(t,0);var HW=hcMix(hcOf(ab)),hx=hcOf(ab).t==="fit"?.8:1,base=lineupOf(by,{},HW).v;
     for(var w=1;w<=SEND;w++){var out={},any=0;Object.keys(back).forEach(function(id){if(back[id]>w){out[id]=1;any=1}});
-      var L=lineupOf(by,out,HW);if(any){var d=[.55*(L.v[0]-base[0]),.45*(L.v[1]-base[1])].map(function(x){return Math.round(x*100)/100});if(d[0]||d[1])A[w]=d}
+      /* Everyone at the rating he takes into this week */
+      var now=by;if(gr&&w>1){now={};Object.keys(by).forEach(function(g){now[g]=by[g].map(function(q){var d=devVal(q.id,Math.min(SWK,w-1)-(miss[q.id]||0));if(!d)return q;any=1;return {id:q.id,n:q.n,g:q.g,o:cl99(q.o+d),wk:q.wk}}).sort(function(a,b){return b.o-a.o})})}
+      if(w<=SWK)Object.keys(out).forEach(function(id){miss[id]=(miss[id]||0)+1});
+      var L=lineupOf(now,out,HW);if(any){var d=[.55*(L.v[0]-base[0]),.45*(L.v[1]-base[1])].map(function(x){return Math.round(x*100)/100});if(d[0]||d[1])A[w]=d}
       if(w<=SWK&&!sch[w-1].some(function(g){return g[0]===ab||g[1]===ab}))continue;
       Object.keys(L.pk).forEach(function(g){L.pk[g].forEach(function(q){var h=INJH[RG[g]||g]*hx,u=r(),x=r(),y=r();if(u>=h||w===SEND)return;
         var n=INJL.filter(function(z){return x<z[0]})[0][1],pt=INJP[n===99?2:n>3?1:0];back[q.id]=w+1+n;inj.push([ab,q.id,q.n,q.g,w+1,n,pt[Math.floor(y*pt.length)],q.o])})})}
@@ -3586,10 +3620,11 @@ function seaAll(){
 }
 function seaSeason(){if(!FA.seed)FA.seed=newSeed();if(!FA.season||FA.season.y!==FAY){FA.season={y:FAY,seed:FA.seed,w:0,mv:1};faSave()}return FA.season}
 /* Play on to week w. The rosters are fixed the moment week 1 kicks off */
-function seaPlay(w){var s=seaSeason();if(!s.s){var gl={};TEAMS.forEach(function(t){gl[t.abbr]=goalsFor(t.abbr).map(function(g){return g[0]==="cap"?["cap",g[1],teamSpace(t,FAY)>=g[1]-.05?1:0]:g})});s.goal=gl;var h=injDraw(seaSch());s.inj=h.inj;s.adj=h.adj;s.s=seaStr(true);s.ro=stCastNow();SEAC={k:""}}
+function seaPlay(w){var s=seaSeason();if(!s.s){var gl={};TEAMS.forEach(function(t){gl[t.abbr]=goalsFor(t.abbr).map(function(g){return g[0]==="cap"?["cap",g[1],teamSpace(t,FAY)>=g[1]-.05?1:0]:g})});s.goal=gl;s.gr=devDraw();var h=injDraw(seaSch());s.inj=h.inj;s.adj=h.adj;s.s=seaStr(true);s.ro=stCastNow();SEAC={k:""}}
   w=Math.min(SEND,w);while(s.w<w){s.w++;if(s.inj&&s.w<SWK&&RAT)seaAI(s.w)}LOCK={k:""};if(s.w===SEND&&!s.aw&&RAT)s.aw=seaAwards();return s}
 function cleanSea(s){if(!s||typeof s!=="object")return null;var o={y:Math.round(+s.y),seed:Math.round(+s.seed),w:Math.round(+s.w),mv:1},was=!s.mv,rr=function(g,v){return was?oldR(g,v):v};if(!(o.y>2000&&o.y<2100&&o.seed>0&&o.seed<1e10&&o.w>=0&&o.w<=22))return null;
-  if(s.s){o.s={};if(!TEAMS.every(function(t){var v=s.s[t.abbr];if(!Array.isArray(v)||!isFinite(v[0])||!isFinite(v[1]))return false;o.s[t.abbr]=[0,1].map(function(i){return Math.max(-40,Math.min(40,+v[i]))});return true}))return null;
+  if(s.s){if(s.gr&&typeof s.gr==="object"){o.gr={};Object.keys(s.gr).slice(0,4000).forEach(function(k){var v=Math.round(+s.gr[k]);if(/^[\w-]{1,24}$/.test(k)&&v>=-120&&v<=120&&v)o.gr[k]=v})}
+    o.s={};if(!TEAMS.every(function(t){var v=s.s[t.abbr];if(!Array.isArray(v)||!isFinite(v[0])||!isFinite(v[1]))return false;o.s[t.abbr]=[0,1].map(function(i){return Math.max(-40,Math.min(40,+v[i]))});return true}))return null;
     if(Array.isArray(s.inj)&&s.adj&&typeof s.adj==="object"){var tx=function(v){return String(v==null?"":v).slice(0,60)},nn=function(v,a,b){v=Math.round(+v);return isFinite(v)?Math.min(b,Math.max(a,v)):a};
       o.inj=s.inj.slice(0,2000).filter(function(x){return Array.isArray(x)&&teamBy(x[0])&&/^[\w-]{1,24}$/.test(x[1])&&(STARTN[x[3]]||RG[x[3]])}).map(function(x){return [x[0],String(x[1]),tx(x[2]),x[3],nn(x[4],1,23),nn(x[5],1,99),tx(x[6]),rr(x[3],nn(x[7],40,99))]});o.adj={};if(s.sg&&typeof s.sg==="object")o.sg={};
       ["adj","sg"].forEach(function(m){if(o[m])TEAMS.forEach(function(t){var a=s[m][t.abbr]||{},b=o[m][t.abbr]={};for(var w=1;w<=22;w++)if(Array.isArray(a[w]))b[w]=[0,1].map(function(i){var v=+a[w][i];return isFinite(v)?Math.max(-30,Math.min(30,v)):0})})})}
@@ -3630,7 +3665,7 @@ function renderSeason(){
   function resTxt(g){var u=g.h===me?g.hs:g.as,v=g.h===me?g.as:g.hs;return (u>v?'Beat ':u<v?'Lost to ':'Tied ')+(g.h===me?g.a:g.h)+' '+Math.max(u,v)+'\u2013'+Math.min(u,v)+(g.ot?' (OT)':'')}
   if(w<SWK){var l=w?mine(w-1):null,n=mine(w),pc=n?Math.round(100*(n.h===me?winPct(known,n.h,n.a):1-winPct(known,n.h,n.a))):0;
     h+='<dl class="sea-n">'+(w?'<div><dt>Week '+w+'</dt><dd>'+(l?resTxt(l):'Bye week')+'</dd></div>':'')+'<div><dt>Week '+(w+1)+'</dt><dd>'+(n?(n.h===me?'Home vs ':'At ')+(n.h===me?n.a:n.h)+' <small>'+pc+'% to win</small>':'Bye week')+'</dd></div></dl>'}
-  if(w&&w<SEND)h+=stGameLine(me);
+  if(w&&w<SEND)h+=stGameLine(me)+devLine(me,w);
   if(FA.season.inj&&w&&w<SEND&&(w<SWK||A.out[me]>=w-SWK)){var hu=injNow(me,w).sort(function(a,b){return b[7]-a[7]});
     h+='<p class="sea-i">'+(hu.length?'<b>Out for '+(w<SWK?'week '+(w+1):'the next round')+':</b> '+hu.slice(0,5).map(function(x){return (x[4]===w+1?'<i>New</i> ':'')+plB(x[2],x[3],x[0],x[1])+' <span>('+x[3]+', '+esc(x[6])+', '+injBack(x)+')</span>'}).join('; ')+(hu.length>5?'; and '+(hu.length-5)+' more':'')+'. '+(seaOpen(me)&&SEAV.tab!=="sign"?'<button type="button" class="lnkb" data-seat="sign">Find a replacement</button>':''):'<b>No starters hurt.</b>')+'</p>'}
   h+=ownHTML(team);
@@ -3756,7 +3791,7 @@ function stCastNow(){var o={};TEAMS.forEach(function(t){var by=seaBy(t,0),l=[];O
 function stCast(){
   var s=FA.season,C={};if(!s.ro)s.ro=stCastNow();
   TEAMS.forEach(function(t){C[t.abbr]=s.ro[t.abbr].map(function(x){return {id:x[0],n:x[1],g:x[2],o:eS(x[2],x[3]),wk:0}})});
-  pool();Object.keys(FA.sign).forEach(function(k){var x=FA.sign[k],e=x.wk&&POOLK[k];if(e&&C[x.t]&&STDEP[x.g||e.p.g])C[x.t].push({id:e.p.id,n:e.p.name,g:x.g||e.p.g,o:eS(x.g||e.p.g,ovr(e.p)||NOR),wk:x.wk})});
+  pool();Object.keys(FA.sign).forEach(function(k){var x=FA.sign[k],e=x.wk&&POOLK[k];if(e&&C[x.t]&&STDEP[x.g||e.p.g])C[x.t].push({id:e.p.id,n:e.p.name,g:x.g||e.p.g,o:eS(x.g||e.p.g,ovr0(e.p)||NOR),wk:x.wk})});
   Object.keys(C).forEach(function(t){C[t].forEach(function(q){q.t=t;q.z=Math.max(-2,Math.min(2.4,rgauss(rng(s.seed+"|"+FAY+"|year|"+q.id))))});C[t].sort(function(a,b){return b.o-a.o})});return C}
 function pois(m,r){var l=Math.exp(-m),k=0,p=r();while(p>l&&k<40){k++;p*=r()}return k}
 function pickW(ws,r){var k=r()*sum(ws);for(var i=0;i<ws.length;i++){k-=ws[i];if(k<0)return i}return ws.length-1}
@@ -3799,7 +3834,7 @@ function stSide(P,Q,A,B,r,add){
 /* How much a quarterback runs, in yards a game: his real average, or a drawn one for a made-up player */
 function stRun(q){var v=RAT&&RAT.run&&RAT.run[q.id];return v!=null?v:Math.max(3,Math.min(48,16+13*rgauss(rng("run|"+q.id))))}
 function stGame(g,w,key,C){
-  var s=FA.season,out={},av=function(t){var o=outIn(t,w);return C[t].filter(function(q){return !o[q.id]&&q.wk<w})},H=av(g.h),V=av(g.a),r=rng(s.seed+"|"+FAY+"|stat|"+key+"|"+g.h+g.a),add=function(q,o){if(!q.id)return;var x=out[q.id]=out[q.id]||{q:q,s:STK.map(function(){return 0})};Object.keys(o).forEach(function(k){x.s[STI[k]]+=o[k]});if(x.s[0]>1)x.s[0]=1};
+  var s=FA.season,out={},av=function(t){var o=outIn(t,w);return C[t].filter(function(q){return !o[q.id]&&q.wk<w}).map(function(q){var d=devAt(q.id,w-1),z;if(!d)return q;z=Object.create(q);z.o=q.o+d*rsOf(q.g)[1];return z}).sort(function(a,b){return b.o-a.o})},H=av(g.h),V=av(g.a),r=rng(s.seed+"|"+FAY+"|stat|"+key+"|"+g.h+g.a),add=function(q,o){if(!q.id)return;var x=out[q.id]=out[q.id]||{q:q,s:STK.map(function(){return 0})};Object.keys(o).forEach(function(k){x.s[STI[k]]+=o[k]});if(x.s[0]>1)x.s[0]=1};
   stSide(g.hs,g.as,H,V,r,add);stSide(g.as,g.hs,V,H,r,add);return out}
 /* Totals after w weeks: rs the regular season, po the playoffs, gm each team's latest game */
 function seaStats(){
@@ -3834,13 +3869,51 @@ function stPack(x){return [FAY,x.q.t,x.q.g,sv(x,"gp")].concat(stSet(x.q.g).map(f
 function careers(keep){var o={},old=(ACTIVE&&ACTIVE.cs)||{},T=seaStats();T=T?T.rs:{};Object.keys(keep).forEach(function(id){var l=(old[id]||[]).slice(-11);if(T[id]&&sv(T[id],"gp"))l.push(stPack(T[id]));if(l.length)o[id]=l});return o}
 function cleanCs(c){var o={};Object.keys(c||{}).slice(0,6000).forEach(function(id){if(!/^[\w-]{1,24}$/.test(id)||!Array.isArray(c[id]))return;
   var l=c[id].slice(-12).filter(function(x){return Array.isArray(x)&&x[0]>2000&&x[0]<2200&&teamBy(x[1])&&STDEP[x[2]]}).map(function(x){return [Math.round(+x[0]),x[1],x[2]].concat([0].concat(stSet(x[2])).map(function(k,i){var v=Math.round(+x[3+i]);return isFinite(v)?Math.max(-99,Math.min(9999,v)):0}))});if(l.length)o[id]=l});return o}
-/* His numbers in this run, on his profile */
+/* Ratings and injuries by season, for the player cards: [year, rating at kickoff, rating at the end, [[injury, first week out, weeks]]] */
+function ovHist(keep,now){
+  var o={},old=(ACTIVE&&ACTIVE.oh)||{},I={};(FA.season.inj||[]).forEach(function(x){if(x[4]<=SEND)(I[x[1]]=I[x[1]]||[]).push([x[6].replace("\u200b",""),x[4],x[5]])});
+  Object.keys(keep).forEach(function(id){var l=(old[id]||[]).slice(-9);if(now[id])l.push(I[id]?now[id].concat([I[id]]):now[id]);if(l.length)o[id]=l});return o}
+function cleanOh(c){var o={},n=function(v,a,b){v=Math.round(+v);return isFinite(v)?Math.min(b,Math.max(a,v)):a},P=[].concat.apply([],INJP);Object.keys(c).slice(0,6000).forEach(function(id){if(!/^[\w-]{1,24}$/.test(id)||!Array.isArray(c[id]))return;
+  var l=c[id].slice(-10).filter(function(x){return Array.isArray(x)&&x[0]>2000&&x[0]<2200}).map(function(x){var r=[Math.round(+x[0]),n(x[1],40,99),n(x[2],40,99)],j=Array.isArray(x[3])?x[3].slice(0,12).filter(function(y){return Array.isArray(y)&&P.indexOf(y[0])>=0}).map(function(y){return [y[0],n(y[1],1,22),n(y[2],1,99)]}):[];return j.length?r.concat([j]):r});if(l.length)o[id]=l});return o}
+/* This season's injuries that have happened so far */
+function injSeen(id){var w=seaWk();return w?(FA.season.inj||[]).filter(function(x){return x[1]===id&&x[4]<=Math.min(SEND,w+1)}):[]}
+/* The real season's numbers under the same headings, so 2026 sits in the same table */
+var STR={"Completions":"cmp","Attempts":"att","Passing yards":"pyd","Passing TDs":"ptd","Rushing yards":"ryd","Rushing TDs":"rtd","Carries":"car","Receptions":"rec","Receiving yards":"cyd","Receiving TDs":"ctd","Targets":"tgt","Tackles":"tkl","Sacks":"sk","Passes defended":"pd","Field goals made":"fgm"};
+/* His numbers and ratings season by season, on his My GM card */
 function careerHTML(p){
-  if(!faOn()||!p||!p.id)return "";var id=injId(p),l=((ACTIVE&&ACTIVE.cs&&ACTIVE.cs[id])||[]).slice(),T=seaStats(),x=T&&T.rs[id],px=T&&T.po[id];if(x&&sv(x,"gp"))l.push(stPack(x));if(!l.length)return "";
-  var g=l[l.length-1][2],K=stSet(g),R=l.filter(function(r){return stSet(r[2])===K}),tot=K.map(function(k,i){return sum(R.map(function(r){return r[4+i]}))});
-  return '<h3>In this run<small>simulated regular seasons</small></h3><div class="st-w"><table class="gpt" aria-label="Stats in this run"><thead><tr><th scope="col">Season</th><th scope="col">G</th>'+K.map(function(k){return '<th scope="col">'+STH[k]+'</th>'}).join("")+'</tr></thead><tbody>'
-    +R.slice().reverse().map(function(r){return '<tr><td>'+r[0]+' '+r[1]+'</td><td>'+r[3]+'</td>'+K.map(function(k,i){return '<td>'+nf(r[4+i])+'</td>'}).join("")+'</tr>'}).join("")
-    +(R.length>1?'<tr><td><b>Total</b></td><td>'+sum(R.map(function(r){return r[3]}))+'</td>'+tot.map(function(v){return '<td><b>'+nf(v)+'</b></td>'}).join("")+'</tr>':'')+'</tbody></table></div>'+(px&&sv(px,"gp")?'<p class="note">'+FAY+' playoffs, '+pl2(sv(px,"gp"),"game")+': '+stLine(px)+'.</p>':'')}
+  if(!faOn()||!p||!p.id||p.prospect)return "";
+  var id=injId(p),w=seaWk(),T=seaStats(),x=T&&T.rs[id],px=T&&T.po[id],K=RG[p.pos]&&p.pos!=="FB"?[]:/^(LS|P)$/.test(p.pos)?[]:stSet(p.pos==="FB"?"RB":p.pos),Y={},g0=PF&&PF.data,row=function(y){return Y[y]=Y[y]||{}};
+  ((ACTIVE&&ACTIVE.cs&&ACTIVE.cs[id])||[]).forEach(function(r){row(r[0]).s=r});((ACTIVE&&ACTIVE.oh&&ACTIVE.oh[id])||[]).forEach(function(r){row(r[0]).o=r});
+  var on=w&&!FA.cut[PF&&PF.team?PF.team.abbr+":"+p.id:""];
+  if(on){var q=row(FAY),b=ovr0(p);q.now=1;if(x&&sv(x,"gp"))q.s=stPack(x);if(b!=null)q.o=[FAY,b,ovr(p)]}
+  var R=(g0&&g0.s)||null,ry=BASEY[0],real=R&&R.g?K.map(function(k){var v=null;(R.t||[]).forEach(function(t){if(STR[t[0]]===k||(t[0]==="Interceptions"&&k===(p.pos==="QB"?"int":"di")))v=t[1]});return v}):null;
+  var ys=Object.keys(Y).map(Number).sort(function(a,b){return b-a}),dash='\u2013',cell=function(v){return '<td>'+v+'</td>'};
+  if(!ys.length&&!real)return '<h3>Season by season</h3><p class="rt-p">His '+FAY+' numbers show up here once week 1 is played.</p>';
+  var body=ys.map(function(y){var r=Y[y],s=r.s&&stSet(r.s[2])===stSet(p.pos==="FB"?"RB":p.pos)?r.s:null,tm=r.s?r.s[1]:'',o=r.o;
+      return '<tr><td>'+y+(tm?' '+tm:'')+(r.now&&w<SWK?' <small>so far</small>':'')+'</td>'+(o?cell(o[2])+'<td>'+dvB(o[2]-o[1])+'</td>':cell(dash)+cell(dash))+(K.length?cell(r.s?r.s[3]:dash):'')+K.map(function(k,i){return cell(s?nf(s[4+i]):dash)}).join("")+'</tr>'}).join("");
+  var S=ys.map(function(y){return Y[y].s}).filter(function(r){return r&&stSet(r[2])===stSet(p.pos==="FB"?"RB":p.pos)});
+  if(S.length>1&&K.length)body+='<tr><td><b>My GM total</b></td><td></td><td></td><td><b>'+sum(S.map(function(r){return r[3]}))+'</b></td>'+K.map(function(k,i){return '<td><b>'+nf(sum(S.map(function(r){return r[4+i]})))+'</b></td>'}).join("")+'</tr>';
+  if(real&&K.length)body+='<tr><td>'+ry+' <small>real</small></td>'+cell(RAT&&RAT.r[id]?RAT.r[id][0]:dash)+cell(dash)+cell(R.g)+real.map(function(v){return cell(v==null?dash:typeof v==="number"&&v%1?v.toFixed(1):typeof v==="number"?nf(v):esc(v))}).join("")+'</tr>';
+  if(!body)return '<h3>Season by season</h3><p class="rt-p">His '+FAY+' season shows up here once week 1 is played.</p>';
+  return '<h3>Season by season<small>regular season</small></h3><div class="st-w"><table class="gpt" aria-label="Ratings and stats by season"><thead><tr><th scope="col">Season</th><th scope="col">OVR</th><th scope="col" class="nw">+/\u2212</th>'+(K.length?'<th scope="col">G</th>':'')+K.map(function(k){return '<th scope="col">'+STH[k]+'</th>'}).join("")+'</tr></thead><tbody>'+body+'</tbody></table></div>'
+    +'<p class="note">OVR is his rating at the end of that season'+(on&&w<SWK?', or now':'')+'. +/\u2212 is the change since week 1 of it.'+(K.length?'':' Box scores don\u2019t track '+(p.pos==="P"?'punters':'linemen')+', so his rating tells his story.')+(w?'':' His '+FAY+' season is added once week 1 is played.')+'</p>'
+    +(px&&sv(px,"gp")?'<p class="note">'+FAY+' playoffs, '+pl2(sv(px,"gp"),"game")+': '+stLine(px)+'.</p>':'')}
+/* Injuries on his My GM card: how he is now, then everything he has missed in this run */
+function injCardHTML(p){
+  if(!faOn()||!p||!p.id||p.prospect)return "";
+  var id=injId(p),w=seaWk(),now=w&&w<SEND?injNow("",w).filter(function(x){return x[1]===id})[0]:null,cap=function(s){return s.charAt(0).toUpperCase()+s.slice(1)},rows=[];
+  injSeen(id).slice().sort(function(a,b){return b[4]-a[4]}).forEach(function(x){rows.push([FAY,x[6].replace("\u200b",""),x[4],x[5]])});
+  ((ACTIVE&&ACTIVE.oh&&ACTIVE.oh[id])||[]).slice().reverse().forEach(function(r){(r[3]||[]).slice().reverse().forEach(function(x){rows.push([r[0]].concat(x))})});
+  var wks=function(r){if(r[3]===99)return "Week "+r[2]+" on, rest of the season";if(r[2]>SWK)return "Playoff time";var e=Math.min(SWK,r[2]+r[3]-1);return e===r[2]?"Week "+e:"Weeks "+r[2]+"\u2013"+e};
+  var st=!ACTIVE&&!w&&p.st&&/^(IR|PUP|NFI)$/.test(p.st)?STN[p.st]:"";
+  return '<h3>Injuries</h3><p class="rt-p">'+(now?'<b class="dc">Out: '+esc(now[6].replace("\u200b",""))+'</b>, '+injBack(now)+'.':st?'<b>Finished '+YEARS[0]+' on the '+st+' list</b>. He is healthy for '+FAY+'.':w>=SEND&&rows[0]&&rows[0][0]===FAY&&rows[0][3]===99?'<b class="dc">Ended the season hurt</b>, back for '+(FAY+1)+'.':'<b class="gr">Healthy</b>'+(rows.length?'.':', with no injuries in this run.'))+'</p>'
+    +(rows.length?'<table class="gpt inj-t" aria-label="Injuries in this run"><thead><tr><th scope="col">Season</th><th scope="col">Injury</th><th scope="col">Missed</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+esc(cap(r[1]))+'</td><td>'+wks(r)+'</td></tr>'}).join("")+'</tbody></table>':'')}
+/* How his rating has moved this season, one step at a time */
+function devHTML(p){
+  if(!devOn())return "";var id=injId(p),b=ovr0(p),w=Math.min(SWK,seaWk()),l=[],was=0;if(b==null)return "";
+  for(var i=1;i<=w;i++){var d=devAt(id,i);if(d!==was)l.push([i,cl99(b+d)]);was=d}
+  var wk=devAt(id,w)-devAt(id,w-1);
+  return '<p class="rt-p">'+(l.length?'<b>'+dvB(cl99(b+was)-b)+' since week 1</b>'+(seaWk()<=SWK&&wk?', '+dvB(wk)+' this week':'')+'. Started at '+b+', '+(l.length>4?'lately ':'then ')+l.slice(-4).map(function(x){return x[1]+' after week '+x[0]}).join(', ')+'.':'No change since week 1.')+'</p>'}
 var STL=[["pyd","Passing yards"],["ptd","Passing touchdowns"],["ryd","Rushing yards"],["rtd","Rushing touchdowns"],["cyd","Receiving yards"],["ctd","Receiving touchdowns"],["rec","Catches"],["tkl","Tackles"],["sk","Sacks"],["di","Interceptions"],["pd","Passes defended"],["fgm","Field goals"]];
 function stTop(T,k,n){return Object.keys(T).map(function(id){return T[id]}).filter(function(x){return sv(x,k)>0}).sort(function(a,b){return sv(b,k)-sv(a,k)||b.q.o-a.q.o||(a.q.id<b.q.id?-1:1)}).slice(0,n)}
 /* Season leaders kept with the history */
@@ -3855,16 +3928,33 @@ function statsTab(me,w){
   if(w<=SWK)SEAV.po=0;var T=SEAV.po?S0.po:S0.rs,tm=SEAV.sv==="team",id2={};TEAMS.forEach(function(t,ti){rosterFor(t,FAY).forEach(function(p){id2[injId(p)]=[p.id,ti]})});
   var nm=function(q){var f=id2[q.id];return f?'<button type="button" class="lnkb st-n" data-pid="'+esc(f[0])+'" data-sti="'+f[1]+'">'+esc(q.n)+'</button>':'<span class="st-n">'+esc(q.n)+'</span>'},
     seg=function(l,at,a,b){return '<div class="st-s" role="group" aria-label="'+l+'"><button type="button" data-'+at+'="0" aria-pressed="'+!a+'">'+b[0]+'</button><button type="button" data-'+at+'="1" aria-pressed="'+!!a+'">'+b[1]+'</button></div>'};
-  var h='<div class="st-b">'+seg("Whose stats","stm",tm,["League leaders",me+" players"])+(w>SWK?seg("Part of the season","spo",SEAV.po,["Regular season","Playoffs"]):'')+'</div>';
-  if(!tm)return h+'<div class="st-g">'+STL.map(function(c){var l=stTop(T,c[0],5);return '<section><h3>'+c[1]+'</h3>'+(l.length?'<ol>'+l.map(function(x){return '<li class="'+(x.q.t===me?'me':'')+'"><img src="'+logo(teamBy(x.q.t))+'" alt="">'+nm(x.q)+'<small>'+x.q.g+' \u00b7 '+x.q.t+'</small><b>'+nf(sv(x,c[0]))+'</b></li>'}).join("")+'</ol>':'<p class="bx-sum">No one yet.</p>')+'</section>'}).join("")+'</div>';
-  var L=Object.keys(T).map(function(i){return T[i]}).filter(function(x){return x.q.t===me}),tb=function(ti,k,ok,cols){var l=L.filter(ok).sort(function(a,b){return sv(b,k)-sv(a,k)});return l.length?'<h3 class="rd">'+ti+'</h3><div class="st-w"><table class="st-t" aria-label="'+me+' '+ti.toLowerCase()+'"><thead><tr><th scope="col">Player</th><th scope="col">G</th>'+cols.map(function(c){return '<th scope="col">'+c[0]+'</th>'}).join("")+'</tr></thead><tbody>'
-    +l.map(function(x){return '<tr><td>'+nm(x.q)+' <small>'+x.q.g+'</small></td><td>'+sv(x,"gp")+'</td>'+cols.map(function(c){return '<td>'+(typeof c[1]==="string"?nf(sv(x,c[1])):c[1](x))+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table></div>':''};
+  var rc=SEAV.sv==="ovr",ch=devOn(),h='<div class="st-b">'+seg("Whose stats","stm",tm,["League leaders",me+" players"]).replace(/<\/div>$/,'<button type="button" data-stm="2" aria-pressed="'+rc+'">Rating changes</button></div>').replace(/(data-stm="0" aria-pressed=)"true"/,'$1"'+!rc+'"')+(w>SWK&&!rc?seg("Part of the season","spo",SEAV.po,["Regular season","Playoffs"]):'')+'</div>';
+  if(rc)return h+devTab(me,w);
+  var dq=function(q){return devAt(q.id,w)},on=function(q){return Math.round(mS(q.g,q.o))+dq(q)};
+  if(!tm)return h+'<div class="st-g">'+STL.map(function(c){var l=stTop(T,c[0],5);return '<section><h3>'+c[1]+'</h3>'+(l.length?'<ol>'+l.map(function(x){return '<li class="'+(x.q.t===me?'me':'')+'"><img src="'+logo(teamBy(x.q.t))+'" alt="">'+nm(x.q)+'<small>'+x.q.g+' \u00b7 '+x.q.t+(ch?' \u00b7 '+on(x.q)+(dq(x.q)?' '+dvB(dq(x.q),"rating change"):''):'')+'</small><b>'+nf(sv(x,c[0]))+'</b></li>'}).join("")+'</ol>':'<p class="bx-sum">No one yet.</p>')+'</section>'}).join("")+'</div>';
+  var L=Object.keys(T).map(function(i){return T[i]}).filter(function(x){return x.q.t===me}),tb=function(ti,k,ok,cols){var l=L.filter(ok).sort(function(a,b){return sv(b,k)-sv(a,k)});return l.length?'<h3 class="rd">'+ti+'</h3><div class="st-w"><table class="st-t" aria-label="'+me+' '+ti.toLowerCase()+'"><thead><tr><th scope="col">Player</th>'+(ch?'<th scope="col">OVR</th><th scope="col" class="nw">+/\u2212</th>':'')+'<th scope="col">G</th>'+cols.map(function(c){return '<th scope="col">'+c[0]+'</th>'}).join("")+'</tr></thead><tbody>'
+    +l.map(function(x){return '<tr><td>'+nm(x.q)+' <small>'+x.q.g+'</small></td>'+(ch?'<td>'+on(x.q)+'</td><td>'+dvB(dq(x.q))+'</td>':'')+'<td>'+sv(x,"gp")+'</td>'+cols.map(function(c){return '<td>'+(typeof c[1]==="string"?nf(sv(x,c[1])):c[1](x))+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table></div>':''};
   if(!L.length)return h+'<p class="bx-sum">'+me+' didn\u2019t play in the playoffs.</p>';
   return h+tb("Passing","pyd",function(x){return sv(x,"att")>0},[["Cmp",function(x){return sv(x,"cmp")+'/'+sv(x,"att")}],["Yds","pyd"],["TD","ptd"],["INT","int"],["Rating",function(x){return pRate(x).toFixed(1)}]])
     +tb("Rushing","ryd",function(x){return sv(x,"car")>0},[["Car","car"],["Yds","ryd"],["Avg",function(x){return (sv(x,"ryd")/sv(x,"car")).toFixed(1).replace("-","\u2212")}],["TD","rtd"]])
     +tb("Receiving","cyd",function(x){return sv(x,"tgt")>0},[["Tgt","tgt"],["Rec","rec"],["Yds","cyd"],["TD","ctd"]])
     +tb("Defense","tkl",function(x){return SDEF[x.q.g]!=null&&sv(x,"gp")>0},[["Tackles","tkl"],["Sacks","sk"],["INT","di"],["PD","pd"]])
     +tb("Kicking","fgm",function(x){return sv(x,"fga")>0},[["FG made","fgm"],["Tried","fga"]])}
+/* Who is rising and falling: the league's biggest moves, then everyone on the team, linemen included */
+function devList(ab){var w=Math.min(SWK,seaWk()),o=[];TEAMS.forEach(function(t,ti){if(ab&&t.abbr!==ab)return;rosterFor(t,FAY).forEach(function(p){if(!(hitIn(p,FAY)>0))return;var b=ovr0(p);if(b==null)return;var id=injId(p),d=devAt(id,w);o.push({p:p,t:t,ti:ti,b:b,o:cl99(b+d),s:cl99(b+d)-b,w:seaWk()>SWK?0:d-devAt(id,w-1)})})});return o}
+function devTab(me,w){
+  if(!devOn())return '<p class="bx-sum">This season kicked off before weekly rating changes were added. The next one will have them.</p>';
+  var wk=w<=SWK&&SEAV.dv!=="s",k=wk?"w":"s",nm=function(x){return '<button type="button" class="lnkb st-n" data-pid="'+esc(x.p.id)+'" data-sti="'+x.ti+'">'+esc(x.p.name)+'</button>'},
+    A=devList("").filter(function(x){return x.o>=68||x.b>=68}),box=function(ti,sg){var l=A.filter(function(x){return x[k]*sg>0}).sort(function(a,b){return (b[k]-a[k])*sg||b.o-a.o}).slice(0,8);
+      return '<section><h3>'+ti+'</h3>'+(l.length?'<ol>'+l.map(function(x){return '<li class="'+(x.t.abbr===me?'me':'')+'"><img src="'+logo(x.t)+'" alt="">'+nm(x)+'<small>'+x.p.g+' \u00b7 '+x.t.abbr+' \u00b7 now '+x.o+'</small><b>'+dvB(x[k])+'</b></li>'}).join("")+'</ol>':'<p class="bx-sum">No one.</p>')+'</section>'};
+  var T=devList(me).sort(function(a,b){return b[k]-a[k]||b.o-a.o});
+  return (w<=SWK?'<div class="st-b"><div class="st-s" role="group" aria-label="Changes over"><button type="button" data-dv="w" aria-pressed="'+wk+'">This week</button><button type="button" data-dv="s" aria-pressed="'+!wk+'">Since week 1</button></div></div>':'<p class="bx-sum">Changes since week 1. Ratings don\u2019t move during the playoffs.</p>')
+    +'<div class="st-g">'+box("Biggest risers",1)+box("Biggest fallers",-1)+'</div><h3 class="rd">'+me+' roster</h3><div class="st-w"><table class="st-t" aria-label="'+me+' rating changes"><thead><tr><th scope="col">Player</th><th scope="col">Week 1</th><th scope="col">Now</th>'+(w<=SWK?'<th scope="col">This week</th>':'')+'<th scope="col">Season</th></tr></thead><tbody>'
+    +T.map(function(x){return '<tr><td>'+nm(x)+' <small>'+x.p.g+(x.p.drafted?' \u00b7 rookie':'')+'</small></td><td>'+x.b+'</td><td>'+x.o+'</td>'+(w<=SWK?'<td>'+dvB(x.w)+'</td>':'')+'<td>'+dvB(x.s)+'</td></tr>'}).join("")+'</tbody></table></div>'}
+/* One line on the season page: who on your team moved this week */
+function devLine(me,w){
+  if(!devOn()||w>SWK)return "";var l=devList(me).filter(function(x){return x.w}).sort(function(a,b){return Math.abs(b.w)-Math.abs(a.w)||b.o-a.o});
+  return l.length?'<p class="sea-i"><b>Ratings this week:</b> '+l.slice(0,5).map(function(x){return plB(x.p.name,x.p.g,me,x.p.id)+' '+dvB(x.w)+' <span>(now '+x.o+')</span>'}).join('; ')+(l.length>5?'; and '+(l.length-5)+' more':'')+'. <button type="button" class="lnkb" data-dvgo>All changes</button></p>':''}
 /* ---------- Awards and history ----------
    Given out when the season ends. A player's year is his rating, some luck from the seed, his team's record and the games
    he missed. As in real life the MVP is nearly always a quarterback on a winning team, and pass rushers lead for the
@@ -3973,7 +4063,9 @@ function ownClick(e){
 $("gm-sea").addEventListener("change",function(e){if(e.target.id!=="sg-p")return;SEAV.sp=e.target.value;SEAV.sn=0;renderSeason();goFocus($("sg-p"))});
 $("gm-sea").addEventListener("click",function(e){
   var sp=e.target.closest("[data-sti]");if(sp){openProfile(sp.getAttribute("data-pid"),sp,+sp.getAttribute("data-sti"),FAY);return}
-  var st=e.target.closest("[data-stm],[data-spo]");if(st){var sa=st.hasAttribute("data-stm")?"data-stm":"data-spo",v1=st.getAttribute(sa);if(sa==="data-stm")SEAV.sv=v1==="1"?"team":"";else SEAV.po=+v1;renderSeason();goFocus(this.querySelector("["+sa+'="'+v1+'"]'));return}
+  var st=e.target.closest("[data-stm],[data-spo]");if(st){var sa=st.hasAttribute("data-stm")?"data-stm":"data-spo",v1=st.getAttribute(sa);if(sa==="data-stm")SEAV.sv=v1==="1"?"team":v1==="2"?"ovr":"";else SEAV.po=+v1;renderSeason();goFocus(this.querySelector("["+sa+'="'+v1+'"]'));return}
+  var dv=e.target.closest("[data-dv]");if(dv){SEAV.dv=dv.getAttribute("data-dv");renderSeason();goFocus(this.querySelector('[data-dv="'+SEAV.dv+'"]'));return}
+  if(e.target.closest("[data-dvgo]")){SEAV.tab="stats";SEAV.sv="ovr";SEAV.dv="w";renderSeason();var dg=this.querySelector('[data-stm="2"]');dg.scrollIntoView({block:"center"});goFocus(dg);return}
   var b=e.target.closest("[data-sea]");if(b){seaGo(+b.getAttribute("data-sea"));return}
   if(e.target.closest("[data-retry]")){drFail=false;PFAIL=false;RATF=false;renderSeason();return}
   var t=e.target.closest("[data-seat]");if(t){var jump=t.classList.contains("lnkb");SEAV.tab=t.getAttribute("data-seat");renderSeason();var sb=this.querySelector('.sea-t [data-seat="'+SEAV.tab+'"]');if(jump)sb.scrollIntoView({block:"start"});goFocus(sb);return}
@@ -3999,7 +4091,7 @@ function cleanWorld(w){
   var ok=TEAMS.map(function(t){return t.abbr}),PS="QB RB FB WR TE LT LG C RG RT EDGE IDL LB CB S K P LS".split(" "),DP=Object.keys(DRG),num=function(v,a,b){v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):0},str=function(s){return String(s==null?"":s).slice(0,60)},ID=/^[\w-]{1,24}$/;
   function own(o,re){var r={};Object.keys(o||{}).forEach(function(k){if(re.test(k)&&ok.indexOf(o[k])>=0)r[k]=o[k]});return r}
   var o={v:1,mv:1,mk:w.mk?num(w.mk,.5,1):1,n:Math.round(num(w.n,1,50)),y0:Math.round(+w.y0),lc:{},D:{asOf:window.REAL.asOf,src:window.REAL.src,teams:{}},EST:{},DR:null,log:{}};
-  var hs=cleanHist(w.hist,!w.mv);if(hs&&hs.length)o.hist=hs;if(w.cs&&typeof w.cs==="object")o.cs=cleanCs(w.cs);
+  var hs=cleanHist(w.hist,!w.mv);if(hs&&hs.length)o.hist=hs;if(w.cs&&typeof w.cs==="object")o.cs=cleanCs(w.cs);if(w.oh&&typeof w.oh==="object")o.oh=cleanOh(w.oh);
   if(w.last&&ok.indexOf(w.last.ch)>=0){o.last={ch:w.last.ch,out:{}};ok.forEach(function(a){var v=(w.last.out||{})[a];if(v>=0&&v<=4)o.last.out[a]=Math.floor(+v)})}
   Object.keys(w.lc||{}).forEach(function(y){if(/^\d{4}$/.test(y))o.lc[y]=num(w.lc[y],100,3000)});
   for(var y=o.y0-1;y<=o.y0+4;y++)if(!o.lc[y])return null;
@@ -4511,9 +4603,8 @@ function pspendHTML(p,team){
 function rookHTML(p,team){
   if(p.prospect){var g=p.pos,n=FA.draft?FA.draft.res.map(function(x){return x.i}).indexOf(p.i):-1;
     return '<h3>Draft board</h3><div class="kf"><div><b>'+ord(p.i+1)+'</b><span>Board rank</span></div></div><p>'+(prRange(p.i,g)+prPot(p.i,g)).replace(/^ \u00b7 /,'')+'</p>'+(n>=0?'<p>Drafted by '+FA.draft.res[n].t+' with pick #'+(n+1)+'.</p>':'<p>His real rating is hidden until he\u2019s drafted.</p>')}
-  return ratHTML(p)+'<h3>Rookie contract</h3><div class="kf"><div><b>#'+p.pick+'</b><span>'+FAY+' pick, round '+Math.ceil(p.pick/32)+'</span></div>'+(p.school?'<div><b>'+esc(p.school)+'</b><span>College</span></div>':'')+'</div>'
-    +'<table class="gpt" aria-label="Rookie contract cap hits"><thead><tr><th scope="col">Season</th><th scope="col">Cap hit</th></tr></thead><tbody>'+p.c.map(function(v,i){return v?'<tr><td>'+YEARS[i]+'</td><td>'+money(v)+'</td></tr>':''}).join("")+'</tbody></table>'
-    +careerHTML(p)+(team===TEAMS[S.t]&&!locked()?'<section class="gm-act"><h3>My GM \u00b7 '+FAY+'</h3>'+depthHTML(p)+'</section>':'')}
+  return ratHTML(p)+injCardHTML(p)+careerHTML(p)+(team===TEAMS[S.t]&&!locked()?'<section class="gm-act"><h3>My GM \u00b7 '+FAY+'</h3>'+depthHTML(p)+'</section>':'')+'<h3>Rookie contract</h3><div class="kf"><div><b>#'+p.pick+'</b><span>'+FAY+' pick, round '+Math.ceil(p.pick/32)+'</span></div>'+(p.school?'<div><b>'+esc(p.school)+'</b><span>College</span></div>':'')+'</div>'
+    +'<table class="gpt" aria-label="Rookie contract cap hits"><thead><tr><th scope="col">Season</th><th scope="col">Cap hit</th></tr></thead><tbody>'+p.c.map(function(v,i){return v?'<tr><td>'+YEARS[i]+'</td><td>'+money(v)+'</td></tr>':''}).join("")+'</tbody></table>'}
 /* My GM actions for the player in the profile: cut, June 1 cut, restructure, or re-sign */
 function gmHTML(p,P){
   var team=PF.team,ab=team.abbr,k=ab+":"+p.id,y=FAY,hit=hitIn(p,y),h='<section class="gm-act"><h3>My GM \u00b7 '+y+'</h3>';
@@ -4567,7 +4658,9 @@ function renderProfile(){
     html+='<p class="msg">Loading contract and stats\u2026</p>';
   }else if(p.drafted||p.prospect){html+=rookHTML(p,team);
   }else{
-    html+=capHTML(P)+(faOn()?gmHTML(p,P):'')+seasonsHTML(P)+breakdownHTML(P)+contractHTML(p,P)+nextHTML(p)+ratHTML(p)+careerHTML(p)+statsHTML(p,P)+gamesHTML(p,P)+historyHTML(P);
+    /* In My GM the player comes first and the contract last, with a shortcut down to his moves */
+    if(faOn()){var ga=gmHTML(p,P);html+='<p class="pf-jump"><button type="button" class="lnkb" data-jump>'+(ga?'Go to moves and contract':'Go to contract')+'</button></p>'+ratHTML(p)+injCardHTML(p)+careerHTML(p)+statsHTML(p,P)+gamesHTML(p,P)+'<div id="pf-con" tabindex="-1">'+ga+capHTML(P)+contractHTML(p,P)+seasonsHTML(P)+breakdownHTML(P)+nextHTML(p)+historyHTML(P)+'</div>'}
+    else html+=capHTML(P)+seasonsHTML(P)+breakdownHTML(P)+contractHTML(p,P)+nextHTML(p)+ratHTML(p)+statsHTML(p,P)+gamesHTML(p,P)+historyHTML(P);
   }
   html+='<p class="pf-src">Contracts: Over The Cap. Stats: nflverse. Ratings: '+esc(((RAT&&RAT.src)||'Madden NFL').split(',')[0])+', \u00a9 Electronic Arts. Players it doesn\u2019t list: our estimate, built on <a href="https://github.com/sumeru-26/NFL-Ratings" target="_blank" rel="noopener">NFL-Ratings</a> (MIT license).</p></div>';
   var target=P&&P.d&&P.d[PF.y]&&P.d[PF.y][8]?PF.y:PF.y0,where=slotFor(team,p,target);
@@ -4584,11 +4677,10 @@ function focusInPf(a){
 }
 function ratHTML(p){
   var r=rInfo(p);if(!r)return "";var n=(RAT.skills[RG[p.pos]||p.pos]||[]);
-  var pt=potShow(p),dv=r.pv!=null?r.o-r.pv:null;
-  var ih=faOn()&&p.id?injNow("",seaWk()).filter(function(x){return x[1]===injId(p)})[0]:null;
+  var pt=potShow(p),dv=r.pv!=null&&!(faOn()&&seaWk())?r.o-r.pv:null;
   var hn=faOn()&&p.id?honorsOf(injId(p)):"";
-  return '<h3>Rating<small>'+(ACTIVE?'grown from ':'')+esc(RAT.src||'')+' \u00b7 an average starter is about '+Math.round(rsOf(p.pos)[0])+'</small></h3>'+(hn?'<p class="rt-p"><b>Won in this run:</b> '+esc(hn)+'.</p>':'')+(ih&&seaWk()<SEND?'<p class="rt-p"><b>Hurt ('+esc(ih[6])+'):</b> '+injBack(ih)+'.</p>':'')+(pt||dv!=null?'<p class="rt-p">'+(dv!=null?(dv?(dv>0?'Up ':'Down ')+Math.abs(dv)+' since last season. ':'Same as last season. '):'')+(pt?'Potential: <b>'+(pt[0]===pt[1]?pt[0]:pt[0]+'\u2013'+pt[1])+'</b>. The real number is hidden, and the range narrows as he gets older.':'')+'</p>':'')+'<div class="rt"><div class="rt-o"><b>'+r.o+'</b><span>Overall'+(r.q?' (est.)':'')+'</span></div>'
-    +(r.s.length&&n.length===r.s.length&&!r.q?'<ul>'+n.map(function(x,i){return '<li><span>'+x+'</span><i aria-hidden="true"><u style="width:'+Math.round((r.s[i]-40)/59*100)+'%"></u></i><b>'+r.s[i]+'</b></li>'}).join("")+'</ul>':'<p>'+(p.drafted?'He hasn\u2019t played in the NFL yet, so this is our estimate from his draft pick and board rank.':r.q?'Madden doesn\u2019t rate him, so this is our estimate from his stats and contract value.':'Skills aren\u2019t rated at this position.')+'</p>')+'</div>';
+  return '<h3>Rating<small>'+(ACTIVE?'grown from ':'')+esc(RAT.src||'')+' \u00b7 an average starter is about '+Math.round(rsOf(p.pos)[0])+'</small></h3>'+(hn?'<p class="rt-p"><b>Won in this run:</b> '+esc(hn)+'.</p>':'')+devHTML(p)+(pt||dv!=null?'<p class="rt-p">'+(dv!=null?(dv?(dv>0?'Up ':'Down ')+Math.abs(dv)+' since last season. ':'Same as last season. '):'')+(pt?'Potential: <b>'+(pt[0]===pt[1]?pt[0]:pt[0]+'\u2013'+pt[1])+'</b>. The real number is hidden, and the range narrows as he gets older.':'')+'</p>':'')+'<div class="rt"><div class="rt-o"><b>'+r.o+'</b><span>Overall'+(r.q?' (est.)':'')+'</span></div>'
+    +(r.s.length&&n.length===r.s.length&&!r.q?'<ul>'+n.map(function(x,i){return '<li><span>'+x+'</span><i aria-hidden="true"><u style="width:'+Math.round((r.s[i]-40)/59*100)+'%"></u></i><b>'+r.s[i]+'</b></li>'}).join("")+'</ul>':'<p>'+(p.drafted?devOn()?'An estimate from his draft pick, his board rank and how his rookie season is going.':'He hasn\u2019t played in the NFL yet, so this is our estimate from his draft pick and board rank.':r.q?'Madden doesn\u2019t rate him, so this is our estimate from his stats and contract value.':'Skills aren\u2019t rated at this position.')+'</p>')+'</div>';
 }
 function contractHTML(p,P){
   var h='<h3>Contract</h3>',k=P.k,d=P.d||{},ys=Object.keys(d).map(Number).sort();
@@ -4707,6 +4799,7 @@ $("profile").addEventListener("change",function(e){if(e.target.id!=="gm-depth"||
   var sid=e.target.value,p=PF.p,team=PF.team;var y0=S.year;S.year=FAY;moveDepth(p.id,sid,0);S.year=y0;renderAll(false);renderProfile();var s=$("gm-depth");if(s)s.focus()});
 $("profile").addEventListener("click",function(e){
   if(e.target===$("profile")||e.target.closest(".pf-x")){closeProfile();return}
+  if(e.target.closest("[data-jump]")){var jc=$("pf-con");jc.scrollIntoView({block:"start"});jc.focus({preventScroll:true});return}
   if(e.target.closest(".pf-retry")){var id=PF.p.id,op=PF.opener,pt=PF.ti,py=PF.y0;openProfile(id,op,pt,py);return}
   var f=e.target.closest(".pf-field");
   if(f){var p=PF.p,team=PF.team,y=+f.getAttribute("data-y"),w=slotFor(team,p,y),ti=PF.ti;closeProfile();
