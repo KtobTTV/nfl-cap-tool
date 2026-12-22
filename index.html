@@ -1119,6 +1119,11 @@ html:has(#app.is-fa.tab-resign){scroll-padding-top:calc(var(--rsh,60px) + 10px)}
 @media (min-width:1000px){.rsb-fa .rsb-l .os{display:block}.rsb-fa .uc{display:none}}
 @media (min-width:561px){#fa-leave .am{min-width:64px;white-space:nowrap}}#fa-leave .am .w-only small{font-size:12px}
 #app.in-sea #sim{display:none}
+/* ---------- Head coaches ---------- */
+.hc-l{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}.hc-l b,.hc-n b{color:var(--text)}#gm-rival .hc-l{font-size:14px;margin-top:4px}
+.dr-box .clock .hc-l b{font:inherit;font-weight:700;text-transform:none;letter-spacing:0}.hc .ow-m{margin-left:auto}.ow-b .hc-n{margin-top:0}.ow-b .hc-n+p{margin-top:2px}.hc .hc-c{margin-top:6px}.hc .hc-c summary{min-height:44px;padding:0;color:var(--text);font-weight:600;text-decoration:underline;text-underline-offset:3px}.hc .hc-c p{margin:0 0 8px}
+.hc .hc-c li{align-items:flex-start;gap:12px}.hc .hc-c li p{flex:1;margin:0;min-width:0}.hc .hc-c li b{color:var(--text)}.hc .hc-c li b.gr{color:#7ee2a8}.hc .hc-c li b.dc{color:#ff9d9d}.hc .hc-c li span{display:block;font-size:14px}.hc .hc-c li button{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--accent);border-radius:9px;background:var(--panel);color:var(--accent-text,var(--text));font:inherit;font-weight:600;cursor:pointer}
+@media (max-width:560px){.rs-head{grid-template-columns:repeat(3,minmax(0,1fr))}#rs-head .hc:not([open]) summary>b{display:block}#app .rs-head>.ow[open]{grid-column:1/-1}#app .rs-head:has(>.ow[open]):has(>.ow:not([open]))>#pb-t{grid-column:span 2}#rs-head .ow:not([open]) summary,#rs-head #pb-t{padding:8px 10px;justify-content:flex-start;align-items:flex-start;height:100%}#rs-head .ow:not([open]) summary>b,#rs-head #pb-t b{font-size:14px;white-space:nowrap}#rs-head .ow:not([open]) summary::after,#rs-head #pb-t::after{top:20px;right:8px}}@media (max-width:374.98px){#rs-head .ow:not([open]) summary::after,#rs-head #pb-t::after{display:none}#rs-head .ow:not([open]) summary,#rs-head #pb-t{padding:8px 7px}#rs-head .ow:not([open]) summary>b,#rs-head #pb-t b{font-size:13px}}
 </style>
 <div class="boxes" id="boxes">
 <section class="box fa-only fa-list" id="fa-list" aria-labelledby="fal-h"></section>
@@ -1237,6 +1242,11 @@ function stOf(p,y){return y===YEARS[0]&&p.st?p.st:""}
    Over The Cap, before or after June 1), restructures and depth-chart order. One plan can cover many teams. */
 /* Set here because a saved season is read while the page is still loading */
 var STARTN={QB:1,RB:1,WR:3,TE:1,LT:1,RT:1,LG:1,C:1,RG:1,EDGE:2,IDL:2,LB:2,CB:3,S:2},RG={LT:"OT",RT:"OT",T:"OT",LG:"IOL",C:"IOL",RG:"IOL",IOL:"IOL",FB:"RB"};
+/* Real head coaches: name, first season, offense, defense. See "Head coaches" */
+var HCR={ARI:["Mike LaFleur",2026,"run","wall"],ATL:["Kevin Stefanski",2026,"te","wall"],BAL:["Jesse Minter",2026,"te","zone"],BUF:["Joe Brady",2026,"run","wall"],CAR:["Dave Canales",2024,"te","mix"],CHI:["Ben Johnson",2025,"te","zone"],CIN:["Zac Taylor",2019,"pass","mix"],CLE:["Todd Monken",2026,"pass","mix"],
+  DAL:["Brian Schottenheimer",2025,"pass","mix"],DEN:["Sean Payton",2023,"bal","blitz"],DET:["Dan Campbell",2021,"run","zone"],GB:["Matt LaFleur",2019,"pass","blitz"],HOU:["DeMeco Ryans",2023,"pass","wall"],IND:["Shane Steichen",2023,"bal","mix"],JAX:["Liam Coen",2025,"te","zone"],KC:["Andy Reid",2013,"bal","wall"],
+  LAC:["Jim Harbaugh",2024,"run","zone"],LAR:["Sean McVay",2017,"te","zone"],LV:["Klint Kubiak",2026,"te","wall"],MIA:["Jeff Hafley",2026,"bal","wall"],MIN:["Kevin O\u2019Connell",2022,"te","blitz"],NE:["Mike Vrabel",2025,"bal","blitz"],NO:["Kellen Moore",2025,"pass","mix"],NYG:["John Harbaugh",2026,"run","blitz"],
+  NYJ:["Aaron Glenn",2025,"bal","blitz"],PHI:["Nick Sirianni",2021,"run","mix"],PIT:["Mike McCarthy",2026,"bal","zone"],SEA:["Mike Macdonald",2024,"run","zone"],SF:["Kyle Shanahan",2017,"run","mix"],TB:["Todd Bowles",2022,"bal","blitz"],TEN:["Robert Saleh",2026,"pass","wall"],WAS:["Dan Quinn",2024,"pass","blitz"]};
 /* Players a team can use at each position in the stats, and the awards */
 var STDEP={QB:3,RB:4,WR:6,TE:3,EDGE:5,IDL:5,LB:5,CB:5,S:4,K:1};
 var AWN=[["mvp","Most Valuable Player"],["opoy","Offensive Player of the Year"],["dpoy","Defensive Player of the Year"],["oroy","Offensive Rookie of the Year"],["droy","Defensive Rookie of the Year"],["sb","Super Bowl MVP"]],AWS={mvp:"MVP",opoy:"Offensive Player of the Year",dpoy:"Defensive Player of the Year",oroy:"Offensive Rookie of the Year",droy:"Defensive Rookie of the Year",sb:"Super Bowl MVP"},
@@ -1252,14 +1262,14 @@ function mS(g,e){var k=rsOf(g);return k[0]+(e-70)/k[1]}
 function oldR(g,v){return Math.round(Math.min(99,Math.max(40,mS(g,v))))}
 var FAY=YEARS[1],FA={sign:{},cut:{},rs:{},depth:{},draft:null,sim:null,offers:{},ctl:{},ver:0,fl:"",fs:""};
 (function(){try{var g=JSON.parse(localStorage.getItem("gm-plan")||"null");
-  if(g){["sign","cut","rs","depth"].forEach(function(k){FA[k]=g[k]||{}});FA.draft=g.draft||null;FA.sim=g.sim||null;FA.offers=g.offers||{};FA.walk=g.walk||{};FA.ctl=g.ctl||{};FA.seed=g.seed>0?+g.seed:0;FA.own0=g.own;FA.gms=cleanGms(g.gms);FA.season=cleanSea(g.season);
+  if(g){["sign","cut","rs","depth"].forEach(function(k){FA[k]=g[k]||{}});FA.draft=g.draft||null;FA.sim=g.sim||null;FA.offers=g.offers||{};FA.walk=g.walk||{};FA.ctl=g.ctl||{};FA.seed=g.seed>0?+g.seed:0;FA.own0=g.own;FA.gms=cleanGms(g.gms);FA.hc0=g.hc;FA.season=cleanSea(g.season);
     /* Plans saved before the User/CPU switch: in a running offseason the team on screen was yours */
     var g0=localStorage.getItem("gm-team");if(!g.ctl&&g0&&FA.sim&&FA.sim.stage>0)FA.ctl[g0]="user"}
   else FA.sign=JSON.parse(localStorage.getItem("fa-plan")||"{}")||{};
   Object.keys(FA.sign).forEach(function(k){var s=FA.sign[k];if(!s.yrs)s.yrs=1});}catch(e){}})();
 if(!FA.seed)FA.seed=newSeed();
-FA.own=cleanOwn(FA.own0);delete FA.own0;
-function planData(){return {v:1,app:"nfl-cap-tool",saved:new Date().toISOString(),sign:FA.sign,cut:FA.cut,rs:FA.rs,depth:FA.depth,draft:FA.draft,sim:FA.sim,offers:FA.offers,walk:FA.walk||{},ctl:FA.ctl,seed:FA.seed,season:FA.season,own:FA.own,gms:FA.gms||{},wn:WORLD?WORLD.n:0}}
+FA.own=cleanOwn(FA.own0);delete FA.own0;FA.hc=cleanHc(FA.hc0);delete FA.hc0;
+function planData(){return {v:1,app:"nfl-cap-tool",saved:new Date().toISOString(),sign:FA.sign,cut:FA.cut,rs:FA.rs,depth:FA.depth,draft:FA.draft,sim:FA.sim,offers:FA.offers,walk:FA.walk||{},ctl:FA.ctl,seed:FA.seed,season:FA.season,own:FA.own,gms:FA.gms||{},hc:FA.hc||{},wn:WORLD?WORLD.n:0}}
 function faSave(){lockCheck();FA.ver++;acache={};pcache={};RCACHE={};POOL=null;try{localStorage.setItem("gm-plan",JSON.stringify(planData()))}catch(e){try{localStorage.removeItem("gm-prev");localStorage.setItem("gm-plan",JSON.stringify(planData()))}catch(x){}}}
 function faOn(){return S.mode==="fa"}
 var POOL=null,POOLK={},RCACHE={};
@@ -1660,11 +1670,11 @@ function young(a){return a!=null&&a<=25}
 function potOf(id,g,m,age){var o=eS(g,m),t=POTG[band(POTG.map(function(x){return x[0]}),age)];return cl99(m+Math.max(0,(t[1]+t[2]*rgauss(rng(FA.seed+"|pot|"+id)))*Math.min(1,(104-o)/38))/rsOf(g)[1])}
 /* What scouts would say: a range that holds the real number and narrows each year */
 function potRng(id,o,pot,age){var w=age<=21?5:{22:4,23:4,24:3,25:2}[age],f=(rng(FA.seed+"|scout|"+id)()-.5)*w,lo=Math.max(o,Math.round(pot+f-w));return [lo,Math.max(lo,Math.min(99,Math.round(pot+f+w)))]}
-function growR(id,g,age,b,hurt){
+function growR(id,g,age,b,hurt,tr){
   b={o:eS(g,b.o),pot:b.pot==null?null:eS(g,b.pot)};var z=rgauss(rng(FA.seed+"|"+FAY+"|grow|"+id)),mu,avg,sd,o;
   if(young(age)){var i=band(POTG.map(function(x){return x[0]}),age);mu=(b.pot-b.o)*POTK[i]-.03*Math.max(0,b.o-75);avg=POTG[i][1]*Math.min(1,(104-b.o)/38)*POTK[i];sd=3.6}
   else{mu=AGEM[band(AGEP,age)];if(g==="QB")mu*=.5;else if(g==="RB"&&age>=27)mu*=1.6;else if(g==="K"||g==="P"||g==="LS")mu*=.2;mu-=.035*(b.o-60);avg=mu;sd=b.o<52?3:4.4}
-  if(hurt)mu-=age>=28?2.5:1.5;
+  if(hurt)mu-=age>=28?2.5:1.5;if((tr==="teach"&&young(age))||(tr==="vet"&&age>=29))mu+=1;
   o=b.o+mu+sd*z;return {o:mS(g,o),z:Math.max(-2.5,Math.min(2.5,(o-b.o-avg)/(sd+.6)))};
 }
 /* Speed and power go first, know-how holds: past 28 the physical skills carry more of a drop */
@@ -1694,8 +1704,7 @@ var SOFF={QB:.3,RB:.07,WR:.24,TE:.07,LT:.08,RT:.07,LG:.055,C:.06,RG:.055},SDEF={
 function teamOvr(team){
   if(!RAT)return null;pool();var k=FA.ver+"|"+FAY+"|"+faOn();
   if(SOVR.k!==k){SOVR={k:k,t:{}};TEAMS.forEach(function(t){var by={},b0={};rosterFor(t,FAY).forEach(function(p){if(hitIn(p,FAY)>0&&STARTN[p.g]&&p.pos!=="FB")(by[p.g]=by[p.g]||[]).push(ovr(p)||NOR);if(hitIn(p,FAY)>0&&STARTN[p.g]&&p.pos!=="FB"&&!wkOf(p))(b0[p.g]=b0[p.g]||[]).push(eS(p.g,ovr(p)||NOR))});
-      var f=function(W,by,no){return sum(Object.keys(W).map(function(g){var a=(by[g]||[]).sort(function(x,y){return y-x}).slice(0,STARTN[g]);while(a.length<STARTN[g])a.push(no);return W[g]*sum(a)/STARTN[g]}))};
-      var o=f(SOFF,by,NOR),d=f(SDEF,by,NOR);SOVR.t[t.abbr]={ox:f(SOFF,b0,45),dx:f(SDEF,b0,45),off:Math.round(o),def:Math.round(d),raw:.55*o+.45*d,all:Math.round(.55*o+.45*d)}});
+      var h=hcOf(t.abbr),v=strOf(by,h,NOR,1),e=strOf(b0,h,45),o=v[0],d=v[1];SOVR.t[t.abbr]={ox:e[0],dx:e[1],off:Math.round(o),def:Math.round(d),raw:.55*o+.45*d,all:Math.round(.55*o+.45*d)}});
     TEAMS.forEach(function(t){var x=SOVR.t[t.abbr];x.rank=1+TEAMS.filter(function(u){return SOVR.t[u.abbr].raw>x.raw+1e-9}).length})}
   return SOVR.t[team.abbr];
 }
@@ -1705,7 +1714,7 @@ function weekOvr(team){
   var w=seaWk();if(!RAT||!w||w>=SEND)return null;var k=FA.ver+"|"+FAY+"|"+w;
   if(WOVR.k!==k){WOVR={k:k,t:{}};var hu=injNow(null,w);TEAMS.forEach(function(t){var out={},by={};hu.forEach(function(x){if(x[0]===t.abbr)out[x[1]]=1});
       rosterFor(t,FAY).forEach(function(p){if(hitIn(p,FAY)>0&&STARTN[p.g]&&p.pos!=="FB"&&!out[injId(p)])(by[p.g]=by[p.g]||[]).push(ovr(p)||NOR)});
-      var f=function(W){return sum(Object.keys(W).map(function(g){var a=(by[g]||[]).sort(function(x,y){return y-x}).slice(0,STARTN[g]);while(a.length<STARTN[g])a.push(NOR);return W[g]*sum(a)/STARTN[g]}))},o=f(SOFF),d=f(SDEF);
+      var v=strOf(by,hcOf(t.abbr),NOR,1),o=v[0],d=v[1];
       WOVR.t[t.abbr]={off:Math.round(o),def:Math.round(d),raw:.55*o+.45*d,all:Math.round(.55*o+.45*d),n:Object.keys(out).length}});
     TEAMS.forEach(function(t){var x=WOVR.t[t.abbr];x.rank=1+TEAMS.filter(function(u){return WOVR.t[u.abbr].raw>x.raw+1e-9}).length})}
   return WOVR.t[team.abbr];
@@ -1939,7 +1948,7 @@ $("gm-file").addEventListener("change",function(){var f=this.files&&this.files[0
     FA.sim=(d.sim&&d.sim.stage>=0&&d.sim.stage<=5)?{stage:Math.floor(+d.sim.stage),recaps:Array.isArray(d.sim.recaps)?d.sim.recaps.filter(function(r){return r&&Array.isArray(r.items)}).map(function(r){return {st:+r.st||0,title:String(r.title||""),items:r.items.filter(function(i){return i&&ok.indexOf(i.t)>=0}).map(function(i){return {kd:String(i.kd),t:i.t,nm:String(i.nm||""),pos:String(i.pos||""),fr:String(i.fr||""),c:+i.c||0,y:+i.y||0,sv:+i.sv||0,n:+i.n||0,f:i.f?1:0}}),mine:(r.mine||[]).map(function(m){return {ok:m.ok?1:0,t:String(m.t||""),k:String(m.k||""),tm:String(m.tm||"")}})}}):[]}:null;
     FA.walk={};Object.keys(d.walk||{}).forEach(function(k){if(ok.indexOf(k.split(":")[0])>=0)FA.walk[k]=1});
     FA.offers={};Object.keys(d.offers||{}).forEach(function(k){var o=d.offers[k];if(!o||ok.indexOf(k.split(":")[0])<0)return;Object.keys(o).forEach(function(t){var x=o[t];if(ok.indexOf(t)>=0&&x&&isFinite(x.cost)){(FA.offers[k]=FA.offers[k]||{})[t]={cost:Math.min(80,Math.max(.8,+x.cost)),yrs:Math.min(5,Math.max(1,+x.yrs||1)),g:String(x.g||"")}}})});
-    FA.seed=d.seed>0&&d.seed<1e10?Math.round(+d.seed):newSeed();FA.own=cleanOwn(d.own);FA.gms=cleanGms(d.gms);FA.season=cleanSea(d.season);Object.keys(FA.sign).forEach(function(k){if(FA.sign[k].wk&&!(FA.season&&FA.season.w>=FA.sign[k].wk))delete FA.sign[k]});LOCK={k:""};SEAC={k:""};
+    FA.seed=d.seed>0&&d.seed<1e10?Math.round(+d.seed):newSeed();FA.own=cleanOwn(d.own);FA.gms=cleanGms(d.gms);FA.hc=cleanHc(d.hc);FA.season=cleanSea(d.season);Object.keys(FA.sign).forEach(function(k){if(FA.sign[k].wk&&!(FA.season&&FA.season.w>=FA.sign[k].wk))delete FA.sign[k]});LOCK={k:""};SEAC={k:""};
     FA.ctl={};ok.forEach(function(a){var c=(d.ctl||{})[a];if(c==="user"||c==="cpu")FA.ctl[a]=c});if(!d.ctl&&FA.sim&&FA.sim.stage>0&&ok.indexOf(d.team)>=0)FA.ctl[d.team]="user";
     FA.cut=clean(d.cut,true);FA.rs=clean(d.rs,true);FA.depth=clean(d.depth,false);
     FA.draft=(d.draft&&Array.isArray(d.draft.res))?{res:d.draft.res.filter(function(r){return r&&ok.indexOf(r.t)>=0}).slice(0,224).map(function(r){return {t:r.t,i:(typeof r.i==="number"?r.i:null),g:String(r.g||""),pos:String(r.pos||""),u:!!r.u}}),own:(function(){var o={};Object.keys(d.draft.own||{}).forEach(function(n){if(n>=1&&n<=224&&ok.indexOf(d.draft.own[n])>=0)o[n]=d.draft.own[n]});return o})(),fut:(function(){var o={};Object.keys(d.draft.fut||{}).forEach(function(k){var a=k.split("-");if(a.length===3&&+a[1]>=1&&+a[1]<=7&&ok.indexOf(a[2])>=0&&ok.indexOf(d.draft.fut[k])>=0)o[k]=d.draft.fut[k]});return o})(),
@@ -2023,7 +2032,7 @@ function aiPick0(abbr,n){
   /* Draft builders take talent over need, win-now teams the other way round, and star chasers like the glamour positions */
   var team=teamBy(abbr),nd=needs(team),taken=drTaken(),best=null,bs=-1,gs0=userTeam(abbr)?"":gmOf(abbr).s,w0=gs0==="build"?[.76,.48]:gs0==="now"?[.54,.92]:[.62,.76];
   DR.pr.forEach(function(p,i){if(taken[i]||i>n+40)return;
-    var val=Math.pow(i+7,-1.4),nn=prNeed(nd,p[1]),f=w0[0]+w0[1]*nn.v;if(gs0==="star"&&/^(QB|WR|EDGE|CB)$/.test(p[1]))f*=1.12;if(p[1]==="QB"&&nn.v<.2)f*=.45;if(p[1]==="RB"&&n<=20)f*=.75;
+    var val=Math.pow(i+7,-1.4),nn=prNeed(nd,p[1]),f=w0[0]+w0[1]*nn.v;if(gs0==="star"&&/^(QB|WR|EDGE|CB)$/.test(p[1]))f*=1.12;if(p[1]==="QB"&&nn.v<.2)f*=.45;if(p[1]==="RB"&&n<=20)f*=.75;f*=hcPull(abbr,nn.g);
     var s=val*f*(.8+Math.random()*.4);if(s>bs){bs=s;best={t:abbr,i:i,g:nn.g}}});
   /* The dice are rolled before the sort: rolling inside it gives different picks for the same run number */
   if(!best){var sc={},gs=Object.keys(nd);gs.forEach(function(g){sc[g]=nd[g]+(Math.random()-.5)*.6});var g=gs.sort(function(a,b){return sc[b]-sc[a]})[0];
@@ -2107,7 +2116,7 @@ function renderDraft(){
     var ps=[];DR.pr.forEach(function(p){if(ps.indexOf(p[1])<0)ps.push(p[1])});ps.sort();
     h+=billNote()+'<div class="clock"><b>'+me+' is on the clock \u00b7 pick #'+nx+'</b> <span class="bx-sum">round '+Math.ceil(nx/32)+' \u00b7 '+money((DR.pay[nx-1]||[0])[0])+' cap hit in '+FAY+' \u00b7 '+Math.round(pickVal(nx)).toLocaleString()+' points in a trade</span>'
       +'<div class="needs">'+(hi.length?'<i>Needs</i>'+hi.map(function(x){return '<span class="'+(x.st&&x.k!=="ST"?'hi':'')+'"><b>'+x.nm+'</b> '+(x.need||'')+(x.k==="ST"?' \u00b7 free agents only':x.st?(x.need?' \u00b7 ':'')+x.st+' starter'+(x.st===1?'':'s'):'')+'</span>'}).join(""):'<span>No needs: take the best player</span>')
-      +(ns.up.length?'<i class="n-only">Upgrade</i>'+ns.up.map(function(g){return '<span><i class="w-only">Could upgrade: '+esc(sc[g].gap.join(", "))+', </i>'+g+'</span>'}).join(""):'')+'</div></div>'
+      +(ns.up.length?'<i class="n-only">Upgrade</i>'+ns.up.map(function(g){return '<span><i class="w-only">Could upgrade: '+esc(sc[g].gap.join(", "))+', </i>'+g+'</span>'}).join(""):'')+'</div>'+hcLine(me)+'</div>'
       +callHTML(nx,me)+'<div class="dr-act"><button data-dr="cpu">CPU pick for '+me+'</button><button data-ctl="cpu" data-ct="'+me+'">Hand '+me+' to CPU</button><button data-dr="all">Auto-draft the rest</button>'+undoB+'</div>'
       +'<div class="flt"><select id="dr-pos" aria-label="Position"><option value="">All positions</option>'+ps.map(function(x){return '<option'+(x===DRF.pos?' selected':'')+'>'+x+'</option>'}).join("")+'</select></div>'
       +'<div class="dr-pool"><table aria-label="Available prospects"><tbody>'
@@ -2284,17 +2293,86 @@ function callHTML(n,me){
   var o=tradeCall(n,me);if(!o)return "";var g=gmOf(o.t),v=Math.round(pickVal(n));
   return '<div class="call" role="region" aria-label="Trade offer"><img src="'+logo(teamBy(o.t))+'" alt=""><p><b>'+esc(g.name)+' is calling</b><span>'+o.t+' \u00b7 '+GMS[g.s].n+'</span></p><p class="call-o">Offers <b>'+o.give.map(pickLbl).join(", ")+'</b> for your <b>#'+n+'</b>. That\u2019s '+o.v.toLocaleString()+' points for '+v.toLocaleString()+'.</p><div class="dr-act"><button data-dr="call">Accept the trade</button><button data-dr="nocall">No thanks</button></div></div>'}
 function gmTag(ab){var g=gmOf(ab);return '<b>'+esc(g.name)+'</b> \u00b7 '+GMS[g.s].n}
+/* ---------- Head coaches ----------
+   Every team starts with its real head coach (names and first seasons as of December 22, 2026). The scheme is a label for this
+   game: the defense from how often the team blitzed, loaded the box or played two deep safeties in 2026, the offense from its
+   formations and what the coach is known for. Eight teams start with each. Real coaches get no skill of their own; made-up
+   ones, hired later, each have one.
+   A scheme moves weight between positions and never adds any, so the same ratings are worth the same to every coach on average.
+   Seasons together add a little: HCY points a game for each, up to three. Saved: FA.hc={team:{c: "0" for the real coach or
+   year-number for a hire, y: first season, b: bad seasons in a row, p: who was let go this offseason}} */
+var HOF={bal:{n:"Balanced",m:{}},pass:{n:"Spread passing",m:{WR:1.35,QB:1.1,RB:.5,TE:.8}},run:{n:"Power run",m:{RB:1.9,TE:1.2,LT:1.2,LG:1.2,C:1.2,RG:1.2,RT:1.2,WR:.7,QB:.9}},te:{n:"Two tight ends",m:{TE:2.2,RB:1.3,WR:.75}}},
+  HDF={mix:{n:"Mixed looks",m:{}},blitz:{n:"Blitz-heavy",m:{EDGE:1.35,CB:1.1,LB:.9,IDL:.8,S:.8}},zone:{n:"Two-deep zone",m:{S:1.5,LB:1.15,CB:1.1,IDL:.85,EDGE:.8}},wall:{n:"Run stoppers",m:{IDL:1.45,LB:1.4,EDGE:.9,S:.85,CB:.75}}},
+  HTR={teach:{n:"Teacher",d:"players 25 and younger improve faster"},vet:{n:"Veteran\u2019s coach",d:"players 29 and older fade slower"},plan:{n:"Game planner",d:"worth 0.6 points a game"},fit:{n:"Conditioning first",d:"a fifth fewer injuries"}},HCY=.3,HCC={k:null},HCM={};
+function cleanHc(o){var r={},f=function(x){var y=Math.floor(+x.y),b=Math.floor(+x.b);return /^(0|2\d{3}-[0-2])$/.test(x.c)&&y>1990&&y<2200?{c:x.c,y:y,b:b>0&&b<99?b:0}:null};
+  if(o&&typeof o==="object")Object.keys(o).forEach(function(a){var x=o[a],v=HCR[a]&&x&&typeof x==="object"?f(x):null;if(!v)return;if(x.p&&typeof x.p==="object"){var p=f(x.p);if(p)v.p=p}r[a]=v});return r}
+function hcGet(ab){return (FA.hc||{})[ab]||{c:"0",y:HCR[ab][1],b:0}}
+/* The coach behind a key. Three candidates a year for each team, with different schemes and skills */
+function hcBy(ab,c){
+  if(HCC.k!==FA.seed)HCC={k:FA.seed,v:{}};var k=ab+c;if(HCC.v[k])return HCC.v[k];var x=HCR[ab];
+  if(c==="0")return HCC.v[k]={c:c,name:x[0],o:x[2],d:x[3],t:"",real:1};
+  var a=c.split("-"),j=+a[1],r=rng(FA.seed+"|coach|"+ab+"|"+a[0]),o=shuf(Object.keys(HOF),r),d=shuf(Object.keys(HDF),r),t=shuf(Object.keys(HTR),r);
+  return HCC.v[k]={c:c,name:pickNm(rng(FA.seed+"|coach|"+ab+"|"+c)),o:o[j],d:d[j],t:t[j]}}
+function hcOf(ab){return hcBy(ab,hcGet(ab).c)}
+function hcMade(ab){return Math.max(0,Math.min(3,FAY-hcGet(ab).y))}
+/* Points a game a coach is worth beyond his scheme */
+function hcPts(ab){return HCY*hcMade(ab)+(hcOf(ab).t==="plan"?.6:0)}
+/* Position weights under a coach. ao, ad: what the shift alone would do to the rating shown, since an average starter's rating differs by position */
+function hcMix(h){
+  var k=h.o+h.d;if(HCM[k])return HCM[k];
+  function mix(W,m){var o={},t=0;Object.keys(W).forEach(function(g){t+=o[g]=W[g]*(m[g]||1)});Object.keys(o).forEach(function(g){o[g]/=t});return o}
+  function adj(W,V){return sum(Object.keys(W).map(function(g){return (V[g]-W[g])*rsOf(g)[0]}))}
+  var o=mix(SOFF,HOF[h.o].m),d=mix(SDEF,HDF[h.d].m);return HCM[k]={o:o,d:d,ao:adj(SOFF,o),ad:adj(SDEF,d)}}
+function hcPull(ab,g){var M=hcMix(hcOf(ab)),v=SOFF[g]?M.o[g]/SOFF[g]:SDEF[g]?M.d[g]/SDEF[g]:1;return Math.pow(v,.6)}
+/* Strength under any coach, from a team's ratings by position */
+function strOf(by,h,no,f){var M=hcMix(h),q=function(W){return sum(Object.keys(W).map(function(g){var a=(by[g]||[]).slice().sort(function(x,y){return y-x}).slice(0,STARTN[g]);while(a.length<STARTN[g])a.push(no);return W[g]*sum(a)/STARTN[g]}))};return [q(M.o)-(f?M.ao:0),q(M.d)-(f?M.ad:0)]}
+/* Which positions count for more or less. side: "off", "def" or both */
+function hcSwing(h,side){
+  var M=hcMix(h),up=[],dn=[],go=function(W,V){Object.keys(W).forEach(function(g){if(OLG.indexOf(g)>=0&&g!=="LT")return;var q=V[g]/W[g];if(q>1.12)up.push([q,g==="LT"?"OL":g]);else if(q<.88)dn.push([-q,g==="LT"?"OL":g])})};
+  if(side!=="def")go(SOFF,M.o);if(side!=="off")go(SDEF,M.d);var l=function(a){a=a.sort(function(x,y){return y[0]-x[0]}).map(function(x){return x[1]});return a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a[0]};
+  return up.length?l(up)+' count'+(up.length===1?'s':'')+' for more, '+l(dn)+' for less':'Every position counts as usual'}
+function hcLine(ab){var h=hcOf(ab);return '<p class="hc-l"><b>Coach '+esc(h.name)+'</b> \u00b7 '+HOF[h.o].n+', '+HDF[h.d].n.toLowerCase()+'. '+hcSwing(h)+'.</p>'}
+function hcTogether(ab){var x=hcGet(ab),n=FAY-x.y,p=Math.round(HCY*hcMade(ab)*10)/10;return n<=0?'First season with the team':n+' season'+(n===1?'':'s')+' together \u00b7 worth '+p+' points a game'+(hcMade(ab)<3?', and growing':'')}
+var HCO=null; /* the coach panel, once opened or closed by hand */
+function hcHTML(team){
+  var ab=team.abbr;if(!userTeam(ab))return "";var x=hcGet(ab),h=hcOf(ab),by={},open=HCO==null?innerWidth>=1100:HCO;
+  rosterFor(team,FAY).forEach(function(p){if(hitIn(p,FAY)>0&&STARTN[p.g]&&p.pos!=="FB")(by[p.g]=by[p.g]||[]).push(ovr(p)||NOR)});
+  function all(q){var v=strOf(by,q,NOR,1);return .55*v[0]+.45*v[1]}var now=all(h);
+  function skill(q){return q.t?'<b>'+HTR[q.t].n+':</b> '+HTR[q.t].d+'.':''}
+  var c=x.p?'':[0,1,2].map(function(j){var q=hcBy(ab,FAY+"-"+j),d=Math.round((all(q)-now)*10)/10;
+    return '<li><p><b>'+esc(q.name)+'</b><span>'+HOF[q.o].n+' \u00b7 '+HDF[q.d].n+'</span><span>'+hcSwing(q)+'.</span><span>'+skill(q)+'</span>'+(RAT?'<span>Strength with today\u2019s roster: <b class="'+(d>0?'gr':d<0?'dc':'')+'">'+(d>0?'+'+d.toFixed(1):d<0?'\u2212'+(-d).toFixed(1):'no change')+'</b></span>':'')+'</p><button type="button" data-hire="'+q.c+'" aria-label="Hire '+esc(q.name)+'">Hire</button></li>'}).join("");
+  return '<details class="ow hc"'+(open?' open':'')+'><summary><b>Coach</b><span>'+esc(h.name)+'</span><span class="ow-s">'+esc(last(h.name))+'</span><em class="ow-m"><span class="ow-c">Show</span><span class="ow-o">Hide</span></em></summary><div class="ow-b">'
+    +'<p class="hc-n"><b>'+HOF[h.o].n+' \u00b7 '+HDF[h.d].n+'</b></p><p>'+hcSwing(h)+'.</p>'+(h.t?'<p>'+skill(h)+'</p>':'')+'<p>'+hcTogether(ab)+'.</p>'
+    +(x.p?'<p>You replaced '+esc(hcBy(ab,x.p.c).name)+'. <button type="button" class="lnkb" data-unhire>Undo</button></p>'
+      :'<details class="hc-c"'+(HCCO?' open':'')+'><summary>See 3 other coaches</summary><p>A new coach starts over on seasons together. You can switch until free agency opens.</p><ul>'+c+'</ul></details>')
+    +'</div></details>';
+}
+var HCCO=false;
+function hcUndo(ab){var x=(FA.hc||{})[ab];if(x&&x.p)FA.hc[ab]=x.p}
+$("rs-head").addEventListener("click",function(e){
+  var ab=TEAMS[S.t].abbr,hb=e.target.closest("[data-hire]"),u=e.target.closest("[data-unhire]"),sm=e.target.closest(".hc summary");
+  if(sm){if(sm.parentNode.classList.contains("hc-c"))HCCO=!sm.parentNode.open;else HCO=!sm.parentNode.open;return}
+  if(!hb&&!u)return;if(!simOn()||FA.sim.stage!==0){toast("Coaching changes are closed until next offseason.",true);return}
+  if(u)hcUndo(ab);else{var x=hcGet(ab);(FA.hc=FA.hc||{})[ab]={c:hb.getAttribute("data-hire"),y:FAY,b:0,p:{c:x.c,y:x.y,b:x.b}};own(ab)}
+  HCCO=false;HCO=true;faSave();renderAll(false);toast(u?hcOf(ab).name+" is back.":ab+" hired "+hcOf(ab).name+".");goFocus($("rs-head").querySelector(".hc summary"))});
+/* At season's end: computer teams that keep losing change coaches too */
+function hcCommit(A,ctl){
+  var o={};TEAMS.forEach(function(t){var ab=t.abbr,x=hcGet(ab),q=A.rec[ab],w=q.w+q.x/2,b=w<=6?x.b+1:0,r=rng(FA.seed+"|"+FAY+"|coach fired|"+ab),z=r();
+    o[ab]=ctl[ab]==="cpu"&&((w<=4&&z<.45)||(b>=2&&z<.7))?{c:(FAY+1)+"-"+Math.floor(r()*3),y:FAY+1,b:0}:{c:x.c,y:x.y,b:ctl[ab]==="cpu"?b:0}});
+  FA.hc=o;
+}
+function newHcs(){var l=TEAMS.filter(function(t){return !userTeam(t.abbr)&&hcGet(t.abbr).y===FAY});return l.length?' New coaches: '+l.map(function(t){return t.abbr+' ('+HOF[hcOf(t.abbr).o].n+')'}).join(", ")+'.':''}
 /* On a computer team's page: who you're up against */
 function renderRival(){
   var el=$("gm-rival"),ab=TEAMS[S.t].abbr,on=!userTeam(ab)&&!$("app").classList.contains("gm-ask");el.hidden=!on;if(!on)return;var g=gmOf(ab);
-  el.innerHTML='<p><span>'+(g.y===FAY?'New GM':'GM')+'</span> '+gmTag(ab)+'</p><p>'+GMS[g.s].d+'</p>';
+  el.innerHTML='<p><span>'+(g.y===FAY?'New GM':'GM')+'</span> '+gmTag(ab)+'</p><p>'+GMS[g.s].d+'</p>'+hcLine(ab);
 }
 function newGms(){var l=TEAMS.filter(function(t){return !userTeam(t.abbr)&&gmOf(t.abbr).y===FAY});return l.length?' New GMs: '+l.map(function(t){return t.abbr+' ('+GMS[gmOf(t.abbr).s].n+')'}).join(", ")+'.':''}
 var GMO=false;
 function rivalsHTML(){
   var me=TEAMS[S.t],ls=TEAMS.filter(function(t){return !userTeam(t.abbr)}),dv=ls.filter(function(t){return t.div===me.div}),ot=ls.filter(function(t){return dv.indexOf(t)<0}).sort(function(a,b){return a.abbr<b.abbr?-1:1});if(!ls.length)return "";
-  function li(t){var g=gmOf(t.abbr);return '<li><img src="'+logo(t)+'" alt=""><p><b>'+t.abbr+' \u00b7 '+GMS[g.s].n+(g.y===FAY?' <em>New</em>':'')+'</b><span>'+esc(g.name)+'. '+GMS[g.s].d+'</span></p></li>'}
-  return '<details class="recap gms"'+(GMO?' open':'')+'><summary>Rival GMs <span>'+ls.length+' computer team'+(ls.length===1?'':'s')+'</span></summary><p class="bx-sum">How each computer team is run. The people are made up, and losing teams change theirs.</p>'+(dv.length?'<h3>'+esc(me.div)+'</h3><ul>'+dv.map(li).join("")+'</ul><h3>Rest of the league</h3>':'')+'<ul>'+ot.map(li).join("")+'</ul></details>';
+  function li(t){var g=gmOf(t.abbr),h=hcOf(t.abbr);return '<li><img src="'+logo(t)+'" alt=""><p><b>'+t.abbr+' \u00b7 '+GMS[g.s].n+(g.y===FAY?' <em>New</em>':'')+'</b><span>'+esc(g.name)+'. '+GMS[g.s].d+'</span><span>'+(hcGet(t.abbr).y===FAY?'New coach ':'Coach ')+esc(h.name)+': '+HOF[h.o].n+', '+HDF[h.d].n.toLowerCase()+'.</span></p></li>'}
+  return '<details class="recap gms"'+(GMO?' open':'')+'><summary>Rival GMs and coaches <span>'+ls.length+' computer team'+(ls.length===1?'':'s')+'</span></summary><p class="bx-sum">How each computer team is run. The GMs are made up. Teams start with their real head coaches, with schemes simplified for this game; coaches hired later are made up. Losing teams change both.</p>'+(dv.length?'<h3>'+esc(me.div)+'</h3><ul>'+dv.map(li).join("")+'</ul><h3>Rest of the league</h3>':'')+'<ul>'+ot.map(li).join("")+'</ul></details>';
 }
 /* Computer teams extend a good player whose void years would cost them more than keeping him, before anything else */
 function aiExtend(team,ti,items){
@@ -2364,7 +2442,7 @@ function bidModel(day,lim){
     var G=gmSt(team.abbr),nd=needs(team),c=avail.map(function(e){if(e.ti===ti&&(e.cut||(FA.walk&&FA.walk[e.k])))return null;var nn=nd[e.p.g]||0;
       /* Players worth $12M+ a year draw bids even from teams that are set there: everyone upgrades for a star, except at quarterback */
       if(e.est>=12&&(e.p.g!=="QB"||(e.est>=20&&!better(team,e))))nn=Math.max(nn,.7);if(nn<.25&&day<3)return null;
-      if(lim&&hit1(askPrice(e,day)*.94,projYears(e))>budget+.05)return null;return {e:e,b:(e.q+.05)*(.4+nn)*gmLikes(G,e)}}).filter(Boolean);
+      if(lim&&hit1(askPrice(e,day)*.94,projYears(e))>budget+.05)return null;return {e:e,b:(e.q+.05)*(.4+nn)*gmLikes(G,e)*hcPull(team.abbr,e.p.g)}}).filter(Boolean);
     if(lim)c=c.sort(function(a,b){return b.b-a.b}).slice(0,lim);
     return {t:team.abbr,G:G,budget:budget,room:room,c:c}}).filter(Boolean)};
 }
@@ -2454,7 +2532,7 @@ function simAdvance0(){
   goFocus($("gm-recaps").querySelector(st===4?".sm h2":".rc-next p")||curTab());
 }
 function simRestart(){
-  prevClear();ownData().pick={};
+  prevClear();ownData().pick={};TEAMS.forEach(function(t){hcUndo(t.abbr)});
   FA.season=null;LOCK={k:""};FA.sign={};FA.cut={};FA.rs={};FA.offers={};FA.walk={};FA.ctl={};FA.draft=null;FA.sim={stage:0,recaps:[]};RB.undo={};S.gmTab="resign";ACT.warn=false;TR={a:"",b:"",ga:{},gb:{}};faSave();renderAll(false);
 }
 $("gm-recaps").addEventListener("toggle",function(e){if(e.target.classList&&e.target.classList.contains("gms"))GMO=e.target.open},true);
@@ -2553,7 +2631,7 @@ function needBar(team,fa){
   return '<div class="rsb-h"><button type="button" id="'+id+'-t" class="rsb-tg" aria-expanded="'+RSB+'" aria-controls="'+id+'-b"><span><b>'+FAY+' roster</b><small>'+needSum(N)+'</small></span></button>'
     +'<div class="uc" role="group" aria-label="Side of the ball"><button type="button" data-rsu="off" aria-pressed="'+(RSU==="off")+'">Offense</button><button type="button" data-rsu="def" aria-pressed="'+(RSU==="def")+'">Defense</button></div></div>'
     +'<div id="'+id+'-b"'+(RSB?'':' hidden')+'><ul class="rsb-l">'+N.map(function(x){var on=cur===x.k,off=(O.indexOf(x.k)>=0)!==(RSU==="off");if(off&&!fa)return "";
-      return '<li'+(off?' class="os"':'')+'><button type="button" data-pg="'+x.k+'" aria-pressed="'+on+'" aria-label="'+x.nm+': '+x.n+' on the '+FAY+' roster, '+(x.need?'need '+x.need+' more':x.st?'enough players':'enough')+(x.st?', '+x.st+' starting spot'+(x.st===1?'':'s')+' open':'')+'.'+(fa?' Show free agents here':'')+'"><span>'+x.nm+'</span><b>'+x.n+'<i>/'+x.G[2]+'</i></b><em class="'+(x.ask?'nd':'')+'">'+needWord(x)+'</em></button></li>'}).join("")+'</ul>';
+      return '<li'+(off?' class="os"':'')+'><button type="button" data-pg="'+x.k+'" aria-pressed="'+on+'" aria-label="'+x.nm+': '+x.n+' on the '+FAY+' roster, '+(x.need?'need '+x.need+' more':x.st?'enough players':'enough')+(x.st?', '+x.st+' starting spot'+(x.st===1?'':'s')+' open':'')+'.'+(fa?' Show free agents here':'')+'"><span>'+x.nm+'</span><b>'+x.n+'<i>/'+x.G[2]+'</i></b><em class="'+(x.ask?'nd':'')+'">'+needWord(x)+'</em></button></li>'}).join("")+'</ul>'+(fa?hcLine(team.abbr):'');
 }
 /* The draft picks fold into one row until there's room beside the list */
 var PBO=false;try{PBO=localStorage.getItem("gm-pb")==="1"}catch(e){}
@@ -2564,7 +2642,7 @@ function renderRsHead(){
   var team=TEAMS[S.t],st=FA.sim.stage,d=decideCounts(team),n=d.re+d.walk+d.gone+d.und.length+d.ps.length,cpu=!userTeam(team.abbr);
   $("rs-head").innerHTML='<h2 class="rs-t">'+(st===0?(cpu?'Expiring players':'Decide who to keep'):'Your expiring players')+'</h2>'
     +(locked()?lockNote():'<p class="rs-p'+(st===0&&!cpu?' st0':'')+'">'+(st===0?n+' '+team.abbr+' contracts end after '+(FAY-1)+'. '+(cpu?'The computer runs '+team.abbr+' and will decide who stays. Make any move here and the team is yours.':'Re-sign the players you want before free agency opens.<span class="w-only"> Everyone you don\u2019t re-sign hits the market.</span>'):'Free agency is open: anyone you didn\u2019t re-sign is on the market. You can still make them offers on the Free agents tab.')+'</p>')
-    +'<ul class="rs-c'+(st===0?' st0':'')+'"><li><b>'+d.re+'</b> re-signed</li><li><b>'+d.walk+'</b> letting go</li>'+(st===0?'<li class="'+(d.und.length&&!cpu?'und':'')+'"><b>'+d.und.length+'</b> undecided</li>':'<li><b>'+(d.gone+d.und.length+d.ps.length)+'</b> on the market or signed elsewhere</li>')+'</ul>'+(st===0?ownHTML(team)+seasonHTML(team):'')+posRow(team)+'<div class="rs-more'+(PBO?' open':'')+'" id="rs-more">'+pickStrip(team)+'</div>';
+    +'<ul class="rs-c'+(st===0?' st0':'')+'"><li><b>'+d.re+'</b> re-signed</li><li><b>'+d.walk+'</b> letting go</li>'+(st===0?'<li class="'+(d.und.length&&!cpu?'und':'')+'"><b>'+d.und.length+'</b> undecided</li>':'<li><b>'+(d.gone+d.und.length+d.ps.length)+'</b> on the market or signed elsewhere</li>')+'</ul>'+(st===0?hcHTML(team)+ownHTML(team)+seasonHTML(team):'')+posRow(team)+'<div class="rs-more'+(PBO?' open':'')+'" id="rs-more">'+pickStrip(team)+'</div>';
   renderRsBar();
 }
 var OFO=false; /* the phone's list of offers is open */
@@ -3052,7 +3130,7 @@ $("fl-f").addEventListener("change",function(){FA.fl=this.value;renderFA();rende
 $("fa-reset").addEventListener("click",function(){var a=TEAMS[S.t].abbr,n=0;
   if(!confirm("Clear every move for "+a+"? Signings, cuts, restructures and depth changes for this team are removed, and the computer runs it again."))return;
   ["sign","cut","rs"].forEach(function(t){Object.keys(FA[t]).forEach(function(k){if((t==="sign"?FA.sign[k].t:k.split(":")[0])===a){delete FA[t][k];n++}})});
-  delete FA.depth[a];delete RB.undo[a];delete FA.ctl[a];Object.keys(FA.offers||{}).forEach(function(k){if(FA.offers[k][a])withdrawOffer(k,a)});Object.keys(FA.walk||{}).forEach(function(k){if(k.split(":")[0]===a)delete FA.walk[k]});if(edited(a))FA.ctl[a]="cpu";faSave();renderAll(false);toast("Cleared "+n+" moves for "+a+".")});
+  if(!locked())hcUndo(a);delete FA.depth[a];delete RB.undo[a];delete FA.ctl[a];Object.keys(FA.offers||{}).forEach(function(k){if(FA.offers[k][a])withdrawOffer(k,a)});Object.keys(FA.walk||{}).forEach(function(k){if(k.split(":")[0]===a)delete FA.walk[k]});if(edited(a))FA.ctl[a]="cpu";faSave();renderAll(false);toast("Cleared "+n+" moves for "+a+".")});
 
 /* ---------- Free-agent pool sheet ---------- */
 var PO=null;
@@ -3223,7 +3301,7 @@ function rollover0(){
       nx=[Math.round(Math.min(TOPS[g]||.1,Math.max(.0036,rkVal(g,q.rk,tr.z)))*1e5)/1e5,0,23];
       if(tr.o!=null){var b0=priceOvr(g,rkVal(g,q.rk));RT[id]=[tr.o,0,tr.pot,b0,newSk(id,G,tr.o)]}}
     else if(x){var b=RAT&&rInfo({id:id,pos:r[1]}),age=x[2]||26,gr=null;
-      if(b){if(young(age)&&b.pot==null)b.pot=potOf(id,G,b.o,age);gr=growR(id,G,age,b,HURT[id]);
+      if(b){if(young(age)&&b.pot==null)b.pot=potOf(id,G,b.o,age);gr=growR(id,G,age,b,HURT[id],hcOf(t.abbr).t);
         RT[id]=[gr.o,0,young(age+1)?Math.max(b.pot,gr.o):null,b.o,b.s.length?growSk(id,G,age,b.s,gr.o-b.o):newSk(id,G,gr.o)]}
       nx=develop(x,g,gr&&gr.z);log.push({t:t.abbr,id:id,n:r[0],p:r[1],a:Math.round(x[0]*LC(y0)*10)/10,b:Math.round(nx[0]*lc[y0+1]*10)/10})}else return;
     w.EST[id]=nx})});
@@ -3247,7 +3325,7 @@ function rollover0(){
     var f=function(x){return [x.n,x.p,x.a,x.b,x.ra,x.rb]};w.log[t.abbr]={up:l.slice(0,3).filter(function(x){return x.d>=1}).map(f),dn:l.slice(-3).reverse().filter(function(x){return x.d<=-1}).map(f)}});
   var ctl=FA.ctl;TEAMS.forEach(function(t){ctl[t.abbr]=userTeam(t.abbr)?"user":"cpu"});
   var OC=ownCommit();Object.keys(OC.mv).forEach(function(a){ctl[a]="cpu";ctl[OC.mv[a]]="user"});if(OC.to)S.t=TEAMS.indexOf(teamBy(OC.to));
-  gmCommit(A,ctl);WORLD=w;FA.sign={};FA.cut={};FA.rs={};FA.offers={};FA.walk={};FA.draft=null;FA.season=null;FA.ctl=ctl;FA.depth=depth;FA.sim={stage:0,recaps:[]};applyWorld(true);
+  gmCommit(A,ctl);hcCommit(A,ctl);WORLD=w;FA.sign={};FA.cut={};FA.rs={};FA.offers={};FA.walk={};FA.draft=null;FA.season=null;FA.ctl=ctl;FA.depth=depth;FA.sim={stage:0,recaps:[]};applyWorld(true);
   /* Asking prices settle to what teams can pay: when a class wants more than the league has room for, everyone asks for less */
   var ask=sum(pool().map(function(e){var v=estCost(e);return v>=4?hit1(v,projYears(e)):0})),room=sum(TEAMS.map(function(t){return Math.max(0,teamSpace(t,FAY)-rookRes(t.abbr))}));
   w.mk=Math.round(Math.min(1,Math.max(.6,room/Math.max(1,ask)))*100)/100;newYear();
@@ -3264,7 +3342,7 @@ function nextSeason(){
     .catch(function(e){if(e)console.error(e);toast("The next season couldn\u2019t start because some files didn\u2019t load. Check your connection and try again.",true)});
 }
 /* Back to the real league and its first offseason */
-function startOver(n){WORLD=null;FA.gms={};FA.own={off:ownData().off,t:{},pick:{}};FA.depth={};FA.seed=n||newSeed();SEAC={k:""};simRestart();newYear()}
+function startOver(n){WORLD=null;FA.gms={};FA.hc={};FA.own={off:ownData().off,t:{},pick:{}};FA.depth={};FA.seed=n||newSeed();SEAC={k:""};simRestart();newYear()}
 /* ---------- The season ----------
    When the offseason is done the season is played out: 17 games by the NFL's formula, then the playoffs. Everything
    comes from the run's seed plus each team's strength, so a saved season is only the seed, the strengths on opening day
@@ -3340,8 +3418,8 @@ function seaWeeks(games,r){
    Hidden: how the year goes (coaching, health, breakouts), drawn from the seed */
 function seaStr(hid){
   var o={},x=TEAMS.map(function(t){return teamOvr(t)||{ox:0,dx:0}}),mo=sum(x.map(function(v){return v.ox}))/32,md=sum(x.map(function(v){return v.dx}))/32;
-  var pm=TEAMS.map(function(t){var r=DR.rec[t.abbr]||[0,0,0,0],n=r[0]+r[1]+(r[2]||0);return n?Math.max(-14,Math.min(14,(r[3]||0)/n)):0}),mp=sum(pm)/32;
-  TEAMS.forEach(function(t,i){var r=rng(FA.seed+"|"+FAY+"|form|"+t.abbr),l=(pm[i]-mp)*.25/2,f1=hid?rgauss(r)*2.5:0,f2=hid?rgauss(r)*2.5:0;
+  var pm=TEAMS.map(function(t){var r=DR.rec[t.abbr]||[0,0,0,0],n=r[0]+r[1]+(r[2]||0);return n?Math.max(-14,Math.min(14,(r[3]||0)/n)):0}),mp=sum(pm)/32,hp=TEAMS.map(function(t){return hcPts(t.abbr)}),mh=sum(hp)/32;
+  TEAMS.forEach(function(t,i){var r=rng(FA.seed+"|"+FAY+"|form|"+t.abbr),l=(pm[i]-mp)*.25/2+(hp[i]-mh)/2,f1=hid?rgauss(r)*2.5:0,f2=hid?rgauss(r)*2.5:0;
     o[t.abbr]=[Math.round((.55*(x[i].ox-mo)+l+f1)*100)/100,Math.round((.45*(x[i].dx-md)+l+f2)*100)/100]});
   return o;
 }
@@ -3362,12 +3440,12 @@ var INJH={QB:.039,RB:.044,WR:.044,TE:.039,OT:.057,IOL:.052,EDGE:.036,IDL:.036,LB
 /* The same id a player keeps when the league moves on a year */
 function injId(p){return p.fk&&POOLK[p.fk]?POOLK[p.fk].p.id:p.drafted?"r"+(FAY%100)+"-"+p.pick:p.id}
 /* Who plays with these players out. A line spot with no one left takes the best spare tackle or interior lineman */
-function lineupOf(by,out){
+function lineupOf(by,out,W){
   var use={},pk={},v=[0,0],free=function(g){return (by[g]||[]).filter(function(q){return !out[q.id]&&!use[q.id]})};
   Object.keys(STARTN).forEach(function(g){pk[g]=free(g).slice(0,STARTN[g]);pk[g].forEach(function(q){use[q.id]=1})});
   Object.keys(STARTN).forEach(function(g){
     while(pk[g].length<STARTN[g]){var c=RG[g]?[].concat.apply([],Object.keys(RG).filter(function(x){return RG[x]===RG[g]}).map(free)).sort(function(x,y){return y.o-x.o})[0]:null;if(!c)break;use[c.id]=1;pk[g].push(c)}
-    var t=sum(pk[g].map(function(q){return Math.max(45,eS(g,q.o))}))+45*(STARTN[g]-pk[g].length);t/=STARTN[g];if(SOFF[g])v[0]+=SOFF[g]*t;else v[1]+=SDEF[g]*t});
+    var t=sum(pk[g].map(function(q){return Math.max(45,eS(g,q.o))}))+45*(STARTN[g]-pk[g].length);t/=STARTN[g];if(SOFF[g])v[0]+=(W?W.o:SOFF)[g]*t;else v[1]+=(W?W.d:SDEF)[g]*t});
   return {pk:pk,v:v};
 }
 /* A team's players by position, best first. Men signed during the season count once they have joined (wk = weeks played when signed) */
@@ -3382,7 +3460,7 @@ function seaWork(ab){
   var s=FA.season,t=teamBy(ab),w=s.w,sch=seaSch(),by=seaBy(t,w),plain={},mine={};s.sg=s.sg||{};var G=s.sg[ab]=s.sg[ab]||{};
   Object.keys(by).forEach(function(g){plain[g]=by[g].filter(function(q){if(q.wk)mine[q.id]=1;return !q.wk})});
   s.inj=s.inj.filter(function(x){return !(x[0]===ab&&x[6].slice(-1)==="\u200b"&&x[4]>w+1)});
-  for(var v=w+1;v<=SEND;v++){var out=outIn(ab,v),A=lineupOf(by,out),B=lineupOf(plain,out),d=[.55*(A.v[0]-B.v[0]),.45*(A.v[1]-B.v[1])].map(function(x){return Math.round(x*100)/100});
+  for(var v=w+1;v<=SEND;v++){var out=outIn(ab,v),A=lineupOf(by,out,hcMix(hcOf(ab))),B=lineupOf(plain,out,hcMix(hcOf(ab))),d=[.55*(A.v[0]-B.v[0]),.45*(A.v[1]-B.v[1])].map(function(x){return Math.round(x*100)/100});
     if(d[0]||d[1])G[v]=d;else delete G[v];
     if(v===SEND||(v<=SWK&&!sch[v-1].some(function(g){return g[0]===ab||g[1]===ab})))continue;
     Object.keys(A.pk).forEach(function(g){A.pk[g].forEach(function(q){if(!mine[q.id])return;var r=rng(s.seed+"|"+FAY+"|hurt|"+q.id+"|"+v),u=r(),x=r(),y=r();if(u>=INJH[RG[g]||g])return;
@@ -3417,13 +3495,13 @@ function seaSign(k){
   seaAdd(c,ab,w);own(ab);seaWork(ab);LOCK={k:""};faSave();return ""}
 function seaDrop(k){var x=FA.sign[k],w=seaWk();if(!x||x.wk!==w||x.ai)return;delete FA.sign[k];RCACHE={};acache={};pcache={};SOVR={k:""};seaWork(x.t);LOCK={k:""};faSave()}
 function signHTML(me,w){
-  var t=teamBy(me),sp=teamSpace(t,FAY),out=outIn(me,w+1),by=seaBy(t,w),b0=lineupOf(by,out),val=function(L){return .55*L.v[0]+.45*L.v[1]},v0=val(b0),nx=w<SWK?"week "+(w+1):"the next round";
+  var t=teamBy(me),sp=teamSpace(t,FAY),out=outIn(me,w+1),by=seaBy(t,w),HW=hcMix(hcOf(me)),b0=lineupOf(by,out,HW),val=function(L){return .55*L.v[0]+.45*L.v[1]},v0=val(b0),nx=w<SWK?"week "+(w+1):"the next round";
   var own=Object.keys(FA.sign).filter(function(k){return FA.sign[k].wk&&POOLK[k]}).map(function(k){return {k:k,s:FA.sign[k],p:POOLK[k].p}}).sort(function(a,b){return b.s.wk-a.s.wk});
   var h='<p class="bx-sum">Sign anyone still without a team. He plays from '+nx+', and you pay only for the weeks left. '+me+' has <b>'+money(sp)+'</b> of cap space.</p>';
   if(!seaOpen(me))h='<p class="bx-sum">'+(FA.season.inj?me+'\u2019s season is over, so there is no one to sign for.':'This season kicked off before midseason signings were added. The next one will have them.')+'</p>';
   else{
     var ps={};seaFree(w).forEach(function(c){if(c.e.cut&&TEAMS[c.e.ti]===t)return;(ps[c.g]=ps[c.g]||[]).push(c)});var hurt={};injNow(me,w).forEach(function(x){hurt[x[3]]=1});
-    var all=[];Object.keys(ps).forEach(function(g){ps[g].forEach(function(c){var L=lineupOf(seaBy(t,w,{id:c.id,n:c.n,g:c.g,o:c.o}),out),inn=Object.keys(L.pk).some(function(q){return L.pk[q].some(function(z){return z.id===c.id})});c.up=Math.max(0,val(L)-v0);c.st=inn&&c.up>.001;
+    var all=[];Object.keys(ps).forEach(function(g){ps[g].forEach(function(c){var L=lineupOf(seaBy(t,w,{id:c.id,n:c.n,g:c.g,o:c.o}),out,HW),inn=Object.keys(L.pk).some(function(q){return L.pk[q].some(function(z){return z.id===c.id})});c.up=Math.max(0,val(L)-v0);c.st=inn&&c.up>.001;
       if(c.st){var was={},now={};Object.keys(L.pk).forEach(function(q){L.pk[q].forEach(function(z){now[z.id]=1})});var off=null;Object.keys(b0.pk).forEach(function(q){b0.pk[q].forEach(function(z){if(!now[z.id])off=z})});c.off=off}
       all.push(c)})});
     if(SEAV.sp&&!ps[SEAV.sp])SEAV.sp="";
@@ -3437,11 +3515,11 @@ function signHTML(me,w){
 function injDraw(sch){
   var inj=[],adj={};TEAMS.forEach(function(t){
     var ab=t.abbr,r=rng(FA.seed+"|"+FAY+"|hurt|"+ab),by={},back={},A=adj[ab]={};
-    by=seaBy(t,0);var base=lineupOf(by,{}).v;
+    by=seaBy(t,0);var HW=hcMix(hcOf(ab)),hx=hcOf(ab).t==="fit"?.8:1,base=lineupOf(by,{},HW).v;
     for(var w=1;w<=SEND;w++){var out={},any=0;Object.keys(back).forEach(function(id){if(back[id]>w){out[id]=1;any=1}});
-      var L=lineupOf(by,out);if(any){var d=[.55*(L.v[0]-base[0]),.45*(L.v[1]-base[1])].map(function(x){return Math.round(x*100)/100});if(d[0]||d[1])A[w]=d}
+      var L=lineupOf(by,out,HW);if(any){var d=[.55*(L.v[0]-base[0]),.45*(L.v[1]-base[1])].map(function(x){return Math.round(x*100)/100});if(d[0]||d[1])A[w]=d}
       if(w<=SWK&&!sch[w-1].some(function(g){return g[0]===ab||g[1]===ab}))continue;
-      Object.keys(L.pk).forEach(function(g){L.pk[g].forEach(function(q){var h=INJH[RG[g]||g],u=r(),x=r(),y=r();if(u>=h||w===SEND)return;
+      Object.keys(L.pk).forEach(function(g){L.pk[g].forEach(function(q){var h=INJH[RG[g]||g]*hx,u=r(),x=r(),y=r();if(u>=h||w===SEND)return;
         var n=INJL.filter(function(z){return x<z[0]})[0][1],pt=INJP[n===99?2:n>3?1:0];back[q.id]=w+1+n;inj.push([ab,q.id,q.n,q.g,w+1,n,pt[Math.floor(y*pt.length)],q.o])})})}
   });return {inj:inj,adj:adj};
 }
@@ -3870,7 +3948,7 @@ function lockCheck(){if(!locked()){LOCK={k:""};return}
   if(LOCK.v!==v){var o=JSON.parse(LOCK.v);F.forEach(function(f,i){FA[f]=o[i]});setTimeout(function(){toast(LOCKT,true)},0)}}
 $("gm-sea").addEventListener("toggle",function(e){var y=e.target.getAttribute&&e.target.getAttribute("data-hy");if(y)HISO[y]=e.target.open},true);
 function ownClick(e){
-  var j=e.target.closest("[data-job]"),b=e.target.closest("[data-own]"),sm=e.target.closest(".ow summary"),ab=TEAMS[S.t].abbr,O=ownData(),host=this;
+  var j=e.target.closest("[data-job]"),b=e.target.closest("[data-own]"),sm=e.target.closest(".ow:not(.hc) summary"),ab=TEAMS[S.t].abbr,O=ownData(),host=this;
   if(sm){OWNO=!sm.parentNode.open;return}
   if(j){O.pick[ab]=j.getAttribute("data-job");faSave();renderAll(false);goFocus(host.querySelector('[data-job="'+O.pick[ab]+'"]'));return}
   if(!b)return;var v=b.getAttribute("data-own");if(v==="off")O.off=1;else if(v==="on")O.off=0;else O.t[ab]={tr:55,n:0};faSave();renderAll(false);toast(v==="off"?"Owner goals are off.":v==="on"?"Owner goals are on.":"The owner is back, with new goals.");goFocus(host.querySelector(".ow summary,[data-own]"))}
@@ -3895,7 +3973,7 @@ function seasonHTML(team){
   if(!ACTIVE)return "";var ab=team.abbr,r=DR.rec[ab],l=ACTIVE.log[ab]||{up:[],dn:[]},pk=DR.order.indexOf(ab)+1,lt=ACTIVE.last;
   function li(a){return a.map(function(x){return '<li><b>'+plB(x[0],x[1],ab)+'</b> <small>'+esc(x[1])+'</small> <span>'+(x[5]?'<b class="'+(x[5]>x[4]?'gr':'dc')+'">'+x[4]+' \u2192 '+x[5]+'</b> \u00b7 ':'about ')+money(x[3]*ACTIVE.mk)+'/yr</span></li>'}).join("")}
   var ph=PHONE.matches,n=l.up.length,m=l.dn.length;
-  return (ph?'<details class="ps-w sea"'+(SEAO?' open':'')+'><summary><h3>'+(FAY-1)+' season: '+ab+' went '+r[0]+'\u2013'+r[1]+(r[2]?'\u2013'+r[2]:'')+'</h3><small>'+(n||m?[n?n+' on the rise':'',m?m+' slipping':''].filter(Boolean).join(', '):'How it went')+'</small></summary>':'<div class="ps-w sea"><h3>'+(FAY-1)+' season, simulated</h3>')+'<p>'+(histAll().length?'<button type="button" class="lnkb hi-l" data-gotab="season">Awards and history</button>':'')+'<b>'+ab+' went '+r[0]+'\u2013'+r[1]+(r[2]?'\u2013'+r[2]:'')+'</b>'+(lt?lt.out[ab]==null?', missed the playoffs':lt.ch===ab?' and '+OUTT[4]:', '+OUTT[lt.out[ab]]:'')+(lt?', and has':' and has')+' the '+ord(pk)+' spot in the '+FAY+' draft order.'+(lt&&lt.ch!==ab?' The '+esc(teamBy(lt.ch).name)+' won the Super Bowl.':'')+newGms()+(ACTIVE.mk<.95?' Good players outnumber the cap room this year, so asking prices are about '+Math.round((1-ACTIVE.mk)*100)+'% lower.':'')+'</p>'
+  return (ph?'<details class="ps-w sea"'+(SEAO?' open':'')+'><summary><h3>'+(FAY-1)+' season: '+ab+' went '+r[0]+'\u2013'+r[1]+(r[2]?'\u2013'+r[2]:'')+'</h3><small>'+(n||m?[n?n+' on the rise':'',m?m+' slipping':''].filter(Boolean).join(', '):'How it went')+'</small></summary>':'<div class="ps-w sea"><h3>'+(FAY-1)+' season, simulated</h3>')+'<p>'+(histAll().length?'<button type="button" class="lnkb hi-l" data-gotab="season">Awards and history</button>':'')+'<b>'+ab+' went '+r[0]+'\u2013'+r[1]+(r[2]?'\u2013'+r[2]:'')+'</b>'+(lt?lt.out[ab]==null?', missed the playoffs':lt.ch===ab?' and '+OUTT[4]:', '+OUTT[lt.out[ab]]:'')+(lt?', and has':' and has')+' the '+ord(pk)+' spot in the '+FAY+' draft order.'+(lt&&lt.ch!==ab?' The '+esc(teamBy(lt.ch).name)+' won the Super Bowl.':'')+newGms()+newHcs()+(ACTIVE.mk<.95?' Good players outnumber the cap room this year, so asking prices are about '+Math.round((1-ACTIVE.mk)*100)+'% lower.':'')+'</p>'
     +(l.up.length||l.dn.length?'<div class="sea-c">'+(l.up.length?'<div><h4>On the rise</h4><ul>'+li(l.up)+'</ul></div>':'')+(l.dn.length?'<div><h4>Slipping</h4><ul>'+li(l.dn)+'</ul></div>':'')+'</div>':'')+(ph?'</details>':'</div>');
 }
 /* A world from a plan file: keep only what has the right shape */
