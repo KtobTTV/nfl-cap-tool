@@ -42,3 +42,32 @@ the AI Guided Rebuild is a rules model that runs in the browser; build all three
   names, positions, schools and our average order are stored, and the list is rebuilt by hand with
   `python build_draft.py <dir of boards>`). Draft order and rookie pay refresh weekly.
   Offseason simulator (re-sign and cut, three FA days, draft) and AI Guided Rebuild (rules) are in My GM.
+
+## GM mode features (2026-12-22)
+What the big football games' franchise modes do, and where My GM stands. We copy how a feature works, never a name, art or text.
+
+**Already here:** owner goals and getting fired, real coaches with schemes, rival GMs with styles, multi-day free agency with
+competing offers, draft trades, injuries, awards, All-Pros, career stats, history, unlimited seasons, several teams at once.
+
+**In this first set (Season tab, "This week" and "News"):**
+- Weekly game plan: an offense and a defense call against that week's opponent, with your coordinators' read of each. Repeats wear off.
+- Practice: light, normal or full pads, against a freshness meter that carries through the season.
+- Player types and moods, one private talk a week, and a decision most weeks that changes moods, freshness or the game.
+- Staff: four jobs with three levels, paid for with points from wins and weekly goals. Good coordinators can be hired away.
+- League news and power rankings for every week.
+
+**Added alongside it:** contract extensions, trades during the season, a depth chart you set yourself with roster limits and
+injured reserve, ratings that change every week, a new draft class every year, rosters and images of past seasons.
+
+**Being built separately:** games you can watch.
+
+**Next, in this order:**
+1. Holdouts and trade demands from players whose mood stays low.
+2. Franchise and transition tags, restricted free agent tenders and fifth-year options.
+3. Signing undrafted rookies right after the draft.
+4. Scouting: spend scouts to narrow a prospect's rating range.
+5. Contract talks over several rounds, with guarantees, incentives and no-trade clauses.
+6. Practice squad moves and weekly waivers.
+7. Ability tiers for stars, and weather for late-season games.
+
+**Left out:** playing the game with a controller, card packs, coach outfits, online leagues, broadcast packages.

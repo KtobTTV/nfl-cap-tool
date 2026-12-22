@@ -132,7 +132,7 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 .sea-b{display:flex;flex-wrap:wrap;gap:8px}
 .sea-ch{display:flex;align-items:center;gap:14px;margin:16px 0 0;padding:14px 16px;border-radius:14px;background:var(--c1);color:var(--ink1);box-shadow:inset 0 -5px 0 var(--c2)}.gm-sea .sea-ch img{width:56px;height:56px;padding:6px;border-radius:50%;background:#fff}.sea-ch p{margin:0}.sea-ch b{display:block;font-family:var(--display);font-size:26px;line-height:1.05}
 .sea-n{display:flex;flex-wrap:wrap;gap:8px 32px;margin:16px 0 0}.sea-n dt{font-size:13px;color:var(--muted)}.sea-n dd{margin:2px 0 0;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}.sea-n small{font-weight:400;font-size:14px;color:var(--muted)}
-.sea-t{display:flex;gap:6px;margin:18px 0 12px}.sea-t button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.sea-t{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 12px}.sea-t button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
 .sea-i{margin:14px 0 0;max-width:75ch;line-height:1.5}.sea-i span{color:var(--muted)}.sea-i i{padding:1px 6px;border-radius:6px;background:#ffb26b;color:#1a0f04;font-style:normal;font-weight:700;font-size:12px}
 .sea-h{list-style:none;max-width:640px;margin:0;padding:0}.sea-h li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;padding:9px 0;border-bottom:1px solid var(--line)}.sea-h small{color:var(--muted);font-size:13px}.sea-h li>span+span{color:var(--muted)}
 @media (max-width:560px){.sea-h li{flex-direction:column}}
@@ -143,12 +143,17 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 .pa-y{display:flex;gap:6px;overflow-x:auto;padding:2px}.pa-y button,.gm-past button:not(.pnm){flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font:inherit;cursor:pointer}.pa-y button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}.gm-past h2{margin:0}.gm-past .sea-top{margin-top:16px}.gm-past .rd small{font-size:13px;font-weight:400;color:var(--muted)}
 .pa-g,.pa-p{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:0 24px}.pa-g{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}.pa-g li,.pa-p li{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line)}.pa-g li>i,.pa-p li>i{flex:none;width:44px;font-style:normal;color:var(--muted)}.pa-g img{width:22px;height:22px;vertical-align:middle;margin:0 4px}.pa-g b{margin-left:auto}.pa-g b.w{color:#7ee2a8}.pa-g b.l{color:#ff9d9d}.pa-p span{flex:1;min-width:0}.pa-p small{display:block;font-size:13px;color:var(--muted)}.pa-p em{width:58px;font-style:normal;text-align:right}.pa-g,.pa-p{font-variant-numeric:tabular-nums}
 .sg-f{display:flex;align-items:center;gap:10px;margin:12px 0 4px;color:var(--muted)}.sg-f select{height:44px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;padding:0 10px;min-width:0;flex:0 1 300px}.sea-h.sg-l li{flex-flow:row nowrap;align-items:center}.sg-l em{display:block;font-style:normal;font-size:14px;color:var(--muted)}.sg-l em.up{color:#7fe0a3}.sg-b{display:flex;align-items:center;gap:12px;flex:none}.sg-b i{font-style:normal;color:var(--text);font-variant-numeric:tabular-nums}.sg-b button{min-width:64px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--accent);color:var(--ink-a);font:inherit;font-weight:700;cursor:pointer}.sg-b button[disabled]{background:var(--panel2);color:var(--muted);cursor:default;font-weight:500}
-@media (max-width:560px){.sea-t [data-seat=sign],.sea-t [data-seat=trade]{grid-column:span 3}}
+@media (max-width:560px){.sea-t :is([data-seat=playoffs],[data-seat=hist],[data-seat=sign],[data-seat=trade]){grid-column:span 3}}
 .trd .tp{max-height:360px}.trd .tr-cols{margin-top:12px}.trd .tr-cols>div{min-width:0}.trd .tp label>b,.trd .tp label>em{font-style:normal;min-width:0}.trd .tp label>em small{display:block;color:var(--muted);font-size:13px}.trd .tr-cols select{width:100%;height:44px}.trd h3{margin:0 0 8px;font-size:15px}
 .trd-of{list-style:none;margin:0 0 10px;padding:0;min-height:44px;font-size:14px}.trd-of li{display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--line)}.trd-of li>span{flex:1;min-width:0}.trd-of small{color:var(--muted)}.trd-of .no{color:var(--muted)}.trd-of button[data-trx]{min-width:44px;min-height:44px;border:0;background:none;color:var(--muted);cursor:pointer;font:inherit;font-size:18px}
 .trd .dr-act{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}.trd .dr-act button{min-height:44px;padding:6px 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-weight:600;cursor:pointer}.trd .dr-act button.pri{background:var(--accent);border-color:var(--accent);color:var(--ink-a)}.trd .dr-act button:disabled{background:var(--panel);border-color:var(--line);color:var(--muted);cursor:not-allowed}
 @media (max-width:560px){.trd .tr-cols{grid-template-columns:minmax(0,1fr)}.trd .tp{max-height:264px}.trd .dr-act button{flex:1 1 calc(50% - 4px)}.trd .dr-act button.pri{flex-basis:100%}}
 .trd .sg-f label{white-space:nowrap}.trd-cap{margin:10px 0 0;font-size:14px;color:var(--muted)}.trd-cap b{color:var(--text)}.trd-cap b.neg{color:#ff8f8f}
+.fo-c{margin:0 0 12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.fo-c h3{margin:0;font-size:17px;font-weight:600}.fo-c h3 small,.fo-c h4 small{font-weight:400;color:var(--muted);font-size:14px;margin-left:8px}.fo-c h4{margin:16px 0 6px;font-size:14px;font-weight:600}.fo-c>p{margin:6px 0 0;max-width:75ch;line-height:1.5;color:var(--muted)}.fo-c>p b{color:var(--text)}.fo-n{margin:0 0 12px;max-width:75ch;line-height:1.5;color:var(--muted)}.fo-n b{color:var(--text)}
+.fo-c .sea-h{max-width:none}.gm-sea .fo-p{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.gm-sea .fo-p.three{grid-template-columns:repeat(3,minmax(0,1fr))}.gm-sea .fo-p.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}.gm-sea .fo-p button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;height:auto;min-height:64px;padding:10px 12px;text-align:left;white-space:normal;line-height:1.35}.fo-p small{color:var(--muted);font-size:13px;font-weight:400}.fo-p em{margin-top:auto;padding-top:4px;font-style:normal;font-size:13px;font-weight:600}.gm-sea .fo-p button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.gm-sea .gr{color:#7ee2a8}.gm-sea .dc{color:#ff9d9d}.gm-sea .fo-m{display:flex;align-items:center;gap:10px}.fo-m i{font-style:normal;font-weight:600}
+.fo-w{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0 32px}.fo-l{list-style:none;margin:0;padding:0}.fo-l li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.fo-l li.me{box-shadow:inset 3px 0 0 var(--accent);padding-left:12px}.fo-l p{margin:0;line-height:1.45}.fo-l img{flex:none;width:28px;height:28px}.fo-k em{margin-left:12px;min-width:34px;text-align:right;font-style:normal;font-size:13px;font-weight:600}
+@media (max-width:760px){.gm-sea .fo-p{grid-template-columns:repeat(2,minmax(0,1fr))}.fo-w{grid-template-columns:minmax(0,1fr)}}@media (max-width:560px){.gm-sea .fo-p.three,.gm-sea .fo-p.two{grid-template-columns:minmax(0,1fr)}.gm-sea .fo-m{flex-wrap:wrap}}
 .ow{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.ow summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;min-height:48px;padding:8px 14px;cursor:pointer;list-style:none}.ow summary::-webkit-details-marker{display:none}.ow summary>span{color:var(--muted)}.ow .ow-t{margin-left:auto;color:var(--text)}.ow-t b{font-size:18px}.ow-t.t-a b{color:#7ee2a8}.ow-t.t-b b{color:#ffd166}.ow-t.t-c b{color:#ff9d9d}.ow-t small{color:var(--muted)}
 .ow summary .ow-s{display:none}.ow-m{font-style:normal;font-weight:600;color:var(--text);text-decoration:underline;text-underline-offset:3px}.ow summary .ow-m span{color:inherit}.ow[open] .ow-c,.ow:not([open]) .ow-o{display:none}
 .lock-n{margin:10px 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);line-height:1.5;max-width:75ch}
@@ -1111,7 +1116,7 @@ html:has(#app.is-fa){scroll-padding:12px 0 calc(var(--acth,70px) + 28px)}
 .st-g .st-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .dv{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}.dv.up,.rt-p b.gr{color:#7fe0a3}.dv.dn,.rt-p b.dc{color:#ff9d8a}.gm-sea .sea-i .dv{padding:0;background:none;font-size:inherit}.gm-sea .sea-i .dv.up{color:#7fe0a3}.gm-sea .sea-i .dv.dn{color:#ff9d8a}.rt-p b .dv{color:inherit}.nw,.st-w .gpt td:first-child{white-space:nowrap}.pf-jump{margin:0}.pf-jump .lnkb{min-height:44px}#pf-con{outline:0;scroll-margin-top:8px}.inj-t td:nth-child(2),.inj-t th:nth-child(2){text-align:left}.gpt small{color:var(--muted)}
 .st-w{overflow-x:auto}.st-t{width:100%;max-width:760px;border-collapse:collapse;font-variant-numeric:tabular-nums}.st-t th{padding:6px;text-align:right;font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line)}.st-t td{padding:0 6px;height:44px;text-align:right;border-bottom:1px solid #1b2431;white-space:nowrap}.st-t th:first-child,.st-t td:first-child{text-align:left;padding-left:0}.st-t small{color:var(--muted)}
-@media (max-width:560px){.st-w .gpt th,.st-w .gpt td{padding-left:3px;padding-right:3px}.st-w .gpt th{letter-spacing:.02em}.st-b{gap:8px}.st-s{width:100%}.st-s button{flex:1;padding:0 6px}.st-t td,.st-t th{padding-left:4px;padding-right:4px;font-size:14px}.st-t td:first-child{white-space:normal}.sea-t [data-seat=hist]{grid-column:1/-1}}
+@media (max-width:560px){.st-w .gpt th,.st-w .gpt td{padding-left:3px;padding-right:3px}.st-w .gpt th{letter-spacing:.02em}.st-b{gap:8px}.st-s{width:100%}.st-s button{flex:1;padding:0 6px}.st-t td,.st-t th{padding-left:4px;padding-right:4px;font-size:14px}.st-t td:first-child{white-space:normal}}
 @media (pointer:coarse),(max-width:699.98px){#app #team,.pf-h button,.capstat,.filters button,.plp-chips button,.plp-ys button,.fa-go,.recap .lnkb,.recap summary{min-height:44px}.filters button{border-radius:22px}.seg button,.viewsw button{height:42px}.viewsw button{width:44px}.ledger{--lh:44px}.lg-scroll .lg-chart{min-width:900px}.lg-scroll{overflow-x:auto;overflow-y:hidden;margin:-4px -12px 0;padding:34px 12px 0}.rc-f button{min-height:44px}}
 /* Two half-width boxes are too narrow for 32 bars here */
 @media (min-width:1000px) and (max-width:1239.98px){.boxes>.tracker,.boxes>.league{grid-column:1/-1}}
@@ -1312,14 +1317,14 @@ function mS(g,e){var k=rsOf(g);return k[0]+(e-70)/k[1]}
 function oldR(g,v){return Math.round(Math.min(99,Math.max(40,mS(g,v))))}
 var FAY=YEARS[1],FA={sign:{},cut:{},rs:{},ext:{},depth:{},draft:null,sim:null,offers:{},ctl:{},ros:{},ver:0,fl:"",fs:""};
 (function(){try{var g=JSON.parse(localStorage.getItem("gm-plan")||"null");
-  if(g){["sign","cut","rs","ext","depth","ros"].forEach(function(k){FA[k]=g[k]||{}});FA.draft=g.draft||null;FA.sim=g.sim||null;FA.offers=g.offers||{};FA.walk=g.walk||{};FA.ctl=g.ctl||{};FA.seed=g.seed>0?+g.seed:0;FA.own0=g.own;FA.gms=cleanGms(g.gms);FA.hc0=g.hc;FA.season=cleanSea(g.season);
+  if(g){["sign","cut","rs","ext","depth","ros"].forEach(function(k){FA[k]=g[k]||{}});FA.draft=g.draft||null;FA.sim=g.sim||null;FA.offers=g.offers||{};FA.walk=g.walk||{};FA.ctl=g.ctl||{};FA.seed=g.seed>0?+g.seed:0;FA.own0=g.own;FA.gms=cleanGms(g.gms);FA.hc0=g.hc;FA.fo0=g.fo;FA.season=cleanSea(g.season);
     /* Plans saved before the User/CPU switch: in a running offseason the team on screen was yours */
     var g0=localStorage.getItem("gm-team");if(!g.ctl&&g0&&FA.sim&&FA.sim.stage>0)FA.ctl[g0]="user"}
   else FA.sign=JSON.parse(localStorage.getItem("fa-plan")||"{}")||{};
   Object.keys(FA.sign).forEach(function(k){var s=FA.sign[k];if(!s.yrs)s.yrs=1});}catch(e){}})();
 if(!FA.seed)FA.seed=newSeed();
-FA.own=cleanOwn(FA.own0);delete FA.own0;FA.hc=cleanHc(FA.hc0);delete FA.hc0;
-function planData(){return {v:1,app:"nfl-cap-tool",saved:new Date().toISOString(),sign:FA.sign,cut:FA.cut,rs:FA.rs,ext:FA.ext,depth:FA.depth,ros:FA.ros,draft:FA.draft,sim:FA.sim,offers:FA.offers,walk:FA.walk||{},ctl:FA.ctl,seed:FA.seed,season:FA.season,own:FA.own,gms:FA.gms||{},hc:FA.hc||{},wn:WORLD?WORLD.n:0}}
+FA.own=cleanOwn(FA.own0);delete FA.own0;FA.hc=cleanHc(FA.hc0);delete FA.hc0;FA.fo=cleanFo(FA.fo0);delete FA.fo0;
+function planData(){return {v:1,app:"nfl-cap-tool",saved:new Date().toISOString(),sign:FA.sign,cut:FA.cut,rs:FA.rs,ext:FA.ext,depth:FA.depth,ros:FA.ros,draft:FA.draft,sim:FA.sim,offers:FA.offers,walk:FA.walk||{},ctl:FA.ctl,seed:FA.seed,season:FA.season,own:FA.own,gms:FA.gms||{},hc:FA.hc||{},fo:FA.fo||{},wn:WORLD?WORLD.n:0}}
 function faSave(){lockCheck();FA.ver++;acache={};pcache={};RCACHE={};POOL=null;try{localStorage.setItem("gm-plan",JSON.stringify(planData()))}catch(e){try{localStorage.removeItem("gm-prev");localStorage.setItem("gm-plan",JSON.stringify(planData()))}catch(x){}}}
 function faOn(){return S.mode==="fa"}
 var POOL=null,POOLK={},RCACHE={};
@@ -2152,7 +2157,7 @@ $("gm-file").addEventListener("change",function(){var f=this.files&&this.files[0
     FA.sim=(d.sim&&d.sim.stage>=0&&d.sim.stage<=5)?{stage:Math.floor(+d.sim.stage),recaps:Array.isArray(d.sim.recaps)?d.sim.recaps.filter(function(r){return r&&Array.isArray(r.items)}).map(function(r){return {st:+r.st||0,title:String(r.title||""),items:r.items.filter(function(i){return i&&ok.indexOf(i.t)>=0}).map(function(i){return {kd:String(i.kd),t:i.t,nm:String(i.nm||""),pos:String(i.pos||""),fr:String(i.fr||""),c:+i.c||0,y:+i.y||0,sv:+i.sv||0,n:+i.n||0,f:i.f?1:0}}),mine:(r.mine||[]).map(function(m){return {ok:m.ok?1:0,t:String(m.t||""),k:String(m.k||""),tm:String(m.tm||"")}})}}):[]}:null;
     FA.walk={};Object.keys(d.walk||{}).forEach(function(k){if(ok.indexOf(k.split(":")[0])>=0)FA.walk[k]=1});
     FA.offers={};Object.keys(d.offers||{}).forEach(function(k){var o=d.offers[k];if(!o||ok.indexOf(k.split(":")[0])<0)return;Object.keys(o).forEach(function(t){var x=o[t];if(ok.indexOf(t)>=0&&x&&isFinite(x.cost)){(FA.offers[k]=FA.offers[k]||{})[t]={cost:Math.min(80,Math.max(.8,+x.cost)),yrs:Math.min(5,Math.max(1,+x.yrs||1)),g:String(x.g||"")}}})});
-    FA.seed=d.seed>0&&d.seed<1e10?Math.round(+d.seed):newSeed();FA.own=cleanOwn(d.own);FA.gms=cleanGms(d.gms);FA.hc=cleanHc(d.hc);FA.season=cleanSea(d.season);Object.keys(FA.sign).forEach(function(k){if(FA.sign[k].wk&&!(FA.season&&FA.season.w>=FA.sign[k].wk))delete FA.sign[k]});LOCK={k:""};SEAC={k:""};
+    FA.seed=d.seed>0&&d.seed<1e10?Math.round(+d.seed):newSeed();FA.own=cleanOwn(d.own);FA.gms=cleanGms(d.gms);FA.hc=cleanHc(d.hc);FA.fo=cleanFo(d.fo);FA.season=cleanSea(d.season);Object.keys(FA.sign).forEach(function(k){if(FA.sign[k].wk&&!(FA.season&&FA.season.w>=FA.sign[k].wk))delete FA.sign[k]});LOCK={k:""};SEAC={k:""};
     FA.ctl={};ok.forEach(function(a){var c=(d.ctl||{})[a];if(c==="user"||c==="cpu")FA.ctl[a]=c});if(!d.ctl&&FA.sim&&FA.sim.stage>0&&ok.indexOf(d.team)>=0)FA.ctl[d.team]="user";
     FA.cut=clean(d.cut,true);FA.rs=clean(d.rs,true);FA.ext=cleanExt(clean(d.ext,true));FA.depth=clean(d.depth,false);FA.ros=cleanRos(d.ros);
     FA.draft=(d.draft&&Array.isArray(d.draft.res))?{res:d.draft.res.filter(function(r){return r&&ok.indexOf(r.t)>=0}).slice(0,224).map(function(r){return {t:r.t,i:(typeof r.i==="number"?r.i:null),g:String(r.g||""),pos:String(r.pos||""),u:!!r.u}}),own:(function(){var o={};Object.keys(d.draft.own||{}).forEach(function(n){if(n>=1&&n<=224&&ok.indexOf(d.draft.own[n])>=0)o[n]=d.draft.own[n]});return o})(),fut:(function(){var o={};Object.keys(d.draft.fut||{}).forEach(function(k){var a=k.split("-");if(a.length===3&&+a[1]>=1&&+a[1]<=7&&ok.indexOf(a[2])>=0&&ok.indexOf(d.draft.fut[k])>=0)o[k]=d.draft.fut[k]});return o})(),
@@ -2987,6 +2992,7 @@ function renderAct(){
     var n=offerCount(ab);h=cpu?'<b>The computer runs '+ab+'.</b> Switch to User or make an offer to take over.':'<b>'+n+'</b> offer'+(n===1?'':'s')+' out'+(n?' \u00b7 '+(n===1?'counts ':'count ')+money(offerSum(ab))+' in '+FAY:'');btn=NEXTB[st]}
   else if(st===4){var nx=FA.draft?drNext():1;dis=nx<=224;h=nx<=224?'Draft in progress \u00b7 pick #'+nx+(FA.draft?' \u00b7 '+pickTeam(nx)+' on the clock':''):'Draft complete. Rookie contracts are on the roster.';btn=nx>224?NEXTB[4]:'';
     if(!btn){var nuA=FA.draft?nextUserPick(nx):0,mineA=FA.draft&&nuA===nx;btn=mineA?'Make your pick':nuA?'Skip to pick #'+nuA:'Finish the draft';act=mineA?'pick':nuA?'skip':'rest';dis=false}}
+  else if(seaWk()&&!DR){h="Loading the season\u2026";spTxt="";btn="";loadDraft().then(function(){if(faOn())renderAct()},function(){})}
   else if(seaWk()){var sw=seaWk(),sA=seaAll(),sR=seaRec(sA.wk,sw);h='<b>'+ab+' '+wlt(sR[ab])+'</b> \u00b7 '+(sw>=SWK?seaFate(sA,ab,sw):ord(seaRank(sR,TEAMS.filter(function(t){return t.div===team.div}).map(function(t){return t.abbr}),true).indexOf(ab)+1)+' in the '+team.div);spTxt="";btn=sw<SEND?seaNext(sw):"";act="seaplay";
     /* Your team isn't in this round: the bar stays, and says you're simulating other teams' games */
     if(sw>=SWK&&sw<SEND&&!sA.po[sw-SWK].some(function(g){return g.h===ab||g.a===ab}))btn=btn.replace("Play","Sim")}
@@ -3612,7 +3618,7 @@ function rollover0(){
     var f=function(x){return [x.n,x.p,x.a,x.b,x.ra,x.rb]};w.log[t.abbr]={up:l.slice(0,3).filter(function(x){return x.d>=1}).map(f),dn:l.slice(-3).reverse().filter(function(x){return x.d<=-1}).map(f)}});
   var ctl=FA.ctl;TEAMS.forEach(function(t){ctl[t.abbr]=userTeam(t.abbr)?"user":"cpu"});
   var OC=ownCommit();Object.keys(OC.mv).forEach(function(a){ctl[a]="cpu";ctl[OC.mv[a]]="user"});if(OC.to)S.t=TEAMS.indexOf(teamBy(OC.to));
-  gmCommit(A,ctl);hcCommit(A,ctl);WORLD=w;FA.sign={};FA.cut={};FA.rs={};FA.ext={};FA.offers={};FA.walk={};FA.draft=null;FA.season=null;FA.ctl=ctl;FA.depth=depth;FA.ros={};FA.sim={stage:0,recaps:[]};applyWorld(true);
+  foCommit(A,OC.mv);gmCommit(A,ctl);hcCommit(A,ctl);WORLD=w;FA.sign={};FA.cut={};FA.rs={};FA.ext={};FA.offers={};FA.walk={};FA.draft=null;FA.season=null;FA.ctl=ctl;FA.depth=depth;FA.ros={};FA.sim={stage:0,recaps:[]};applyWorld(true);
   /* Asking prices settle to what teams can pay: when a class wants more than the league has room for, everyone asks for less */
   var ask=sum(pool().map(function(e){var v=estCost(e);return v>=4?hit1(v,projYears(e)):0})),room=sum(TEAMS.map(function(t){return Math.max(0,teamSpace(t,FAY)-rookRes(t.abbr))}));
   w.mk=Math.round(Math.min(1,Math.max(.6,room/Math.max(1,ask)))*100)/100;newYear();
@@ -3629,14 +3635,14 @@ function nextSeason(){
     .catch(function(e){if(e)console.error(e);toast("The next season couldn\u2019t start because some files didn\u2019t load. Check your connection and try again.",true)});
 }
 /* Back to the real league and its first offseason */
-function startOver(n){WORLD=null;FA.gms={};FA.hc={};FA.own={off:ownData().off,t:{},pick:{}};FA.depth={};FA.ros={};FA.seed=n||newSeed();SEAC={k:""};simRestart();newYear()}
+function startOver(n){WORLD=null;FA.gms={};FA.hc={};FA.fo={};FA.own={off:ownData().off,t:{},pick:{}};FA.depth={};FA.ros={};FA.seed=n||newSeed();SEAC={k:""};simRestart();newYear()}
 /* ---------- The season ----------
    When the offseason is done the season is played out: 17 games by the NFL's formula, then the playoffs. Everything
    comes from the run's seed plus each team's strength, so a saved season is only the seed, the strengths on opening day
    and how many weeks have been played (1-18, then 19-22 for the four playoff rounds).
    Measured on 2021-2026 games: the home team wins by 1.9 on average, teams score 22.6, and luck moves a game by about
    12 points. Strength counts for a bit more than in real life, so your moves matter, but a champion is never certain. */
-var SEAC={k:""},SEAV={tab:"games",wk:0},SWK=18,SEND=22,PRND=["Wild card round","Divisional round","Conference championships","Super Bowl"];
+var SEAC={k:""},SEAV={tab:"week",wk:0},SWK=18,SEND=22,PRND=["Wild card round","Divisional round","Conference championships","Super Bowl"];
 function hash32(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0}
 function rng(s){var a=hash32(String(s));return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
 function rgauss(r){return Math.sqrt(-2*Math.log(1-r()))*Math.cos(6.2831853*r())}
@@ -3843,7 +3849,7 @@ function injDraw(sch){
     inj=inj.concat(mine)});return {inj:inj,adj:adj,k0:k0};
 }
 /* Strengths for week w, with that week's missing players taken off */
-function seaAt(s,b,w){if(!s.adj)return b;var o={};Object.keys(b).forEach(function(t){o[t]=b[t];[s.adj,s.sg].forEach(function(m){var d=m&&m[t]&&m[t][w];if(d)o[t]=[o[t][0]+d[0],o[t][1]+d[1]]})});return o}
+function seaAt(s,b,w){if(!s.adj&&!s.gv)return b;var o={};Object.keys(b).forEach(function(t){o[t]=b[t];[s.adj,s.sg,s.gv].forEach(function(m){var d=m&&m[t]&&m[t][w];if(d)o[t]=[o[t][0]+d[0],o[t][1]+d[1]]})});return o}
 /* A team's injuries known after w weeks that keep a player out of week w+1 */
 function injNow(ab,w){var s=FA.season;return w&&s&&s.inj?s.inj.filter(function(x){return (!ab||x[0]===ab)&&x[4]<=w+1&&x[4]+x[5]>w+1}):[]}
 function injBack(x){var b=x[4]+x[5];return x[5]===99||b>SEND?"out for the season":b<=SWK?"back week "+b:seaWk()<SWK?"out for the rest of the regular season":"back for the "+["wild card round","divisional round","conference championship","Super Bowl"][b-SWK-1]}
@@ -3871,7 +3877,7 @@ function seaSeeds(R,c){var win=SDIV.map(function(d){return seaRank(R,divTeams(c,
 var SCHC={k:""};
 function seaSch(){var k=FA.seed+"|"+FAY+"|"+JSON.stringify(DR.rec);if(SCHC.k!==k)SCHC={k:k,s:seaWeeks(seaGames(FAY,DR.rec),rng(FA.seed+"|"+FAY+"|schedule"))};return SCHC.s}
 function seaAll(){
-  var s=FA.season,k=s&&s.s?s.seed+"|"+FAY+"|"+JSON.stringify(s.s)+JSON.stringify(s.sg||0):FA.seed+"|"+FAY+"|"+(ACTIVE?ACTIVE.n:0)+"|"+!!DR;if(SEAC.k===k)return SEAC;
+  var s=FA.season,k=s&&s.s?s.seed+"|"+FAY+"|"+JSON.stringify(s.s)+JSON.stringify(s.sg||0)+JSON.stringify(s.gv||0):FA.seed+"|"+FAY+"|"+(ACTIVE?ACTIVE.n:0)+"|"+!!DR;if(SEAC.k===k)return SEAC;
   var sch=seaSch(),o={k:k,sch:sch};
   if(s&&s.s){
     o.wk=sch.map(function(w,i){var z=seaAt(s,s.s,i+1);return w.map(function(g){return playGame(z,g[0],g[1],i+1)})});
@@ -3889,7 +3895,7 @@ function seaAll(){
 function seaSeason(){if(!FA.seed)FA.seed=newSeed();if(!FA.season||FA.season.y!==FAY){FA.season={y:FAY,seed:FA.seed,w:0,mv:1};faSave()}return FA.season}
 /* Play on to week w. The rosters are fixed the moment week 1 kicks off */
 function seaPlay(w){var s=seaSeason();if(!s.s){if(RAT)cpuCuts();var gl={};TEAMS.forEach(function(t){gl[t.abbr]=goalsFor(t.abbr).map(function(g){return g[0]==="cap"?["cap",g[1],teamSpace(t,FAY)>=g[1]-.05?1:0]:g})});s.goal=gl;s.gr=devDraw();var h=injDraw(seaSch());s.inj=h.inj;s.adj=h.adj;s.k0=h.k0;s.s=seaStr(true);s.ro=stCastNow();SEAC={k:""}}
-  w=Math.min(SEND,w);while(s.w<w){if(RAT){if(overRos())break;rosWeek(s)}s.w++;if(s.inj&&s.w<SWK&&RAT)seaAI(s.w)}LOCK={k:""};if(s.w===SEND&&!s.aw&&RAT)s.aw=seaAwards();return s}
+  w=Math.min(SEND,w);while(s.w<w){if(RAT){if(overRos())break;rosWeek(s);foRun(s.w+1)}s.w++;if(RAT)foAfter(s.w);if(s.inj&&s.w<SWK&&RAT)seaAI(s.w)}LOCK={k:""};if(s.w===SEND&&!s.aw&&RAT)s.aw=seaAwards();return s}
 function cleanSea(s){if(!s||typeof s!=="object")return null;var o={y:Math.round(+s.y),seed:Math.round(+s.seed),w:Math.round(+s.w),mv:1},was=!s.mv,rr=function(g,v){return was?oldR(g,v):v};if(!(o.y>2000&&o.y<2100&&o.seed>0&&o.seed<1e10&&o.w>=0&&o.w<=22))return null;
   if(s.s){if(s.gr&&typeof s.gr==="object"){o.gr={};Object.keys(s.gr).slice(0,4000).forEach(function(k){var v=Math.round(+s.gr[k]);if(/^[\w-]{1,24}$/.test(k)&&v>=-120&&v<=120&&v)o.gr[k]=v})}
     o.s={};if(!TEAMS.every(function(t){var v=s.s[t.abbr];if(!Array.isArray(v)||!isFinite(v[0])||!isFinite(v[1]))return false;o.s[t.abbr]=[0,1].map(function(i){return Math.max(-40,Math.min(40,+v[i]))});return true}))return null;
@@ -3900,10 +3906,11 @@ function cleanSea(s){if(!s||typeof s!=="object")return null;var o={y:Math.round(
     if(s.dc&&typeof s.dc==="object"){o.dc={};TEAMS.forEach(function(t){var a=s.dc[t.abbr];if(Array.isArray(a))o.dc[t.abbr]=a.slice(0,22).filter(function(v){return Array.isArray(v)&&v[0]>=1&&v[0]<=22&&Array.isArray(v[1])}).map(function(v){return [Math.round(+v[0]),v[1].slice(0,70).filter(function(x){return Array.isArray(x)&&/^[\w-]{1,24}$/.test(x[0])&&STDEP[x[2]]}).map(function(x){return [String(x[0]),String(x[1]==null?"":x[1]).slice(0,60),x[2],Math.round(Math.min(99,Math.max(40,+x[3]||40)))]})]})})}
     if(s.ro&&TEAMS.every(function(t){return Array.isArray(s.ro[t.abbr])})){o.ro={};TEAMS.forEach(function(t){o.ro[t.abbr]=s.ro[t.abbr].slice(0,50).filter(function(x){return Array.isArray(x)&&/^[\w-]{1,24}$/.test(x[0])&&STDEP[x[2]]}).map(function(x){return [String(x[0]),String(x[1]==null?"":x[1]).slice(0,60),x[2],rr(x[2],Math.round(Math.min(99,Math.max(40,+x[3]||40))))]})})}
     if(Array.isArray(s.tr))o.tr=cleanTrd(s.tr,o.w);
+    if(s.gv&&typeof s.gv==="object"){o.gv={};TEAMS.forEach(function(t){var a=s.gv[t.abbr],b={};if(!a)return;for(var w=1;w<=22;w++)if(Array.isArray(a[w]))b[w]=[0,1].map(function(i){var v=+a[w][i];return isFinite(v)?Math.max(-1.6,Math.min(1.6,v)):0});o.gv[t.abbr]=b})}
     if(s.aw&&o.w===22)o.aw=cleanAw(s.aw,was);if(o.aw&&!o.aw.ap.length)delete o.aw;
     if(s.goal&&typeof s.goal==="object"){o.goal={};TEAMS.forEach(function(t){var a=s.goal[t.abbr],T=["win","round","cap","keep","rival","off","def","home","ap"];if(!Array.isArray(a)||a.length!==3||!a.every(function(g,i){return Array.isArray(g)&&T.indexOf(g[0])>=(i?2:0)&&(g[0]==="keep"?/^[A-Z]{2,3}:[\w-]{1,24}$/.test(g[1]):g[0]==="rival"?!!teamBy(g[1]):g[1]>=0&&g[1]<=32&&(g[0]!=="round"||g[1]<=2))}))return;
       o.goal[t.abbr]=a.map(function(g){return g[0]==="keep"?[g[0],g[1],String(g[2]||"him").slice(0,60)]:g[0]==="rival"?[g[0],g[1]]:g[0]==="cap"?[g[0],Math.round(+g[1]),g[2]?1:0]:[g[0],Math.round(+g[1])]})})}
-  }else o.w=0;return o}
+  }else o.w=0;if(s.gm)o.gm=cleanGm(s.gm);return o}
 function wlt(r){return r.w+"\u2013"+r.l+(r.x?"\u2013"+r.x:"")}
 var OUTT=["lost in the wild card round","lost in the divisional round","lost the conference championship","lost the Super Bowl","won the Super Bowl"];
 /* What the next step is called */
@@ -3915,7 +3922,7 @@ function seaGo(to){
     var sh=TEAMS.filter(function(t){return userTeam(t.abbr)}).map(function(t){var n=starterCount(t,rosterFor(t,FAY)),g=Object.keys(n).filter(function(k){return n[k].cov<n[k].want}),nm=function(l){return l.map(function(k){return GN[k].toLowerCase()}).join(", ")},a=g.filter(function(k){return STARTN[k]}),b=g.filter(function(k){return !STARTN[k]});
       return (a.length?t.abbr+" is short of starters at "+nm(a)+". ":"")+(b.length?t.abbr+" has no "+b.map(function(k){return GN[k].toLowerCase().replace(/s$/,"")}).join(", ").replace(/, ([^,]*)$/," or $1")+", which doesn\u2019t change game results. ":"")}).join("");
     if(!confirm(sh+"Kick off the "+FAY+" season? Once week 1 is played you can still sign free agents, but you can\u2019t come back to change the offseason. To keep a copy, choose Cancel and use Save to file first."))return}
-  var was=seaWk();seaPlay(to);var held=seaWk()<to&&overRos();if(held){to=seaWk();setTimeout(function(){toast("Stopped after week "+to+". "+rosWhy(held),true)},0)}SEAV.wk=0;SEAV.tab=to>SWK?"playoffs":to===SWK?"standings":SEAV.tab==="playoffs"?"games":SEAV.tab;S.gmTab="season";ACT.warn=false;if(!was)prevClear();LOCK={k:""};faSave();renderAll(false);if(innerWidth>560)window.scrollTo(0,0);else window.scrollTo(0,$("gm-sea").getBoundingClientRect().top+window.scrollY-10);goFocus($("sea-h"));
+  var was=seaWk();seaPlay(to);var held=seaWk()<to&&overRos();if(held){to=seaWk();setTimeout(function(){toast("Stopped after week "+to+". "+rosWhy(held),true)},0)}SEAV.wk=0;SEAV.nw=null;SEAV.tab=SEAV.tab==="week"&&to-was===1?"week":to>SWK?"playoffs":to===SWK?"standings":SEAV.tab==="playoffs"?"games":SEAV.tab;S.gmTab="season";ACT.warn=false;if(!was)prevClear();LOCK={k:""};faSave();renderAll(false);if(innerWidth>560)window.scrollTo(0,0);else window.scrollTo(0,$("gm-sea").getBoundingClientRect().top+window.scrollY-10);goFocus($("sea-h"));
 }
 function seaTm(a,b){var t=teamBy(a);return '<img src="'+logo(t)+'" alt="">'+(b?'<b>'+a+'</b>':'<span>'+a+'</span>')}
 function gameLi(g,me,lbl){
@@ -3941,9 +3948,9 @@ function renderSeason(){
   if(FA.season.inj&&w&&w<SEND&&(w<SWK||A.out[me]>=w-SWK)){var hu=injNow(me,w).sort(function(a,b){return b[7]-a[7]});
     h+='<p class="sea-i">'+(hu.length?'<b>Out for '+(w<SWK?'week '+(w+1):'the next round')+':</b> '+hu.slice(0,5).map(function(x){return (x[4]===w+1?'<i>New</i> ':'')+plB(x[2],x[3],x[0],x[1])+' <span>('+x[3]+', '+esc(x[6])+', '+(irOf(x)?'injured reserve, ':'')+injBack(x)+')</span>'}).join('; ')+(hu.length>5?'; and '+(hu.length-5)+' more':'')+'. '+(seaOpen(me)&&SEAV.tab!=="sign"?'<button type="button" class="lnkb" data-seat="sign">Find a replacement</button> \u00b7 ':'')+'<button type="button" class="lnkb" data-hurtf>See all injuries</button>':'<b>No starters hurt.</b>')+'</p>'}
   h+=ownHTML(team);
-  h+='<div class="sea-t" role="group" aria-label="Season views">'+[["games","Scores"],["sched",me+" schedule"],["stats","Stats"],["standings","Standings"],["playoffs","Playoffs"],["hist","History"]].concat(w&&w<SEND?[["sign","Sign players"],["trade","Trade"]]:[]).map(function(t){return '<button type="button" data-seat="'+t[0]+'" aria-pressed="'+(SEAV.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
+  h+='<div class="sea-t" role="group" aria-label="Season views">'+[["week","This week"],["news","News"],["games","Scores"],["sched",me+" schedule"],["stats","Stats"],["standings","Standings"],["playoffs","Playoffs"],["hist","History"]].concat(w&&w<SEND?[["sign","Sign players"],["trade","Trade"]]:[]).map(function(t){return '<button type="button" data-seat="'+t[0]+'" aria-pressed="'+(SEAV.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
   if((SEAV.tab==="sign"||SEAV.tab==="trade")&&(!w||w>=SEND))SEAV.tab="games";
-  if(SEAV.tab==="sign")h+=signHTML(me,w);
+  if(SEAV.tab==="week")h+=weekHTML(me,w);else if(SEAV.tab==="news")h+=newsHTML(me,w);else if(SEAV.tab==="sign")h+=signHTML(me,w);
   else if(SEAV.tab==="trade")h+='<div id="trd-box">'+trdHTML(me,w)+'</div>';
   else if(SEAV.tab==="games"){var k=SEAV.wk||Math.max(1,Math.min(SWK,w));
     h+='<div class="sea-w"><button data-seaw="'+(k-1)+'"'+(k===1?' disabled':'')+' aria-label="Previous week">\u2039</button><b>Week '+k+'</b><button data-seaw="'+(k+1)+'"'+(k===SWK?' disabled':'')+' aria-label="Next week">\u203a</button></div><ul class="sea-g">'
@@ -4350,8 +4357,8 @@ function cleanOh(c){var o={},n=function(v,a,b){v=Math.round(+v);return isFinite(
   var l=c[id].slice(-10).filter(function(x){return Array.isArray(x)&&x[0]>2000&&x[0]<2200}).map(function(x){var r=[Math.round(+x[0]),n(x[1],40,99),n(x[2],40,99)],j=Array.isArray(x[3])?x[3].slice(0,12).filter(function(y){return Array.isArray(y)&&P.indexOf(y[0])>=0}).map(function(y){return [y[0],n(y[1],1,22),n(y[2],1,99)]}):[];return j.length?r.concat([j]):r});if(l.length)o[id]=l});return o}
 /* This season's injuries that have happened so far */
 function injSeen(id){var w=seaWk();return w?injJoin((FA.season.inj||[]).filter(function(x){return x[1]===id&&x[4]<=Math.min(SEND,w+1)})):[]}
-/* A man traded while he was hurt has one row per team: put them back together as one injury */
-function injJoin(l){var last={},o=[];l.slice().sort(function(a,b){return a[4]-b[4]}).forEach(function(x){var y=last[x[1]];if(y&&y[0]!==x[0]&&y[6]===x[6]&&y[4]+y[5]===x[4]){y[0]=x[0];y[5]=x[5]===99?99:y[5]+x[5]}else o.push(last[x[1]]=x.slice())});return o}
+/* A man traded while he was hurt has one row per team: put them back together as one injury, on the team he had when it happened */
+function injJoin(l){var last={},o=[];l.slice().sort(function(a,b){return a[4]-b[4]}).forEach(function(x){var y=last[x[1]];if(y&&y[6]===x[6]&&y[4]+y[5]===x[4]){y[5]=x[5]===99?99:y[5]+x[5]}else o.push(last[x[1]]=x.slice())});return o}
 /* The real season's numbers under the same headings, so 2026 sits in the same table */
 var STR={"Completions":"cmp","Attempts":"att","Passing yards":"pyd","Passing TDs":"ptd","Rushing yards":"ryd","Rushing TDs":"rtd","Carries":"car","Receptions":"rec","Receiving yards":"cyd","Receiving TDs":"ctd","Targets":"tgt","Tackles":"tkl","Sacks":"sk","Passes defended":"pd","Field goals made":"fgm"};
 /* His numbers and ratings season by season, on his My GM card */
@@ -4576,6 +4583,185 @@ function injHTML(me,w){
     +(past.length?'<h3 class="rd">Back from injury</h3><ul class="sea-h">'+past.map(function(x){return li(x,2)}).join("").replace(/missed weeks (\d+)\u2013\1</g,"missed week $1<")+'</ul>':'')+(st.length?'<h3 class="rd">Stars out around the league</h3><ul class="sea-h">'+st.map(function(x){return li(x,1)}).join("")+'</ul>':'');
 }
 function seaFate(A,t,w){var o=A.out[t],n=w-SWK;if(o==null)return "missed the playoffs";if(o<n)return OUTT[o];if(o===4&&n===4)return OUTT[4];return n===0&&A.seeds[teamBy(t).div.slice(0,3)][0]===t?"top seed, first-round bye":"still in the playoffs"}
+
+/* ---------- The week: game plans, the locker room, staff and news ----------
+   What a general manager does between games. Every number here is small next to the roster: a week's plan, practice and
+   mood together are capped at 1.6 points on each side of the ball, and a week left to your staff comes out near zero, so a
+   computer team is never at a disadvantage for not having one.
+   Plan: each offense and defense choice is worth what the healthy position groups say, measured against the other two, plus
+   a nudge from the other coach's scheme, less a bit for every week in a row it was used. You see your coordinator's read of
+   it, which is blurry until he improves.
+   Saved: FA.season.gv={team:{week:[offense, defense]}} once a week is played, FA.season.gm={team:{f: freshness,
+   k:{week:{o, d, p: practice, ev:[event, player id, name, choice, outcome], pe: the event drawn, tk:[player id, name, worked],
+   gl: goal met}}}}, and
+   FA.fo={team:{p: staff points, s:[levels], m:{player id: mood change}, nt: who was hired away}}, which lasts between seasons. */
+var FOO={bal:["Balanced","No edge, nothing given away"],run:["Run at them","Your line, back and tight end against their tackles and linebackers"],quick:["Quick throws","Your passer, receivers and tight end against their corners and linebackers"],deep:["Deep shots","Your passer, receivers and line against their safeties and edges"]},
+    FOD={bal:["Balanced","No edge, nothing given away"],run:["Stop the run","Best when their ground game is what scares you"],quick:["Jam the short throws","Best when they live on quick completions"],deep:["Keep it in front","Best when their deep passing is the threat"]},
+    FOP=[["Light practice","Legs come back, the plan is less sharp",7,-.35],["Normal practice","No change",0,0],["Full pads","Sharper on Sunday, tired later",-6,.35]],
+    FOS=[["Offensive coordinator","reads the other defense more clearly"],["Defensive coordinator","reads the other offense more clearly"],["Head trainer","gets the team fresher between games"],["Player relations","makes talks with players work more often"]],FOC=[8,14,22],FOB=.35, /* what an ordinary staff gets out of a week, which every computer team is taken to have */
+    FOX={run:{down:.3,spow:.3,wide:.2,two:.2,multi:.2,spread:-.3,west:-.2},quick:{west:.3,spread:.2,two:.1,down:-.2},deep:{wide:.2,spread:.1,west:-.3,down:-.1}},
+    FOY={run:{deep:.3,man:.1,single:-.2,blitz:-.1},quick:{blitz:.3,press:-.1,mixed:-.1,deep:.1},deep:{single:.3,press:.1,deep:-.3,blitz:-.2}},
+    FOM={win:["Competitor","winning matters most to him"],pay:["Businessman","his contract matters most to him"],calm:["Steady","few things get to him"],lead:["Leader","the others follow his mood"],star:["Spotlight","wants to be a big part of the plan"]};
+function foT(ab){FA.fo=FA.fo||{};return FA.fo[ab]=FA.fo[ab]||{p:0,s:[0,0,0,0],m:{}}}
+function foS(ab){var s=FA.season;s.gm=s.gm||{};return s.gm[ab]=s.gm[ab]||{f:100,k:{}}}
+function foK(ab,w){var k=foS(ab).k;return k[w]=k[w]||{}}
+function foR(ab,w,x){return rng(FA.season.seed+"|"+FAY+"|week|"+ab+"|"+w+"|"+x)}
+/* This team's game in week w (19 to 22 are the playoffs), or null */
+function foGame(ab,w){var A=seaAll(),l=w<=SWK?(A.wk?A.wk[w-1]:A.sch[w-1].map(function(g){return {h:g[0],a:g[1]}})):A.po?A.po[w-SWK-1]:[];return l.filter(function(g){return g.h===ab||g.a===ab})[0]||null}
+function foWk(w){return w<=SWK?"week "+w:["the wild card round","the divisional round","the conference championship","the Super Bowl"][w-SWK-1]}
+/* Healthy position groups in week w, on the scale where an average starter is about 70 */
+function foGrp(ab,w){
+  var pk=lineupOf(seaBy(teamBy(ab),w-1),outIn(ab,w)).pk,o={},av=function(g){var l=pk[g].map(function(q){return Math.max(45,eS(g,q.o))});while(l.length<STARTN[g])l.push(45);return sum(l)/l.length};
+  ["QB","RB","WR","TE","EDGE","IDL","LB","CB","S"].forEach(function(g){o[g]=av(g)});o.OL=sum(["LT","LG","C","RG","RT"].map(av))/5;return o}
+function foEdge(a,b){
+  var o={run:.6*a.OL+.3*a.RB+.1*a.TE-.55*b.IDL-.45*b.LB,quick:.4*a.QB+.35*a.WR+.25*a.TE-.5*b.CB-.5*b.LB,deep:.35*a.QB+.35*a.WR+.3*a.OL-.4*b.S-.35*b.EDGE-.25*b.CB},m=(o.run+o.quick+o.deep)/3;
+  Object.keys(o).forEach(function(k){o[k]=Math.max(-.9,Math.min(.9,(o[k]-m)/16))});return o}
+/* How many weeks in a row a call was used before week w */
+function foTape(ab,w,sd,c){var n=0,k=foS(ab).k;for(var i=w-1;i>0;i--){if(!FA.season.gv||!FA.season.gv[ab]||!FA.season.gv[ab][i])continue;if((k[i]||{})[sd]!==c)break;n++}return Math.min(3,n)}
+var FOCA={k:""};
+/* What each call is worth this week, the read you get, and what your coordinator would do */
+function foPlan(ab,w){
+  var g=foGame(ab,w);if(!g)return null;var op=g.h===ab?g.a:g.h,lv=foT(ab).s,key=[FA.ver,ab,w,op,lv.join()].join("|");if(FOCA.k===key)return FOCA.v;
+  var me=foGrp(ab,w),it=foGrp(op,w),h=hcOf(op),E={o:foEdge(me,it),d:foEdge(it,me)},out={op:op,home:g.h===ab,neu:w===SEND};
+  ["o","d"].forEach(function(sd,i){var v={bal:0},rd={bal:0},r=foR(ab,w,"read"+sd),L=lv[i];
+    ["run","quick","deep"].forEach(function(c){var q=E[sd][c]+((sd==="o"?FOY:FOX)[c][sd==="o"?h.d:h.o]||0),z=rgauss(r),t=foTape(ab,w,sd,c)*.3;v[c]=Math.max(-1.3,Math.min(1.3,q*1.7))-t;rd[c]=v[c]+z*[.5,.33,.18,.05][L]});
+    var ks=Object.keys(v),b=ks.slice().sort(function(x,y){return rd[y]-rd[x]})[0];out[sd]={v:v,rd:rd,pick:b}});
+  FOCA={k:key,v:out};return out}
+/* ---------- Mood ---------- */
+function foType(id){return ["win","win","pay","pay","calm","calm","lead","star"][Math.floor(rng("mind|"+id)()*8)]}
+function foRoom(ab){
+  var w=seaWk(),A=seaAll(),R=A.wk?seaRec(A.wk,w):null,r=R&&R[ab],n=r?r.w+r.l+r.x:0,wp=n?((r.w+.5*r.x)/n-.5)*Math.min(1,n/5):0,M=foT(ab).m,by={},o=[];
+  rosterFor(teamBy(ab),FAY).forEach(function(p){if(hitIn(p,FAY)>0&&STARTN[p.g]&&p.pos!=="FB"&&wkOf(p)<=w)(by[p.g]=by[p.g]||[]).push({p:p,o:ovr(p)||NOR})});
+  Object.keys(by).forEach(function(g){by[g].sort(function(a,b){return b.o-a.o}).slice(0,STARTN[g]+1).forEach(function(q,i){
+    var p=q.p,id=injId(p),ty=foType(id),st=i<STARTN[g],e=EST[id],ys=p.c.filter(function(v){return v>0}),pay=sum(ys)/Math.max(1,ys.length),val=e?e[0]*LC(FAY):0,why=[];
+    if(!st&&q.o<by[g][STARTN[g]-1].o-3)return;
+    var a=wp*(ty==="win"?44:ty==="calm"?14:26),b=val>=4&&!p.drafted?Math.max(-16,Math.min(8,(pay/val-1)*(ty==="pay"?30:16)))*(e[2]<=24?.3:1) /* rookie deals are what they are */:0,c=st?ty==="star"?2:5:ty==="star"?-16:-9,d=M[id]||0;
+    if(a>5)why.push("likes winning");if(a<-5)why.push("tired of losing");if(b<-5)why.push("feels underpaid");if(b>5)why.push("happy with his deal");if(!st)why.push("wants to start");if(d>5)why.push("trusts you");if(d<-5)why.push("upset with you");
+    o.push({id:id,pid:p.id,n:p.name,g:g,o:q.o,st:st,ty:ty,age:e&&e[2],m:Math.round(Math.max(0,Math.min(100,60+(ty==="calm"?5:0)+a+b+c+d))),und:b<-5,why:why})})});
+  var W=o.map(function(x){return (x.st?1:.4)*(x.ty==="lead"?2:1)});o.avg=o.length?Math.round(sum(o.map(function(x,i){return x.m*W[i]}))/sum(W)):60;return o}
+function foMood(ab,id,d){var m=foT(ab).m;m[id]=Math.max(-40,Math.min(40,Math.round(((m[id]||0)+d)*10)/10))}
+function moodW(v){return v>=75?"great":v>=60?"good":v>=48?"restless":v>=35?"unhappy":"fed up"}
+/* ---------- Something comes up ----------
+   One matter most weeks. Each choice says what it does; anything you leave is handled by your staff the first way.
+   m: his mood, tm: the whole room, f: freshness, v: points this week, p: staff points, r: chance that the good side happens */
+var FOE={
+  pay:{t:function(n){return n+" thinks he has outplayed his contract."},c:[["Hear him out","His mood rises a little",{m:9}],["Say the deal stands","He may respect it, or take it badly",{r:.4,y:{m:6},n:{m:-12}},["He respected a straight answer.","He took it badly."]]]},
+  role:{t:function(n){return n+" wants a bigger part in the plan."},c:[["Tell him to earn it","Competitors and leaders like that. Others don\u2019t",{ty:{win:6,lead:6,calm:1,pay:-6,star:-9}}],["Build plays for him","His mood jumps, and the offense gives up 0.3 points this week",{m:14,v:-.3}]]},
+  skid:{t:function(){return "Three losses in a row, and the players have asked to meet."},c:[["Back them in public","The whole room lifts a little",{tm:4}],["Challenge them","It can wake them up or lose them. A leader on the team helps",{r:.45,y:{tm:9},n:{tm:-7}},["They answered. The room is fired up.","It landed wrong. The room has soured."]]]},
+  roll:{t:function(){return "Three wins in a row. The captains ask for an extra day off."},c:[["Keep the routine","Nothing changes",{}],["Give them the day","Fresher legs and a happier room, 0.3 points less sharp this week",{f:8,tm:2,v:-.3}]]},
+  vet:{t:function(n){return n+" would like to sit out practice and save his legs."},c:[["Let him rest","He is happier and the team a little fresher",{m:7,f:2}],["Everyone practices","He grumbles, the others notice you are fair",{m:-6,tm:1}]]},
+  press:{t:function(n,op){return "A reporter asks what you think of the "+op+"."},c:[["Praise them","Nothing changes",{}],["Guarantee a win","Win and the room soars, with 2 staff points. Lose and it sinks",{bet:1}]]},
+  young:{t:function(n){return n+" is having trouble with the speed of the league."},c:[["Pair him with a veteran","His mood rises",{m:9}],["Give him extra film","He isn\u2019t thrilled, but your staff earns a point",{m:-4,p:1}]]},
+  town:{t:function(){return "A local school would like the team to visit."},c:[["Send a few players","The room enjoys it",{tm:1}],["Bring everyone","Your staff earns a point and legs get heavier",{p:1,f:-3,tm:2}]]}};
+function foEvent(ab,w){var K=foK(ab,w),e;/* He has been traded or released since: something else comes up */if(K.pe&&K.pe[1]&&!K.ev&&!rosterFor(teamBy(ab),FAY).some(function(p){return injId(p)===K.pe[1]&&hitIn(p,FAY)>0}))delete K.pe;if(!K.pe){e=foEvent0(ab,w);K.pe=e?[e.k,e.q?e.q.id:"",e.q?e.q.n:""]:[]}e=K.pe;return e[0]?{k:e[0],q:e[1]?{id:e[1],n:e[2]}:null}:null}
+function foEvent0(ab,w){
+  var r=foR(ab,w,"event"),u=r(),z=r(),pk=r();if(u<.25)return null;
+  var A=seaAll(),W=w-1,l=[],room=foRoom(ab),last3=[];
+  for(var i=W;i>0&&last3.length<3;i--){var g=foGame(ab,i);if(g&&g.hs!=null)last3.push((g.hs-g.as)*(g.h===ab?1:-1))}
+  var ago=function(k){for(var i=w-1;i>w-5&&i>0;i--){var x=foS(ab).k[i];if(x&&x.ev&&x.ev[0]===k)return true}return false},ppl=function(f){var a=room.filter(f);return a.length?a[Math.floor(pk*a.length)]:null},add=function(k,q,n){if((q||q===undefined)&&!ago(k))for(var i=0;i<n;i++)l.push([k,q])},g0=foGame(ab,w);
+  if(last3.length===3&&last3.every(function(x){return x<0}))add("skid",undefined,6);if(last3.length===3&&last3.every(function(x){return x>0}))add("roll",undefined,4);
+  add("pay",ppl(function(x){return x.st&&x.und&&x.m<62}),4);add("role",ppl(function(x){return /^(RB|WR|TE)$/.test(x.g)&&x.m<66}),2);add("vet",ppl(function(x){return x.st&&x.age>=31}),2);add("young",ppl(function(x){return x.age&&x.age<=22}),2);
+  if(g0&&g0.a&&sameDiv(ab,g0.h===ab?g0.a:g0.h))add("press",undefined,3);add("town",undefined,1);if(!l.length)return null;
+  var e=l[Math.floor(z*l.length)];return {k:e[0],q:e[1]||null}}
+function foFx(ab,w,ev,x){
+  var K=foK(ab,w);if(x.m&&ev[1])foMood(ab,ev[1],x.m);if(x.ty&&ev[1])foMood(ab,ev[1],x.ty[foType(ev[1])]||0);if(x.tm)foRoom(ab).forEach(function(q){foMood(ab,q.id,x.tm)});
+  if(x.f)foS(ab).f=Math.max(0,Math.min(100,foS(ab).f+x.f));if(x.p)foT(ab).p+=x.p;if(x.v)K.x=(K.x||0)+x.v;if(x.bet)K.bet=1}
+function foChoose(ab,w,i){
+  var K=foK(ab,w),e;if(K.ev||!(e=foEvent(ab,w)))return;var c=FOE[e.k].c[i],x=c[2],ok=1;K.ev=[e.k,e.q?e.q.id:"",e.q?e.q.n:"",i,1];
+  if(x.r!=null){var ch=x.r+(e.k==="skid"&&foRoom(ab).some(function(q){return q.ty==="lead"&&q.st})?.2:0)+foT(ab).s[3]*.05;ok=foR(ab,w,"luck")()<ch?1:0;K.ev[4]=ok;x=ok?x.y:x.n}
+  foFx(ab,w,K.ev,x)}
+/* One private talk a week. It works more often on some people than on others */
+function foOdds(ab,q){return Math.min(.92,{win:.6,pay:.45,calm:.75,lead:.7,star:.5}[q.ty]+.08*foT(ab).s[3])}
+function foTalk(ab,w,id){var K=foK(ab,w),q=foRoom(ab).filter(function(x){return x.id===id})[0];if(K.tk||!q)return;var ok=foR(ab,w,"talk"+id)()<foOdds(ab,q)?1:0;K.tk=[id,q.n,ok];foMood(ab,id,ok?12:-4)}
+/* ---------- Weekly goal ---------- */
+function foGoal(ab,w){var g=foGame(ab,w);if(!g)return null;var r=foR(ab,w,"goal"),op=g.h===ab?g.a:g.h,s=seaStr(false),d=s[ab][0]+s[ab][1]-s[op][0]-s[op][1],u=r();return d>5&&u<.5?["by",7]:u<.34?["pts",d>0?27:24]:u<.67?["def",d>0?17:20]:["win",0]}
+function foGoalT(g){return g[0]==="by"?"Win by "+g[1]+" or more":g[0]==="pts"?"Score at least "+g[1]+" points":g[0]==="def"?"Allow "+g[1]+" points or fewer":"Win the game"}
+function foMet(g,u,v){return g[0]==="by"?u-v>=g[1]:g[0]==="pts"?u>=g[1]:g[0]==="def"?v<=g[1]:u>v}
+/* ---------- Playing the week ---------- */
+function foTeams(){return TEAMS.map(function(t){return t.abbr}).filter(userTeam)}
+function foRest(ab){return (foS(ab).f-80)/20*.3}
+function foLive(ab,w){if(w<=SWK)return true;var o=seaAll().out[ab];return o!=null&&o>=w-SWK-1}
+/* Before the game: anything not decided goes to the staff, then the week's points are fixed */
+function foRun(w){
+  var s=FA.season;foTeams().forEach(function(ab){if(!foLive(ab,w))return;var P=foPlan(ab,w),K=foK(ab,w),S1=foS(ab);if(!K.ev&&foEvent(ab,w))foChoose(ab,w,0);if(!P)return;
+    if(!K.o)K.o=P.o.pick;if(!K.d)K.d=P.d.pick;if(K.p==null)K.p=S1.f<55?0:1;
+    var c=foRest(ab)+FOP[K.p][3]/2+(foRoom(ab).avg-62)/40*.5,cl=function(v){return Math.round(Math.max(-1.6,Math.min(1.6,v-FOB))*100)/100};
+    s.gv=s.gv||{};s.gv[ab]=s.gv[ab]||{};s.gv[ab][w]=[cl(P.o.v[K.o]+c+(K.x||0)),cl(P.d.v[K.d]+c)]});SEAC={k:""}}
+/* After it: legs, goals, staff points and moods */
+function foAfter(w){
+  foTeams().forEach(function(ab){if(!foLive(ab,w))return;var g=foGame(ab,w),K=foK(ab,w),S1=foS(ab),T=foT(ab),L=T.s[2],gl;
+    if(g&&g.hs!=null){var h=g.h===ab,u=h?g.hs:g.as,v=h?g.as:g.hs;gl=foGoal(ab,w);S1.f+=-5+1.2*L+FOP[K.p==null?1:K.p][2];if(u>v)T.p+=1;if(foMet(gl,u,v)){T.p+=2;K.gl=1}else K.gl=0;
+      if(K.bet){if(u>v)T.p+=2;foRoom(ab).forEach(function(q){foMood(ab,q.id,u>v?8:-8)})}}
+    else S1.f+=22;
+    S1.f=Math.round(Math.max(0,Math.min(100,S1.f))*10)/10;Object.keys(T.m).forEach(function(i){T.m[i]=Math.round(T.m[i]*9)/10;if(Math.abs(T.m[i])<1)delete T.m[i]})})}
+/* Between seasons: half of every grudge is forgotten, and a good coordinator on a team that went far can be hired away */
+function foCommit(A,mv){
+  var F={};foTeams().forEach(function(ab){if(mv[ab])return;var T=foT(ab),n={p:T.p,s:T.s.slice(),m:{}},r=rng(FA.seed+"|"+FAY+"|hired away|"+ab);Object.keys(T.m).forEach(function(i){var v=Math.round(T.m[i]*5)/10;if(Math.abs(v)>=1)n.m[i]=v});
+    if(A.out[ab]>=2){var j=n.s[0]>=n.s[1]?0:1;if(n.s[j]>=2&&r()<.4){n.s[j]-=2;n.nt=j+1}}F[ab]=n});FA.fo=F}
+function cleanFo(o){var r={};if(o&&typeof o==="object")Object.keys(o).forEach(function(a){var x=o[a];if(!teamBy(a)||!x||!Array.isArray(x.s))return;var y=r[a]={p:Math.max(0,Math.min(999,Math.round(+x.p)||0)),s:[0,1,2,3].map(function(i){return Math.max(0,Math.min(3,Math.floor(+x.s[i])||0))}),m:{}};if(x.nt===1||x.nt===2)y.nt=x.nt;
+  Object.keys(x.m||{}).slice(0,200).forEach(function(i){var v=+x.m[i];if(/^[\w-]{1,24}$/.test(i)&&isFinite(v))y.m[i]=Math.max(-40,Math.min(40,v))})});return r}
+/* Runs while the page is still loading, before the lists above exist, so the names are written out */
+function cleanGm(g){var r={},CL=/^(bal|run|quick|deep)$/,EV=/^(pay|role|skid|roll|vet|press|young|town)$/,n=function(v,a,b){v=Math.floor(+v);return isFinite(v)?Math.max(a,Math.min(b,v)):a},tx=function(v){return String(v==null?"":v).slice(0,60)},id=function(v){return /^[\w-]{1,24}$/.test(v)?String(v):""};
+  if(g&&typeof g==="object")Object.keys(g).forEach(function(a){var x=g[a];if(!teamBy(a)||!x)return;var y=r[a]={f:isFinite(x.f)?Math.max(0,Math.min(100,+x.f)):100,k:{}};
+    for(var w=1;w<=22;w++){var k=x.k&&x.k[w];if(!k||typeof k!=="object")continue;var q=y.k[w]={};if(CL.test(k.o))q.o=k.o;if(CL.test(k.d))q.d=k.d;if(Array.isArray(k.pe))q.pe=EV.test(k.pe[0])?[k.pe[0],id(k.pe[1]),tx(k.pe[2])]:[];if(k.p!=null)q.p=n(k.p,0,2);if(isFinite(k.x))q.x=Math.max(-1,Math.min(1,+k.x));if(k.bet)q.bet=1;if(k.gl!=null)q.gl=k.gl?1:0;
+      if(Array.isArray(k.ev)&&EV.test(k.ev[0]))q.ev=[k.ev[0],id(k.ev[1]),tx(k.ev[2]),n(k.ev[3],0,1),k.ev[4]?1:0];if(Array.isArray(k.tk))q.tk=[id(k.tk[0]),tx(k.tk[1]),k.tk[2]?1:0]}});return r}
+/* ---------- The page ---------- */
+function foPts(v){return (v>0?"+":v<0?"\u2212":"")+Math.abs(v).toFixed(1)}
+function foRead(v){return v>.45?["Looks strong","gr"]:v>.12?["Looks good","gr"]:v>-.2?["About even",""]:["Looks poor","dc"]}
+function weekHTML(me,w){
+  if(!userTeam(me))return '<p class="bx-sum">The computer runs '+me+'. Take over the team to set its game plan.</p>';
+  var A=seaAll(),T=foT(me),S1=foS(me),n=w+1,h="",done=w>=SEND||(w>=SWK&&A.po&&A.out[me]!=null&&A.out[me]<w-SWK)||(w>=SWK&&A.out[me]==null),room=foRoom(me),bye=!done&&!foGame(me,n),P=done||bye?null:foPlan(me,n),K=done?{}:(S1.k[n]||{});
+  if(T.nt)h+='<p class="fo-n">Your '+FOS[T.nt-1][0].toLowerCase()+' was hired away to be a head coach this offseason. His replacement is two levels lower.</p>';
+  if(w){var G=foGame(me,w),kl=S1.k[w],gv=FA.season.gv&&FA.season.gv[me]&&FA.season.gv[me][w];
+    if(G&&kl&&gv&&kl.o)h+='<p class="fo-n"><b>'+cap1(foWk(w))+':</b> '+FOO[kl.o][0].toLowerCase()+' and '+FOD[kl.d][0].toLowerCase()+'. Your week was worth '+foPts(gv[0])+' points on offense and '+foPts(gv[1])+' on defense. Goal ('+foGoalT(foGoal(me,w)).toLowerCase()+'): '+(kl.gl?'met, 2 staff points.':'missed.')+'</p>'}
+  if(done)h+='<p class="bx-sum">'+me+'\u2019s season is over, so there is no game to plan. You can still spend staff points below.</p>';
+  else if(bye)h+='<section class="fo-c"><h3>'+cap1(foWk(n))+(w>=SWK?': first-round bye':': bye week')+'</h3><p>No game. The team gets a lot of its legs back.</p></section>';
+  else{var o=teamBy(P.op),hc=hcOf(P.op),seg=function(sd,O){var c=K[sd];return '<div class="fo-p" role="group" aria-label="'+(sd==="o"?"Offense":"Defense")+' plan">'+Object.keys(O).map(function(k){var rd=foRead(P[sd].rd[k]),tp=k==="bal"?0:foTape(me,n,sd,k);return '<button type="button" data-fo="'+sd+'" data-v="'+k+'" aria-pressed="'+(c===k)+'"><b>'+O[k][0]+'</b><small>'+O[k][1]+'</small><em class="'+(k==="bal"?"":rd[1])+'">'+(k==="bal"?"Safe":rd[0])+(tp?' \u00b7 used '+tp+' in a row':'')+(!c&&P[sd].pick===k?' \u00b7 staff pick':'')+'</em></button>'}).join("")+'</div>'};
+    h+='<section class="fo-c"><h3>'+cap1(foWk(n))+' '+(P.neu?'against':P.home?'against':'at')+' the '+esc(o.name)+'</h3><p>They run a '+HOF[hc.o].n.toLowerCase()+' offense and a '+hcDef(hc,1)+'. '+(K.o&&K.d?'Your plan is set.':'Anything you leave alone, your staff decides.')+' Using the same call week after week makes it easier to stop.</p>'
+      +'<p class="fo-g"><b>Goal:</b> '+foGoalT(foGoal(me,n))+', worth 2 staff points</p><h4>Offense</h4>'+seg("o",FOO)+'<h4>Defense</h4>'+seg("d",FOD)
+      +'<h4>Practice <small>Freshness '+Math.round(S1.f)+' of 100</small></h4><div class="fo-p three" role="group" aria-label="Practice">'+FOP.map(function(x,i){return '<button type="button" data-fo="p" data-v="'+i+'" aria-pressed="'+(K.p===i)+'"><b>'+x[0]+'</b><small>'+x[1]+'</small></button>'}).join("")+'</div></section>'}
+  if(!done){var ev=K.ev,e=ev?{k:ev[0],q:ev[1]?{n:ev[2]}:null}:foEvent(me,n);
+    if(e&&(e.k!=="press"||P)){var X=FOE[e.k],op=P?esc(teamBy(P.op).name):"";h+='<section class="fo-c"><h3>Needs an answer</h3><p>'+X.t(e.q?'<b>'+esc(e.q.n)+'</b>':"",op)+'</p>'+(ev?'<p class="fo-r"><b>'+X.c[ev[3]][0]+'.</b> '+(X.c[ev[3]][3]?X.c[ev[3]][3][ev[4]?0:1]:X.c[ev[3]][2].bet?"Now you have to back it up.":X.c[ev[3]][1]+".")+'</p>':'<div class="fo-p two">'+X.c.map(function(c,i){return '<button type="button" data-fo="e" data-v="'+i+'"><b>'+c[0]+'</b><small>'+c[1]+'</small></button>'}).join("")+'</div>')+'</section>'}}
+  var low=room.slice().sort(function(a,b){return a.m-b.m||b.o-a.o}).slice(0,5),hi=room.slice().sort(function(a,b){return b.m-a.m||b.o-a.o}).slice(0,3),pr=function(q,t){return '<li><span><b>'+plB(q.n,q.g,me,q.id)+'</b> <small>'+q.g+' \u00b7 '+q.o+' \u00b7 '+FOM[q.ty][0]+': '+FOM[q.ty][1]+'</small></span><span class="fo-m"><i class="'+(q.m>=60?'gr':q.m<48?'dc':'')+'">'+cap1(moodW(q.m))+'</i><small>'+esc(q.why.join(", "))+'</small>'+(t&&!K.tk&&!done?'<button type="button" data-fo="t" data-v="'+esc(q.id)+'" aria-label="Talk to '+esc(q.n)+'">Talk \u00b7 '+Math.round(foOdds(me,q)*100)+'%</button>':'')+'</span></li>'};
+  h+='<section class="fo-c"><h3>Locker room <small>Team mood: '+moodW(room.avg)+' ('+room.avg+')</small></h3><p>'+(K.tk?'You talked with <b>'+esc(K.tk[1])+'</b> this week. '+(K.tk[2]?'It helped.':'It didn\u2019t help.'):done?'Moods carry into next season, though half of every grudge is forgotten.':'You have time for one private talk a week. The number is the chance that it helps.')+'</p><h4>Least happy</h4><ul class="sea-h">'+low.map(function(q){return pr(q,1)}).join("")+'</ul><h4>Happiest</h4><ul class="sea-h">'+hi.map(function(q){return pr(q)}).join("")+'</ul></section>';
+  h+='<section class="fo-c"><h3>Staff <small>'+T.p+' staff point'+(T.p===1?'':'s')+' to spend</small></h3><p>A win earns 1 point and the weekly goal earns 2.</p><ul class="sea-h">'+FOS.map(function(x,i){var l=T.s[i],c=FOC[l];return '<li><span><b>'+x[0]+'</b> <small>Level '+l+' of 3 \u00b7 '+x[1]+'</small></span><span>'+(c?'<button type="button" data-fo="s" data-v="'+i+'"'+(T.p<c?' disabled':'')+' aria-label="Improve '+x[0].toLowerCase()+' for '+c+' points">Improve \u00b7 '+c+'</button>':'Best there is')+'</span></li>'}).join("")+'</ul></section>';
+  return h}
+/* ---------- News ----------
+   Written from the results, so nothing about it is saved. */
+function foRank(w){var A=seaAll(),R=A.wk?seaRec(A.wk,w):null,s=seaStr(false),v={};TEAMS.forEach(function(t){var a=t.abbr,r=R&&R[a],n=r?r.w+r.l+r.x:0,k=n/(n+5);v[a]=(1-k)*(s[a][0]+s[a][1])+k*(n?(r.pf-r.pa)/n*.7+(r.p-.5)*12:0)});return TEAMS.map(function(t){return t.abbr}).sort(function(a,b){return v[b]-v[a]||(a<b?-1:1)})}
+function newsFor(k,me){
+  var A=seaAll(),L=[],nm=function(a){return '<b>'+esc(teamBy(a).name.split(" ").pop())+'</b>'},s=seaStr(false),add=function(p,t,a){L.push({p:p+((a||[]).indexOf(me)>=0?30:0),t:t,a:a||[]})},sc=function(g){return Math.max(g.hs,g.as)+'\u2013'+Math.min(g.hs,g.as)+(g.ot?' in overtime':'')},win=function(g){return g.hs>=g.as?[g.h,g.a]:[g.a,g.h]};
+  if(!k){Object.keys(FA.sign).map(function(i){return {s:FA.sign[i],e:(pool(),POOLK[i])}}).filter(function(x){return x.e&&!x.s.wk&&TEAMS[x.e.ti].abbr!==x.s.t}).sort(function(a,b){return b.s.cost-a.s.cost}).slice(0,6).forEach(function(x,i){add(60-i,nm(x.s.t)+' signed '+plB(x.e.p.name,x.e.p.pos,x.s.t,x.e.p.id)+' for '+money(x.s.cost)+' a year.',[x.s.t])});
+    TEAMS.forEach(function(t){var a=t.abbr;if(hcGet(a).y===FAY)add(50,nm(a)+' start over with a new coach, '+esc(hcOf(a).name)+'.',[a])});
+    var pr=foRank(0);add(55,nm(pr[0])+' open the year on top of our rankings, ahead of '+nm(pr[1])+' and '+nm(pr[2])+'.',[pr[0]])}
+  else{var G=k<=SWK?A.wk[k-1]:A.po[k-SWK-1];
+    if(k===SEND)add(100,nm(A.ch)+' win the Super Bowl, '+sc(G[0])+' over '+nm(win(G[0])[1])+'.',win(G[0]));
+    else if(k>SWK)G.forEach(function(g){var x=win(g);add(80,nm(x[0])+' move on, '+sc(g)+' over '+nm(x[1])+'.',x)});
+    else{
+      var ups=G.filter(function(g){return g.hs!==g.as}).map(function(g){var x=win(g),p=winPct(s,g.h,g.a);return {g:g,x:x,p:x[0]===g.h?p:1-p}}).sort(function(a,b){return a.p-b.p});
+      if(ups[0]&&ups[0].p<.4)add(75,'Upset of the week: '+nm(ups[0].x[0])+' beat '+nm(ups[0].x[1])+' '+sc(ups[0].g)+', with a '+Math.round(ups[0].p*100)+'% chance going in.',ups[0].x);
+      var bl=G.slice().sort(function(a,b){return Math.abs(b.hs-b.as)-Math.abs(a.hs-a.as)})[0];if(Math.abs(bl.hs-bl.as)>=21)add(62,nm(win(bl)[0])+' rolled past '+nm(win(bl)[1])+' '+sc(bl)+'.',win(bl));
+      var hi=G.slice().sort(function(a,b){return b.hs+b.as-a.hs-a.as})[0];if(hi!==bl&&hi.hs+hi.as>=60)add(56,hi.hs===hi.as?nm(hi.h)+' and '+nm(hi.a)+' tied '+sc(hi)+'.':nm(win(hi)[0])+' won a'+(/^8/.test(hi.hs+hi.as)?'n ':' ')+(hi.hs+hi.as)+'-point shootout with '+nm(win(hi)[1])+', '+sc(hi)+'.',[hi.h,hi.a]);
+      var R=seaRec(A.wk,k),no=[],nl=[];TEAMS.forEach(function(t){var a=t.abbr,n=0,d=0;for(var i=k;i>0;i--){var g=foGame(a,i);if(!g)continue;var u=(g.hs-g.as)*(g.h===a?1:-1),z=u>0?1:u<0?-1:0;if(!d)d=z;if(!z||z!==d)break;n++}if(k>=4&&!R[a].l&&!R[a].x)no.push(a);if(k>=4&&!R[a].w&&!R[a].x)nl.push(a);
+        if(foGame(a,k)&&n>=4&&(n===4||n%3===0)&&R[a].l&&R[a].w)add(d>0?52:48,nm(a)+(d>0?' have won ':' have lost ')+n+' in a row.',[a])});
+      if(no.length&&no.length<4)add(64,(no.length===1?'Only '+nm(no[0])+' are':no.map(nm).join(", ").replace(/, ([^,]*)$/,' and $1')+' are')+' still unbeaten.',no);if(nl.length&&nl.length<3)add(50,nl.map(nm).join(" and ")+' are still looking for a win.',nl)}
+    if(k===seaWk()){var T=seaStats(),seen={},b=[];if(T)G.forEach(function(g){var x=T.gm[g.h];if(x&&x.g===g)Object.keys(x.p).forEach(function(i){var y=x.p[i];b.push([sv(y,"pyd")/3.2+sv(y,"ptd")*9+sv(y,"ryd")*.9+sv(y,"rtd")*12+sv(y,"cyd")*.85+sv(y,"ctd")*12+sv(y,"sk")*26+sv(y,"di")*34-sv(y,"int")*12,y])})});
+      b.sort(function(a,c){return c[0]-a[0]}).forEach(function(x){var g=SOFF[x[1].q.g]!=null?1:0;if(seen[g]||seen.n>=2)return;seen[g]=1;seen.n=(seen.n||0)+1;add(66,(g?'Offensive':'Defensive')+' player of the week: '+plB(x[1].q.n,x[1].q.g,x[1].q.t,x[1].q.id)+', '+x[1].q.t+' ('+stLine(x[1])+').',[x[1].q.t])})}
+    injJoin(FA.season.inj||[]).filter(function(x){return x[4]===k+1&&x[5]>=3&&eS(x[3],x[7])>=84}).sort(function(a,b){return b[7]-a[7]}).slice(0,4).forEach(function(x){add(58,nm(x[0])+' lose '+plB(x[2],x[3],x[0],x[1])+' ('+x[3]+', '+esc(x[6])+'), '+injBack(x)+'.',[x[0]])});
+    trdList().filter(function(x){return x.w===k&&x.mv.length}).forEach(function(x){var l=x.mv.slice().sort(function(a,b){return b.o-a.o}),m=l[0],n=l.length-1+x.ka.length+x.kb.length;add(68,nm(m.b)+' traded for '+plB(m.n,m.g,m.b,m.pid)+' of '+nm(m.a)+(n?', part of a deal with '+pl2(n,'other piece'):'')+'.',[m.b,m.a])});
+    pool();Object.keys(FA.sign).forEach(function(i){var x=FA.sign[i],e=POOLK[i];if(x.wk===k&&e)add(45,nm(x.t)+' signed '+plB(e.p.name,e.p.pos,x.t,e.p.id)+' off the street.',[x.t])})}
+  return L.sort(function(a,b){return b.p-a.p}).slice(0,10)}
+function newsHTML(me,w){
+  var k=SEAV.nw!=null&&SEAV.nw<=w?SEAV.nw:w,L=newsFor(k,me),a=foRank(k),b=k?foRank(k-1):a,R=seaAll().wk?seaRec(seaAll().wk,k):null,row=function(t){var i=a.indexOf(t),d=b.indexOf(t)-i;return '<li class="'+(t===me?'me':'')+'"><i>'+(i+1)+'</i>'+seaTm(t,true)+'<small>'+(R?wlt(R[t]):'')+'</small><em class="'+(d>0?'gr':d<0?'dc':'')+'">'+(d>0?'<span class="vh">up </span>\u25b2'+d:d<0?'<span class="vh">down </span>\u25bc'+-d:'<span class="vh">no change</span>\u2013')+'</em></li>'};
+  return '<div class="sea-w"><button type="button" data-fo="n" data-v="'+(k-1)+'"'+(k?'':' disabled')+' aria-label="Earlier news">\u2039</button><b>'+(k?k<=SWK?'Week '+k:PRND[k-SWK-1]:'Preseason')+'</b><button type="button" data-fo="n" data-v="'+(k+1)+'"'+(k<w?'':' disabled')+' aria-label="Later news">\u203a</button></div><div class="fo-w"><section><h3 class="rd">Around the league</h3>'+(L.length?'<ul class="fo-l">'+L.map(function(x){return '<li class="'+(x.a.indexOf(me)>=0?'me':'')+'">'+(x.a[0]?'<img src="'+logo(teamBy(x.a[0]))+'" alt="">':'')+'<p>'+x.t+'</p></li>'}).join("")+'</ul>':'<p class="bx-sum">A quiet week.</p>')+'</section><section><h3 class="rd">Power rankings</h3><ol class="sea-sd fo-k">'+a.slice(0,10).map(row).join("")+(a.indexOf(me)>9?row(me):'')+'</ol></section></div>'}
+$("gm-sea").addEventListener("click",function(e){
+  var b=e.target.closest("[data-fo]");if(!b||b.disabled)return;var t=b.getAttribute("data-fo"),v=b.getAttribute("data-v"),ab=TEAMS[S.t].abbr,n=seaWk()+1,sel='[data-fo="'+t+'"][data-v="'+CSS.escape(v)+'"]';
+  if(t==="n"){SEAV.nw=+v;renderSeason();var x=this.querySelector('[aria-label="'+b.getAttribute("aria-label")+'"]');goFocus(x&&!x.disabled?x:this.querySelector('[data-fo="n"]:not([disabled])'));return}
+  if(!userTeam(ab))return;
+  if(t==="s"){var T=foT(ab),c=FOC[T.s[v]];if(!c||T.p<c)return;T.p-=c;T.s[v]++;toast(FOS[v][0]+" is now level "+T.s[v]+".")}
+  else if(t==="e")foChoose(ab,n,+v);else if(t==="t"){foTalk(ab,n,v);var k=foK(ab,n).tk;if(k)toast(k[2]?"The talk with "+k[1]+" helped.":"The talk with "+k[1]+" didn\u2019t help.")}
+  else{var K=foK(ab,n);v=t==="p"?+v:v;if(K[t]===v)delete K[t];else K[t]=v}
+  faSave();renderSeason();goFocus(this.querySelector(sel+":not([disabled])")||this.querySelector('.sea-t [data-seat="week"]'))});
 
 /* Rosters are locked from week 1 on: anything that still changes one is put back */
 var LOCK={k:""},LOCKT="The season has started, so that has to wait. You can still sign free agents and make trades on the Season tab, and release players on the Roster tab.";
