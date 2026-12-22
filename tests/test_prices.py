@@ -31,6 +31,16 @@ class Prices(unittest.TestCase):
             a, b, c, d = x[6]
             self.assertTrue(0 < a <= b <= 100 <= c <= d)
 
+    def test_guarantees_and_snapshot(self):
+        g = [x[8] for x in self.e.values() if x[0] > .015]
+        self.assertTrue(all(0 <= v <= 100 for v in g))
+        self.assertTrue(35 < sum(g) / len(g) < 75)
+        y = J("estimates.json")["y"]
+        f = sorted((here / "price_history" / str(y)).glob("*.json"))[-1]
+        s = json.loads(f.read_text(encoding="utf-8"))
+        self.assertEqual(s["y"], y)
+        self.assertEqual({k: v[1] for k, v in s["e"].items()}, {k: v[0] for k, v in self.e.items()})
+
 
 if __name__ == "__main__":
     unittest.main()
