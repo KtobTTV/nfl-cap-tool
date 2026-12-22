@@ -1,0 +1,134 @@
+{
+ "note": "Real pick trades: round > team whose pick it was > team that owns it. Checked 2026-12-21 against Tankathon (2027) and Wikipedia (2027-2029). Update by hand when picks change hands. Conditional picks that may not transfer are left out for 2028 and 2029.",
+ "better_of": [
+  {
+   "year": 2027,
+   "round": 1,
+   "of": [
+    "DAL",
+    "GB"
+   ],
+   "first": "NYJ",
+   "second": "DAL"
+  }
+ ],
+ "2027": {
+  "1": {
+   "IND": "NYJ",
+   "DAL": "NYJ",
+   "GB": "DAL",
+   "LAR": "CLE",
+   "JAX": "PHI",
+   "CHI": "TEN"
+  },
+  "2": {
+   "HOU": "ARI",
+   "JAX": "ATL",
+   "BUF": "TEN"
+  },
+  "3": {
+   "PHI": "MIN",
+   "DAL": "PIT",
+   "LAR": "KC",
+   "SEA": "IND",
+   "MIN": "LV"
+  },
+  "4": {
+   "BAL": "ARI",
+   "DAL": "GB",
+   "NYG": "CLE",
+   "PIT": "DAL",
+   "SEA": "CLE",
+   "KC": "IND",
+   "MIN": "CAR",
+   "CHI": "TEN",
+   "SF": "IND"
+  },
+  "5": {
+   "TEN": "BUF",
+   "ATL": "CHI",
+   "ARI": "BAL",
+   "BAL": "PHI",
+   "HOU": "CLE",
+   "DAL": "PIT",
+   "NE": "PHI",
+   "CAR": "MIN",
+   "PIT": "MIA",
+   "NYG": "MIN",
+   "KC": "IND",
+   "CHI": "NE"
+  },
+  "6": {
+   "LAC": "NO",
+   "IND": "BUF",
+   "NO": "NE",
+   "PHI": "NYJ",
+   "ARI": "HOU",
+   "ATL": "KC",
+   "BAL": "IND",
+   "HOU": "NE",
+   "DAL": "PIT",
+   "NYJ": "MIN",
+   "CLE": "HOU",
+   "SEA": "LAC",
+   "KC": "LV",
+   "MIN": "NE",
+   "JAX": "NYG",
+   "SF": "KC"
+  },
+  "7": {
+   "MIA": "PIT",
+   "LAC": "DET",
+   "NO": "DEN",
+   "PHI": "NE",
+   "DAL": "PHI",
+   "LV": "BUF",
+   "NYJ": "CAR",
+   "HOU": "CLE",
+   "NE": "HOU",
+   "LAR": "LAC",
+   "NYG": "MIA",
+   "KC": "SF",
+   "BUF": "KC",
+   "SF": "ARI"
+  }
+ },
+ "2028": {
+  "1": {
+   "NE": "PHI",
+   "CHI": "TEN"
+  },
+  "2": {
+   "LAR": "CLE",
+   "DAL": "PIT",
+   "BAL": "PHI"
+  },
+  "5": {
+   "SEA": "IND",
+   "TEN": "CHI",
+   "JAX": "ATL"
+  },
+  "6": {
+   "NO": "DAL",
+   "JAX": "MIA",
+   "CAR": "LAC",
+   "DET": "NYJ",
+   "BAL": "ATL"
+  },
+  "7": {
+   "NE": "NO",
+   "CLE": "LAR",
+   "DAL": "NO",
+   "HOU": "NE",
+   "BAL": "ARI"
+  }
+ },
+ "2029": {
+  "2": {
+   "JAX": "PHI"
+  },
+  "3": {
+   "LAR": "CLE"
+  }
+ }
+}

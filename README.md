@@ -14,6 +14,8 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - Contracts and cap numbers come from [Over The Cap](https://overthecap.com). The date on the page shows when they were pulled.
 - The cap for 2026–2027 is each team's adjusted cap, and 2028 is Over The Cap's projection. 2029–2030 are estimates (+5% a year).
 - Contract summaries, player bios and season stats come from [nflverse](https://github.com/nflverse/nflverse-data) (open data; its contract data is also from Over The Cap). Stat ranks compare players at the same position league-wide; rate stats need a minimum number of attempts.
+- My GM builds can continue into later seasons. The season in between is simulated, player values change at rates measured on real players since 2019, and drafts after 2027 use made-up prospects.
+- `pick_trades.json` lists real pick trades and is kept by hand; `build_draft.py` applies it to the draft order.
 - Contract estimates in My GM come from `contract_model.py`, trained on every free agent deal and extension signed since 2015 (nflverse's contract history, snap counts, stats and Pro Football Reference advanced stats). `python contract_model.py --backtest` checks it against classes it wasn't trained on.
 - Jerseys on the field are filled by cap hit, not the team's actual depth chart.
 - Team logos load from ESPN's image server. They are the property of their teams and the NFL.

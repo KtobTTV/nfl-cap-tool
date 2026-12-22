@@ -9,7 +9,8 @@ average rank are kept; no source's ranking is stored. Each boards_dir/*.txt file
 allow republishing, and they are read by hand, never scraped.
 
 Draft order: the current regular-season standings from nflverse, worst record first
-(ties by point differential). Seven rounds; trades and compensatory picks are not included.
+(ties by point differential). Seven rounds; compensatory picks are not included. Picks that have
+been traded in real life go to the team that owns them (pick_trades.json, kept by hand).
 
 Rookie pay: the cap hits for the first four seasons of last year's draftees by overall pick,
 smoothed, then grown by the change in the salary cap.
@@ -81,6 +82,21 @@ def standings():
     return season, order, {t: list(rec[t]) for t in rec}
 
 
+def traded(year, order):
+    """own: {overall pick: owner} for this draft; fut: {"2028-1-NE": owner} for the two after it"""
+    path = HERE / "pick_trades.json"
+    if not path.exists(): return {}, {}
+    t = json.loads(path.read_text(encoding="utf-8"))
+    now = {r: dict(v) for r, v in t.get(str(year), {}).items()}
+    for b in t.get("better_of", []):  # "the earlier of two picks" depends on the standings
+        if b["year"] == year:
+            a, z = sorted(b["of"], key=order.index)
+            now.setdefault(str(b["round"]), {}).update({a: b["first"], z: b["second"]})
+    own = {(int(r) - 1) * 32 + order.index(frm) + 1: to for r, v in now.items() for frm, to in v.items() if to != frm}
+    fut = {f"{y}-{r}-{frm}": to for y in (year + 1, year + 2) for r, v in t.get(str(y), {}).items() for frm, to in v.items()}
+    return own, fut
+
+
 def rookie_pay(otc):
     pts = {}
     for team in otc:
@@ -124,7 +140,8 @@ def main():
     dy, n, pay = rookie_pay(otc)
     cap = [otc[t]["cap"] for t in otc][0] if isinstance(otc[next(iter(otc))].get("cap"), list) else None
     grow = round(cap[1] / cap[0], 4) if cap and cap[0] else 1.0
-    out = {"year": season + 1, "season": season, "nb": nb, "order": order, "rec": rec,
+    own, fut = traded(season + 1, order)
+    out = {"year": season + 1, "season": season, "nb": nb, "order": order, "rec": rec, "own": own, "fut": fut,
            "payFrom": dy, "paySlots": n, "grow": grow,
            "pay": [[round(v * grow, 2) for v in p] for p in pay], "pr": prospects}
     path.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
