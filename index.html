@@ -1287,8 +1287,55 @@ var saved=(window.claude&&window.claude.hot&&window.claude.hot.data)||{};
 var S={t:saved.t|0,side:saved.side==="def"?"def":"off",year:YEARS.indexOf(saved.year)>=0?saved.year:2026,slot:saved.slot||"QB",view:saved.view==="list"?"list":"field",filter:null,mode:"main"};
 if(S.t<0||S.t>=TEAMS.length)S.t=0;
 /* Reloading inside My GM comes back to the team you were running */
-if(location.hash==="#fa"&&saved.t==null)try{var gt=localStorage.getItem("gm-team");TEAMS.forEach(function(t,i){if(t.abbr===gt)S.t=i})}catch(e){}
-function persist(){try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(function(){return {t:S.t,side:S.side,year:S.year,slot:S.slot,view:S.view}})}catch(e){}}
+if(/^#fa/.test(location.hash)&&saved.t==null)try{var gt=localStorage.getItem("gm-team");TEAMS.forEach(function(t,i){if(t.abbr===gt)S.t=i})}catch(e){}
+/* ---------- Page address ----------
+   #DET/2028/defense/list/expiring, #players?q=smith&f=rook or #fa/DET/draft, plus /player/<id> while a profile is open.
+   Changing team, season or filters rewrites the address in place, so a reload or a shared link comes back to the same view.
+   Opening a page or a profile adds a step, so the browser's Back closes the profile instead of leaving. */
+var PAGE="main",NAV=0,AFTER=[],SHOW=null,GMT=["season","resign","fa","rework","draft","roster","recaps"],FSEG={exp:"expiring",top:"top-10",rook:"rookie-deals","new":"signed-this-year","void":"void-years",cut:"cut-savings"};
+function teamAddr(){return "#"+TEAMS[S.t].abbr+(S.year!==YEARS[0]?"/"+S.year:"")+(S.side==="def"?"/defense":"")+(S.view==="list"?"/list":"")+(FSEG[S.filter]?"/"+FSEG[S.filter]:"")}
+function addr(noPf){
+  var h;
+  if(PAGE==="players"){
+    var q=[],a=function(k,v){if(v)q.push(k+"="+encodeURIComponent(v))},ys=(PLS.ys||[]).slice().sort();
+    a("q",PLS.q.trim());a("pos",PLS.pos);a("team",PLS.team);if(PLS.sort!=="hit")a("sort",PLS.sort);
+    if(ys.length&&(ys.length>1||ys[0]!==YEARS[0]))q.push("y="+ys.join(","));
+    var f=Object.keys(PLS.f);if(f.length)q.push("f="+f.join(","));
+    h="#players"+(q.length?"?"+q.join("&"):"");
+  }else h=PAGE==="fa"?"#fa/"+TEAMS[S.t].abbr+(S.gmTab?"/"+S.gmTab:""):teamAddr();
+  return h+(PF&&!noPf?"/player/"+(PAGE==="players"?PF.team.abbr+"/":"")+encodeURIComponent(PF.p.id):"")}
+function writeAddr(){
+  if(NAV)return;var h=addr();
+  if(location.hash!==h)try{history.replaceState(history.state,"",h)}catch(e){clearTimeout(writeAddr.t);writeAddr.t=setTimeout(writeAddr,2000)}
+  if(PAGE==="main")try{sessionStorage.setItem("team-view",teamAddr())}catch(e){}
+  document.title=(PF?PF.p.name+", ":"")+(PAGE==="players"?"NFL players":PAGE==="fa"?"My GM, "+TEAMS[S.t].name:TEAMS[S.t].name+" "+S.year)+" \u00b7 NFL Cap Field"}
+function readAddr(from){
+  var h=from||location.hash,o={page:"main",ti:-1,pt:-1},i=h.indexOf("/player/");
+  function dec(x){try{return decodeURIComponent(x)}catch(e){return x}}
+  function ti(a){var n=-1;TEAMS.forEach(function(t,j){if(a&&t.abbr===a.toUpperCase())n=j});return n}
+  if(i>=0){var w=h.slice(i+8).split("/");o.id=dec(w.pop());o.pt=ti(w[0]);h=h.slice(0,i)}
+  h=h.slice(1);
+  if(/^players(\?|$)/.test(h)){o.page="players";o.q={};h.slice(8).split("&").forEach(function(x){var j=x.indexOf("=");if(j>0)o.q[x.slice(0,j)]=dec(x.slice(j+1))});return o}
+  var g=h.split("/");
+  if(g[0]==="fa"){o.page="fa";o.ti=ti(g[1]);o.tab=GMT.indexOf(g[2])>=0?g[2]:null;return o}
+  o.ti=ti(g[0]);g.slice(1).forEach(function(x){if(/^\d{4}$/.test(x))o.year=+x;else if(x==="defense")o.side="def";else if(x==="list")o.view="list";else Object.keys(FSEG).forEach(function(k){if(FSEG[k]===x)o.filter=k})});
+  return o}
+function openAt(o,again){
+  var ti=o.pt>=0?o.pt:S.t;if(PF||!o.id)return;
+  if(findPlayer(o.id,ti))openProfile(o.id,null,ti,PAGE==="players"?PLS.ys.slice().sort()[0]:S.year,true);
+  else if(!again)loadAll().then(function(){openAt(o,true)},function(){})}
+function onNav(){
+  if(NAV){clearTimeout(NAV);NAV=0;writeAddr();AFTER.splice(0).forEach(function(f){f()});return}
+  if(location.hash===addr())return;
+  var o=readAddr();
+  if(PF)hideProfile();
+  if(location.hash.split("/player/")[0]!==addr(true)){
+    if(OF)closeOffer();if(PO)closePool();if(SH)closeShare();if(!$("picker").hidden)closePicker();
+    setMode(o);if(PAGE!=="players")renderAll(true);window.scrollTo(0,0)}
+  openAt(o);writeAddr();if(SHOW){SHOW();SHOW=null}}
+/* Run once the browser has finished stepping back from a closed profile */
+function afterNav(f){if(NAV)AFTER.push(f);else f()}
+function persist(){writeAddr();try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(function(){return {t:S.t,side:S.side,year:S.year,slot:S.slot,view:S.view}})}catch(e){}}
 
 /* ---------- Static pieces ---------- */
 /* Team logos from ESPN's image CDN (resized to 80px); falls back to the team-color swatch if it can't load */
@@ -1413,7 +1460,7 @@ var FL={
 };
 var fTok=0;
 function applyFilter(){
-  var key=S.filter,app=$("app"),tok=++fTok;
+  var key=S.filter,app=$("app"),tok=++fTok;writeAddr();
   Array.prototype.forEach.call($("filters").querySelectorAll("button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-f")===key)});
   function paint(set){
     if(tok!==fTok)return;
@@ -3498,18 +3545,28 @@ function cleanWorld(w){
 /* Bring back a build that is past its first offseason. If its league can't be read, start clean instead of mixing two leagues */
 function loadWorld(){var g=null;try{g=JSON.parse(localStorage.getItem("gm-plan")||"null");if(!g||!g.wn)return;WORLD=cleanWorld(JSON.parse(localStorage.getItem("gm-world")||"null"))}catch(e){WORLD=null}
   if(g&&g.wn&&(!WORLD||WORLD.n!==g.wn)){WORLD=null;["sign","cut","rs","offers","walk","depth"].forEach(function(k){FA[k]={}});FA.draft=null;FA.sim=null}}
-function setMode(){
-  var fa=location.hash==="#fa",pl=location.hash==="#players";
-  $("app").classList.toggle("is-pl",pl);if(pl){S.mode="main";applyWorld();$("app").classList.remove("is-fa");renderPlayers();return}
+function viewFrom(o){S.year=YEARS.indexOf(o.year)>=0?o.year:YEARS[0];S.side=o.side||"off";S.view=o.view||"field";S.filter=o.filter||null}
+function setMode(o){
+  var fa=o.page==="fa",pl=o.page==="players";PAGE=o.page;if(o.ti>=0)S.t=o.ti;
+  $("app").classList.toggle("is-pl",pl);if(pl){if(S.mode==="fa")S.year=S.prevYear||YEARS[0];S.mode="main";applyWorld();$("app").classList.remove("is-fa");plFrom(o.q);renderPlayers();return}
   if(fa&&S.mode!=="fa"){S.gmTab=null;ACT.warn=false;S.prevYear=S.year;S.mode="fa";applyWorld();S.year=FAY;S.view="field";S.filter=null;loadAll().then(function(){if(faOn())renderAll(false)})}
   else if(!fa&&S.mode==="fa"){S.mode="main";applyWorld();S.year=S.prevYear||YEARS[0];S.filter=null}
   S.mode=fa?"fa":"main";acache={};
   $("app").classList.toggle("is-fa",fa);
+  if(fa&&o.tab)S.gmTab=o.tab;
+  /* An address that names a team is a full view: anything it leaves out is the default. A bare address keeps what you had */
+  if(!fa&&o.ti>=0)viewFrom(o);
+  if(!slotsFor().some(function(s){return s.id===S.slot}))S.slot=slotsFor()[0].id;
 }
-window.addEventListener("hashchange",function(){setMode();if(location.hash!=="#players")renderAll(true);window.scrollTo(0,0)});
+window.addEventListener("popstate",onNav);window.addEventListener("hashchange",onNav);
 /* ---------- Players page: every contract in the league ---------- */
 var PLS={q:"",pos:"",team:"",ys:null,sort:"hit",f:{},n:100};
 var PLF=[["exp","Expiring","#ff8a7a"],["top","Top 100 cap hits","#ffd166"],["rook","Rookie deals","#6fd3ff"],["new","Signed this year","#c9a7ff"],["void","Void years","#ffb26b"],["cut","Cut savings $3M+","#7ee2a8"]];
+function plFrom(q){
+  if(!Object.keys(q).length)return;
+  var ys=(q.y||"").split(",").map(Number).filter(function(v,i,a){return YEARS.indexOf(v)>=0&&a.indexOf(v)===i}),f={};
+  (q.f||"").split(",").forEach(function(k){if(PLF.some(function(x){return x[0]===k}))f[k]=1});
+  PLS={q:q.q||"",pos:q.pos||"",team:q.team||"",ys:ys.length?ys:[YEARS[0]],sort:q.sort||"hit",f:f,n:100}}
 function plAll(){var out=[];TEAMS.forEach(function(t,ti){players(t).forEach(function(p){out.push({p:p,t:t,ti:ti})})});return out}
 function renderPlayers(){
   /* Seasons stack: cap hits add up across every season picked; year-specific filters use the earliest one */
@@ -3524,11 +3581,15 @@ function renderPlayers(){
     $("pl-pos").innerHTML='<option value="">All positions</option><option value="@off">All offense</option><option value="@def">All defense</option>'+pos.map(function(x){return '<option>'+x+'</option>'}).join("");
     $("pl-team").innerHTML='<option value="">All teams</option>'+TEAMS.slice().sort(function(a,b){return a.abbr.localeCompare(b.abbr)}).map(function(t){return '<option value="'+t.abbr+'">'+t.abbr+'</option>'}).join("");
   }
+  /* The boxes follow the filters, which can come from a link. A value the list doesn't have falls back to the default */
+  ["pos","team","sort"].forEach(function(k){var e=$("pl-"+k);e.value=PLS[k];if(e.value!==PLS[k]){PLS[k]=k==="sort"?"hit":"";e.value=PLS[k]}});
+  if($("pl-q").value!==PLS.q)$("pl-q").value=PLS.q;
+  writeAddr();
   $("pl-ys").innerHTML=YEARS.map(function(v){return '<button type="button" data-ply="'+v+'" aria-pressed="'+(ys.indexOf(v)>=0)+'">'+v+'</button>'}).join("");
   $("pl-hh").textContent=ys.length>1?"Cap hits":"Cap hit";
   $("pl-chips").innerHTML=PLF.map(function(f){return '<button type="button" data-plf="'+f[0]+'" aria-pressed="'+!!PLS.f[f[0]]+'" style="--hl:'+f[2]+'">'+f[1]+'</button>'}).join("");
   var needP=Object.keys(PLS.f).some(function(k){return FL[k]&&FL[k].need})||PLS.sort==="apy";
-  if(needP&&!PFAIL&&Object.keys(PROF_DATA).length<TEAMS.length){$("pl-sum").textContent="Loading contract details for every team…";$("pl-body").innerHTML="";loadAll().then(function(){if(location.hash==="#players")renderPlayers()});return}
+  if(needP&&!PFAIL&&Object.keys(PROF_DATA).length<TEAMS.length){$("pl-sum").textContent="Loading contract details for every team…";$("pl-body").innerHTML="";loadAll().then(function(){if(PAGE==="players")renderPlayers()});return}
   if(needP&&PFAIL){$("pl-sum").innerHTML='Contract details didn\u2019t load, so '+(PLS.sort==="apy"&&!Object.keys(PLS.f).some(function(k){return FL[k]&&FL[k].need})?'average per year can\u2019t be sorted':'this filter can\u2019t be checked')+' yet.';$("pl-more").hidden=true;
     $("pl-body").innerHTML='<tr><td colspan="6" class="empty">Check your connection. <button class="lnkb" data-plretry>Try again</button> or <button class="lnkb" data-plclear>clear filters</button></td></tr>';return}
   var offG=["QB","RB","FB","WR","TE","LT","LG","C","RG","RT","OL"];
@@ -3551,7 +3612,7 @@ function renderPlayers(){
       +'<td class="r"><b>'+money(h)+'</b></td><td class="r hide-s">'+(h/cap*100).toFixed(1)+'%</td><td class="r hide-s">'+(a?money(a):'–')+'</td><td class="r">'+p.thru+'</td></tr>'}).join("")
     :'<tr><td colspan="6" class="empty">No players match these filters. <button class="lnkb" data-plclear>Clear filters</button></td></tr>';
   $("pl-more").hidden=rows.length<=PLS.n;$("pl-more").textContent="Show more ("+(rows.length-PLS.n).toLocaleString()+" left)";
-  if(!PFAIL&&Object.keys(PROF_DATA).length<TEAMS.length)loadAll().then(function(){if(location.hash==="#players"&&PLS.sort!=="apy")renderPlayers()});
+  if(!PFAIL&&Object.keys(PROF_DATA).length<TEAMS.length)loadAll().then(function(){if(PAGE==="players"&&PLS.sort!=="apy")renderPlayers()});
 }
 $("pl-q").addEventListener("input",function(){PLS.q=this.value;PLS.n=100;renderPlayers()});
 ["pos","team","sort"].forEach(function(k){$("pl-"+k).addEventListener("change",function(){PLS[k]=this.value;PLS.n=100;renderPlayers()})});
@@ -3893,9 +3954,13 @@ function slotFor(team,p,y){
 function photoHTML(P){var i=P&&P.i;if(!i||!/^[a-z0-9]{3,40}$/.test(i))return "";
   return '<img class="pf-ph" src="'+(/^\d+$/.test(i)?'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+i+'.png&w=220&h=160':'https://static.www.nfl.com/image/upload/f_auto,q_auto,w_220/league/'+i)+'" alt="" onerror="this.remove()">'}
 /* ti and y: another team's player and season (the Players page), without changing the team you have picked */
-function openProfile(id,opener,ti,y){
+function openProfile(id,opener,ti,y,quiet){
+  if(NAV){afterNav(function(){openProfile(id,opener,ti,y,quiet)});return}
+  var was=!!PF;
   if(ti==null)ti=S.t;var p=findPlayer(id,ti);if(!p)return;theme(TEAMS[ti]);
   PF={p:p,team:TEAMS[ti],ti:ti,y0:y||S.year,y:y||S.year,opener:opener,data:null,err:false};
+  if(!was&&!quiet)try{history.pushState({pf:1},"",addr())}catch(e){}
+  writeAddr();
   $("profile").hidden=false;setInert(true,$("profile"));
   renderProfile();
   var x=$("pf").querySelector(".pf-x");if(x)x.focus();
@@ -3909,6 +3974,9 @@ function openProfile(id,opener,ti,y){
   },function(){if(PF&&PF.p===p){PF.err=true;renderProfile()}});
 }
 function closeProfile(){
+  if(!PF)return;hideProfile();
+  if(history.state&&history.state.pf){NAV=setTimeout(onNav,600);history.back()}else writeAddr()}
+function hideProfile(){
   if(!PF)return;var op=PF.opener,key=op&&focusKey(op);if(PF.ti!==S.t)theme(TEAMS[S.t]);
   $("profile").hidden=true;setInert(false,$("profile"));PF=null;$("pf").innerHTML="";
   if(op&&op.isConnected&&op.offsetParent)op.focus({preventScroll:true});else if(key)refocus(key);
@@ -4105,12 +4173,12 @@ $("profile").addEventListener("change",function(e){if(e.target.id!=="gm-depth"||
   var sid=e.target.value,p=PF.p,team=PF.team;var y0=S.year;S.year=FAY;moveDepth(p.id,sid,0);S.year=y0;renderAll(false);renderProfile();var s=$("gm-depth");if(s)s.focus()});
 $("profile").addEventListener("click",function(e){
   if(e.target===$("profile")||e.target.closest(".pf-x")){closeProfile();return}
-  if(e.target.closest(".pf-retry")){var id=PF.p.id,op=PF.opener,pt=PF.ti,py=PF.y0;closeProfile();openProfile(id,op,pt,py);return}
+  if(e.target.closest(".pf-retry")){var id=PF.p.id,op=PF.opener,pt=PF.ti,py=PF.y0;openProfile(id,op,pt,py);return}
   var f=e.target.closest(".pf-field");
   if(f){var p=PF.p,team=PF.team,y=+f.getAttribute("data-y"),w=slotFor(team,p,y),ti=PF.ti;closeProfile();
-    if(w){S.t=ti;S.year=y;S.side=w.side;S.slot=w.slot;S.view="field";
+    if(w)afterNav(function(){S.t=ti;S.year=y;S.side=w.side;S.slot=w.slot;S.view="field";S.filter=null;
       var show=function(){var js=document.querySelector('.slot[data-id="'+w.slot+'"]');if(js){js.focus();js.scrollIntoView({block:"center"})}};
-      if(location.hash==="#players"){window.addEventListener("hashchange",show,{once:true});location.hash=""}else{renderAll(false);show()}}return}
+      if(PAGE==="players"){SHOW=show;location.hash=teamAddr()}else{renderAll(false);show()}});return}
   if(e.target.id==="gm-depth")return;
   var gm=e.target.closest("[data-gm]");
   if(gm){var a=gm.getAttribute("data-gm"),p=PF.p,team=PF.team,k=team.abbr+":"+p.id,err="",msg="";
@@ -4145,8 +4213,10 @@ $("stage").addEventListener("touchstart",function(e){if(e.touches.length>1){sx=n
 $("stage").addEventListener("touchcancel",function(){sx=null},{passive:true});
 $("stage").addEventListener("touchend",function(e){if(sx===null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>90&&Math.abs(dx)>2.5*Math.abs(dy))go(dx<0?1:-1)},{passive:true});
 
-if(slotsFor().map(function(s){return s.id}).indexOf(S.slot)<0)S.slot=slotsFor()[0].id;
-loadWorld();setMode();renderAll(true);
+loadWorld();var AT=readAddr();
+/* Reloading on Players or My GM still knows which team to go back to */
+if(AT.page!=="main")try{var TV=readAddr(sessionStorage.getItem("team-view")||"#");if(TV.ti>=0){if(AT.page==="players")S.t=TV.ti;viewFrom(TV)}}catch(e){}
+setMode(AT);renderAll(true);openAt(AT);
 })();
 </script>
 </body>
