@@ -84,8 +84,6 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 .rs-t{margin:0;font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:.02em;text-transform:uppercase;line-height:1}
 .rs-p{margin:0;max-width:62ch;color:var(--muted);font-size:14.5px;line-height:1.45}
 .sea p{margin:0 0 12px;max-width:62ch}.sea-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:8px 24px}.sea h4{margin:0 0 4px;font-size:13px;color:var(--muted)}.sea ul{list-style:none;margin:0;padding:0}.sea li{display:flex;gap:6px;align-items:baseline;padding:4px 0;font-size:14px}.sea li span{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
-.rs-ps{align-self:flex-start;display:inline-flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-height:44px;margin-top:6px;padding:8px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--panel2);color:var(--accent-text);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
-.rs-ps:hover{background:var(--panel)}.rs-ps small{font-weight:500;font-size:12.5px;color:var(--muted)}.rs-ps:disabled{opacity:.6;cursor:progress}
 .rs-c{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0;padding:0}
 .rs-c li{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;color:var(--muted)}
 .rs-c li b{color:var(--text);font-variant-numeric:tabular-nums}
@@ -606,7 +604,6 @@ li:first-child>.fa-row{border-top:0}
   .gm-offers ul{margin-top:6px}
   /* The Re-sign tab gets to the players sooner: the stage note and counts repeat what the heading and bottom bar say */
   #app.tab-resign .sim-now,.rs-c.st0{display:none}
-  .rs-ps{align-self:stretch;margin-top:2px;padding:6px 14px;gap:0 10px}
   #app.rb-stuck .fa-list .flt:not(.open){padding-right:66px}
   .fa-row .mt{white-space:normal;line-height:1.4}
   .fa-row .lnk{padding:4px 0;white-space:normal}
@@ -936,6 +933,7 @@ li:first-child>.fa-row{border-top:0}
 .rx-r .mt{display:block;color:var(--muted);font-size:13px;line-height:1.45}.rx-r .sv{text-align:right;font-variant-numeric:tabular-nums}.rx-r .sv b{display:block;font-size:17px}.rx-r .sv small{color:var(--muted);font-size:12.5px}
 .rx-r>button{min-height:44px;border-radius:8px;border:1px solid var(--accent);background:var(--panel2);color:var(--accent-text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}.rx-r.on>button{border-color:var(--line);color:var(--text)}.rx-r.on .sv b{color:var(--accent-text)}
 @media (max-width:560px){.rx-r{grid-template-columns:minmax(0,1fr) 104px;gap:4px 12px}.rx-r>span:first-child{grid-row:1/3}.rx-r .sv{grid-column:2}}
+#fa-leave .ps-f{display:block;padding:10px 0}#ps-t{display:flex;width:100%;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font:inherit;text-align:left;cursor:pointer}#ps-t:hover{border-color:var(--accent)}#ps-t b{display:block;font-size:15px}#ps-t small{display:block;color:var(--muted);font-size:13px;line-height:1.4}#ps-t em{font-style:normal;font-weight:600;font-size:13.5px;color:var(--accent-text)}
 #fa-leave .fl-gh{display:block;padding:16px 0 6px;border-bottom:1px solid var(--line)}#fa-leave .fl-gh:first-child{padding-top:4px}.fl-gh h3{margin:0;font-size:15px;font-weight:700}.fl-gh small{font-size:13px;font-weight:400;color:var(--muted)}
 .bx-sum{margin:0;color:var(--muted);font-size:13px}
 .bx-sum b{color:var(--text);font-weight:600}
@@ -1118,7 +1116,7 @@ function hit1(cost,yrs){return hitOf(cost,yrs,0)}
 function signC(s){var c=[0,0,0,0,0];for(var i=0;i<s.yrs&&1+i<5;i++)c[1+i]=hitOf(s.cost,s.yrs,i);return c}
 function signedPlayers(team){
   pool();return Object.keys(FA.sign).filter(function(k){return FA.sign[k].t===team.abbr&&POOLK[k]}).map(function(k){
-    var e=POOLK[k],s=FA.sign[k];return {id:"fa:"+k,fk:k,name:e.p.name,pos:e.p.pos,g:s.g||e.p.g,c:signC(s),apy:s.cost,thru:FAY+s.yrs-1,signed:true,from:TEAMS[e.ti],yrs:s.yrs,vx:TEAMS[e.ti]===team?s.vx:null};
+    var e=POOLK[k],s=FA.sign[k];return {id:"fa:"+k,fk:k,name:e.p.name,pos:e.p.pos,g:s.g||e.p.g,c:signC(s),apy:s.cost,thru:FAY+s.yrs-1,signed:true,from:TEAMS[e.ti],yrs:s.yrs,vx:s.vx};
   });
 }
 /* Restructure: convert part of FAY base salary to a signing bonus spread over n years (max 5) */
@@ -1425,7 +1423,7 @@ function gmSign(k,g,cost,yrs){
   var fl=s||st===0?dealFloor(k):Math.round(askPrice(e,3)*ACC[3]*10)/10;
   if(cost<fl-.001)return e.p.name+" won\u2019t take "+money(cost)+". He wants at least "+money(fl)+" a year.";
   var vx=s?s.vx:st===0&&e.ti===S.t?voidShift(e):null,h1=hit1(cost,yrs)+(vx?vx[1]:0),old=s?hit1(s.cost,s.yrs)+(vx?vx[1]:0):0,space=teamSpace(team,FAY)+old;
-  if(h1>space+.001&&!(s&&h1<=old))return "Not enough "+FAY+" cap space: "+(space<0?"already over by "+money(-space):money(space)+" left")+", and "+e.p.name+" would count "+money(h1)+". Cut or restructure first.";
+  if(h1>space+.001&&h1>0&&!(s&&h1<=old))return "Not enough "+FAY+" cap space: "+(space<0?"already over by "+money(-space):money(space)+" left")+", and "+e.p.name+" would count "+money(h1)+". Cut or restructure first.";
   FA.sign[k]={t:team.abbr,cost:cost,g:g||e.p.g,yrs:yrs||1,min:fl};if(vx)FA.sign[k].vx=vx;own(ab);faSave();return "";
 }
 function gmCut(p,j1){
@@ -1499,12 +1497,14 @@ function renderFA(){
   if(grp)mine=mine.map(function(e,i){return [gi(e),i,e]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(x){return x[2]});
   function grpHead(e){var g=gi(e);if(!grp||g===cur)return "";cur=g;var G=SIDEG[g]||["Other",[]],n=mine.filter(function(x){return gi(x)===g}).length;
     return '<li class="fl-gh"><h3>'+(G[0]==="ST"?"K / P / LS":G[0]==="OL"?"Offensive line":G[0])+' <small>'+n+' expiring</small></h3></li>'}
-  $("fa-leave").innerHTML=mine.length?mine.map(function(e){var s=FA.sign[e.k],here=s&&s.t===ab,wk=!s&&FA.walk&&FA.walk[e.k];e.est=estCost(e);
-    return grpHead(e)+'<li class="'+(here?'kept':wk?'walk':s?'gone':'und')+'"><div class="fa-row"><img src="'+logo(team)+'" alt=""><span><button class="nm lnk" data-pid="'+esc(e.p.id)+'" aria-label="'+esc(e.p.name)+', open profile">'+esc(e.p.name)+'</button><span class="mt">'+(e.p.st?'<i class="stt s-'+e.p.st+'">'+e.p.st+'</i> ':'')+e.p.pos+' \u00b7 '+money(e.p.c[0])+' in '+(y-1)+voidNote(e,here?s:null,st0)+(s&&!here?' \u00b7 signed by '+s.t:'')+(!s?' <span class="ask"><span class="dot">\u00b7 </span>asks about '+money(askNow(e))+' for '+askYrs(e)+' yr</span>':'')+'</span>'+backLine(e,back)+'</span>'
+  var ps=st0?mine.filter(function(e){return cheapPS(e)&&!FA.sign[e.k]}):[],any=mine.length;if(ps.length)mine=mine.filter(function(e){return ps.indexOf(e)<0});
+  function row(e,inPS){var s=FA.sign[e.k],here=s&&s.t===ab,wk=!s&&FA.walk&&FA.walk[e.k];e.est=estCost(e);
+    return (inPS?'':grpHead(e))+'<li class="'+(inPS?'ps':here?'kept':wk?'walk':s?'gone':'und')+'"><div class="fa-row"><img src="'+logo(team)+'" alt=""><span><button class="nm lnk" data-pid="'+esc(e.p.id)+'" aria-label="'+esc(e.p.name)+', open profile">'+esc(e.p.name)+'</button><span class="mt">'+(e.p.st?'<i class="stt s-'+e.p.st+'">'+e.p.st+'</i> ':'')+e.p.pos+' \u00b7 '+money(e.p.c[0])+' in '+(y-1)+voidNote(e,here?s:null,st0)+(s&&!here?' \u00b7 signed by '+s.t:'')+(!s?' <span class="ask"><span class="dot">\u00b7 </span>asks about '+money(askNow(e))+' for '+askYrs(e)+' yr</span>':'')+'</span>'+backLine(e,back)+'</span>'
       +'<span class="am">'+(here?money(s.cost)+'<small>'+s.yrs+' yr</small>':'')+'</span>'
       +(here?'<span class="dec"><button data-ofr="'+esc(e.k)+'" aria-label="Edit '+esc(e.p.name)+'\u2019s deal">Edit</button><button data-unrs="'+esc(e.k)+'" aria-label="Undo re-signing '+esc(e.p.name)+'">Undo</button></span>'
         :s?'<span class="dec"><button disabled>Gone</button></span>'
-        :'<span class="dec">'+(st0?'<button class="rs keep" data-rs="'+esc(e.k)+'" aria-label="Re-sign '+esc(e.p.name)+'">Re-sign</button>':'<button class="keep" data-ofr="'+esc(e.k)+'" aria-label="'+(myOffer(e.k)?'Edit your offer to ':'Make an offer to ')+esc(e.p.name)+'">'+(myOffer(e.k)?'Edit offer':signLbl(e))+'</button>')+(st0?'<button data-walk="'+esc(e.k)+'" aria-pressed="'+!!wk+'" aria-label="Let go of '+esc(e.p.name)+'">'+(wk?'Letting go':'Let go')+'</button>':'')+'</span>')+'</div></li>'}).join("")
+        :'<span class="dec">'+(st0?'<button class="rs keep" data-rs="'+esc(e.k)+'" aria-label="Re-sign '+esc(e.p.name)+'">Re-sign</button>':'<button class="keep" data-ofr="'+esc(e.k)+'" aria-label="'+(myOffer(e.k)?'Edit your offer to ':'Make an offer to ')+esc(e.p.name)+'">'+(myOffer(e.k)?'Edit offer':signLbl(e))+'</button>')+(st0&&!inPS?'<button data-walk="'+esc(e.k)+'" aria-pressed="'+!!wk+'" aria-label="Let go of '+esc(e.p.name)+'">'+(wk?'Letting go':'Let go')+'</button>':'')+'</span>')+'</div></li>'}
+  $("fa-leave").innerHTML=any?mine.map(function(e){return row(e)}).join("")+(ps.length?'<li class="ps-f"><button type="button" id="ps-t" aria-expanded="'+PSO+'"><span><b>'+ps.length+' practice squad player'+(ps.length===1?'':'s')+'</b><small>They leave unless you re-sign them. Some may come back on cheap one-year deals next season.</small></span><em>'+(PSO?'Hide':'Show')+'</em></button></li>'+(PSO?ps.map(function(e){return row(e,true)}).join(""):''):'')
     :'<li class="bx-empty">'+(mineAll.length?'No one leaving at '+FA.fl+'.':'No contracts end after '+(y-1)+'.')+'</li>';
   renderSides();renderFile();renderSim();renderRebuild();
 }
@@ -1589,7 +1589,7 @@ $("gm-file").addEventListener("change",function(){var f=this.files&&this.files[0
     var nw=d.world?cleanWorld(d.world):null;if((d.world||d.wn)&&!nw){toast("That plan\u2019s later seasons couldn\u2019t be read, so nothing was changed.",true);return}
     var ok=TEAMS.map(function(t){return t.abbr});
     function clean(o,keyTeam){var out={};Object.keys(o||{}).forEach(function(k){var v=o[k];if(!v||typeof v!=="object")return;if(ok.indexOf(keyTeam?k.split(":")[0]:k)<0)return;out[k]=v});return out}
-    FA.sign={};Object.keys(d.sign||{}).forEach(function(k){var s=d.sign[k];if(s&&ok.indexOf(s.t)>=0&&ok.indexOf(k.split(":")[0])>=0&&isFinite(s.cost)){FA.sign[k]={t:s.t,cost:Math.min(80,Math.max(.8,+s.cost)),g:String(s.g||""),yrs:Math.min(5,Math.max(1,+s.yrs||1))};if(s.ai)FA.sign[k].ai=1;if(Array.isArray(s.vx)&&k.split(":")[0]===s.t)FA.sign[k].vx=[0,1,2,3,4].map(function(j){var v=+s.vx[j];return isFinite(v)?Math.min(200,Math.max(-200,v)):0});if(s.min!=null&&isFinite(s.min))FA.sign[k].min=Math.min(FA.sign[k].cost,Math.max(.8,+s.min))}});
+    FA.sign={};Object.keys(d.sign||{}).forEach(function(k){var s=d.sign[k];if(s&&ok.indexOf(s.t)>=0&&ok.indexOf(k.split(":")[0])>=0&&isFinite(s.cost)){FA.sign[k]={t:s.t,cost:Math.min(80,Math.max(.8,+s.cost)),g:String(s.g||""),yrs:Math.min(5,Math.max(1,+s.yrs||1))};if(s.ai)FA.sign[k].ai=1;if(s.bk)FA.sign[k].bk=1;if(Array.isArray(s.vx))FA.sign[k].vx=[0,1,2,3,4].map(function(j){var v=+s.vx[j];return isFinite(v)?Math.min(200,Math.max(-200,v)):0});if(s.min!=null&&isFinite(s.min))FA.sign[k].min=Math.min(FA.sign[k].cost,Math.max(.8,+s.min))}});
     FA.sim=(d.sim&&d.sim.stage>=0&&d.sim.stage<=5)?{stage:Math.floor(+d.sim.stage),recaps:Array.isArray(d.sim.recaps)?d.sim.recaps.filter(function(r){return r&&Array.isArray(r.items)}).map(function(r){return {st:+r.st||0,title:String(r.title||""),items:r.items.filter(function(i){return i&&ok.indexOf(i.t)>=0}).map(function(i){return {kd:String(i.kd),t:i.t,nm:String(i.nm||""),pos:String(i.pos||""),fr:String(i.fr||""),c:+i.c||0,y:+i.y||0,sv:+i.sv||0,n:+i.n||0,f:i.f?1:0}}),mine:(r.mine||[]).map(function(m){return {ok:m.ok?1:0,t:String(m.t||"")}})}}):[]}:null;
     FA.walk={};Object.keys(d.walk||{}).forEach(function(k){if(ok.indexOf(k.split(":")[0])>=0)FA.walk[k]=1});
     FA.offers={};Object.keys(d.offers||{}).forEach(function(k){var o=d.offers[k];if(!o||ok.indexOf(k.split(":")[0])<0)return;Object.keys(o).forEach(function(t){var x=o[t];if(ok.indexOf(t)>=0&&x&&isFinite(x.cost)){(FA.offers[k]=FA.offers[k]||{})[t]={cost:Math.min(80,Math.max(.8,+x.cost)),yrs:Math.min(5,Math.max(1,+x.yrs||1)),g:String(x.g||"")}}})});
@@ -1806,6 +1806,8 @@ function simEnsure(){if(!simOn())FA.sim={stage:0,recaps:[]};if(!FA.sim.recaps)FA
 function faDayN(){return simOn()&&FA.sim.stage>=1&&FA.sim.stage<=3?FA.sim.stage:0}
 function dayMult(){var d=faDayN();return d?DAYX[d]:simOn()&&FA.sim.stage>=4?DAYX[3]:1}
 /* Cap room a computer team holds back: what its own remaining picks will cost, plus $1M */
+/* A computer team whose deals already run past next year's cap saves space now, to roll it forward */
+function saveUp(team){return Math.min(45,Math.max(0,-teamSpace(team,FAY+1))*.4)}
 function rookRes(abbr){return DR?Math.round((rookBill(abbr)+1)*10)/10:12}
 /* What a team's remaining picks will add to its cap, in $M */
 function rookBill(abbr){var c=0;if(DR)for(var n=drNext();n<=224;n++)if(pickTeam(n)===abbr)c+=(DR.pay[n-1]||DR.pay[DR.pay.length-1])[0];return Math.round(c*10)/10}
@@ -1815,34 +1817,48 @@ function recItem(kd,abbr,e,c,y){return {kd:kd,t:abbr,nm:e.p.name,pos:e.p.pos,fr:
 function better(team,e){return rosterFor(team,FAY).some(function(p){if(p.g!=="QB"||!(hitIn(p,FAY)>0))return false;if(p.drafted)return p.pick<=12;if(p.fk===e.k)return false;var o=p.fk?POOLK[p.fk]:{p:p,ti:TEAMS.indexOf(team)};return o&&estCost(o)>=.6*e.est})}
 /* Computer teams extend a good player whose void years would cost them more than keeping him, before anything else */
 function aiExtend(team,ti,items){
+  /* Extensions run at least three years, so the new money doesn't land on top of the old. A team in the red only makes ones that save */
+  var red=teamSpace(team,FAY)<0;
   pool().filter(function(e){return e.ti===ti&&!e.cut&&!FA.sign[e.k]&&!(FA.walk&&FA.walk[e.k])}).forEach(function(e){
-    var vx=voidShift(e),v=estCost(e),y=projYears(e);if(!vx||vx[1]>-5||hit1(v,y)+vx[1]>5)return;
+    var vx=voidShift(e),v=estCost(e),y=Math.max(3,projYears(e));if(!vx||vx[1]>-5||hit1(v,y)+vx[1]>(red?0:5))return;
     /* $20M or more of relief: no team passes that up */
     if(vx[1]>-20&&(v<4||(e.age||0)>38||Math.random()>.92))return;
     FA.sign[e.k]={t:team.abbr,cost:v,g:e.p.g,yrs:y,ai:1,vx:vx};RCACHE={};acache={};items.push(recItem("re",team.abbr,e,v,y))});
 }
 function aiResign(team,ti,items){
-  var space=teamSpace(team,FAY)-rookRes(team.abbr);
+  var space=teamSpace(team,FAY)-rookRes(team.abbr)-saveUp(team);
   pool().filter(function(e){return e.ti===ti&&!e.cut&&!FA.sign[e.k]&&!(FA.walk&&FA.walk[e.k])}).map(function(e){estCost(e);return e})
     .filter(function(e){return e.q>=.55&&(!e.age||e.age<=30)}).sort(function(a,b){return b.q-a.q})
     .forEach(function(e){var y=projYears(e),vx=voidShift(e),h1=hit1(e.est,y)+(vx?vx[1]:0),star=e.est>=20&&(e.p.g!=="QB"||!better(team,e));
-      if(star&&h1>space){aiCapFix(team,h1+rookRes(team.abbr)+1,items);space=teamSpace(team,FAY)-rookRes(team.abbr)}
+      if(star&&h1>space){aiCapFix(team,h1+rookRes(team.abbr)+1,items);space=teamSpace(team,FAY)-rookRes(team.abbr)-saveUp(team)}
       if(h1>space||Math.random()>(star?.92:.75))return;
       FA.sign[e.k]={t:team.abbr,cost:e.est,g:e.p.g,yrs:y,ai:1};if(vx)FA.sign[e.k].vx=vx;space-=h1;RCACHE={};items.push(recItem("re",team.abbr,e,e.est,y))});
 }
-/* Get under the cap: restructure the biggest base salaries, then cut the players who save the most for the least value */
+/* Get under the cap, in the order real teams do it: restructure the biggest base salaries (more of them when the hole is deep),
+   cut the players who save the most for the least value, use the two June 1 cuts, restructure whoever is left, and last,
+   move first-year money on this year's own signings into later years */
 function aiCapFix(team,target,items,forced){
-  var ab=team.abbr,space=teamSpace(team,FAY);if(space>=target)return;
-  var ros=players(team).filter(function(p){return hitIn(p,FAY)>0&&!FA.cut[ab+":"+p.id]&&!FA.rs[ab+":"+p.id]});
-  ros.map(function(p){return {p:p,r:rsInfo(team,p)}}).filter(function(o){return o.r&&o.r.amt>=5}).sort(function(a,b){return b.r.save-a.r.save}).slice(0,forced?8:3)
-    .forEach(function(o){if(space>=target)return;FA.rs[ab+":"+o.p.id]={amt:o.r.amt,n:o.r.n,ai:1};space+=o.r.save;faSave();
-      items.push({kd:"rs",t:ab,nm:o.p.name,pos:o.p.pos,sv:o.r.save,f:forced?1:0})});
-  space=teamSpace(team,FAY);if(space>=target)return;
-  ros.filter(function(p){return !FA.rs[ab+":"+p.id]}).map(function(p){var d=profD(team,p);if(!d)return null;var save=hitIn(p,FAY)-d[9]/1000;
-      var e={p:p,ti:TEAMS.indexOf(team)},v=estCost(e);return save>=1?{p:p,d:d,save:save,score:save-.6*v}:null})
-    .filter(Boolean).sort(function(a,b){return b.score-a.score})
-    .forEach(function(o){if(space>=target)return;FA.cut[ab+":"+o.p.id]={j1:false,dead:[o.d[9]/1000],ai:1};space+=o.save;
-      items.push({kd:"cut",t:ab,nm:o.p.name,pos:o.p.pos,sv:o.save,f:forced?1:0})});
+  var ab=team.abbr,space=teamSpace(team,FAY),free=function(p){var k=ab+":"+p.id;return hitIn(p,FAY)>0&&!FA.cut[k]&&!FA.rs[k]};if(space>=target)return;
+  function rework(min,max){
+    players(team).filter(free).map(function(p){return {p:p,r:rsInfo(team,p)}}).filter(function(o){return o.r&&o.r.amt>=min&&o.r.save>=.5}).sort(function(a,b){return b.r.save-a.r.save}).slice(0,max)
+      .forEach(function(o){if(space>=target)return;FA.rs[ab+":"+o.p.id]={amt:o.r.amt,n:o.r.n,ai:1};space+=o.r.save;faSave();
+        items.push({kd:"rs",t:ab,nm:o.p.name,pos:o.p.pos,sv:o.r.save,f:forced?1:0})});
+    space=teamSpace(team,FAY)}
+  function cuts(j1){
+    var used=Object.keys(FA.cut).filter(function(k){return k.split(":")[0]===ab&&FA.cut[k].j1}).length;
+    players(team).filter(free).map(function(p){var d=profD(team,p);if(!d)return null;var dead=d[j1?11:9]/1000,save=hitIn(p,FAY)-dead;
+        var e={p:p,ti:TEAMS.indexOf(team)},v=estCost(e);return save>=(j1?3:1)?{p:p,d:d,save:save,score:save-.6*v}:null})
+      .filter(Boolean).sort(function(a,b){return b.score-a.score})
+      .forEach(function(o){if(space>=target||(j1&&used>=J1_MAX))return;used++;FA.cut[ab+":"+o.p.id]=j1?{j1:true,dead:[o.d[11]/1000,Math.max(0,(o.d[9]-o.d[11])/1000)],ai:1}:{j1:false,dead:[o.d[9]/1000],ai:1};space+=o.save;
+        items.push({kd:"cut",t:ab,nm:o.p.name,pos:o.p.pos,sv:o.save,f:forced?1:0})});
+    faSave();space=teamSpace(team,FAY)}
+  rework(5,forced||space<target-20?8:3);if(space>=target)return;
+  cuts(false);if(space>=target)return;
+  cuts(true);if(space>=target)return;
+  rework(1.5,20);if(space>=target)return;
+  Object.keys(FA.sign).filter(function(k){var s=FA.sign[k];return s.t===ab&&s.ai&&s.yrs>1&&s.cost>=4&&!s.bk}).sort(function(a,b){return FA.sign[b].cost-FA.sign[a].cost}).forEach(function(k){
+    if(space>=target)return;var s=FA.sign[k],h=hit1(s.cost,s.yrs),low=Math.max(VMIN,s.cost*s.yrs*.05+VMIN),mv=Math.min(h-low,target-space);if(mv<.1)return;
+    var v=(s.vx||[0,0,0,0,0]).slice();v[1]=r3(v[1]-mv);[2,3,4].forEach(function(i){v[i]=r3(v[i]+mv/3)});s.vx=v;s.bk=1;space+=mv});
   faSave();
 }
 /* ---- Offers ---- */
@@ -1862,7 +1878,7 @@ function askPrice(e,day){return Math.max(VMIN,Math.round(e.est*DAYX[day]*10)/10)
 function bidModel(day,lim){
   var avail=pool().filter(function(e){return !FA.sign[e.k]}).map(function(e){e.est=estCost(e);return e});
   return {day:day,nOff:[0,4,3,4][day],teams:TEAMS.filter(function(t){return !userTeam(t.abbr)&&!(lim&&t===TEAMS[S.t])}).map(function(team){
-    var ti=TEAMS.indexOf(team),budget=teamSpace(team,FAY)-rookRes(team.abbr),room=ROSTER_MAX-rosterCount(team);if(budget<VMIN||room<=0)return null;
+    var ti=TEAMS.indexOf(team),budget=teamSpace(team,FAY)-rookRes(team.abbr)-saveUp(team),room=ROSTER_MAX-rosterCount(team);if(budget<VMIN||room<=0)return null;
     var nd=needs(team),c=avail.map(function(e){if(e.ti===ti&&(e.cut||(FA.walk&&FA.walk[e.k])))return null;var nn=nd[e.p.g]||0;
       /* Players worth $12M+ a year draw bids even from teams that are set there: everyone upgrades for a star, except at quarterback */
       if(e.est>=12&&(e.p.g!=="QB"||(e.est>=20&&!better(team,e))))nn=Math.max(nn,.7);if(nn<.25&&day<3)return null;
@@ -1911,7 +1927,7 @@ function aiLeftovers(items){
     /* Unsigned this late, the market has passed him by: 70% of his estimate */
     var price=Math.max(VMIN,Math.round(e.est*.7*10)/10),best=null,bn=0;
     TEAMS.forEach(function(t,ti){if(userTeam(t.abbr)||(made[t.abbr]||0)>=2||(e.ti===ti&&e.cut))return;
-      var sp=teamSpace(t,FAY)-hit1(price,Math.min(2,projYears(e)));if(rosterCount(t)>ROSTER_MAX-2||sp<4)return;
+      var sp=teamSpace(t,FAY)-hit1(price,Math.min(2,projYears(e)))-saveUp(t);if(rosterCount(t)>ROSTER_MAX-2||sp<4)return;
       var n=needs(t)[e.p.g]||0;
       /* No hole there: only a team with $10M still to spare adds him, as its one quality backup. Never a second quarterback */
       if(n<.33){if(sp<10||e.p.g==="QB"||!STARTN[e.p.g])return;var th=starterPay(e.p.g);
@@ -2000,8 +2016,9 @@ function stageTab(){return STAGETAB[simOn()?FA.sim.stage:0]}
 function leaving(team){var ti=TEAMS.indexOf(team);return pool().filter(function(e){return e.ti===ti&&!e.cut})}
 /* Dearest first, by what they ask now */
 function byAsk(a,b){return askNow(b)-askNow(a)||b.p.c[0]-a.p.c[0]}
-function decideCounts(team){var ab=team.abbr,r={re:0,walk:0,gone:0,und:[]};
-  leaving(team).forEach(function(e){var s=FA.sign[e.k];if(s&&s.t===ab)r.re++;else if(s)r.gone++;else if(FA.walk&&FA.walk[e.k])r.walk++;else r.und.push(e)});
+/* Practice squad players no one has re-signed aren't decisions to make: they leave unless you bring them back */
+function decideCounts(team){var ab=team.abbr,r={re:0,walk:0,gone:0,und:[],ps:[]};
+  leaving(team).forEach(function(e){var s=FA.sign[e.k];if(s&&s.t===ab)r.re++;else if(s)r.gone++;else if(cheapPS(e))r.ps.push(e);else if(FA.walk&&FA.walk[e.k])r.walk++;else r.und.push(e)});
   r.und.sort(byAsk);return r}
 /* Who is on the FAY roster at each position so far: under contract, re-signed or added. Expiring players don't count until they re-sign */
 function posBack(team){var o={};rosterFor(team,FAY).forEach(function(p){if(hitIn(p,FAY)>0)(o[p.g]=o[p.g]||[]).push(p)});
@@ -2025,17 +2042,16 @@ function posStrip(team){var back=posBack(team),kinds={},sel=SIDEG.filter(functio
   var O=["QB","RB","WR","TE","OL"],off=SIDEG.filter(function(G){return O.indexOf(G[0])>=0}),df=SIDEG.filter(function(G){return O.indexOf(G[0])<0});
   function col(t,gs){var n=sum(gs.map(function(G){return who(G).length}));return '<div><h4><span>'+t+'</span> <b>'+n+'</b></h4><ul>'+gs.map(line).join("")+'</ul></div>'}
   var cols=col("Offense",off)+col('Defense<span class="w-only"> and special teams</span><span class="n-only">, K/P/LS</span>',df),K=[["on","Under contract"],["re","Re-signed"],["fa","Signed"],["dr","Drafted"]],det="";
-  if(sel){var w=who(sel),lv=leaving(team).filter(function(e){return sel[1].indexOf(e.p.g)>=0&&!FA.sign[e.k]&&!(FA.walk&&FA.walk[e.k])}).length;
+  if(sel){var w=who(sel),lv=leaving(team).filter(function(e){return sel[1].indexOf(e.p.g)>=0&&!FA.sign[e.k]&&!cheapPS(e)&&!(FA.walk&&FA.walk[e.k])}).length;
     det='<div class="pb-d"><p><b>'+(sel[0]==="ST"?"Kicker, punter and long snapper":sel[0]==="OL"?"Offensive line":GN[sel[0]]||sel[0])+'</b> '+lv+' expiring and undecided. A typical team has '+sel[2]+(sel[3]>sel[2]?'\u2013'+sel[3]:'')+'.</p>'
       +(w.length?'<ul>'+w.map(function(x){return '<li><i class="'+x.k+'"></i>'+esc(x.p.name)+(sel[1].length>1?' <small>'+x.p.g+'</small>':'')+' <span>'+money(hitIn(x.p,FAY))+'</span></li>'}).join("")+'</ul>':'<p>No one yet.</p>')+'<button type="button" class="lnkb" data-pg="">Show all positions</button></div>'}
   return '<div class="ps-w pb"><h3 id="ps-h">'+(userTeam(team.abbr)?'Your':team.abbr)+' '+FAY+' roster by position</h3><div class="pb-c">'+cols+'</div>'+det
     +'<p class="pb-k">'+K.filter(function(k){return kinds[k[0]]}).map(function(k){return '<span><i class="'+k[0]+'"></i>'+k[1]+'</span>'}).join("")+'<span><i class="op"></i>Open spot</span></p></div>'}
 function renderRsHead(){
-  var team=TEAMS[S.t],st=FA.sim.stage,d=decideCounts(team),n=d.re+d.walk+d.gone+d.und.length,psU=d.und.filter(isPS),cpu=!userTeam(team.abbr);
+  var team=TEAMS[S.t],st=FA.sim.stage,d=decideCounts(team),n=d.re+d.walk+d.gone+d.und.length+d.ps.length,cpu=!userTeam(team.abbr);
   $("rs-head").innerHTML='<h2 class="rs-t">'+(st===0?(cpu?'Expiring players':'Decide who to keep'):'Your expiring players')+'</h2>'
     +'<p class="rs-p">'+(st===0?n+' '+team.abbr+' contracts end after '+(FAY-1)+'. '+(cpu?'The computer runs '+team.abbr+' and will decide who stays. Make any move here and the team is yours.':'Re-sign the players you want before free agency opens. Everyone you don\u2019t re-sign hits the market.'):'Free agency is open: anyone you didn\u2019t re-sign is on the market. You can still make them offers on the Free agents tab.')+'</p>'
-    +(st===0&&psU.length?'<button type="button" class="rs-ps" id="rs-ps">Let all '+psU.length+' practice squad player'+(psU.length===1?'':'s')+' walk<small>You can still re-sign any of them below</small></button>':'')
-    +'<ul class="rs-c'+(st===0?' st0':'')+'"><li><b>'+d.re+'</b> re-signed</li><li><b>'+d.walk+'</b> letting go</li>'+(st===0?'<li class="'+(d.und.length&&!cpu?'und':'')+'"><b>'+d.und.length+'</b> undecided</li>':'<li><b>'+(d.gone+d.und.length)+'</b> on the market or signed elsewhere</li>')+'</ul>'+(st===0?seasonHTML(team):'')+posStrip(team)+pickStrip(team);
+    +'<ul class="rs-c'+(st===0?' st0':'')+'"><li><b>'+d.re+'</b> re-signed</li><li><b>'+d.walk+'</b> letting go</li>'+(st===0?'<li class="'+(d.und.length&&!cpu?'und':'')+'"><b>'+d.und.length+'</b> undecided</li>':'<li><b>'+(d.gone+d.und.length+d.ps.length)+'</b> on the market or signed elsewhere</li>')+'</ul>'+(st===0?seasonHTML(team):'')+posStrip(team)+pickStrip(team);
 }
 var OFO=false; /* the phone's list of offers is open */
 function renderOffers(){
@@ -2151,10 +2167,7 @@ $("gm-recaps").addEventListener("click",function(e){
   var m=e.target.closest("[data-rcm]");if(m){RCO[m.getAttribute("data-rcm")]=1;renderRecaps();return}
 });
 $("rs-head").addEventListener("click",function(e){
-  var pg=e.target.closest("[data-pg]");if(pg){var v=pg.getAttribute("data-pg"),was=FA.fl;FA.fl=v===FA.fl?"":v;renderFA();renderRsHead();var pf=$("rs-head").querySelector('[data-pg="'+(v||was)+'"]');if(pf)pf.focus({preventScroll:true});return}
-  var b=e.target.closest("#rs-ps");if(!b)return;b.disabled=true;
-  var ab=TEAMS[S.t].abbr,ps=decideCounts(TEAMS[S.t]).und.filter(isPS);FA.walk=FA.walk||{};ps.forEach(function(x){FA.walk[x.k]=1});
-  own(ab);faSave();renderAll(false);toast("Letting "+ps.length+" practice squad player"+(ps.length===1?"":"s")+" go.");var nx=$("fa-leave").querySelector("button.keep");if(nx)nx.focus({preventScroll:true})});
+  var pg=e.target.closest("[data-pg]");if(pg){var v=pg.getAttribute("data-pg"),was=FA.fl;FA.fl=v===FA.fl?"":v;renderFA();renderRsHead();var pf=$("rs-head").querySelector('[data-pg="'+(v||was)+'"]');if(pf)pf.focus({preventScroll:true});return}});
 $("gm-offers").addEventListener("click",function(e){if(e.target.closest(".of-tg")){OFO=!OFO;renderOffers();this.querySelector(".of-tg").focus();return}var w=e.target.closest("[data-wd]");if(w){withdrawOffer(w.getAttribute("data-wd"),w.getAttribute("data-wt"));renderAll(false);toast("Offer withdrawn.")}});
 $("gm-over").addEventListener("click",function(){if(!confirm("Start over from "+BASEY[1]+"? Every later season and every move in this build is cleared. To keep a copy, choose Cancel and use Save to file first."))return;this.closest("details").open=false;startOver();toast("Back to the "+FAY+" offseason and today\u2019s real rosters.")});
 $("gm-restart").addEventListener("click",function(){if(!confirm("Restart the "+FAY+" offseason? Every move, offer and draft pick for every team is cleared, and every team goes back to CPU."))return;this.closest("details").open=false;simRestart();toast("Offseason restarted.")});
@@ -2452,7 +2465,7 @@ function sMsg(k,verb){var e=POOLK[k],o=myOffer(k);return gmSign.offer&&o?"Offere
 function signLbl(e){var st=simOn()?FA.sim.stage:0;return st===0?(e.ti===S.t?"Re-sign":"Day 1"):st<=3?"Offer":"Sign"}
 /* Practice squad players come back on reserve/future deals at the 2027 league minimum, for one year
    (one worth $2M or more on the market asks for his market price like anyone else) */
-var PS_MIN=0.9,PS_TOP=2;function isPS(e){return !!e&&e.p.st==="PS"&&e.ti===S.t&&estCost(e)<PS_TOP}
+var PS_MIN=0.9,PS_TOP=2;function cheapPS(e){return e.p.st==="PS"&&estCost(e)<PS_TOP}function isPS(e){return !!e&&e.ti===S.t&&cheapPS(e)}
 /* What he asks right now. Every list, the rebuild and the re-sign buttons use this one price */
 function askNow(e){e.est=estCost(e);return simOn()&&FA.sim.stage===0&&isPS(e)?PS_MIN:Math.max(VMIN,Math.round(e.est*dayMult()*10)/10)}
 function askYrs(e){return simOn()&&FA.sim.stage===0&&isPS(e)?1:projYears(e)}
@@ -2469,12 +2482,12 @@ $("fa-sign").addEventListener("click",function(e){var b=e.target.closest("[data-
   if(b.hasAttribute("data-undo-cut"))delete FA.cut[b.getAttribute("data-undo-cut")];
   if(b.hasAttribute("data-undo-rs"))delete FA.rs[b.getAttribute("data-undo-rs")];
   own(TEAMS[S.t].abbr);faSave();renderAll(false)});
-$("fa-leave").addEventListener("click",function(e){var pb=e.target.closest("button[data-pid]");if(pb){openProfile(pb.getAttribute("data-pid"),pb);return}
+$("fa-leave").addEventListener("click",function(e){if(e.target.closest("#ps-t")){PSO=!PSO;renderFA();$("ps-t").focus({preventScroll:true});return}var pb=e.target.closest("button[data-pid]");if(pb){openProfile(pb.getAttribute("data-pid"),pb);return}
   var w=e.target.closest("[data-walk]");if(w){var wk=w.getAttribute("data-walk");FA.walk=FA.walk||{};if(FA.walk[wk])delete FA.walk[wk];else FA.walk[wk]=1;own(TEAMS[S.t].abbr);faSave();renderAll(false);var nb=$("fa-leave").querySelector('[data-walk="'+CSS.escape(wk)+'"]');if(nb)nb.focus();return}
   var u=e.target.closest("[data-unrs]");if(u){var uk=u.getAttribute("data-unrs");delete FA.sign[uk];own(TEAMS[S.t].abbr);faSave();renderAll(false);toast("Re-signing undone.");return}var b=e.target.closest("[data-rs]");if(!b||b.disabled)return;var k=b.getAttribute("data-rs");
   loadAll().then(function(){var err=signDefault(k);if(err)toast(err,true);else{if(FA.walk)delete FA.walk[k];toast(gmSign.offer?sMsg(k,""):"Re-signed "+POOLK[k].p.name+" for "+money(FA.sign[k].cost)+" a year, "+FA.sign[k].yrs+" yr. Choose Edit to change the terms.")}renderAll(false)})});
 $("fs-f").addEventListener("change",function(){FA.fs=this.value;renderFA()});
-var GRP="cost";try{if(localStorage.getItem("gm-group")==="pos")GRP="pos"}catch(e){}
+var PSO=false,GRP="cost";try{if(localStorage.getItem("gm-group")==="pos")GRP="pos"}catch(e){}
 $("fl-g").addEventListener("change",function(){GRP=this.value==="pos"?"pos":"cost";try{localStorage.setItem("gm-group",GRP)}catch(e){}if(GRP==="pos")FA.fl="";renderFA();renderRsHead()});
 $("fl-f").addEventListener("change",function(){FA.fl=this.value;renderFA();renderRsHead()});
 $("fa-reset").addEventListener("click",function(){var a=TEAMS[S.t].abbr,n=0;
