@@ -150,7 +150,7 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 .sea-g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:8px}
 .sea-g li{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.sea-g li>span{display:flex;align-items:center;gap:8px;height:28px;color:#a9b6c7}.sea-g .win,.sea-g .win b{color:var(--text);font-weight:700}.sea-g em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;font-size:17px}.sea-g small{font-size:13px;color:#a9b6c7}
 .gm-sea li.me,.gm-sea tr.me td{background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
-.sea-s{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:0 24px}.sea-s li{display:flex;align-items:center;gap:10px;height:42px;border-bottom:1px solid var(--line)}.sea-s i{width:38px;font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}.sea-s span{display:flex;align-items:center;gap:8px;flex:1}.sea-s em{width:20px;font-style:normal;color:var(--muted)}.sea-s .by{color:var(--muted)}.sea-s b{font-variant-numeric:tabular-nums}.sea-s b.w{color:#7ee2a8}.sea-s b.l{color:#ff9d9d}.sea-s .nx{background:var(--panel2)}
+.sea-s{list-style:none;margin:0;padding:0;max-width:640px}.sea-s li{display:flex;align-items:center;gap:10px;height:42px;padding:0 8px;border-bottom:1px solid var(--line)}.sea-s small{font-size:14px;color:var(--muted)}.sea-s i{width:38px;font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}.sea-s li>span{display:flex;align-items:center;gap:8px;flex:1}.sea-s em{width:20px;font-style:normal;color:var(--muted)}.sea-s .by{color:var(--muted)}.sea-s b{font-variant-numeric:tabular-nums}.sea-s b.w{color:#7ee2a8}.sea-s b.l{color:#ff9d9d}.sea-s .nx{background:var(--panel2)}
 .sea-d{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px 24px}.sea-d table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sea-d th{padding:6px;text-align:right;font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line)}.sea-d th:first-child,.sea-d td:first-child{text-align:left}.sea-d td{padding:6px;text-align:right;border-bottom:1px solid #1b2431;white-space:nowrap}.sea-d td img{vertical-align:middle;margin-right:8px}.sea-d .sd{margin-left:8px;padding:1px 6px;border-radius:6px;background:var(--panel2);font-style:normal;font-size:13px;color:var(--muted)}
 .sea-p{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:0 24px}.sea-sd{list-style:none;margin:0;padding:0}.sea-sd li{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px;border-bottom:1px solid var(--line)}.sea-sd i{width:16px;font-style:normal;color:var(--muted)}.sea-sd small{margin-left:auto;font-size:14px;color:var(--muted)}
 @media (max-width:560px){#tab-season{grid-column:1/-1}#tab-season.hist:not([aria-selected="true"]){display:none}.sea-t{display:grid;grid-template-columns:repeat(6,1fr)}.sea-t button{grid-column:span 2;padding:0 4px}.sea-b{width:100%}.sea-b button{flex:1}}
@@ -1252,13 +1252,13 @@ var STDEP={QB:3,RB:4,WR:6,TE:3,EDGE:5,IDL:5,LB:5,CB:5,S:4,K:1};
 var AWN=[["mvp","Most Valuable Player"],["opoy","Offensive Player of the Year"],["dpoy","Defensive Player of the Year"],["oroy","Offensive Rookie of the Year"],["droy","Defensive Rookie of the Year"],["sb","Super Bowl MVP"]],AWS={mvp:"MVP",opoy:"Offensive Player of the Year",dpoy:"Defensive Player of the Year",oroy:"Offensive Rookie of the Year",droy:"Defensive Rookie of the Year",sb:"Super Bowl MVP"},
     APN={QB:1,RB:1,WR:3,TE:1,LT:1,LG:1,C:1,RG:1,RT:1,EDGE:2,IDL:2,LB:3,CB:2,S:2};
 /* Growth, game odds, stats and awards were measured on a scale where an average starter is 70 and the best is about 98 at
-   every position. RS holds Madden's average starter and how many of those points one Madden point is worth; eS goes from a
-   Madden rating to that scale and mS comes back. */
+   every position. RS holds the average starter's published rating and how many of those points one published point is worth; eS goes from a
+   published rating to that scale and mS comes back. */
 var RS={QB:[83.4,1.91],RB:[87,2.55],FB:[73.9,1.99],WR:[81.9,1.64],TE:[83.1,1.76],OT:[83.1,1.88],IOL:[79.3,1.68],EDGE:[83.5,1.81],IDL:[81.9,1.86],LB:[81.9,1.64],CB:[80.8,1.73],S:[81.8,2.12],K:[77.8,3.88],P:[77.4,3.67],LS:[69.1,2.35]};
 function rsOf(g){return RS[RG[g]||g]||RS.WR}
 function eS(g,o){var k=rsOf(g);return 70+(o-k[0])*k[1]}
 function mS(g,e){var k=rsOf(g);return k[0]+(e-70)/k[1]}
-/* A rating saved before Madden's were used */
+/* A rating saved before published ratings were used */
 function oldR(g,v){return Math.round(Math.min(99,Math.max(40,mS(g,v))))}
 var FAY=YEARS[1],FA={sign:{},cut:{},rs:{},depth:{},draft:null,sim:null,offers:{},ctl:{},ver:0,fl:"",fs:""};
 (function(){try{var g=JSON.parse(localStorage.getItem("gm-plan")||"null");
@@ -1630,8 +1630,8 @@ function estCost(e){
   return e.est;
 }
 /* ---------- Ratings ----------
-   ratings.json: Madden NFL's ratings from its latest roster update, and an estimate on the same scale for anyone Madden
-   doesn't list (ratings_build.py). An average starter is about 82, a little different at each position.
+   ratings.json: published player ratings from the latest weekly update, and an estimate on the same scale for anyone they
+   don't list (ratings_build.py). An average starter is about 82, a little different at each position.
    A player the file doesn't know (a rookie, a made-up prospect) is placed by what he's worth. In later seasons a
    rating comes from growR below; builds saved before that existed follow the player's price instead. */
 var RAT=null,RATP=null,RATF=false,RCUR={},SOVR={k:""};
@@ -1964,7 +1964,16 @@ try{$("gm-fname").value=localStorage.getItem("gm-fname")||""}catch(e){}
    The draft pauses whenever one of your teams is on the clock. Picks can be traded; each pick has a value
    on a classic draft-value curve (3,000 points for #1, about 590 for #32, 260 for #64, a few for the last pick). */
 var DR=null,drP=null;
-function loadDraft(){if(ACTIVE)return Promise.resolve(DR);if(!drP)drP=getJSON("draft.json").then(function(d){RW.DR=d;if(!ACTIVE)DR=d;RCACHE={};acache={};pcache={};return d}).catch(function(e){drP=null;throw e});return drP}
+function loadDraft(){if(ACTIVE)return Promise.resolve(DR);if(!drP)drP=getJSON("draft.json").then(function(d){RW.DR=fullBoard(d);if(!ACTIVE)DR=d;RCACHE={};acache={};pcache={};return d}).catch(function(e){drP=null;throw e});return drP}
+/* Public boards stop well short of the 224 picks. Made-up late-round prospects fill the rest, the same ones every time, so
+   there is always someone left to choose. A board that is already long enough is left alone */
+var PRN=288;
+function fullBoard(d){
+  if(!d||!d.pr||d.pr.length>=PRN)return d;d.nr=d.pr.length;
+  var r=rng(d.year+"|late board"),used={},mix=[],n;d.pr.forEach(function(p){used[p[0]]=1});
+  while(d.pr.length<PRN){if(!mix.length)mix=shuf("QB RB RB WR WR WR TE TE T T IOL IOL IOL EDGE EDGE IDL IDL LB LB CB CB CB S S".split(" "),r);
+    do n=pickNm(r);while(used[n]);used[n]=1;d.pr.push([n,mix.pop(),"made-up prospect"])}
+  return d}
 /* A plan saved during or after the draft needs the draft file before its picks, rookies and cap totals can be shown */
 var drWait=false,drFail=false;
 function draftPending(){
@@ -2030,10 +2039,14 @@ function drTaken(){var s={};(FA.draft?FA.draft.res:[]).forEach(function(r){if(r.
 function aiPick(abbr,n){return seeded("pick "+n,function(){return aiPick0(abbr,n)})}
 function aiPick0(abbr,n){
   /* Draft builders take talent over need, win-now teams the other way round, and star chasers like the glamour positions */
-  var team=teamBy(abbr),nd=needs(team),taken=drTaken(),best=null,bs=-1,gs0=userTeam(abbr)?"":gmOf(abbr).s,w0=gs0==="build"?[.76,.48]:gs0==="now"?[.54,.92]:[.62,.76];
+  var team=teamBy(abbr),nd=needs(team),taken=drTaken(),best=null,bs=-1,gs0=userTeam(abbr)?"":gmOf(abbr).s,w0=gs0==="build"?[.76,.48]:gs0==="now"?[.54,.92]:[.62,.76],had={};
+  /* Each pick already spent on a position makes another one there less likely, fastest where only one man plays.
+     lk: how far teams disagree about a prospect, more so later in the draft */
+  var lk=Math.min(.45,.2+n/100);
+  FA.draft.res.forEach(function(r){if(r.t!==abbr)return;var g=r.i!=null&&DR.pr[r.i]?DR.pr[r.i][1]:r.pos;had[g]=(had[g]||0)+1});
   DR.pr.forEach(function(p,i){if(taken[i]||i>n+40)return;
-    var val=Math.pow(i+7,-1.4),nn=prNeed(nd,p[1]),f=w0[0]+w0[1]*nn.v;if(gs0==="star"&&/^(QB|WR|EDGE|CB)$/.test(p[1]))f*=1.12;if(p[1]==="QB"&&nn.v<.2)f*=.45;if(p[1]==="RB"&&n<=20)f*=.75;f*=hcPull(abbr,nn.g);
-    var s=val*f*(.8+Math.random()*.4);if(s>bs){bs=s;best={t:abbr,i:i,g:nn.g}}});
+    var val=Math.pow(i+7,-1.4),nn=prNeed(nd,p[1]),sl=sum((DRG[p[1]]||[]).map(function(g){return STARTN[g]||0})),f=(w0[0]+w0[1]*nn.v*nn.v)*Math.pow(sl>2?.6:sl>1?.45:.25,had[p[1]]||0);if(gs0==="star"&&/^(QB|WR|EDGE|CB)$/.test(p[1]))f*=1.12;if(p[1]==="QB"&&nn.v<=.25)f*=.45;if(p[1]==="RB"&&n<=20)f*=.75;f*=hcPull(abbr,nn.g);
+    var s=val*f*(1-lk+Math.random()*2*lk);if(s>bs){bs=s;best={t:abbr,i:i,g:nn.g}}});
   /* The dice are rolled before the sort: rolling inside it gives different picks for the same run number */
   if(!best){var sc={},gs=Object.keys(nd);gs.forEach(function(g){sc[g]=nd[g]+(Math.random()-.5)*.6});var g=gs.sort(function(a,b){return sc[b]-sc[a]})[0];
     best={t:abbr,i:null,g:g,pos:g==="LT"||g==="RT"?"T":OLG.indexOf(g)>=0?"IOL":g}}
@@ -2128,10 +2141,10 @@ function renderDraft(){
   if(res.length){
     for(var r=Math.ceil(res.length/32);r>=1;r--){h+='<h3 class="rd">Round '+r+'</h3><ol>';
       for(var k=(r-1)*32+1;k<=Math.min(r*32,res.length);k++){var x=res[k-1],tt=teamBy(x.t),pr=x.i!=null?DR.pr[x.i]:null;
-        h+='<li class="'+(userTeam(x.t)?'me':'')+'"><span class="no">'+k+'</span><img src="'+logo(tt)+'" alt="'+x.t+'"><span>'+(pr?'<b>'+plB(pr[0],'','','dr:'+k)+'</b> <small>'+pr[1]+' \u00b7 '+esc(pr[2])+(x.t!==origTeam(k)?' \u00b7 via '+origTeam(k):'')+'</small>':'<small>'+(x.pos||x.g)+' from outside the top '+DR.pr.length+'</small>')+'</span></li>'}
+        h+='<li class="'+(userTeam(x.t)?'me':'')+'"><span class="no">'+k+'</span><img src="'+logo(tt)+'" alt="'+x.t+'"><span>'+(pr?'<b>'+plB(pr[0],'','','dr:'+k)+'</b> <small>'+pr[1]+' \u00b7 '+esc(pr[2])+(x.t!==origTeam(k)?' \u00b7 via '+origTeam(k):'')+'</small>':'<small>'+(x.pos||x.g)+' from outside the top '+(DR.nr||DR.pr.length)+'</small>')+'</span></li>'}
       h+='</ol>'}
   }
-  h+=ACTIVE?'<p class="src">Every prospect in this draft is made up: real boards only cover '+BASEY[1]+'. Draft order: the simulated '+DR.season+' season, worst record first, with picks where your trades left them.</p>':'<p class="src">Prospect order is our own average of three public big boards (<a href="https://www.thedraftroom.app/2027-nfl-draft-big-board" target="_blank" rel="noopener">The Draft Room</a>, <a href="https://nfldraftmock.com/2027/big-board/" target="_blank" rel="noopener">NFL Mock Draft</a>, <a href="https://bigboard.cc/" target="_blank" rel="noopener">BigBoard.cc</a>), read in December 2026: '+DR.pr.length+' prospects. Draft order: '+DR.season+' standings so far, worst record first. Traded picks are with the teams that own them in real life, as of December 21, 2026; compensatory picks aren\u2019t included. Rookie pay: '+DR.payFrom+' draftees\u2019 cap hits by pick, grown with the cap.</p>';
+  h+=ACTIVE?'<p class="src">Every prospect in this draft is made up: real boards only cover '+BASEY[1]+'. Draft order: the simulated '+DR.season+' season, worst record first, with picks where your trades left them.</p>':'<p class="src">Prospect order is our own average of three public big boards (<a href="https://www.thedraftroom.app/2027-nfl-draft-big-board" target="_blank" rel="noopener">The Draft Room</a>, <a href="https://nfldraftmock.com/2027/big-board/" target="_blank" rel="noopener">NFL Mock Draft</a>, <a href="https://bigboard.cc/" target="_blank" rel="noopener">BigBoard.cc</a>), read in December 2026: '+(DR.nr||DR.pr.length)+' prospects.'+(DR.nr?' The boards stop there, so the late-round prospects after them are made up.':'')+' Draft order: '+DR.season+' standings so far, worst record first. Traded picks are with the teams that own them in real life, as of December 21, 2026; compensatory picks aren\u2019t included. Rookie pay: '+DR.payFrom+' draftees\u2019 cap hits by pick, grown with the cap.</p>';
   box.innerHTML=h;tradeSync();
 }
 /* Totals, verdict and buttons only, so ticking a pick doesn't redraw the lists you're scrolling through */
@@ -2753,7 +2766,9 @@ function renderAct(){
     var n=offerCount(ab);h=cpu?'<b>The computer runs '+ab+'.</b> Switch to User or make an offer to take over.':'<b>'+n+'</b> offer'+(n===1?'':'s')+' out'+(n?' \u00b7 '+(n===1?'counts ':'count ')+money(offerSum(ab))+' in '+FAY:'');btn=NEXTB[st]}
   else if(st===4){var nx=FA.draft?drNext():1;dis=nx<=224;h=nx<=224?'Draft in progress \u00b7 pick #'+nx+(FA.draft?' \u00b7 '+pickTeam(nx)+' on the clock':''):'Draft complete. Rookie contracts are on the roster.';btn=nx>224?NEXTB[4]:'';
     if(!btn){var nuA=FA.draft?nextUserPick(nx):0,mineA=FA.draft&&nuA===nx;btn=mineA?'Make your pick':nuA?'Skip to pick #'+nuA:'Finish the draft';act=mineA?'pick':nuA?'skip':'rest';dis=false}}
-  else if(seaWk()){var sw=seaWk(),sA=seaAll(),sR=seaRec(sA.wk,sw);h='<b>'+ab+' '+wlt(sR[ab])+'</b> \u00b7 '+(sw>=SWK?seaFate(sA,ab,sw):ord(seaRank(sR,TEAMS.filter(function(t){return t.div===team.div}).map(function(t){return t.abbr}),true).indexOf(ab)+1)+' in the '+team.div);spTxt="";btn=sw<SEND?seaNext(sw):"";act="seaplay"}
+  else if(seaWk()){var sw=seaWk(),sA=seaAll(),sR=seaRec(sA.wk,sw);h='<b>'+ab+' '+wlt(sR[ab])+'</b> \u00b7 '+(sw>=SWK?seaFate(sA,ab,sw):ord(seaRank(sR,TEAMS.filter(function(t){return t.div===team.div}).map(function(t){return t.abbr}),true).indexOf(ab)+1)+' in the '+team.div);spTxt="";btn=sw<SEND?seaNext(sw):"";act="seaplay";
+    /* Your team isn't in this round: the bar stays, and says you're simulating other teams' games */
+    if(sw>=SWK&&sw<SEND&&!sA.po[sw-SWK].some(function(g){return g.h===ab||g.a===ab}))btn=btn.replace("Play","Sim")}
   else h=sp<-.05?'<b class="neg">'+ab+' finished '+money(-sp)+' over the cap.</b> Cut or restructure to get under it. <button class="lnkb" data-open-rb>See ways out</button>':'<b>Offseason complete.</b><span class="w-only"> Sign leftover free agents, or kick off the season.</span>';
   el.className="ga-bar fa-only"+(ov||(st===5&&sp<-.05)?" tall":"");
   el.classList.toggle("more",!!ACT.more);
@@ -3255,7 +3270,7 @@ function worldProf(w){
 function applyWorld(force){
   var w=S.mode==="fa"?WORLD:null,rdy=Object.keys(RW.PROF).length===TEAMS.length;
   if(w===ACTIVE&&!force)return;if(w!==ACTIVE)WPROF=null;ACTIVE=w;
-  YEARS=w?[0,1,2,3,4].map(function(i){return w.y0+i}):BASEY.slice();FAY=YEARS[1];D=w?w.D:window.REAL;DR=w?w.DR:RW.DR;EST=w?w.EST:RW.EST;
+  YEARS=w?[0,1,2,3,4].map(function(i){return w.y0+i}):BASEY.slice();FAY=YEARS[1];D=w?w.D:window.REAL;DR=w?fullBoard(w.DR):RW.DR;EST=w?w.EST:RW.EST;
   PROF_DATA=w?(rdy?WPROF||(WPROF=worldProf(w)):{}):RW.PROF;
   cache={};acache={};pcache={};RCACHE={};POOL=null;MKT=null;STQ={};ODDS={key:"",v:{}};LCAPM={};if(w)Object.keys(w.lc).forEach(function(y){LCAPM[y]=w.lc[y]});
   $("year").innerHTML=YEARS.map(function(y){return '<option value="'+y+'">'+y+'</option>'}).join("");
@@ -3641,8 +3656,8 @@ function renderSeason(){
     h+='<div class="sea-w"><button data-seaw="'+(k-1)+'"'+(k===1?' disabled':'')+' aria-label="Previous week">\u2039</button><b>Week '+k+'</b><button data-seaw="'+(k+1)+'"'+(k===SWK?' disabled':'')+' aria-label="Next week">\u203a</button></div><ul class="sea-g">'
       +(k<=w?A.wk[k-1]:A.sch[k-1].map(function(g){return {h:g[0],a:g[1]}})).slice().sort(function(x,y){return (y.h===me||y.a===me)-(x.h===me||x.a===me)}).map(function(g){return gameLi(g,me)}).join("")+'</ul>'}
   else if(SEAV.tab==="sched"){h+='<ol class="sea-s">';for(var i=0;i<SWK;i++){var g=mine(i),o=g&&(g.h===me?g.a:g.h),dn=i<w&&g,u=dn&&(g.h===me?g.hs-g.as:g.as-g.hs);
-      h+='<li class="'+(i===w?'nx':'')+'"><i>'+(i+1)+'</i>'+(g?'<span><em>'+(g.h===me?'vs':'at')+'</em>'+seaTm(o)+'</span><b class="'+(dn?u>0?'w':u<0?'l':'':'')+'">'+(dn?(u>0?'W ':u<0?'L ':'T ')+Math.max(g.hs,g.as)+'\u2013'+Math.min(g.hs,g.as)+(g.ot?' OT':''):'')+'</b>':'<span class="by">Bye</span><b></b>')+'</li>'}
-    if(w>SWK)A.po.slice(0,w-SWK).forEach(function(rd,n){var g=rd.filter(function(g){return g.h===me||g.a===me})[0];if(!g)return;var u=g.h===me?g.hs-g.as:g.as-g.hs;h+='<li class="po"><i>'+["WC","DIV","CONF","SB"][n]+'</i><span><em>'+(n===3?'vs':g.h===me?'vs':'at')+'</em>'+seaTm(g.h===me?g.a:g.h)+'</span><b class="'+(u>0?'w':'l')+'">'+(u>0?'W ':'L ')+Math.max(g.hs,g.as)+'\u2013'+Math.min(g.hs,g.as)+(g.ot?' OT':'')+'</b></li>'});
+      h+='<li class="'+(i===w?'nx':'')+'"><i>'+(i+1)+'</i>'+(g?'<span><em>'+(g.h===me?'vs':'at')+'</em>'+seaTm(o)+'<small class="w-only">'+esc(teamBy(o).name)+'</small></span><b class="'+(dn?u>0?'w':u<0?'l':'':'')+'">'+(dn?(u>0?'W ':u<0?'L ':'T ')+Math.max(g.hs,g.as)+'\u2013'+Math.min(g.hs,g.as)+(g.ot?' OT':''):'')+'</b>':'<span class="by">Bye</span><b></b>')+'</li>'}
+    if(w>SWK)A.po.slice(0,w-SWK).forEach(function(rd,n){var g=rd.filter(function(g){return g.h===me||g.a===me})[0];if(!g)return;var u=g.h===me?g.hs-g.as:g.as-g.hs;h+='<li class="po"><i>'+["WC","DIV","CONF","SB"][n]+'</i><span><em>'+(n===3?'vs':g.h===me?'vs':'at')+'</em>'+seaTm(g.h===me?g.a:g.h)+'<small class="w-only">'+esc(teamBy(g.h===me?g.a:g.h).name)+'</small></span><b class="'+(u>0?'w':'l')+'">'+(u>0?'W ':'L ')+Math.max(g.hs,g.as)+'\u2013'+Math.min(g.hs,g.as)+(g.ot?' OT':'')+'</b></li>'});
     h+='</ol>'}
   else if(SEAV.tab==="standings"){var sd=w?{AFC:seaSeeds(R,"AFC"),NFC:seaSeeds(R,"NFC")}:null,cs=team.div.slice(0,3)==="AFC"?["AFC","NFC"]:["NFC","AFC"];
     h+=(w?'<p class="bx-sum">The number by a team is its playoff seed'+(w<SWK?' if the season ended today':'')+'.</p>':'')+cs.map(function(c){return '<h3 class="rd">'+c+'</h3><div class="sea-d">'+["East","North","South","West"].map(function(d){
@@ -4569,7 +4584,7 @@ function renderProfile(){
   }else{
     html+=capHTML(P)+(faOn()?gmHTML(p,P):'')+seasonsHTML(P)+breakdownHTML(P)+contractHTML(p,P)+nextHTML(p)+ratHTML(p)+careerHTML(p)+statsHTML(p,P)+gamesHTML(p,P)+historyHTML(P);
   }
-  html+='<p class="pf-src">Contracts: Over The Cap. Stats: nflverse. Ratings: '+esc(((RAT&&RAT.src)||'Madden NFL').split(',')[0])+', \u00a9 Electronic Arts. Players it doesn\u2019t list: our estimate, built on <a href="https://github.com/sumeru-26/NFL-Ratings" target="_blank" rel="noopener">NFL-Ratings</a> (MIT license).</p></div>';
+  html+='<p class="pf-src">Contracts: Over The Cap. Stats: nflverse. Ratings: published player ratings, updated weekly. Players they don\u2019t list: our estimate, built on <a href="https://github.com/sumeru-26/NFL-Ratings" target="_blank" rel="noopener">NFL-Ratings</a> (MIT license).</p></div>';
   var target=P&&P.d&&P.d[PF.y]&&P.d[PF.y][8]?PF.y:PF.y0,where=slotFor(team,p,target);
   if(where)html+='<footer class="pf-f"><button class="pf-field" data-y="'+target+'">Show on field</button></footer>';
   var had=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#pf")?focusInPf(document.activeElement):null;
@@ -4587,8 +4602,8 @@ function ratHTML(p){
   var pt=potShow(p),dv=r.pv!=null?r.o-r.pv:null;
   var ih=faOn()&&p.id?injNow("",seaWk()).filter(function(x){return x[1]===injId(p)})[0]:null;
   var hn=faOn()&&p.id?honorsOf(injId(p)):"";
-  return '<h3>Rating<small>'+(ACTIVE?'grown from ':'')+esc(RAT.src||'')+' \u00b7 an average starter is about '+Math.round(rsOf(p.pos)[0])+'</small></h3>'+(hn?'<p class="rt-p"><b>Won in this run:</b> '+esc(hn)+'.</p>':'')+(ih&&seaWk()<SEND?'<p class="rt-p"><b>Hurt ('+esc(ih[6])+'):</b> '+injBack(ih)+'.</p>':'')+(pt||dv!=null?'<p class="rt-p">'+(dv!=null?(dv?(dv>0?'Up ':'Down ')+Math.abs(dv)+' since last season. ':'Same as last season. '):'')+(pt?'Potential: <b>'+(pt[0]===pt[1]?pt[0]:pt[0]+'\u2013'+pt[1])+'</b>. The real number is hidden, and the range narrows as he gets older.':'')+'</p>':'')+'<div class="rt"><div class="rt-o"><b>'+r.o+'</b><span>Overall'+(r.q?' (est.)':'')+'</span></div>'
-    +(r.s.length&&n.length===r.s.length&&!r.q?'<ul>'+n.map(function(x,i){return '<li><span>'+x+'</span><i aria-hidden="true"><u style="width:'+Math.round((r.s[i]-40)/59*100)+'%"></u></i><b>'+r.s[i]+'</b></li>'}).join("")+'</ul>':'<p>'+(p.drafted?'He hasn\u2019t played in the NFL yet, so this is our estimate from his draft pick and board rank.':r.q?'Madden doesn\u2019t rate him, so this is our estimate from his stats and contract value.':'Skills aren\u2019t rated at this position.')+'</p>')+'</div>';
+  return '<h3>Rating<small>'+(ACTIVE?'grown from ':'')+esc((RAT.src||'').split(', ')[1]||'')+' \u00b7 an average starter is about '+Math.round(rsOf(p.pos)[0])+'</small></h3>'+(hn?'<p class="rt-p"><b>Won in this run:</b> '+esc(hn)+'.</p>':'')+(ih&&seaWk()<SEND?'<p class="rt-p"><b>Hurt ('+esc(ih[6])+'):</b> '+injBack(ih)+'.</p>':'')+(pt||dv!=null?'<p class="rt-p">'+(dv!=null?(dv?(dv>0?'Up ':'Down ')+Math.abs(dv)+' since last season. ':'Same as last season. '):'')+(pt?'Potential: <b>'+(pt[0]===pt[1]?pt[0]:pt[0]+'\u2013'+pt[1])+'</b>. The real number is hidden, and the range narrows as he gets older.':'')+'</p>':'')+'<div class="rt"><div class="rt-o"><b>'+r.o+'</b><span>Overall'+(r.q?' (est.)':'')+'</span></div>'
+    +(r.s.length&&n.length===r.s.length&&!r.q?'<ul>'+n.map(function(x,i){return '<li><span>'+x+'</span><i aria-hidden="true"><u style="width:'+Math.round((r.s[i]-40)/59*100)+'%"></u></i><b>'+r.s[i]+'</b></li>'}).join("")+'</ul>':'<p>'+(p.drafted?'He hasn\u2019t played in the NFL yet, so this is our estimate from his draft pick and board rank.':r.q?'No published rating for him, so this is our estimate from his stats and contract value.':'Skills aren\u2019t rated at this position.')+'</p>')+'</div>';
 }
 function contractHTML(p,P){
   var h='<h3>Contract</h3>',k=P.k,d=P.d||{},ys=Object.keys(d).map(Number).sort();
