@@ -4302,6 +4302,8 @@ function stCast(){
   Object.keys(C).forEach(function(t){C[t].forEach(function(q){q.t=t;q.z=Math.max(-2,Math.min(2.4,rgauss(rng(s.seed+"|"+FAY+"|year|"+q.id))))});C[t].sort(function(a,b){return b.o-a.o})});
   /* Weeks played with your own order or cuts: the men in that order, starting from the week it took effect */
   var V={};Object.keys(s.dc||{}).forEach(function(t){V[t]=s.dc[t].map(function(v){return [v[0],v[1].map(function(x){return {id:x[0],n:x[1],g:x[2],o:eS(x[2],x[3]),wk:0,t:t,z:Math.max(-2,Math.min(2.4,rgauss(rng(s.seed+"|"+FAY+"|year|"+x[0]))))}})]})});C._v=V;return C}
+/* A week played in your own order keeps it. Any other week goes by that week's ratings, best first */
+function ownWeek(C,t,w){return ((C._v||{})[t]||[]).some(function(v){return v[0]<=w})}
 function castFor(C,t,w){var l=C[t];((C._v||{})[t]||[]).forEach(function(v){if(v[0]<=w)l=v[1]});return l}
 function pois(m,r){var l=Math.exp(-m),k=0,p=r();while(p>l&&k<40){k++;p*=r()}return k}
 function pickW(ws,r){var k=r()*sum(ws);for(var i=0;i<ws.length;i++){k-=ws[i];if(k<0)return i}return ws.length-1}
@@ -4347,7 +4349,7 @@ function stSide(P,Q,A,B,r,add,ow){
 function stRun(q){var v=RAT&&RAT.run&&RAT.run[q.id];return v!=null?v:Math.max(3,Math.min(48,16+13*rgauss(rng("run|"+q.id))))}
 /* raw, when given, also collects every entry in order, the unnamed call-ups included */
 function stGame(g,w,key,C,raw){
-  var s=FA.season,out={},av=function(t){var o=outIn(t,w);return castFor(C,t,w).filter(function(q){return !o[q.id]&&q.wk<w&&!(q.en<w)}).map(function(q){var d=devAt(q.id,w-1),z;if(!d)return q;z=Object.create(q);z.o=q.o+d*rsOf(q.g)[1];return z}).sort(function(a,b){return b.o-a.o})},H=av(g.h),V=av(g.a),r=rng(s.seed+"|"+FAY+"|stat|"+key+"|"+g.h+g.a),add=function(q,o){if(raw)raw.push([q,o]);if(!q.id)return;var x=out[q.id]=out[q.id]||{q:q,s:STK.map(function(){return 0})};Object.keys(o).forEach(function(k){x.s[STI[k]]+=o[k]});if(x.s[0]>1)x.s[0]=1};
+  var s=FA.season,out={},av=function(t){var o=outIn(t,w);return castFor(C,t,w).filter(function(q){return !o[q.id]&&q.wk<w&&!(q.en<w)}).map(function(q){var d=devAt(q.id,w-1),z;if(!d)return q;z=Object.create(q);z.o=q.o+d*rsOf(q.g)[1];return z}).sort(function(a,b){return ownWeek(C,t,w)?0:b.o-a.o})},H=av(g.h),V=av(g.a),r=rng(s.seed+"|"+FAY+"|stat|"+key+"|"+g.h+g.a),add=function(q,o){if(raw)raw.push([q,o]);if(!q.id)return;var x=out[q.id]=out[q.id]||{q:q,s:STK.map(function(){return 0})};Object.keys(o).forEach(function(k){x.s[STI[k]]+=o[k]});if(x.s[0]>1)x.s[0]=1};
   if(raw){raw.cast=[H,V];add.tm=function(t){raw.push(t)}}var ow=g.ot?g.hs-g.as:0;stSide(g.hs,g.as,H,V,r,add,Math.max(0,ow));stSide(g.as,g.hs,V,H,r,add,Math.max(0,-ow));return out}
 /* Totals after w weeks: rs the regular season, po the playoffs, gm each team's latest game */
 function seaStats(){
