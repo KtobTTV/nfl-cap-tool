@@ -49,12 +49,14 @@ What the big football games' franchise modes do, and where My GM stands. We copy
 **Already here:** owner goals and getting fired, real coaches with schemes, rival GMs with styles, multi-day free agency with
 competing offers, draft trades, injuries, awards, All-Pros, career stats, history, unlimited seasons, several teams at once.
 
-**In this first set (Season tab, "This week" and "News"):**
+**Built from that list (Season tab, "This week" and "News"):**
 - Weekly game plan: an offense and a defense call against that week's opponent, with your coordinators' read of each. Repeats wear off.
 - Practice: light, normal or full pads, against a freshness meter that carries through the season.
 - Player types and moods, one private talk a week, and a decision most weeks that changes moods, freshness or the game.
 - Staff: four jobs with three levels, paid for with points from wins and weekly goals. Good coordinators can be hired away.
 - League news and power rankings for every week.
+- Holdouts and trade demands: an underpaid star can stay home from opening day, and an unhappy one can ask out during the season.
+  Pay him, talk him round, take the best offer other teams would really make, or wait. Stars on losing computer teams ask out too.
 
 **Added alongside it:** contract extensions, trades during the season, a depth chart you set yourself with roster limits and
 injured reserve, ratings that change every week, a new draft class every year, rosters and images of past seasons.
@@ -62,12 +64,11 @@ injured reserve, ratings that change every week, a new draft class every year, r
 **Being built separately:** games you can watch.
 
 **Next, in this order:**
-1. Holdouts and trade demands from players whose mood stays low.
-2. Franchise and transition tags, restricted free agent tenders and fifth-year options.
-3. Signing undrafted rookies right after the draft.
-4. Scouting: spend scouts to narrow a prospect's rating range.
-5. Contract talks over several rounds, with guarantees, incentives and no-trade clauses.
-6. Practice squad moves and weekly waivers.
-7. Ability tiers for stars, and weather for late-season games.
+1. Franchise and transition tags, restricted free agent tenders and fifth-year options.
+2. Signing undrafted rookies right after the draft.
+3. Scouting: spend scouts to narrow a prospect's rating range.
+4. Contract talks over several rounds, with guarantees, incentives and no-trade clauses.
+5. Practice squad moves and weekly waivers.
+6. Ability tiers for stars, and weather for late-season games.
 
 **Left out:** playing the game with a controller, card packs, coach outfits, online leagues, broadcast packages.
