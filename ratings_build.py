@@ -91,10 +91,13 @@ def build(season):
         F["y"] = y; F["lpick"] = np.log(F.pick); F["age2"] = (F.age - 26) ** 2; D.append(F)
     D = pd.concat(D, ignore_index=True); now = D.y == season
     fit = healthy(D[now])[D.columns]; D.loc[now, D.columns] = fit; L = fit.copy(); L["p"] = 0.
+    # The source has no ratings for a season still being played. Learning from them anyway would treat everyone's season as
+    # average, so leave them out and let this season's stats and snaps count (backtest 2022-2024: closer in every year)
+    use = USE if D.hr0[now].mean() > .2 else [u for u in USE if u not in ("r0", "hr0")]
     for g, d in D.groupby("g"):
         if g in ("ST", "FB"):
             continue
-        X = d[USE].astype(float); X = X.fillna(X.mean()).fillna(0); t = d.nxt.notna(); Z = X[d.y == season].copy()
+        X = d[use].astype(float); X = X.fillna(X.mean()).fillna(0); t = d.nxt.notna(); Z = X[d.y == season].copy()
         for a in AGES:
             Z[a] = X[a].mean()
         L.loc[Z.index, "p"] = make_pipeline(StandardScaler(), RidgeCV([10, 30, 100, 300, 1000])).fit(X[t], d.nxt[t]).predict(Z)
@@ -126,7 +129,11 @@ def build(season):
             d.loc[~h, "t"] = IsotonicRegression(out_of_bounds="clip").fit(d.e[h], d.t[h]).predict(d.e[~h]); d["guess"] = d.guess.fillna(1)
         for i, o, q in zip(d.id, to40_99(d.t, N[g]), d.guess):
             out[i] = [int(o), int(q), skills(int(i), g, o, past, season)]
-    return {"season": season, "skills": {g: [n for _, n in SKILLS[SRC.get(g, g)]] for g in N if SRC.get(g, g) in SKILLS}, "r": out}
+    # How much each quarterback runs: rushing yards a game over three seasons, the latest counting most
+    f = pd.concat([pd.read_csv(cm.get(f"stats_player/stats_player_reg_{y}.csv"), low_memory=False).assign(w=w) for y, w in ((season, 3), (season - 1, 2), (season - 2, 1))])
+    f = f[(f.position == "QB") & (f.attempts.fillna(0) >= 20)]; f = f.assign(id=f.player_id.map(oid), yd=f.w * f.rushing_yards.fillna(0), gm=f.w * f.games).dropna(subset=["id"]).groupby("id")[["yd", "gm"]].sum()
+    run = {str(int(i)): round(float(x.yd / x.gm), 1) for i, x in f.iterrows() if x.gm and str(int(i)) in out}
+    return {"season": season, "skills": {g: [n for _, n in SKILLS[SRC.get(g, g)]] for g in N if SRC.get(g, g) in SKILLS}, "run": run, "r": out}
 
 
 def skills(i, g, o, past, season):
