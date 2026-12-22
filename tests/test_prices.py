@@ -25,6 +25,12 @@ class Prices(unittest.TestCase):
         top = lambda t: sum(sorted((self.e[i][0] for i, r in self.pl.items() if r[3] == t and i in self.e), reverse=True)[:25])
         self.assertGreater(top(y + 1), .6 * top(y))
 
+    def test_ranges_and_length_odds(self):
+        for x in self.e.values():
+            self.assertEqual(sum(x[7]), 100)
+            a, b, c, d = x[6]
+            self.assertTrue(0 < a <= b <= 100 <= c <= d)
+
 
 if __name__ == "__main__":
     unittest.main()

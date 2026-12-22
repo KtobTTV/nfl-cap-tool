@@ -9,15 +9,19 @@ Prices are a share of the salary cap, so old and new deals compare fairly.
 Usage (after otc_scrape.py and profiles_build.py):
     python contract_model.py              writes estimates.json
     python contract_model.py --backtest   trains on earlier years only and checks each class since 2019, as it would look in
-                                          December (that season's honors unknown). Add --march to include them
+                                          December (that season's honors unknown). Add --march to include them,
+                                          --save to refresh price_misses.csv, which the price ranges are built from
 
 estimates.json: {"y": season priced, "e": {otc id: [share of cap, years, age, snap share last season,
-snap share this season, production percentile]}}
+snap share this season, production percentile, price range, length odds]}}
+Price range: percent of the price at the edges of where 8 in 10 and 5 in 10 similar deals landed [low 8, low 5, high 5, high 8].
+Length odds: percent chance of 1, 2, 3 and 4 or more years.
 """
 import collections, io, json, os, pathlib, re, sys, unicodedata, urllib.request, warnings
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, pandas as pd
-from sklearn.ensemble import ExtraTreesRegressor, HistGradientBoostingRegressor
+from sklearn.ensemble import ExtraTreesClassifier, ExtraTreesRegressor, HistGradientBoostingClassifier, HistGradientBoostingRegressor
+from sklearn.model_selection import GroupKFold
 warnings.filterwarnings("ignore")
 here = pathlib.Path(__file__).parent
 REL = "https://github.com/nflverse/nflverse-data/releases/download/"
@@ -236,6 +240,28 @@ def model(tr,te):
 def restricted(X,RX,te):
     """A three-year player whose deal is up can only be offered a tender or matched, which is worth less than an open market"""
     return model(pd.concat([X.assign(rights=0.),RX.assign(rights=1.)],ignore_index=True),te.assign(rights=1.))
+def odds(tr,te,p):
+    """Chance of 1, 2, 3 and 4+ years. Learns from prices the model would have guessed, because a guess is all it gets later"""
+    tr=tr[(tr.type!="SFA")&tr.yrs.between(1,6)].reset_index(drop=True);F=[c for c in tr.columns if c not in DROP];GS=sorted(tr.g.unique());A,B=matrix(tr,F,GS),matrix(te,F,GS)
+    y=tr.yrs.clip(upper=5).astype(int).values;w=.9**(tr.Y.max()-tr.Y.values);o=np.zeros(len(tr));t=tr.share/tr.l15
+    for a,b in GroupKFold(5).split(A,groups=tr.otc_id):
+        o[b]=HistGradientBoostingRegressor(loss="gamma",learning_rate=.05,max_iter=220,max_leaf_nodes=14,min_samples_leaf=24,l2_regularization=4,max_features=.35,random_state=0).fit(A.iloc[a],t.iloc[a]).predict(A.iloc[b])
+    A,B=A.assign(pr=o),B.assign(pr=p/te.l15.values)
+    def pr(M,A,B): z=np.zeros((len(B),5));q=M.fit(A,y,sample_weight=w).predict_proba(B);z[:,M.classes_-1]=q;return z
+    h=np.mean([pr(HistGradientBoostingClassifier(random_state=s,learning_rate=.05,max_iter=70,max_leaf_nodes=8,min_samples_leaf=30,l2_regularization=10,max_features=.35),A,B) for s in (0,1)],axis=0)
+    q=(h+pr(ExtraTreesClassifier(400,min_samples_leaf=8,max_features=.4,n_jobs=-1,random_state=0),A.fillna(-1),B.fillna(-1)))/2
+    return np.column_stack([q[:,:3],q[:,3]+q[:,4]])
+QS=(.1,.25,.75,.9);KN=np.log([1.3,2,3.5,6,10,16,25,45])
+def missrow(X,p):
+    """What the size of a miss depends on: the price (in 2026 dollars) and how settled the player's case is"""
+    return pd.DataFrame({"lp":np.log(np.asarray(p,float)*301.2),"tot1":X.tot_1,"tot2":X.tot_2,"mavg":X.mavg_1,"hon":X.h_best,"age":X.age,"psr":X.psr,"held":X.held,"qb":X.g=="QB","ol":X.g.isin(["OT","IOL"]),"prk":X.prk}).astype(float)
+def spread(past,X,p):
+    """Price ranges from how far this model missed on past free agent deals and extensions (price_misses.csv)"""
+    F,r=past.drop(columns=["r","Y"]),past.r.values;N=missrow(X,p)
+    f=HistGradientBoostingRegressor(max_iter=60,max_leaf_nodes=6,min_samples_leaf=60,learning_rate=.05,random_state=0).fit(F,np.abs(r))
+    z=r/f.predict(F).clip(.05);n=f.predict(N).clip(.05);o=np.argsort(z);lp=F.lp.values
+    def wq(c,q): w=np.exp(-.5*((lp[o]-c)/.3)**2)+1e-9;k=np.cumsum(w)/w.sum();return z[o][min(np.searchsorted(k,q),len(z)-1)]
+    return np.exp(np.column_stack([np.interp(N.lp,KN,[wq(c,q) for c in KN])*n for q in QS]))
 def three(X): return (X.Y-X.rook==3)&(X.held==0)
 def report(R):
     """Accuracy by price, position and kind of deal, in the salary cap dollars of each year"""
@@ -263,6 +289,8 @@ def main():
             if "--march" not in sys.argv: te["h_1"]=np.nan;te=hsum(te)
             te["p"],te["n"]=model(X[X.Y<Y],te);R.append(te)
         R=pd.concat(R);report(R)
+        if "--save" in sys.argv:
+            N=R[R.type.isin(["UFA","Extension"])].reset_index(drop=True);missrow(N,N.p).assign(r=np.log(N.share/N.p),Y=N.Y).round(4).to_csv(here/"price_misses.csv",index=False)
         if os.environ.get("BT_OUT"): R.to_pickle(os.environ["BT_OUT"])
         return
     teams=json.loads((here/"otc.json").read_text(encoding="utf-8"));ids=sorted({int(r[4]) for t in teams.values() for r in t["pl"]})
@@ -276,16 +304,21 @@ def main():
             v=[int(y) for y,d in ((r.get("d") or {}) if isinstance(r,dict) else {}).items() if len(d)>15 and d[15]==1]
             if v and i.isdigit() and int(i) in thru: thru[int(i)]=min(thru[int(i)],min(v)-1)
     # Restricted free agents (three seasons played, deal up): priced on what restricted players really got
-    r=(three(P)&(P.otc_id.map(thru)==season)).values
-    if r.any(): pr,nr=restricted(X,RX,P[r]);p[r]=np.minimum(p[r],pr);n[r]=nr
+    r=(three(P)&(P.otc_id.map(thru)==season)).values;od=odds(X,P,p)
+    if r.any():
+        pr,nr=restricted(X,RX,P[r]);p[r]=np.minimum(p[r],pr);n[r]=nr
+        od[r]=odds(pd.concat([X.assign(rights=0.),RX.assign(rights=1.)],ignore_index=True),P[r].assign(rights=1.),p[r])
     held=(P.otc_id.map(thru)>season)&(P.prk==0)&(P.psh>=.04)&(P.pago<=3);a=np.where(held,np.where(P.pago<=1,.6,.35),0)
     p=np.exp((1-a)*np.log(p)+a*np.log(P.psh.fillna(1).clip(lower=1e-4)))
     # Upcoming free agents: weigh in published projections, which know about injuries, roles and reported asks (market_check.json, kept by hand)
     f=here/"market_check.json";mc=json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     if mc.get("y")==nxt: p=p*np.array([float(np.clip(mc["f"][str(i)][1],.4,2.5)) if str(i) in mc["f"] and thru.get(int(i))==season else 1. for i in P.otc_id])
+    f=here/"price_misses.csv";sp=spread(pd.read_csv(f),P,p) if f.exists() else None
     out={};q=lambda v:None if v!=v else round(float(v),2)
     for i,r in enumerate(P.itertuples()):
         out[str(r.otc_id)]=[round(float(p[i]),5),int(np.clip(round(n[i]),1,5)),int(r.age) if r.age==r.age else None,q(r.pct_2),q(r.pct_1),q(r.mavg_1 if r.mavg_1==r.mavg_1 else r.mavg_2)]
+        if sp is not None:
+            k=np.round(od[i]*100).astype(int);k[k.argmax()]+=100-k.sum();s=np.round(sp[i]*100).astype(int);out[str(r.otc_id)]+=[[int(min(s[0],100)),int(min(s[1],100)),int(max(s[2],100)),int(max(s[3],100))],[int(v) for v in k]]
     assert len(out)>1500 and .1<max(v[0] for v in out.values())<.35, "estimates look wrong, keeping the old file"
     (here/"estimates.json").write_text(json.dumps({"y":nxt,"e":out},separators=(",",":"),ensure_ascii=False),encoding="utf-8")
     print("estimates:",len(out))

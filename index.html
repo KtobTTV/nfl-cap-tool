@@ -485,6 +485,8 @@ li:first-child>.fa-row{border-top:0}
 .kf div{background:var(--panel2);border-radius:10px;padding:8px 10px}
 .kf b{display:block;font-family:var(--display);font-weight:700;font-size:22px;line-height:1.05;font-variant-numeric:tabular-nums}
 .kf span{display:block;color:var(--muted);font-size:12px}
+.nx{margin:0;color:var(--muted);font-size:14px}.nx b{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.1;color:var(--text);font-variant-numeric:tabular-nums}
+.kf.nx-l{margin-top:6px}.kf .mx b{color:var(--accent-text,var(--accent))}
 .pf .note{font-size:13.5px;line-height:1.45;margin:10px 0 0}
 .pf .msg{color:var(--muted);font-size:14px;margin:16px 0}
 .vtag{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:4px;border:1px solid var(--muted);color:var(--text);font-family:var(--body);font-size:11px;font-weight:600;letter-spacing:.06em;vertical-align:2px}
@@ -1525,7 +1527,9 @@ function strHTML(team){
 $("app").addEventListener("click",function(e){var b=e.target.closest("[data-rat]");if(!b)return;b.disabled=true;loadRatings().then(function(){renderAll(false);goFocus(document.querySelector("[data-rat]")||curTab())})});
 var PROF_DATA={},allP=null,PFAIL=false;
 /* Estimates first, so no price is worked out without them */
-function loadAll(){if(!allP)allP=getJSON("estimates.json").then(function(r){if(r.y===BASEY[1]){RW.EST=r.e;if(!ACTIVE)EST=r.e}},function(){}).then(function(){return Promise.all([loadRatings()].concat(TEAMS.map(function(t){return realProfiles(t.abbr).then(function(r){RW.PROF[t.abbr]=r[0]},function(){})})))}).then(function(){PFAIL=TEAMS.some(function(t){return !RW.PROF[t.abbr]});if(PFAIL)allP=null;if(!ACTIVE)PROF_DATA=RW.PROF;else applyWorld(true)});return allP}
+var estP;
+function loadEst(){if(!estP)estP=getJSON("estimates.json").then(function(r){if(r.y===BASEY[1]){RW.EST=r.e;if(!ACTIVE)EST=r.e}},function(){estP=null});return estP}
+function loadAll(){if(!allP)allP=loadEst().then(function(){return Promise.all([loadRatings()].concat(TEAMS.map(function(t){return realProfiles(t.abbr).then(function(r){RW.PROF[t.abbr]=r[0]},function(){})})))}).then(function(){PFAIL=TEAMS.some(function(t){return !RW.PROF[t.abbr]});if(PFAIL)allP=null;if(!ACTIVE)PROF_DATA=RW.PROF;else applyWorld(true)});return allP}
 function statLine(e){var s=statTxt(e);return s&&ACTIVE?s+" in "+BASEY[0]:s}
 function statTxt(e){var P=PROF_DATA[TEAMS[e.ti].abbr],s=P&&P[e.p.id]&&P[e.p.id].s;if(!s||!s.t||!s.t.length)return "";var t=s.t[0];
   if(t[5])return t[1].toLocaleString()+' '+t[0].toLowerCase()+' \u00b7 '+(+t[4]).toFixed(t[4]<10?2:1).replace(/\.?0+$/,'')+' a game ('+(t[6]?'T-':'')+ord(t[5])+')';
@@ -1645,7 +1649,7 @@ function renderFA(){
     return '<li class="fl-gh"><h3>'+(G[0]==="ST"?"K / P / LS":G[0]==="OL"?"Offensive line":G[0])+' <small>'+n+' expiring</small></h3></li>'}
   var ps=st0?mine.filter(function(e){return cheapPS(e)&&!FA.sign[e.k]}):[],any=mine.length;if(ps.length)mine=mine.filter(function(e){return ps.indexOf(e)<0});
   function row(e,inPS){var s=FA.sign[e.k],here=s&&s.t===ab,wk=!s&&FA.walk&&FA.walk[e.k];e.est=estCost(e);
-    return (inPS?'':grpHead(e))+'<li class="'+(inPS?'ps':here?'kept':wk?'walk':s?'gone':'und')+'"><div class="fa-row"><img src="'+logo(team)+'" alt=""><span><button class="nm lnk" data-pid="'+esc(e.p.id)+'" aria-label="'+esc(e.p.name)+', open profile">'+esc(e.p.name)+'</button><span class="mt">'+(e.p.st?'<i class="stt s-'+e.p.st+'">'+e.p.st+'</i> ':'')+ovB(e.p)+potTxt(e.p)+e.p.pos+' \u00b7 '+money(e.p.c[0])+' in '+(y-1)+voidNote(e,here?s:null,st0)+(s&&!here?' \u00b7 signed by '+s.t:'')+(!s?' <span class="ask"><span class="dot">\u00b7 </span>asks about '+money(askNow(e))+' for '+askYrs(e)+' yr</span>':'')+'</span>'+backLine(e,back)+'</span>'
+    return (inPS?'':grpHead(e))+'<li class="'+(inPS?'ps':here?'kept':wk?'walk':s?'gone':'und')+'"><div class="fa-row"><img src="'+logo(team)+'" alt=""><span><button class="nm lnk" data-pid="'+esc(e.p.id)+'" aria-label="'+esc(e.p.name)+', open profile">'+esc(e.p.name)+'</button><span class="mt">'+(e.p.st?'<i class="stt s-'+e.p.st+'">'+e.p.st+'</i> ':'')+ovB(e.p)+potTxt(e.p)+e.p.pos+' \u00b7 '+money(e.p.c[0])+' in '+(y-1)+voidNote(e,here?s:null,st0)+(s&&!here?' \u00b7 signed by '+s.t:'')+(!s?' <span class="ask"><span class="dot">\u00b7 </span>asks about '+money(askNow(e))+' for '+askYrs(e)+' yr'+(st0&&!inPS&&estRange(e.p.id,1)?'<span class="w-only"> \u00b7 likely range '+rangeTxt(estRange(e.p.id,1))+'</span>':'')+'</span>':'')+'</span>'+backLine(e,back)+'</span>'
       +'<span class="am">'+(here?money(s.cost)+'<small>'+s.yrs+' yr</small>':'')+'</span>'
       +(here?'<span class="dec"><button data-ofr="'+esc(e.k)+'" aria-label="Edit '+esc(e.p.name)+'\u2019s deal">Edit</button><button data-unrs="'+esc(e.k)+'" aria-label="Undo re-signing '+esc(e.p.name)+'">Undo</button></span>'
         :s?'<span class="dec"><button disabled>Gone</button></span>'
@@ -3829,7 +3833,7 @@ function openProfile(id,opener){
   $("profile").hidden=false;setInert(true,$("profile"));
   renderProfile();
   var x=$("pf").querySelector(".pf-x");if(x)x.focus();
-  loadRatings().then(function(){if(PF&&PF.p===p&&PF.data)renderProfile()});
+  Promise.all([loadRatings(),loadEst()]).then(function(){if(PF&&PF.p===p&&PF.data)renderProfile()});
   loadProfiles(PF.team.abbr).then(function(r){
     if(!PF||PF.p!==p)return;
     PF.data=r[0][p.id]||{};PF.meta=r[1];
@@ -3899,7 +3903,7 @@ function renderProfile(){
   }else if(!P){
     html+='<p class="msg">Loading contract and stats\u2026</p>';
   }else{
-    html+=(faOn()?gmHTML(p,P):'')+ratHTML(p)+contractHTML(p,P)+statsHTML(p,P)+gamesHTML(p,P)+seasonsHTML(P)+breakdownHTML(P)+historyHTML(P);
+    html+=(faOn()?gmHTML(p,P):'')+ratHTML(p)+contractHTML(p,P)+nextHTML(p)+statsHTML(p,P)+gamesHTML(p,P)+seasonsHTML(P)+breakdownHTML(P)+historyHTML(P);
   }
   html+='</div>';
   var target=P&&P.d&&P.d[PF.y]&&P.d[PF.y][8]?PF.y:S.year,where=slotFor(team,p,target);
@@ -3989,6 +3993,17 @@ function historyHTML(P){
       +(d?'<span class="cd">'+d+'</span>':'')+'</li>';
   });
   return h+'</ol>';
+}
+/* Where similar players really landed: [low, high] in $M a year. n 1 = half of them, 0 = 8 in 10. Real players only; later seasons are simulated */
+function estRange(id,n){var x=RW.EST[id];if(ACTIVE||!x||!x[6])return null;var v=x[0]*LC(BASEY[1]);if(v<2)return null;return [Math.max(VMIN,v*x[6][n]/100),v*x[6][3-n]/100]}
+function rangeTxt(a){return "$"+a[0].toFixed(1)+"M\u2013$"+a[1].toFixed(1)+"M"}
+function nextHTML(p){
+  var x=RW.EST[p.id];if(ACTIVE||!x||!x[7])return "";
+  var v=Math.max(VMIN,x[0]*LC(BASEY[1])),a=estRange(p.id,1),b=estRange(p.id,0),h='<h3>Next contract<small>Projected, if he signed in March '+BASEY[1]+'</small></h3>';
+  if(!a)return h+'<p class="note">Most likely one year near the league minimum, about '+money(v)+'.</p>';
+  var top=Math.max.apply(null,x[7]);
+  return h+'<p class="nx"><b>'+rangeTxt(a)+'</b> a year</p><p class="note">Half of similar players landed in that range, and 8 in 10 between '+rangeTxt(b)+'. Best single estimate: '+money(v)+' a year.</p>'
+    +'<p class="note" id="nx-l">Chance of each length</p><div class="kf nx-l" role="list" aria-labelledby="nx-l">'+x[7].map(function(q,i){return '<div role="listitem"'+(q===top?' class="mx"':'')+'><b>'+q+'%</b><span>'+(i===3?'4+ years':i?(i+1)+' years':'1 year')+'</span></div>'}).join("")+'</div>';
 }
 function statsHTML(p,P){
   var M=PF.meta,season=M?M.season:2026,s=P.s,h='<h3>'+season+' stats<small>'+(M?'Regular season through week '+M.week:'Regular season')+(s?' \u00b7 '+s.g+' game'+(s.g===1?'':'s'):'')+'</small></h3>';
