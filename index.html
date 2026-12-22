@@ -3789,7 +3789,7 @@ function injWeek(ab,v,pk,inj,sch){
     if(n<99&&irOf(row,sch)&&v+1+n<=SEND&&inj.filter(function(z){return z[0]===ab&&z[5]<99&&z[4]+z[5]<=SEND&&irOf(z,sch)}).length>=(v+1+n>SWK?10:8))row[5]=99;
     inj.push(row)})})}
 /* Injured reserve: he has to miss at least four games, byes not counted */
-function irOf(x,sch){if(x[5]===99)return true;var n=0;for(var i=x[4];i<Math.min(SEND+1,x[4]+x[5]);i++)if(i>SWK||(sch||seaSch())[i-1].some(function(g){return g[0]===x[0]||g[1]===x[0]}))n++;return n>=4}
+function irOf(x,sch){if(x[5]===99)return true;if(!sch&&!DR)return x[5]>=4;/* the schedule is still loading */var n=0;for(var i=x[4];i<Math.min(SEND+1,x[4]+x[5]);i++)if(i>SWK||(sch||seaSch())[i-1].some(function(g){return g[0]===x[0]||g[1]===x[0]}))n++;return n>=4}
 function moneyS(v){return v<.995?"$"+Math.round(v*1000)+"K":money(v)}
 function seaCost(e,w){return Math.max(.07,Math.round(Math.max(VMIN,estCost(e)*.7)*Math.max(1,SWK-w)/SWK*100)/100)}
 /* Everyone still unsigned who plays a position that counts */
@@ -4476,8 +4476,8 @@ function seaHist(){
 /* Every finished season of this run, oldest first. Builds saved before this existed only know last year's result */
 function histAll(){
   var h=[];if(ACTIVE&&ACTIVE.hist)h=ACTIVE.hist.slice();
-  else if(ACTIVE&&ACTIVE.last){var tm={};TEAMS.forEach(function(t){var r=DR.rec[t.abbr],o=ACTIVE.last.out[t.abbr];tm[t.abbr]=[r[0],r[1],r[2]||0,o==null?-1:o]});h=[{y:FAY-1,ch:ACTIVE.last.ch,sb:null,tm:tm,aw:{},ap:[],us:[]}]}
-  if(seaWk()>=SEND)h.push(seaHist());return h;
+  else if(ACTIVE&&ACTIVE.last&&DR){var tm={};TEAMS.forEach(function(t){var r=DR.rec[t.abbr],o=ACTIVE.last.out[t.abbr];tm[t.abbr]=[r[0],r[1],r[2]||0,o==null?-1:o]});h=[{y:FAY-1,ch:ACTIVE.last.ch,sb:null,tm:tm,aw:{},ap:[],us:[]}]}
+  if(seaWk()>=SEND&&drReady()&&RAT)h.push(seaHist());return h;
 }
 function cleanAw(a,was){
   var tx=function(v){return String(v==null?"":v).slice(0,60)},pl=function(x){return Array.isArray(x)&&/^[\w-]{1,24}$/.test(x[0])&&teamBy(x[3])&&APN[x[2]]?[String(x[0]),tx(x[1]),x[2],x[3],(was?oldR:function(g,v){return v})(x[2],Math.round(Math.min(99,Math.max(40,+x[4]||40))))].concat(x[5]?[tx(x[5])]:[]):null},o={aw:{},ap:[]};
@@ -5226,7 +5226,7 @@ function rosSplit(team,list){
   c=c.filter(function(p){if(need>0&&can(p)){add(p);need--;return false}return true});
   return {ps:ps,n:n,act:list.length-n,over:Math.max(0,need),room:need<0||(need===0&&c.some(can)),cut:sorted.filter(function(p){return !rank[p.id]&&R[injId(p)]!=="A"}),can:can}}
 function rosterSt(team){
-  var k="st"+team.abbr+FA.ver+"|"+seaWk()+(RAT?"r":"");if(RCACHE[k])return RCACHE[k];pool();
+  var k="st"+team.abbr+FA.ver+"|"+seaWk()+(RAT?"r":"")+(DR?"d":"");if(RCACHE[k])return RCACHE[k];pool();
   var ir={},all=rosterFor(team,FAY).filter(function(p){return hitIn(p,FAY)>0});if(seaSt()&&seaWk())injNow(team.abbr,seaWk()).forEach(function(x){if(irOf(x))ir[x[1]]=x});
   var list=all.filter(function(p){return !ir[injId(p)]}),o=seaSt()?rosSplit(team,list):{ps:{},n:0,act:all.length,over:Math.max(0,all.length-ROSTER_MAX),room:all.length<ROSTER_MAX,cut:[],can:function(){return false}};
   o.ir=ir;o.irp=all.filter(function(p){return ir[injId(p)]});o.list=list;return RCACHE[k]=o}
@@ -5238,7 +5238,7 @@ function rosTxt(team){var s=rosterSt(team);return seaSt()?s.act+'</b>/'+ROS_ACT+
 function relCost(team,p){
   var h=hitIn(p,FAY),w=Math.min(SWK,seaWk()),s=p.fk&&FA.sign[p.fk],d,k=team.abbr+":"+p.id,rs=FA.rs[k],x=0,y=0,i,hits=[];if(s&&s.wk)return [h,0];
   /* He came in a trade: this team owes the salary that is left, and what is guaranteed after this year */
-  if(p.trw){d=trdDeal(p,ab)[FAY];if(!d)return null;var lw=Math.max(1,SWK-p.trw),g=Math.min(h,Math.max(0,d[11]-d[1]-d[2])/1000*lw/SWK);return [r3(g+(h-g)*Math.max(0,w-p.trw)/lw),r3(Math.max(0,d[9]-d[11])/1000)]}
+  if(p.trw){d=trdDeal(p,team.abbr)[FAY];if(!d)return null;var lw=Math.max(1,SWK-p.trw),g=Math.min(h,Math.max(0,d[11]-d[1]-d[2])/1000*lw/SWK);return [r3(g+(h-g)*Math.max(0,w-p.trw)/lw),r3(Math.max(0,d[9]-d[11])/1000)]}
   if(s){for(i=0;i<s.yrs;i++)hits.push(hitOf(s.cost,s.yrs,i));d=dealD(FAY,hits,s.cost,"")[FAY]}
   else if(p.drafted){hits=p.c.slice(1).filter(Boolean);d=dealD(FAY,hits,sum(hits)/hits.length,p.pick<=32?"r1":"")[FAY]}
   else{d=profD(team,p);if(d&&FA.ext[k])d=extPlanD(team,players(team).filter(function(q){return q.id===p.id})[0],FA.ext[k].cost,FA.ext[k].yrs).d[FAY]}
