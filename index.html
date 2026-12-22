@@ -1719,7 +1719,7 @@ function prPot(i,g){if(!RAT||!MKT)return "";g=g==="T"?"LT":g==="IOL"?"C":g;var k
 /* The range for a player on the page, or null: 25 and under only */
 function potShow(p){
   if(!RAT||!MKT||!p||!faOn())return null;if(p.fk&&POOLK[p.fk])p=POOLK[p.fk].p;
-  if(p.drafted){if(!p.pk)return null;var t=prTrue(p.pk,p.g,p.rk);return t.o==null?null:potRng("pr"+p.pk,40,t.pot,21)}
+  if(p.drafted){if(!p.pk)return null;var t=prTrue(p.pk,p.g,p.rk);return t.o==null?null:potRng("pr"+p.pk,devOn()?ovr(p):40,t.pot,21)}
   var x=EST[p.id],r=rInfo(p);if(!x||!r||!young(x[2])||/^(K|P|LS)$/.test(p.pos))return null;
   var pot=r.pot!=null?r.pot:potOf(p.id,p.pos,ovr0(p),x[2]);return potRng(p.id,r.o,pot,x[2])}
 function potTxt(p){var r=potShow(p);return r?'<i class="ptl">potential '+(r[0]===r[1]?r[0]:r[0]+'\u2013'+r[1])+'</i> \u00b7 ':''}
