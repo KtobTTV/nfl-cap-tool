@@ -24,7 +24,8 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - `honors.json` holds All-Pro and Pro Bowl selections since 2012 (from Wikipedia, by `build_honors.py`). `contract_model.py` uses them as a measure of quality that stats miss, mostly for linemen and corners.
 - `pick_trades.json` lists real pick trades and is kept by hand; `build_draft.py` applies it to the draft order.
 - Contract estimates in My GM come from `contract_model.py`, trained on every free agent deal and extension signed since 2015 (nflverse's contract history, snap counts, stats and Pro Football Reference advanced stats). `python contract_model.py --backtest` checks it against classes it wasn't trained on.
-- Jerseys on the field are filled by cap hit, not the team's actual depth chart.
+- Jerseys on the field are filled by cap hit, not the team's actual depth chart. In My GM the best rated players start until you drag them into your own order, and the season is played with that order.
+- My GM follows the NFL's 2026 roster limits: 90 in the offseason, then 53 active and 16 on the practice squad (six with more than two seasons). An injury that costs at least four games puts a player on injured reserve, and a team can bring back eight a season, ten with the playoffs. Shorter injuries drop him to the bottom of the depth chart.
 - Team logos load from ESPN's image server. They are the property of their teams and the NFL.
 
 ## Refreshing the data
