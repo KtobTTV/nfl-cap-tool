@@ -1242,11 +1242,11 @@ function stOf(p,y){return y===YEARS[0]&&p.st?p.st:""}
    Over The Cap, before or after June 1), restructures and depth-chart order. One plan can cover many teams. */
 /* Set here because a saved season is read while the page is still loading */
 var STARTN={QB:1,RB:1,WR:3,TE:1,LT:1,RT:1,LG:1,C:1,RG:1,EDGE:2,IDL:2,LB:2,CB:3,S:2},RG={LT:"OT",RT:"OT",T:"OT",LG:"IOL",C:"IOL",RG:"IOL",IOL:"IOL",FB:"RB"};
-/* Real head coaches: name, first season, offense, defense. See "Head coaches" */
-var HCR={ARI:["Mike LaFleur",2026,"run","wall"],ATL:["Kevin Stefanski",2026,"te","wall"],BAL:["Jesse Minter",2026,"te","zone"],BUF:["Joe Brady",2026,"run","wall"],CAR:["Dave Canales",2024,"te","mix"],CHI:["Ben Johnson",2025,"te","zone"],CIN:["Zac Taylor",2019,"pass","mix"],CLE:["Todd Monken",2026,"pass","mix"],
-  DAL:["Brian Schottenheimer",2025,"pass","mix"],DEN:["Sean Payton",2023,"bal","blitz"],DET:["Dan Campbell",2021,"run","zone"],GB:["Matt LaFleur",2019,"pass","blitz"],HOU:["DeMeco Ryans",2023,"pass","wall"],IND:["Shane Steichen",2023,"bal","mix"],JAX:["Liam Coen",2025,"te","zone"],KC:["Andy Reid",2013,"bal","wall"],
-  LAC:["Jim Harbaugh",2024,"run","zone"],LAR:["Sean McVay",2017,"te","zone"],LV:["Klint Kubiak",2026,"te","wall"],MIA:["Jeff Hafley",2026,"bal","wall"],MIN:["Kevin O\u2019Connell",2022,"te","blitz"],NE:["Mike Vrabel",2025,"bal","blitz"],NO:["Kellen Moore",2025,"pass","mix"],NYG:["John Harbaugh",2026,"run","blitz"],
-  NYJ:["Aaron Glenn",2025,"bal","blitz"],PHI:["Nick Sirianni",2021,"run","mix"],PIT:["Mike McCarthy",2026,"bal","zone"],SEA:["Mike Macdonald",2024,"run","zone"],SF:["Kyle Shanahan",2017,"run","mix"],TB:["Todd Bowles",2022,"bal","blitz"],TEN:["Robert Saleh",2026,"pass","wall"],WAS:["Dan Quinn",2024,"pass","blitz"]};
+/* Real head coaches: name, first season, offense, defense, front. See "Head coaches" */
+var HCR={ARI:["Mike LaFleur",2026,"multi","deep","34"],ATL:["Kevin Stefanski",2026,"wide","man","34"],BAL:["Jesse Minter",2026,"wide","mixed","34"],BUF:["Joe Brady",2026,"multi","mixed","34"],CAR:["Dave Canales",2024,"wide","single","34"],CHI:["Ben Johnson",2025,"wide","mixed","43"],CIN:["Zac Taylor",2019,"spread","man","43"],CLE:["Todd Monken",2026,"spread","man","43"],
+  DAL:["Brian Schottenheimer",2025,"spread","single","34"],DEN:["Sean Payton",2023,"west","press","34"],DET:["Dan Campbell",2021,"wide","man","43"],GB:["Matt LaFleur",2019,"spread","deep","34"],HOU:["DeMeco Ryans",2023,"spow","single","43"],IND:["Shane Steichen",2023,"wide","single","43"],JAX:["Liam Coen",2025,"down","mixed","43"],KC:["Andy Reid",2013,"west","man","43"],
+  LAC:["Jim Harbaugh",2024,"two","mixed","34"],LAR:["Sean McVay",2017,"multi","deep","34"],LV:["Klint Kubiak",2026,"multi","single","34"],MIA:["Jeff Hafley",2026,"two","mixed","43"],MIN:["Kevin O\u2019Connell",2022,"two","blitz","34"],NE:["Mike Vrabel",2025,"down","press","34"],NO:["Kellen Moore",2025,"spread","single","34"],NYG:["John Harbaugh",2026,"down","press","34"],
+  NYJ:["Aaron Glenn",2025,"down","press","43"],PHI:["Nick Sirianni",2021,"spread","single","34"],PIT:["Mike McCarthy",2026,"west","mixed","34"],SEA:["Mike Macdonald",2024,"wide","deep","34"],SF:["Kyle Shanahan",2017,"two","single","43"],TB:["Todd Bowles",2022,"spow","blitz","34"],TEN:["Robert Saleh",2026,"spow","mixed","43"],WAS:["Dan Quinn",2024,"spread","blitz","34"]};
 /* Players a team can use at each position in the stats, and the awards */
 var STDEP={QB:3,RB:4,WR:6,TE:3,EDGE:5,IDL:5,LB:5,CB:5,S:4,K:1};
 var AWN=[["mvp","Most Valuable Player"],["opoy","Offensive Player of the Year"],["dpoy","Defensive Player of the Year"],["oroy","Offensive Rookie of the Year"],["droy","Defensive Rookie of the Year"],["sb","Super Bowl MVP"]],AWS={mvp:"MVP",opoy:"Offensive Player of the Year",dpoy:"Defensive Player of the Year",oroy:"Offensive Rookie of the Year",droy:"Defensive Rookie of the Year",sb:"Super Bowl MVP"},
@@ -2294,15 +2294,28 @@ function callHTML(n,me){
   return '<div class="call" role="region" aria-label="Trade offer"><img src="'+logo(teamBy(o.t))+'" alt=""><p><b>'+esc(g.name)+' is calling</b><span>'+o.t+' \u00b7 '+GMS[g.s].n+'</span></p><p class="call-o">Offers <b>'+o.give.map(pickLbl).join(", ")+'</b> for your <b>#'+n+'</b>. That\u2019s '+o.v.toLocaleString()+' points for '+v.toLocaleString()+'.</p><div class="dr-act"><button data-dr="call">Accept the trade</button><button data-dr="nocall">No thanks</button></div></div>'}
 function gmTag(ab){var g=gmOf(ab);return '<b>'+esc(g.name)+'</b> \u00b7 '+GMS[g.s].n}
 /* ---------- Head coaches ----------
-   Every team starts with its real head coach (names and first seasons as of December 22, 2026). The scheme is a label for this
-   game: the defense from how often the team blitzed, loaded the box or played two deep safeties in 2026, the offense from its
-   formations and what the coach is known for. Eight teams start with each. Real coaches get no skill of their own; made-up
-   ones, hired later, each have one.
+   Every team starts with its real head coach (names and first seasons as of December 22, 2026) and the scheme his team really ran
+   in 2026. Each label comes from season rates (NFL Next Gen Stats, SumerSports and Sharp Football, through Weeks 13 to 15) and goes
+   to the first rule a team meets.
+   Offense: two backs on 15% of plays; three tight ends on 20% or two on 40%; outside zone on 37% of runs with play-action on 29% of
+   early downs; spread (three receivers and shotgun both 60%, or shotgun 75%), power if gap and man runs reach 50%; 6.8 air yards a
+   pass or fewer; gap and man runs 45%.
+   Defense: blitz 40%; two deep safeties 54%; man coverage 30%, pressure if the blitz reaches 36%; one-high and two-high within 6
+   points; one-high. The cutoffs and the position weights below are this game's own. Fronts are each team's listed base.
+   Real coaches get no skill of their own; made-up ones, hired later, each have one.
    A scheme moves weight between positions and never adds any, so the same ratings are worth the same to every coach on average.
    Seasons together add a little: HCY points a game for each, up to three. Saved: FA.hc={team:{c: "0" for the real coach or
    year-number for a hire, y: first season, b: bad seasons in a row, p: who was let go this offseason}} */
-var HOF={bal:{n:"Balanced",m:{}},pass:{n:"Spread passing",m:{WR:1.35,QB:1.1,RB:.5,TE:.8}},run:{n:"Power run",m:{RB:1.9,TE:1.2,LT:1.2,LG:1.2,C:1.2,RG:1.2,RT:1.2,WR:.7,QB:.9}},te:{n:"Two tight ends",m:{TE:2.2,RB:1.3,WR:.75}}},
-  HDF={mix:{n:"Mixed looks",m:{}},blitz:{n:"Blitz-heavy",m:{EDGE:1.35,CB:1.1,LB:.9,IDL:.8,S:.8}},zone:{n:"Two-deep zone",m:{S:1.5,LB:1.15,CB:1.1,IDL:.85,EDGE:.8}},wall:{n:"Run stoppers",m:{IDL:1.45,LB:1.4,EDGE:.9,S:.85,CB:.75}}},
+var HOF={wide:{n:"Wide zone play-action",m:{RB:1.5,C:1.35,LT:1.25,RT:1.25,WR:.8,QB:.95}},two:{n:"Two-back motion",m:{RB:2,WR:1.2,QB:.85,TE:.8,LG:.8,C:.8,RG:.8}},multi:{n:"Multi-tight-end",m:{TE:2.2,RB:1.35,LT:1.2,RT:1.2,WR:.7,QB:.95}},
+    spread:{n:"Spread passing",m:{WR:1.3,QB:1.2,LT:1.2,RT:1.2,RB:.5,TE:.6,LG:.8,C:.8,RG:.8}},spow:{n:"Spread power run",m:{LG:1.45,RG:1.45,RB:1.4,WR:1.2,TE:.5,QB:.85,LT:.9,RT:.9}},
+    west:{n:"West Coast quick passing",m:{TE:1.6,QB:1.2,WR:1.2,RB:.8,LT:.7,RT:.7,LG:.8,C:.8,RG:.8}},down:{n:"Downhill run",m:{RB:1.7,LG:1.45,RG:1.45,C:1.35,WR:.7,QB:.9}}},
+  HDF={blitz:{n:"Blitz-heavy",m:{LB:1.55,S:1.25,CB:1.2,EDGE:.9,IDL:.6}},deep:{n:"Two-deep shell",m:{S:1.5,IDL:1.25,EDGE:1.15,CB:.7,LB:.75}},press:{n:"Man pressure",m:{CB:1.3,EDGE:1.2,LB:1.25,IDL:.6,S:.7}},
+    man:{n:"Man coverage",m:{CB:1.4,EDGE:1.2,S:1.2,LB:.55,IDL:.65}},mixed:{n:"Mixed-shell zone",m:{S:1.4,LB:1.4,CB:1.2,EDGE:.8,IDL:.75}},single:{n:"Single-high zone",m:{EDGE:1.25,S:1.25,LB:1.3,CB:.7,IDL:.85}}},
+  /* The front, on top of the defense: a 3-4 leans on its linebackers and edges, a 4-3 on its two tackles */
+  HFR={"34":{n:"3-4",m:{LB:1.1,EDGE:1.05,IDL:.85}},"43":{n:"4-3",m:{IDL:1.2,LB:.95,EDGE:.95}}},
+  /* Hires are drawn from these groups, one group to a candidate, so the three always differ. The group order and the draws are the
+     ones older saves used, so a coach hired before keeps his name, his skill and the nearest scheme to the one he had */
+  HOG=[["wide","west"],["spread"],["down","spow"],["multi","two"]],HDG=[["mixed","man"],["blitz","press"],["deep"],["single"]],
   HTR={teach:{n:"Teacher",d:"players 25 and younger improve faster"},vet:{n:"Veteran\u2019s coach",d:"players 29 and older fade slower"},plan:{n:"Game planner",d:"worth 0.6 points a game"},fit:{n:"Conditioning first",d:"a fifth fewer injuries"}},HCY=.3,HCC={k:null},HCM={};
 function cleanHc(o){var r={},f=function(x){var y=Math.floor(+x.y),b=Math.floor(+x.b);return /^(0|2\d{3}-[0-2])$/.test(x.c)&&y>1990&&y<2200?{c:x.c,y:y,b:b>0&&b<99?b:0}:null};
   if(o&&typeof o==="object")Object.keys(o).forEach(function(a){var x=o[a],v=HCR[a]&&x&&typeof x==="object"?f(x):null;if(!v)return;if(x.p&&typeof x.p==="object"){var p=f(x.p);if(p)v.p=p}r[a]=v});return r}
@@ -2310,28 +2323,32 @@ function hcGet(ab){return (FA.hc||{})[ab]||{c:"0",y:HCR[ab][1],b:0}}
 /* The coach behind a key. Three candidates a year for each team, with different schemes and skills */
 function hcBy(ab,c){
   if(HCC.k!==FA.seed)HCC={k:FA.seed,v:{}};var k=ab+c;if(HCC.v[k])return HCC.v[k];var x=HCR[ab];
-  if(c==="0")return HCC.v[k]={c:c,name:x[0],o:x[2],d:x[3],t:"",real:1};
-  var a=c.split("-"),j=+a[1],r=rng(FA.seed+"|coach|"+ab+"|"+a[0]),o=shuf(Object.keys(HOF),r),d=shuf(Object.keys(HDF),r),t=shuf(Object.keys(HTR),r);
-  return HCC.v[k]={c:c,name:pickNm(rng(FA.seed+"|coach|"+ab+"|"+c)),o:o[j],d:d[j],t:t[j]}}
+  if(c==="0")return HCC.v[k]={c:c,name:x[0],o:x[2],d:x[3],t:"",f:x[4],real:1};
+  var a=c.split("-"),j=+a[1],r=rng(FA.seed+"|coach|"+ab+"|"+a[0]),o=shuf([0,1,2,3],r),d=shuf([0,1,2,3],r),t=shuf(Object.keys(HTR),r),q=rng(FA.seed+"|scheme|"+ab+"|"+c),one=function(l){return l[Math.floor(q()*l.length)]};
+  return HCC.v[k]={c:c,name:pickNm(rng(FA.seed+"|coach|"+ab+"|"+c)),o:one(HOG[o[j]]),d:one(HDG[d[j]]),t:t[j],f:one(["34","43"])}}
+/* "Man pressure from a 3-4" */
+function hcDef(h,lo){var n=HDF[h.d].n;return (lo?n.toLowerCase():n)+" from a "+HFR[h.f].n}
 function hcOf(ab){return hcBy(ab,hcGet(ab).c)}
 function hcMade(ab){return Math.max(0,Math.min(3,FAY-hcGet(ab).y))}
 /* Points a game a coach is worth beyond his scheme */
 function hcPts(ab){return HCY*hcMade(ab)+(hcOf(ab).t==="plan"?.6:0)}
 /* Position weights under a coach. ao, ad: what the shift alone would do to the rating shown, since an average starter's rating differs by position */
 function hcMix(h){
-  var k=h.o+h.d;if(HCM[k])return HCM[k];
+  var k=h.o+h.d+h.f;if(HCM[k])return HCM[k];
   function mix(W,m){var o={},t=0;Object.keys(W).forEach(function(g){t+=o[g]=W[g]*(m[g]||1)});Object.keys(o).forEach(function(g){o[g]/=t});return o}
   function adj(W,V){return sum(Object.keys(W).map(function(g){return (V[g]-W[g])*rsOf(g)[0]}))}
-  var o=mix(SOFF,HOF[h.o].m),d=mix(SDEF,HDF[h.d].m);return HCM[k]={o:o,d:d,ao:adj(SOFF,o),ad:adj(SDEF,d)}}
+  var o=mix(SOFF,HOF[h.o].m),fm=HFR[h.f].m,dm={};Object.keys(SDEF).forEach(function(g){dm[g]=(HDF[h.d].m[g]||1)*(fm[g]||1)});var d=mix(SDEF,dm);return HCM[k]={o:o,d:d,ao:adj(SOFF,o),ad:adj(SDEF,d)}}
 function hcPull(ab,g){var M=hcMix(hcOf(ab)),v=SOFF[g]?M.o[g]/SOFF[g]:SDEF[g]?M.d[g]/SDEF[g]:1;return Math.pow(v,.6)}
 /* Strength under any coach, from a team's ratings by position */
 function strOf(by,h,no,f){var M=hcMix(h),q=function(W){return sum(Object.keys(W).map(function(g){var a=(by[g]||[]).slice().sort(function(x,y){return y-x}).slice(0,STARTN[g]);while(a.length<STARTN[g])a.push(no);return W[g]*sum(a)/STARTN[g]}))};return [q(M.o)-(f?M.ao:0),q(M.d)-(f?M.ad:0)]}
 /* Which positions count for more or less. side: "off", "def" or both */
 function hcSwing(h,side){
-  var M=hcMix(h),up=[],dn=[],go=function(W,V){Object.keys(W).forEach(function(g){if(OLG.indexOf(g)>=0&&g!=="LT")return;var q=V[g]/W[g];if(q>1.12)up.push([q,g==="LT"?"OL":g]);else if(q<.88)dn.push([-q,g==="LT"?"OL":g])})};
+  var M=hcMix(h),up=[],dn=[],go=function(W,V){
+    var nm={LT:"OT",LG:"G",C:"C"},s=function(g){var q=V[g]/W[g];return q>1.12?1:q<.88?-1:0},ol=W.LT&&s("LT")===s("LG")&&s("LG")===s("C");
+    Object.keys(W).forEach(function(g){if(g==="RT"||g==="RG"||(ol&&(g==="LG"||g==="C")))return;var x=s(g),q=V[g]/W[g],n=ol&&g==="LT"?"OL":nm[g]||g;if(x>0)up.push([q,n]);else if(x<0)dn.push([-q,n])})};
   if(side!=="def")go(SOFF,M.o);if(side!=="off")go(SDEF,M.d);var l=function(a){a=a.sort(function(x,y){return y[0]-x[0]}).map(function(x){return x[1]});return a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a[0]};
   return up.length?l(up)+' count'+(up.length===1?'s':'')+' for more, '+l(dn)+' for less':'Every position counts as usual'}
-function hcLine(ab){var h=hcOf(ab);return '<p class="hc-l"><b>Coach '+esc(h.name)+'</b> \u00b7 '+HOF[h.o].n+', '+HDF[h.d].n.toLowerCase()+'. '+hcSwing(h)+'.</p>'}
+function hcLine(ab){var h=hcOf(ab);return '<p class="hc-l"><b>Coach '+esc(h.name)+'</b> \u00b7 '+HOF[h.o].n+', '+hcDef(h,1)+'. '+hcSwing(h)+'.</p>'}
 function hcTogether(ab){var x=hcGet(ab),n=FAY-x.y,p=Math.round(HCY*hcMade(ab)*10)/10;return n<=0?'First season with the team':n+' season'+(n===1?'':'s')+' together \u00b7 worth '+p+' points a game'+(hcMade(ab)<3?', and growing':'')}
 var HCO=null; /* the coach panel, once opened or closed by hand */
 function hcHTML(team){
@@ -2340,9 +2357,9 @@ function hcHTML(team){
   function all(q){var v=strOf(by,q,NOR,1);return .55*v[0]+.45*v[1]}var now=all(h);
   function skill(q){return q.t?'<b>'+HTR[q.t].n+':</b> '+HTR[q.t].d+'.':''}
   var c=x.p?'':[0,1,2].map(function(j){var q=hcBy(ab,FAY+"-"+j),d=Math.round((all(q)-now)*10)/10;
-    return '<li><p><b>'+esc(q.name)+'</b><span>'+HOF[q.o].n+' \u00b7 '+HDF[q.d].n+'</span><span>'+hcSwing(q)+'.</span><span>'+skill(q)+'</span>'+(RAT?'<span>Strength with today\u2019s roster: <b class="'+(d>0?'gr':d<0?'dc':'')+'">'+(d>0?'+'+d.toFixed(1):d<0?'\u2212'+(-d).toFixed(1):'no change')+'</b></span>':'')+'</p><button type="button" data-hire="'+q.c+'" aria-label="Hire '+esc(q.name)+'">Hire</button></li>'}).join("");
+    return '<li><p><b>'+esc(q.name)+'</b><span>'+HOF[q.o].n+' \u00b7 '+hcDef(q)+'</span><span>'+hcSwing(q)+'.</span><span>'+skill(q)+'</span>'+(RAT?'<span>Strength with today\u2019s roster: <b class="'+(d>0?'gr':d<0?'dc':'')+'">'+(d>0?'+'+d.toFixed(1):d<0?'\u2212'+(-d).toFixed(1):'no change')+'</b></span>':'')+'</p><button type="button" data-hire="'+q.c+'" aria-label="Hire '+esc(q.name)+'">Hire</button></li>'}).join("");
   return '<details class="ow hc"'+(open?' open':'')+'><summary><b>Coach</b><span>'+esc(h.name)+'</span><span class="ow-s">'+esc(last(h.name))+'</span><em class="ow-m"><span class="ow-c">Show</span><span class="ow-o">Hide</span></em></summary><div class="ow-b">'
-    +'<p class="hc-n"><b>'+HOF[h.o].n+' \u00b7 '+HDF[h.d].n+'</b></p><p>'+hcSwing(h)+'.</p>'+(h.t?'<p>'+skill(h)+'</p>':'')+'<p>'+hcTogether(ab)+'.</p>'
+    +'<p class="hc-n"><b>'+HOF[h.o].n+' \u00b7 '+hcDef(h)+'</b></p><p>'+hcSwing(h)+'.</p>'+(h.t?'<p>'+skill(h)+'</p>':'')+'<p>'+hcTogether(ab)+'.</p>'
     +(x.p?'<p>You replaced '+esc(hcBy(ab,x.p.c).name)+'. <button type="button" class="lnkb" data-unhire>Undo</button></p>'
       :'<details class="hc-c"'+(HCCO?' open':'')+'><summary>See 3 other coaches</summary><p>A new coach starts over on seasons together. You can switch until free agency opens.</p><ul>'+c+'</ul></details>')
     +'</div></details>';
@@ -2371,8 +2388,8 @@ function newGms(){var l=TEAMS.filter(function(t){return !userTeam(t.abbr)&&gmOf(
 var GMO=false;
 function rivalsHTML(){
   var me=TEAMS[S.t],ls=TEAMS.filter(function(t){return !userTeam(t.abbr)}),dv=ls.filter(function(t){return t.div===me.div}),ot=ls.filter(function(t){return dv.indexOf(t)<0}).sort(function(a,b){return a.abbr<b.abbr?-1:1});if(!ls.length)return "";
-  function li(t){var g=gmOf(t.abbr),h=hcOf(t.abbr);return '<li><img src="'+logo(t)+'" alt=""><p><b>'+t.abbr+' \u00b7 '+GMS[g.s].n+(g.y===FAY?' <em>New</em>':'')+'</b><span>'+esc(g.name)+'. '+GMS[g.s].d+'</span><span>'+(hcGet(t.abbr).y===FAY?'New coach ':'Coach ')+esc(h.name)+': '+HOF[h.o].n+', '+HDF[h.d].n.toLowerCase()+'.</span></p></li>'}
-  return '<details class="recap gms"'+(GMO?' open':'')+'><summary>Rival GMs and coaches <span>'+ls.length+' computer team'+(ls.length===1?'':'s')+'</span></summary><p class="bx-sum">How each computer team is run. The GMs are made up. Teams start with their real head coaches, with schemes simplified for this game; coaches hired later are made up. Losing teams change both.</p>'+(dv.length?'<h3>'+esc(me.div)+'</h3><ul>'+dv.map(li).join("")+'</ul><h3>Rest of the league</h3>':'')+'<ul>'+ot.map(li).join("")+'</ul></details>';
+  function li(t){var g=gmOf(t.abbr),h=hcOf(t.abbr);return '<li><img src="'+logo(t)+'" alt=""><p><b>'+t.abbr+' \u00b7 '+GMS[g.s].n+(g.y===FAY?' <em>New</em>':'')+'</b><span>'+esc(g.name)+'. '+GMS[g.s].d+'</span><span>'+(hcGet(t.abbr).y===FAY?'New coach ':'Coach ')+esc(h.name)+': '+HOF[h.o].n+', '+hcDef(h,1)+'.</span></p></li>'}
+  return '<details class="recap gms"'+(GMO?' open':'')+'><summary>Rival GMs and coaches <span>'+ls.length+' computer team'+(ls.length===1?'':'s')+'</span></summary><p class="bx-sum">How each computer team is run. The GMs are made up. Teams start with their real head coaches and the schemes they ran in 2026; coaches hired later are made up. Losing teams change both.</p>'+(dv.length?'<h3>'+esc(me.div)+'</h3><ul>'+dv.map(li).join("")+'</ul><h3>Rest of the league</h3>':'')+'<ul>'+ot.map(li).join("")+'</ul></details>';
 }
 /* Computer teams extend a good player whose void years would cost them more than keeping him, before anything else */
 function aiExtend(team,ti,items){
