@@ -120,6 +120,26 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 @media (min-width:1000px){.gm-tabs{width:100%;max-width:760px;align-self:center}}
 #app.is-fa:not(.tab-roster) .gm-row,#app.is-fa:not(.tab-roster) .controls,#app.is-fa:not(.tab-roster) .filters,#app.is-fa:not(.tab-roster) .fsum,#app.is-fa:not(.tab-roster) .capwrap,#app.is-fa:not(.tab-roster) #fs-box,#app.is-fa:not(.tab-roster) .tracker,#app.is-fa:not(.tab-roster) .league{display:none!important}
 #app.is-fa:not(.tab-resign) #fl-box,#app.is-fa:not(.tab-resign) #rs-head,#app.is-fa:not(.tab-rework) #rx-box,#app.is-fa:not(.tab-recaps) #gm-recaps,#app.is-fa:not(.tab-fa) #gm-offers{display:none!important}
+#app.is-fa:not(.tab-season) #gm-sea,.gm-tabs button[hidden]{display:none!important}
+.gm-sea{grid-column:1/-1;width:100%;max-width:1100px;margin:0 auto}
+.gm-sea h2{margin:0;font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:.02em;text-transform:uppercase;line-height:1}
+.gm-sea img{width:22px;height:22px;object-fit:contain;flex:none}
+.gm-sea .rd{margin:18px 0 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.gm-sea button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.gm-sea button:disabled{opacity:.4;cursor:default}.gm-sea .lnkb{min-height:0;padding:0;border:0;background:none;text-decoration:underline}
+.sea-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px}.sea-top p{margin:6px 0 0;color:var(--muted)}.sea-top p b{color:var(--text)}
+.sea-b{display:flex;flex-wrap:wrap;gap:8px}
+.sea-ch{display:flex;align-items:center;gap:14px;margin:16px 0 0;padding:14px 16px;border-radius:14px;background:var(--c1);color:#fff;box-shadow:inset 0 -5px 0 var(--c2)}.gm-sea .sea-ch img{width:56px;height:56px;padding:6px;border-radius:50%;background:#fff}.sea-ch p{margin:0}.sea-ch b{display:block;font-family:var(--display);font-size:26px;line-height:1.05}
+.sea-n{display:flex;flex-wrap:wrap;gap:8px 32px;margin:16px 0 0}.sea-n dt{font-size:13px;color:var(--muted)}.sea-n dd{margin:2px 0 0;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}.sea-n small{font-weight:400;font-size:14px;color:var(--muted)}
+.sea-t{display:flex;gap:6px;margin:18px 0 12px}.sea-t button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.sea-w{display:flex;align-items:center;gap:10px;margin-bottom:10px}.sea-w b{min-width:74px;text-align:center}.sea-w button{width:44px;padding:0;font-size:20px}
+.sea-g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:8px}
+.sea-g li{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.sea-g li>span{display:flex;align-items:center;gap:8px;height:28px;color:var(--muted)}.sea-g .win,.sea-g .win b{color:var(--text);font-weight:700}.sea-g em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;font-size:17px}.sea-g small{font-size:12.5px;color:var(--muted)}
+.gm-sea li.me,.gm-sea tr.me td{background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
+.sea-s{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:0 24px}.sea-s li{display:flex;align-items:center;gap:10px;height:42px;border-bottom:1px solid var(--line)}.sea-s i{width:38px;font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}.sea-s span{display:flex;align-items:center;gap:8px;flex:1}.sea-s em{width:20px;font-style:normal;color:var(--muted)}.sea-s .by{color:var(--muted)}.sea-s b{font-variant-numeric:tabular-nums}.sea-s b.w{color:#7ee2a8}.sea-s b.l{color:#ff9d9d}.sea-s .nx{background:var(--panel2)}
+.sea-d{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px 24px}.sea-d table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sea-d th{padding:6px;text-align:right;font-size:12.5px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line)}.sea-d th:first-child,.sea-d td:first-child{text-align:left}.sea-d td{padding:6px;text-align:right;border-bottom:1px solid #1b2431;white-space:nowrap}.sea-d td img{vertical-align:middle;margin-right:8px}.sea-d .sd{margin-left:8px;padding:1px 6px;border-radius:6px;background:var(--panel2);font-style:normal;font-size:12.5px;color:var(--muted)}
+.sea-p{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:0 24px}.sea-sd{list-style:none;margin:0;padding:0}.sea-sd li{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px;border-bottom:1px solid var(--line)}.sea-sd i{width:16px;font-style:normal;color:var(--muted)}.sea-sd small{margin-left:auto;font-size:14px;color:var(--muted)}
+@media (max-width:560px){#tab-season{grid-column:1/-1}.sea-t{display:grid;grid-template-columns:repeat(2,1fr)}.sea-b{width:100%}.sea-b button{flex:1}}
 #app.is-fa.tab-resign #fl-box,#rx-box{grid-column:1/-1}
 #app.is-fa.tab-resign #fl-box .bx-list,#app.is-fa.tab-resign #fl-box ol{max-height:none!important;overflow:visible!important}
 #app.is-fa{padding-bottom:120px}
@@ -697,6 +717,7 @@ b.ov.ov.ov{display:inline-block;width:auto;font-size:12px;color:var(--text)}b.ov
 <button type="button" class="rb-btn fa-only" id="rb-btn" aria-expanded="false" aria-controls="rebuild"><b>AI</b><span>Rebuild</span></button>
 <section class="sim fa-only" id="sim" aria-label="Offseason simulator"></section>
 <div class="gm-tabs fa-only" role="tablist" aria-label="My GM">
+  <button role="tab" id="tab-season" data-tab="season" aria-selected="false" hidden>Season<span class="tb"></span></button>
   <button role="tab" id="tab-resign" data-tab="resign" aria-selected="false">Re-sign<span class="tb"></span></button>
   <button role="tab" id="tab-fa" data-tab="fa" aria-selected="false">Free agents<span class="tb"></span></button>
   <button role="tab" id="tab-rework" data-tab="rework" aria-selected="false">Restructure<span class="tb"></span></button>
@@ -705,6 +726,7 @@ b.ov.ov.ov{display:inline-block;width:auto;font-size:12px;color:var(--text)}b.ov
   <button role="tab" id="tab-recaps" data-tab="recaps" aria-selected="false">Recaps<span class="tb"></span></button>
 </div>
 <section class="rs-head fa-only" id="rs-head" aria-label="Expiring contracts"></section>
+<section class="gm-sea fa-only" id="gm-sea" aria-label="Season"></section>
 <section class="gm-recaps fa-only" id="gm-recaps" aria-label="Recaps"></section>
 <section class="gm-offers fa-only" id="gm-offers" aria-label="Your offers"></section>
 <div class="ga-bar fa-only" id="gm-act" role="region" aria-label="Next step" aria-live="polite"></div>
@@ -1096,13 +1118,14 @@ function stOf(p,y){return y===YEARS[0]&&p.st?p.st:""}
    Over The Cap, before or after June 1), restructures and depth-chart order. One plan can cover many teams. */
 var FAY=YEARS[1],FA={sign:{},cut:{},rs:{},depth:{},draft:null,sim:null,offers:{},ctl:{},ver:0,fl:"",fs:""};
 (function(){try{var g=JSON.parse(localStorage.getItem("gm-plan")||"null");
-  if(g){["sign","cut","rs","depth"].forEach(function(k){FA[k]=g[k]||{}});FA.draft=g.draft||null;FA.sim=g.sim||null;FA.offers=g.offers||{};FA.walk=g.walk||{};FA.ctl=g.ctl||{};
+  if(g){["sign","cut","rs","depth"].forEach(function(k){FA[k]=g[k]||{}});FA.draft=g.draft||null;FA.sim=g.sim||null;FA.offers=g.offers||{};FA.walk=g.walk||{};FA.ctl=g.ctl||{};FA.seed=g.seed>0?+g.seed:0;FA.season=cleanSea(g.season);
     /* Plans saved before the User/CPU switch: in a running offseason the team on screen was yours */
     var g0=localStorage.getItem("gm-team");if(!g.ctl&&g0&&FA.sim&&FA.sim.stage>0)FA.ctl[g0]="user"}
   else FA.sign=JSON.parse(localStorage.getItem("fa-plan")||"{}")||{};
   Object.keys(FA.sign).forEach(function(k){var s=FA.sign[k];if(!s.yrs)s.yrs=1});}catch(e){}})();
-function planData(){return {v:1,app:"nfl-cap-tool",saved:new Date().toISOString(),sign:FA.sign,cut:FA.cut,rs:FA.rs,depth:FA.depth,draft:FA.draft,sim:FA.sim,offers:FA.offers,walk:FA.walk||{},ctl:FA.ctl,wn:WORLD?WORLD.n:0}}
-function faSave(){FA.ver++;acache={};pcache={};RCACHE={};POOL=null;try{localStorage.setItem("gm-plan",JSON.stringify(planData()))}catch(e){try{localStorage.removeItem("gm-prev");localStorage.setItem("gm-plan",JSON.stringify(planData()))}catch(x){}}}
+if(!FA.seed)FA.seed=newSeed();
+function planData(){return {v:1,app:"nfl-cap-tool",saved:new Date().toISOString(),sign:FA.sign,cut:FA.cut,rs:FA.rs,depth:FA.depth,draft:FA.draft,sim:FA.sim,offers:FA.offers,walk:FA.walk||{},ctl:FA.ctl,seed:FA.seed,season:FA.season,wn:WORLD?WORLD.n:0}}
+function faSave(){lockCheck();FA.ver++;acache={};pcache={};RCACHE={};POOL=null;try{localStorage.setItem("gm-plan",JSON.stringify(planData()))}catch(e){try{localStorage.removeItem("gm-prev");localStorage.setItem("gm-plan",JSON.stringify(planData()))}catch(x){}}}
 function faOn(){return S.mode==="fa"}
 var POOL=null,POOLK={},RCACHE={};
 function pool(){
@@ -1437,7 +1460,7 @@ function teamOvr(team){
   if(!RAT)return null;pool();var k=FA.ver+"|"+FAY+"|"+faOn();
   if(SOVR.k!==k){SOVR={k:k,t:{}};TEAMS.forEach(function(t){var by={};rosterFor(t,FAY).forEach(function(p){if(hitIn(p,FAY)>0&&STARTN[p.g])(by[p.g]=by[p.g]||[]).push(ovr(p)||45)});
       var f=function(W){return sum(Object.keys(W).map(function(g){var a=(by[g]||[]).sort(function(x,y){return y-x}).slice(0,STARTN[g]);while(a.length<STARTN[g])a.push(45);return W[g]*sum(a)/STARTN[g]}))};
-      var o=f(SOFF),d=f(SDEF);SOVR.t[t.abbr]={off:Math.round(o),def:Math.round(d),raw:.55*o+.45*d,all:Math.round(.55*o+.45*d)}});
+      var o=f(SOFF),d=f(SDEF);SOVR.t[t.abbr]={ox:o,dx:d,off:Math.round(o),def:Math.round(d),raw:.55*o+.45*d,all:Math.round(.55*o+.45*d)}});
     TEAMS.forEach(function(t){var x=SOVR.t[t.abbr];x.rank=1+TEAMS.filter(function(u){return SOVR.t[u.abbr].raw>x.raw+1e-9}).length})}
   return SOVR.t[team.abbr];
 }
@@ -1466,6 +1489,7 @@ function dealFloor(k){
   if(e.p.st==="PS"&&TEAMS[e.ti].abbr===(s?s.t:TEAMS[S.t].abbr)&&estCost(e)<PS_TOP)return PS_MIN;
   var f=Math.max(VMIN,Math.round(estCost(e)*9.5)/10);return s?Math.min(s.cost,f):f}
 function gmSign(k,g,cost,yrs){
+  if(locked())return LOCKT;
   simEnsure();gmSign.offer=false;
   var e=POOLK[k],team=TEAMS[S.t],ab=team.abbr,st=FA.sim.stage;if(!e)return "That player isn\u2019t in the pool.";
   var s=FA.sign[k];
@@ -1488,6 +1512,7 @@ function gmSign(k,g,cost,yrs){
   FA.sign[k]={t:team.abbr,cost:cost,g:g||e.p.g,yrs:yrs||1,min:fl};if(vx)FA.sign[k].vx=vx;own(ab);faSave();return "";
 }
 function gmCut(p,j1){
+  if(locked())return LOCKT;
   var team=TEAMS[S.t],k=team.abbr+":"+p.id,d=profD(team,p);
   if(!d)return "Contract details are still loading. Try again in a moment.";
   if(j1&&Object.keys(FA.cut).filter(function(x){return x.split(":")[0]===team.abbr&&FA.cut[x].j1}).length>=J1_MAX)return "Teams get only "+J1_MAX+" June 1 designations a year.";
@@ -1497,6 +1522,7 @@ function gmCut(p,j1){
 function rsInfo(team,p){var d=profD(team,p);if(!d)return null;var base=d[0]/1000,amt=Math.round((base-VMIN)*10)/10,left=Math.max(1,(p.end||FAY)-FAY+1),n=Math.min(5,Math.max(2,left));
   return {amt:amt,n:n,voids:Math.max(0,n-left),save:Math.round((amt-amt/n)*10)/10}}
 function gmRestructure(p){
+  if(locked())return LOCKT;
   var team=TEAMS[S.t],r=rsInfo(team,p);if(!r)return "Contract details are still loading. Try again in a moment.";
   if(r.amt<1)return "Not enough "+FAY+" base salary above the minimum to convert.";
   FA.rs[team.abbr+":"+p.id]={amt:r.amt,n:r.n};own(team.abbr);faSave();return "";
@@ -1530,7 +1556,7 @@ function posOpts(list,cur){var ps=[];list.forEach(function(p){if(ps.indexOf(p.po
   return '<option value="">All positions</option>'+ps.map(function(x){return '<option'+(x===cur?' selected':'')+'>'+x+'</option>'}).join("")}
 function renderFA(){
   var team=TEAMS[S.t],y=FAY,sp=signedPlayers(team),ab=team.abbr;
-  $("gm-ctl").innerHTML=ctlHTML(ab);$("fa-title").innerHTML="My GM \u00b7 "+ab+" "+y+'<span class="w-only"> offseason</span>';
+  $("gm-ctl").innerHTML=ctlHTML(ab);$("fa-title").innerHTML="My GM \u00b7 "+ab+" "+y+'<span class="w-only"> '+(seaWk()?'season':'offseason')+'</span>';
   var moves=sp.map(function(p){return {kind:"sign",p:p,pos:p.pos}});
   players(team).forEach(function(p){var k=ab+":"+p.id;if(FA.cut[k])moves.push({kind:"cut",p:p,k:k,pos:p.pos});if(FA.rs[k])moves.push({kind:"rs",p:p,k:k,pos:p.pos})});
   var space=teamSpace(team,y);
@@ -1635,7 +1661,7 @@ $("fa-list").addEventListener("click",function(e){
   var wd=e.target.closest("[data-wd]");if(wd){var wk=wd.getAttribute("data-wd");withdrawOffer(wk);renderAll(false);toast("Offer withdrawn.");goFocus(this.querySelector('[data-ofr="'+CSS.escape(wk)+'"]')||curTab());return}
   var b=e.target.closest("[data-sign2]");if(!b)return;var k=b.getAttribute("data-sign2");
   loadAll().then(function(){var err=signDefault(k);if(err){toast(err,true);return}toast(sMsg(k,"Signed"));renderAll(false)})});
-document.querySelector(".gm-tabs").addEventListener("keydown",function(e){if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;var ts=[].slice.call(this.querySelectorAll("[data-tab]")),i=ts.indexOf(document.activeElement);if(i<0)return;e.preventDefault();var n=ts[(i+(e.key==="ArrowRight"?1:ts.length-1))%ts.length];S.gmTab=n.getAttribute("data-tab");renderAll(false);n.focus()});
+document.querySelector(".gm-tabs").addEventListener("keydown",function(e){if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;var ts=[].slice.call(this.querySelectorAll("[data-tab]:not([hidden])")),i=ts.indexOf(document.activeElement);if(i<0)return;e.preventDefault();var n=ts[(i+(e.key==="ArrowRight"?1:ts.length-1))%ts.length];S.gmTab=n.getAttribute("data-tab");renderAll(false);n.focus()});
 document.querySelector(".gm-tabs").addEventListener("click",function(e){var b=e.target.closest("[data-tab]");if(!b)return;S.gmTab=b.getAttribute("data-tab");renderAll(false)});
 /* ---------- Save and open plan files ----------
    One file holds every team you touched: signings, cuts, restructures and depth charts. */
@@ -1658,6 +1684,7 @@ $("gm-file").addEventListener("change",function(){var f=this.files&&this.files[0
     FA.sim=(d.sim&&d.sim.stage>=0&&d.sim.stage<=5)?{stage:Math.floor(+d.sim.stage),recaps:Array.isArray(d.sim.recaps)?d.sim.recaps.filter(function(r){return r&&Array.isArray(r.items)}).map(function(r){return {st:+r.st||0,title:String(r.title||""),items:r.items.filter(function(i){return i&&ok.indexOf(i.t)>=0}).map(function(i){return {kd:String(i.kd),t:i.t,nm:String(i.nm||""),pos:String(i.pos||""),fr:String(i.fr||""),c:+i.c||0,y:+i.y||0,sv:+i.sv||0,n:+i.n||0,f:i.f?1:0}}),mine:(r.mine||[]).map(function(m){return {ok:m.ok?1:0,t:String(m.t||"")}})}}):[]}:null;
     FA.walk={};Object.keys(d.walk||{}).forEach(function(k){if(ok.indexOf(k.split(":")[0])>=0)FA.walk[k]=1});
     FA.offers={};Object.keys(d.offers||{}).forEach(function(k){var o=d.offers[k];if(!o||ok.indexOf(k.split(":")[0])<0)return;Object.keys(o).forEach(function(t){var x=o[t];if(ok.indexOf(t)>=0&&x&&isFinite(x.cost)){(FA.offers[k]=FA.offers[k]||{})[t]={cost:Math.min(80,Math.max(.8,+x.cost)),yrs:Math.min(5,Math.max(1,+x.yrs||1)),g:String(x.g||"")}}})});
+    FA.seed=d.seed>0&&d.seed<1e10?Math.round(+d.seed):newSeed();FA.season=cleanSea(d.season);LOCK={k:""};SEAC={k:""};
     FA.ctl={};ok.forEach(function(a){var c=(d.ctl||{})[a];if(c==="user"||c==="cpu")FA.ctl[a]=c});if(!d.ctl&&FA.sim&&FA.sim.stage>0&&ok.indexOf(d.team)>=0)FA.ctl[d.team]="user";
     FA.cut=clean(d.cut,true);FA.rs=clean(d.rs,true);FA.depth=clean(d.depth,false);
     FA.draft=(d.draft&&Array.isArray(d.draft.res))?{res:d.draft.res.filter(function(r){return r&&ok.indexOf(r.t)>=0}).slice(0,224).map(function(r){return {t:r.t,i:(typeof r.i==="number"?r.i:null),g:String(r.g||""),pos:String(r.pos||""),u:!!r.u}}),own:(function(){var o={};Object.keys(d.draft.own||{}).forEach(function(n){if(n>=1&&n<=224&&ok.indexOf(d.draft.own[n])>=0)o[n]=d.draft.own[n]});return o})(),fut:(function(){var o={};Object.keys(d.draft.fut||{}).forEach(function(k){var a=k.split("-");if(a.length===3&&+a[1]>=1&&+a[1]<=7&&ok.indexOf(a[2])>=0&&ok.indexOf(d.draft.fut[k])>=0)o[k]=d.draft.fut[k]});return o})(),
@@ -2075,7 +2102,7 @@ function simAdvance(){
 }
 function simRestart(){
   prevClear();
-  FA.sign={};FA.cut={};FA.rs={};FA.offers={};FA.walk={};FA.ctl={};FA.draft=null;FA.sim={stage:0,recaps:[]};RB.undo={};S.gmTab="resign";ACT.warn=false;TR={a:"",b:"",ga:{},gb:{}};faSave();renderAll(false);
+  FA.season=null;LOCK={k:""};if(!WORLD)FA.seed=newSeed();FA.sign={};FA.cut={};FA.rs={};FA.offers={};FA.walk={};FA.ctl={};FA.draft=null;FA.sim={stage:0,recaps:[]};RB.undo={};S.gmTab="resign";ACT.warn=false;TR={a:"",b:"",ga:{},gb:{}};faSave();renderAll(false);
 }
 var RCO={},RCF={};
 function recapHTML(r,idx,open){
@@ -2100,9 +2127,9 @@ function renderSim(){
     "<b>Free agency, day 2.</b> Prices settle at the estimate, and players accept a little less than they ask.",
     "<b>Free agency, day 3, the last day.</b> Leftovers are 15% cheaper. Advancing starts the draft.",
     "<b>The draft.</b> Make your picks, trade picks, or let the computer pick for you.",
-    "<b>The offseason is done.</b> Leftover free agents can still sign. Save your plan from the Plan file menu."][st];
+    seaWk()?"<b>The "+FAY+" season is under way.</b> Rosters are locked until the next offseason.":"<b>The offseason is done.</b> Leftover free agents can still sign. When you\u2019re ready, kick off the season on the Season tab."][st];
   var ask=st===0&&!teamsInPlan().length,ta=TEAMS[S.t];
-  el.innerHTML='<ol class="sim-steps" aria-label="Offseason stages">'+SIMST.map(function(s,i){return '<li class="'+(i<st?'done':i===st?'now':'')+'"'+(i===st?' aria-current="step"':'')+'>'+(i<st?'<span class="vh">Done: </span>':'')+s+'</li>'}).join("")+'</ol>'+(ask?'<div class="pick-me"><h3>Whose offseason are you running?</h3><p>Pick a team and you make its calls: who stays, who you chase and who you draft. The computer runs the other 31.</p><div class="sim-a"><button class="pri" data-pickteam>Choose your team</button><button data-ctl="user" data-ct="'+ta.abbr+'">Run the '+esc(ta.name.split(" ").pop())+'</button></div></div>':'<p class="sim-now"><span class="w-only">'+now+'</span><span class="n-only">'+["Re-sign players first. Free agency opens next.","Prices run 12% high today.","Players accept a little less than they ask.","Last day: leftovers are 15% cheaper.","Pick, trade picks, or let the computer choose.","Leftover free agents can still sign."][st]+'</span></p>');
+  el.innerHTML='<ol class="sim-steps" aria-label="Offseason stages">'+SIMST.map(function(s,i){return '<li class="'+(i<st?'done':i===st?'now':'')+'"'+(i===st?' aria-current="step"':'')+'>'+(i<st?'<span class="vh">Done: </span>':'')+s+'</li>'}).join("")+'</ol>'+(ask?'<div class="pick-me"><h3>Whose offseason are you running?</h3><p>Pick a team and you make its calls: who stays, who you chase and who you draft. The computer runs the other 31.</p><div class="sim-a"><button class="pri" data-pickteam>Choose your team</button><button data-ctl="user" data-ct="'+ta.abbr+'">Run the '+esc(ta.name.split(" ").pop())+'</button></div></div>':'<p class="sim-now"><span class="w-only">'+now+'</span><span class="n-only">'+["Re-sign players first. Free agency opens next.","Prices run 12% high today.","Players accept a little less than they ask.","Last day: leftovers are 15% cheaper.","Pick, trade picks, or let the computer choose.",seaWk()?"The season is under way. Rosters are locked.":"Leftover free agents can still sign."][st]+'</span></p>');
   var rail=el.querySelector(".sim-steps"),nw=rail.querySelector(".now");if(nw&&rail.scrollWidth>rail.clientWidth)rail.scrollLeft=nw.offsetLeft-rail.clientWidth/2+nw.offsetWidth/2;
 }
 var PKOWN=false;
@@ -2122,7 +2149,7 @@ $("sim").addEventListener("click",function(e){
    Each stage opens on the tab where its work happens; the action bar at the bottom always says what's
    left and holds the one button that moves the offseason forward. */
 var STAGETAB=["resign","fa","fa","fa","draft","recaps"],ACT={warn:false};
-function stageTab(){return STAGETAB[simOn()?FA.sim.stage:0]}
+function stageTab(){if(seaWk())return "season";return STAGETAB[simOn()?FA.sim.stage:0]}
 function leaving(team){var ti=TEAMS.indexOf(team);return pool().filter(function(e){return e.ti===ti&&!e.cut})}
 /* Dearest first, by what they ask now */
 function byAsk(a,b){return askNow(b)-askNow(a)||b.p.c[0]-a.p.c[0]}
@@ -2212,7 +2239,7 @@ function summaryHTML(team){
     +grp("cut","Released",cuts.map(function(c){var s=FA.sign[c.k];return row(c.p.name,c.p.pos,(s?'now '+s.t+' \u00b7 ':'')+(c.sv<0?'costs ':'saved ')+'<b>'+money(Math.abs(c.sv))+'</b>')}))
     +grp("rs","Restructured",rss.map(function(c){return row(c.p.name,c.p.pos,'freed <b>'+money(c.sv)+'</b>')}))
     +grp("tr","Pick trades",((FA.draft&&FA.draft.trades)||[]).filter(function(t){return t.a===ab||t.b===ab}).map(function(t){var A=t.a===ab;return '<li class="tr"><span>Sent '+((A?t.ga:t.gb).map(pickLbl).join(", ")||"nothing")+' to '+(A?t.b:t.a)+' for '+((A?t.gb:t.ga).map(pickLbl).join(", ")||"nothing")+'</span></li>'}))+'</div>'
-    +'<div class="sm-b"><button data-gotab="roster">See the finished roster</button><button data-gotab="fa">Sign leftover free agents</button>'+others.map(function(t){return '<button data-smt="'+t.abbr+'">'+t.abbr+'\u2019s summary</button>'}).join("")+'</div></section>';
+    +'<div class="sm-b"><button data-gotab="roster">See the finished roster</button>'+(locked()?'':'<button data-gotab="fa">Sign leftover free agents</button>')+others.map(function(t){return '<button data-smt="'+t.abbr+'">'+t.abbr+'\u2019s summary</button>'}).join("")+'</div></section>';
 }
 function renderRecaps(){
   var el=$("gm-recaps"),st=FA.sim.stage,rs=FA.sim.recaps||[];
@@ -2255,14 +2282,16 @@ function renderAct(){
     var n=offerCount(ab);h=cpu?'<b>The computer runs '+ab+'.</b> Switch to User or make an offer to take over.':'<b>'+n+'</b> offer'+(n===1?'':'s')+' out'+(n?' \u00b7 '+(n===1?'counts ':'count ')+money(offerSum(ab))+' in '+FAY:'');btn=NEXTB[st]}
   else if(st===4){var nx=FA.draft?drNext():1;dis=nx<=224;h=nx<=224?'Draft in progress \u00b7 pick #'+nx+(FA.draft?' \u00b7 '+pickTeam(nx)+' on the clock':''):'Draft complete. Rookie contracts are on the roster.';btn=nx>224?NEXTB[4]:'';
     if(!btn){var nuA=FA.draft?nextUserPick(nx):0,mineA=FA.draft&&nuA===nx;btn=mineA?'Make your pick':nuA?'Skip to pick #'+nuA:'Finish the draft';act=mineA?'pick':nuA?'skip':'rest';dis=false}}
-  else h=sp<-.05?'<b class="neg">'+ab+' finished '+money(-sp)+' over the cap.</b> Cut or restructure to get under it. <button class="lnkb" data-open-rb>See ways out</button>':'<b>Offseason complete.</b><span class="w-only"> Sign leftover free agents, or play the season and carry on.</span>';
+  else if(seaWk()){var sw=seaWk(),sA=seaAll(),sR=seaRec(sA.wk,sw);h='<b>'+ab+' '+wlt(sR[ab])+'</b> \u00b7 '+(sw>=SWK?seaFate(sA,ab,sw):ord(seaRank(sR,TEAMS.filter(function(t){return t.div===team.div}).map(function(t){return t.abbr}),true).indexOf(ab)+1)+' in the '+team.div);spTxt="";btn=sw<SEND?seaNext(sw):"";act="seaplay"}
+  else h=sp<-.05?'<b class="neg">'+ab+' finished '+money(-sp)+' over the cap.</b> Cut or restructure to get under it. <button class="lnkb" data-open-rb>See ways out</button>':'<b>Offseason complete.</b><span class="w-only"> Sign leftover free agents, or kick off the season.</span>';
   el.className="ga-bar fa-only"+(ov||(st===5&&sp<-.05)?" tall":"");
-  el.innerHTML='<div class="ga-msg">'+h+spTxt+strHTML(team)+'</div><div class="ga-btns">'+(btn?'<button class="pri" data-act="'+act+'"'+(dis?' aria-disabled="true"':'')+'>'+btn+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>':'<button data-share="bar">Share</button><button class="pri" data-act="season">Continue to '+(FAY+1)+'</button>')+'</div>';
+  el.innerHTML='<div class="ga-msg">'+h+spTxt+strHTML(team)+'</div><div class="ga-btns">'+(btn?'<button class="pri" data-act="'+act+'"'+(dis?' aria-disabled="true"':'')+'>'+btn+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>':'<button data-share="bar">Share</button><button class="pri" data-act="'+(seaWk()?'season">Continue to '+(FAY+1):'seaplay">Play week 1')+'</button>')+'</div>';
 }
 function gmTabs(){
   var st=FA.sim.stage,team=TEAMS[S.t],d=st===0&&userTeam(team.abbr)?decideCounts(team).und.length:0,o=st>=1&&st<=3?offerCount(team.abbr):0,r=(FA.sim.recaps||[]).length;
   var b={resign:d,fa:o,recaps:r};
-  ["resign","fa","rework","draft","roster","recaps"].forEach(function(t){var el=$("tab-"+t);el.querySelector(".tb").textContent=b[t]?b[t]:"";el.classList.toggle("now",STAGETAB[st]===t&&st<5)});
+  ["season","resign","fa","rework","draft","roster","recaps"].forEach(function(t){var el=$("tab-"+t);el.querySelector(".tb").textContent=b[t]?b[t]:"";el.classList.toggle("now",STAGETAB[st]===t&&st<5)});
+  $("tab-season").hidden=st!==5;$("tab-season").classList.toggle("now",st===5);
   $("tab-recaps").firstChild.textContent=st===5?"Summary":"Recaps";if(st===5)$("tab-recaps").querySelector(".tb").textContent="";
 }
 function gmGo(){ /* advance, called from the action bar */
@@ -2277,6 +2306,7 @@ $("gm-act").addEventListener("click",function(e){
   if(a==="review"){var rt=undTeam(),sw=rt&&rt!==TEAMS[S.t];ACT.warn=false;S.gmTab="resign";FA.fl="";if(sw)S.t=TEAMS.indexOf(rt);renderAll(!!sw);$("fl-box").scrollIntoView({block:"start"});goFocus($("fa-leave").querySelector("li.und .dec button")||$("fl-f"));return}
   if(a==="reload"){drFail=false;renderAll(false);return}
   if(a==="season"){nextSeason();return}
+  if(a==="seaplay"){seaGo(seaWk()+1);return}
   if(a==="go"){if(FA.sim.stage>=1&&FA.sim.stage<=3)FA.sim.asked=1;gmGo();return}
   if(a==="shop"){ACT.warn=false;S.gmTab="fa";renderAll(false);window.scrollTo(0,0);goFocus($("fl2-q")&&innerWidth>560?$("fl2-q"):curTab());return}
   if(a==="pick"||a==="skip"||a==="rest"){loadAll().then(function(){S.gmTab="draft";renderAll(false);
@@ -2431,7 +2461,7 @@ function drawShare(team,lg){
   if(lg){x.fillStyle="#fff";x.beginPath();x.arc(98,88,64,0,7);x.fill();var k=Math.min(104/lg.width,104/lg.height);x.drawImage(lg,98-lg.width*k/2,88-lg.height*k/2,lg.width*k,lg.height*k)}
   var lx=lg?186:44,sp=(s.space<-.05?"\u2212":"")+money(Math.abs(s.space));
   T(team.name.toUpperCase(),lx,92,76,ik,{max:836-lx-20});
-  T(FAY+(s.done?" offseason, rebuilt in My GM":" rebuild in progress in My GM"),lx,136,30,ik,{b:1,max:836-lx-20});
+  T(FAY+(s.done?(seaWk()>=SWK?" season: "+wlt(seaAll().rec[ab])+", "+seaFate(seaAll(),ab,seaWk()):" offseason, rebuilt in My GM"):" rebuild in progress in My GM"),lx,136,30,ik,{b:1,max:836-lx-20});
   T(sp,1036,92,76,ik,{a:"right",max:190});T(FAY+" cap space",1036,136,26,ik,{b:1,a:"right",max:200});
   /* Field: defense on top, offense below, facing each other */
   var ft=184,fh=566,los=ft+280;x.save();x.beginPath();x.rect(0,ft,W,fh);x.clip();
@@ -2735,18 +2765,6 @@ function applyWorld(force){
   $("year").innerHTML=YEARS.map(function(y){return '<option value="'+y+'">'+y+'</option>'}).join("");
   if(YEARS.indexOf(S.year)<0)S.year=w?FAY:YEARS[0];
 }
-/* A made-up season: 17 rounds of games, the better roster winning more often. Last year's record counts a little */
-function playSeason(){
-  var best=function(t){var o={};rosterFor(t,FAY).forEach(function(p){if(!(hitIn(p,FAY)>0)||!STARTN[p.g])return;
-      var e=p.fk?POOLK[p.fk]:{p:p,ti:TEAMS.indexOf(t)},v=p.drafted?RKV[band(RKV.map(function(r){return r[0]}),p.pick)][1]*.6:e?estCost(e):0;(o[p.g]=o[p.g]||[]).push(v)});
-    return sum(Object.keys(o).map(function(g){return sum(o[g].sort(function(a,b){return b-a}).slice(0,STARTN[g]))}))};
-  var s=TEAMS.map(best),m=sum(s)/32,sd=Math.sqrt(sum(s.map(function(v){return (v-m)*(v-m)}))/32)||1,rec={};
-  s=s.map(function(v,i){return (v-m)/sd*.38+(teamStr(TEAMS[i].abbr)-.5)*.8+gauss()*.25});
-  TEAMS.forEach(function(t){rec[t.abbr]=[0,0,0,0]});
-  for(var g=0;g<17;g++){var q=TEAMS.map(function(t,i){return {i:i,r:Math.random()}}).sort(function(a,b){return a.r-b.r});
-    for(var i=0;i<32;i+=2){var a=q[i].i,b=q[i+1].i,w=Math.random()<1/(1+Math.exp(s[b]-s[a])),pt=1+Math.floor(Math.random()*17),W=rec[TEAMS[w?a:b].abbr],L=rec[TEAMS[w?b:a].abbr];W[0]++;L[1]++;W[3]+=pt;L[3]-=pt}}
-  return rec;
-}
 var GNF="Aaron Adrian Andre Anthony Antonio Austin Ben Blake Brandon Brett Bryce Caleb Cam Carson Chase Chris Cole Colton Corey Damon Darius David DeAndre Derek Devin Dominic Donovan Elijah Eric Ethan Evan Gavin Grant Hunter Isaac Isaiah Jaden Jalen James Jared Jaylen Jeremy Jordan Josh Julian Justin Kaden Keon Kevin Kyle Landon Logan Lucas Malik Marcus Mason Micah Miles Nate Nick Noah Omar Owen Quincy Reggie Riley Roman Ryan Sean Terrell Trevor Tyler Victor Will Xavier Zach".split(" "),
     GNL="Abbott Alston Ames Barlow Beckett Bishop Boone Bowers Briggs Buchanan Calloway Carver Chandler Coates Colbert Conway Crosby Dalton Dawson Delgado Dixon Drummond Easley Ellison Everett Faulkner Finch Fleming Gaines Garrison Gentry Goodwin Grady Hadley Harmon Hawthorne Hollis Holloway Ingram Irving Jennings Kendrick Kirkland Lawson Ledford Lockwood Maddox Mercer Merritt Monroe Nash Norwood Oakley Osborne Pace Parrish Pratt Quarles Ramsey Redding Rhodes Rollins Sadler Sampson Shelton Sinclair Stanton Tate Thornton Tillman Travers Underwood Vaughn Walton Webb Whitaker Wilder Winslow Yates York".split(" ");
 function madeUp(used){for(var i=0;i<50;i++){var n=GNF[Math.floor(Math.random()*GNF.length)]+" "+GNL[Math.floor(Math.random()*GNL.length)];if(!used[n])break}used[n]=1;return n}
@@ -2764,7 +2782,8 @@ function fillRosters(T,w){
 }
 /* Move the whole league on a year. Needs the draft finished and every profile loaded */
 function rollover(){
-  pool();var y0=FAY,ny=YEARS[4]+1,rec=playSeason(),T={seen:{},n:{},sp:{}},lc={},log=[],used={},depth={};
+  seaPlay(SEND);var A=seaAll();pool();var y0=FAY,ny=YEARS[4]+1,rec={},T={seen:{},n:{},sp:{}},lc={},log=[],used={},depth={};
+  TEAMS.forEach(function(t){var r=A.rec[t.abbr];rec[t.abbr]=[r.w,r.l,r.x,r.pf-r.pa]});
   [-1,0,1,2,3,4].forEach(function(i){var y=YEARS[0]+i;lc[y]=y>2028?Math.round(352*Math.pow(1.05,y-2028)*10)/10:LC(y)});if(ACTIVE)Object.keys(ACTIVE.lc).forEach(function(y){if(lc[y]==null)lc[y]=ACTIVE.lc[y]});
   lc[ny]=Math.round(352*Math.pow(1.05,ny-2028)*10)/10;
   var w={v:1,mk:1,n:(ACTIVE?ACTIVE.n:0)+1,y0:y0,lc:lc,D:{asOf:D.asOf,src:D.src,teams:{}},EST:{},DR:null,log:null};
@@ -2798,16 +2817,16 @@ function rollover(){
   var tot=function(E){return sum(Object.keys(E).map(function(k){return E[k][0]}))},nf=Math.min(1.15,Math.max(.8,tot(RW.EST)/tot(w.EST)));
   Object.keys(w.EST).forEach(function(k){var x=w.EST[k];if(x[0]>.012&&nf<1)x[0]=Math.round(x[0]*nf*1e5)/1e5});
   /* Draft: worst record first, picks where trades left them, and a class of made-up prospects */
-  var ord=TEAMS.map(function(t){return t.abbr}).sort(function(a,b){return rec[a][0]-rec[b][0]||rec[a][3]-rec[b][3]}),own={},fut={},gr=lc[y0+1]/LC(y0);
+  var ord=A.order.slice(),own={},fut={},gr=lc[y0+1]/LC(y0);
   [DR.fut||{},(FA.draft&&FA.draft.fut)||{}].forEach(function(f){Object.keys(f).forEach(function(k){fut[k]=f[k]})});
   Object.keys(fut).forEach(function(k){var a=k.split("-");if(+a[0]<=y0+1){if(+a[0]===y0+1&&fut[k]!==a[2])own[(+a[1]-1)*32+ord.indexOf(a[2])+1]=fut[k];delete fut[k]}else if(fut[k]===a[2])delete fut[k]});
   w.DR={year:y0+1,season:y0,order:ord,rec:rec,payFrom:DR.payFrom,pay:DR.pay.map(function(p){return p.map(function(v){return Math.round(v*gr*100)/100})}),own:own,fut:fut,
     pr:DR.pr.map(function(p,i){return {g:p[1],s:i+Math.random()*24}}).sort(function(a,b){return a.s-b.s}).map(function(o){return [madeUp(used),o.g,"made-up prospect"]})};
   /* Season notes for each team: who moved the most */
-  w.log={};TEAMS.forEach(function(t){var l=log.filter(function(x){return x.t===t.abbr});l.sort(function(a,b){return (b.b-b.a)-(a.b-a.a)});
+  w.last={ch:A.ch,out:A.out};w.log={};TEAMS.forEach(function(t){var l=log.filter(function(x){return x.t===t.abbr});l.sort(function(a,b){return (b.b-b.a)-(a.b-a.a)});
     var f=function(x){return [x.n,x.p,x.a,x.b]};w.log[t.abbr]={up:l.slice(0,3).filter(function(x){return x.b-x.a>=1}).map(f),dn:l.slice(-3).reverse().filter(function(x){return x.a-x.b>=1}).map(f)}});
   var ctl=FA.ctl;TEAMS.forEach(function(t){ctl[t.abbr]=userTeam(t.abbr)?"user":"cpu"});
-  WORLD=w;FA.sign={};FA.cut={};FA.rs={};FA.offers={};FA.walk={};FA.draft=null;FA.ctl=ctl;FA.depth=depth;FA.sim={stage:0,recaps:[]};applyWorld(true);
+  WORLD=w;FA.sign={};FA.cut={};FA.rs={};FA.offers={};FA.walk={};FA.draft=null;FA.season=null;FA.ctl=ctl;FA.depth=depth;FA.sim={stage:0,recaps:[]};applyWorld(true);
   /* Asking prices settle to what teams can pay: when a class wants more than the league has room for, everyone asks for less */
   var ask=sum(pool().map(function(e){var v=estCost(e);return v>=4?hit1(v,projYears(e)):0})),room=sum(TEAMS.map(function(t){return Math.max(0,teamSpace(t,FAY)-rookRes(t.abbr))}));
   w.mk=Math.round(Math.min(1,Math.max(.6,room/Math.max(1,ask)))*100)/100;newYear();
@@ -2817,18 +2836,204 @@ function newYear(){prevClear();RB.undo={};RCO={};RCF={};ACT.warn=false;FA.fl="";
 function saveWorld(){try{if(WORLD)localStorage.setItem("gm-world",JSON.stringify(WORLD));else localStorage.removeItem("gm-world");return true}
   catch(e){try{localStorage.removeItem("gm-world")}catch(x){}setTimeout(function(){toast("This browser has no room to keep a "+FAY+" build. Use Plan file, then Save to file, before you leave.",true)},50);return false}}
 function nextSeason(){
-  simEnsure();if(FA.sim.stage!==5)return;var ov=overTeam();if(ov){toast(ov.abbr+" is "+money(-teamSpace(ov,FAY))+" over the "+FAY+" cap. Get under it before the season starts.",true);return}
-  if(!confirm("Play the "+FAY+" season and start the "+(FAY+1)+" offseason? You can\u2019t come back to change "+FAY+" afterwards. To keep a copy, choose Cancel and use Save to file first."))return;
+  simEnsure();if(FA.sim.stage!==5)return;if(seaWk()<SEND){S.gmTab="season";renderAll(false);return}
+  if(!confirm("Start the "+(FAY+1)+" offseason? You can\u2019t come back to "+FAY+" afterwards. To keep a copy, choose Cancel and use Save to file first."))return;
   Promise.all([loadAll(),loadDraft()]).then(function(){if(!drReady())throw 0;rollover();window.scrollTo(0,0);toast("The "+YEARS[0]+" season is over. Welcome to the "+FAY+" offseason.");goFocus(document.querySelector(".sea h3")||curTab())})
     .catch(function(e){if(e)console.error(e);toast("The next season couldn\u2019t start because some files didn\u2019t load. Check your connection and try again.",true)});
 }
 /* Back to the real league and its first offseason */
 function startOver(){WORLD=null;FA.depth={};simRestart();newYear()}
+/* ---------- The season ----------
+   When the offseason is done the season is played out: 17 games by the NFL's formula, then the playoffs. Everything
+   comes from the run's seed plus each team's strength, so a saved season is only the seed, the strengths on opening day
+   and how many weeks have been played (1-18, then 19-22 for the four playoff rounds).
+   Measured on 2021-2026 games: the home team wins by 1.9 on average, teams score 22.6, and luck moves a game by about
+   12 points. Strength counts for a bit more than in real life, so your moves matter, but a champion is never certain. */
+var SEAC={k:""},SEAV={tab:"games",wk:0},SWK=18,SEND=22,PRND=["Wild card round","Divisional round","Conference championships","Super Bowl"];
+function hash32(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0}
+function rng(s){var a=hash32(String(s));return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+function rgauss(r){return Math.sqrt(-2*Math.log(1-r()))*Math.cos(6.2831853*r())}
+function shuf(a,r){for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function newSeed(){return Math.floor(Math.random()*1e9)+1}
+function seaSt(){return simOn()&&FA.sim.stage===5}
+function seaWk(){return seaSt()&&FA.season&&FA.season.y===FAY?FA.season.w:0}
+/* Once week 1 is played the offseason is closed */
+function locked(){return faOn()&&seaWk()>0}
+var SDIV=["North","South","East","West"];
+function divTeams(c,d){return TEAMS.filter(function(t){return t.div===c+" "+d}).map(function(t){return t.abbr})}
+/* The NFL's rotation: which division plays which inside the conference (3 years) and across it (4 years) */
+var ROTC=[{East:"North",South:"West"},{North:"South",East:"West"},{North:"West",East:"South"}],
+    ROTX=[{East:"West",South:"North",North:"East",West:"South"},{South:"West",West:"East",North:"North",East:"South"},{North:"South",South:"East",West:"West",East:"North"},{West:"North",South:"South",North:"West",East:"East"}];
+function seaGames(y,rec){
+  var g=[],pct=function(a){var r=rec[a]||[0,0,0,0],n=r[0]+r[1]+(r[2]||0);return (n?(r[0]+.5*(r[2]||0))/n:.5)*1000+(r[3]||0)/1000};
+  var T={};["AFC","NFC"].forEach(function(c){SDIV.forEach(function(d){T[c+d]=divTeams(c,d)})});
+  var K={};Object.keys(T).forEach(function(k){K[k]=T[k].slice().sort(function(a,b){return pct(b)-pct(a)})});
+  function cross(a,b,f){for(var i=0;i<4;i++)for(var j=0;j<4;j++)g.push((i+j+f)%2?[T[a][i],T[b][j]]:[T[b][j],T[a][i]])}
+  function place(h,a){for(var i=0;i<4;i++)g.push([K[h][i],K[a][i]])}
+  Object.keys(T).forEach(function(k){for(var i=0;i<4;i++)for(var j=0;j<4;j++)if(i!==j)g.push([T[k][i],T[k][j]])});
+  var P={};Object.keys(ROTC[y%3]).forEach(function(k){P[k]=ROTC[y%3][k];P[ROTC[y%3][k]]=k});
+  ["AFC","NFC"].forEach(function(c){Object.keys(ROTC[y%3]).forEach(function(k){cross(c+k,c+P[k],Math.floor(y/3))});
+    var a="East",x=SDIV.filter(function(d){return d!==a&&d!==P[a]})[y%2],ring=[a,x,P[a],P[x]];
+    ring.forEach(function(d,i){place(c+d,c+ring[(i+1)%4])})});
+  SDIV.forEach(function(d){cross("AFC"+d,"NFC"+ROTX[y%4][d],Math.floor(y/4));
+    var o=ROTX[(y+2)%4][d];if(y%2)place("AFC"+d,"NFC"+o);else place("NFC"+o,"AFC"+d)});
+  return g;
+}
+/* Games to weeks: week 18 is all division games; the rest is an edge coloring (17 weeks, each team idle in one), then byes
+   are moved into weeks 5 to 14 by swapping chains of games between two weeks */
+function seaWeeks(games,r){
+  var ix={};TEAMS.forEach(function(t,i){ix[t.abbr]=i});
+  var last=[],used={};["AFC","NFC"].forEach(function(c){SDIV.forEach(function(d){var t=shuf(divTeams(c,d),r);[[t[0],t[1]],[t[2],t[3]]].forEach(function(p){
+    var k=games.findIndex(function(g){return g[0]===p[0]&&g[1]===p[1]});used[k]=1;last.push(games[k])})})});
+  var E=games.filter(function(g,i){return !used[i]}).map(function(g){return [ix[g[0]],ix[g[1]],g]}),NC=17,at,cl;
+  function set(e,c){cl[e]=c;at[E[e][0]][c]=e;at[E[e][1]][c]=e}
+  function un(e){var c=cl[e];at[E[e][0]][c]=-1;at[E[e][1]][c]=-1;cl[e]=-1}
+  function chain(v,a,b){var o=[],c=a,x=v;while(at[x][c]>=0){var e=at[x][c];o.push(e);x=E[e][0]===x?E[e][1]:E[e][0];c=c===a?b:a}return {e:o,end:x}}
+  function flip(p,a,b){var o=p.e.map(function(e){return cl[e]});p.e.forEach(un);p.e.forEach(function(e,i){set(e,o[i]===a?b:a)})}
+  function free(v){var o=[];for(var c=0;c<NC;c++)if(at[v][c]<0)o.push(c);return o}
+  for(var tr=0;tr<20;tr++){
+    at=TEAMS.map(function(){var a=[];for(var c=0;c<NC;c++)a.push(-1);return a});cl=E.map(function(){return -1});
+    var q=shuf(E.map(function(e,i){return i}),r),n=0;
+    while(q.length&&n++<9000){var e=q.pop(),u=E[e][0],v=E[e][1],fu=free(u),fv=free(v),both=fu.filter(function(c){return fv.indexOf(c)>=0});
+      if(both.length){set(e,both[Math.floor(r()*both.length)]);continue}
+      var done=false;shuf(fu,r).some(function(a){return fv.some(function(b){var p=chain(v,a,b);if(p.end===u)return false;flip(p,a,b);set(e,a);return done=true})});
+      if(!done){var a=fu[Math.floor(r()*fu.length)],x=at[v][a];un(x);set(e,a);q.unshift(x)}}
+    if(!q.length)break;
+  }
+  var idle=function(c){return at.filter(function(a){return a[c]<0}).length},want=[0,0,0,0,0,0,0].concat(shuf([4,2,4,4,2,4,4,2,4,2],r).sort(function(a,b){return a-b}));
+  for(var s=0;s<400;s++){
+    var ord=want.map(function(w,c){return [idle(c),c]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}),hi=-1,lo=-1;
+    ord.forEach(function(o,i){if(o[0]>want[i])hi=o[1];if(o[0]<want[i]&&lo<0)lo=o[1]});
+    if(hi<0)break;if(lo<0||idle(lo)>=idle(hi)){lo=ord.filter(function(o){return o[1]!==hi})[Math.floor(r()*16)][1]}
+    var vs=shuf(at.map(function(a,i){return i}).filter(function(i){return at[i][hi]<0}),r);
+    vs.some(function(v){var p=chain(v,lo,hi);if(p.end===v||at[p.end][hi]>=0)return false;flip(p,lo,hi);return true})}
+  var full=[],bye=[];for(var c=0;c<NC;c++)(idle(c)?bye:full).push(c);
+  var wk=function(c){return E.filter(function(e,i){return cl[i]===c}).map(function(e){return e[2]})},best=null,bs=1e9;
+  for(var t=0;t<120;t++){shuf(full,r);shuf(bye,r);var o=full.slice(0,4).concat(bye,full.slice(4)),W=o.map(wk).concat([last]),bad=0;
+    for(var i=1;i<W.length;i++){var set1={};W[i-1].forEach(function(g){set1[g[1]+g[0]]=1});W[i].forEach(function(g){if(set1[g[0]+g[1]])bad++})}
+    if(bad<bs){bs=bad;best=W}if(!bad)break}
+  return best;
+}
+/* Points each team is better or worse than average, split into offense and defense. Known: rosters and last season.
+   Hidden: how the year goes (coaching, health, breakouts), drawn from the seed */
+function seaStr(hid){
+  var o={},x=TEAMS.map(function(t){return teamOvr(t)||{ox:0,dx:0}}),mo=sum(x.map(function(v){return v.ox}))/32,md=sum(x.map(function(v){return v.dx}))/32;
+  var pm=TEAMS.map(function(t){var r=DR.rec[t.abbr]||[0,0,0,0],n=r[0]+r[1]+(r[2]||0);return n?Math.max(-14,Math.min(14,(r[3]||0)/n)):0}),mp=sum(pm)/32;
+  TEAMS.forEach(function(t,i){var r=rng(FA.seed+"|"+FAY+"|form|"+t.abbr),l=(pm[i]-mp)*.25/2,f1=hid?rgauss(r)*2.5:0,f2=hid?rgauss(r)*2.5:0;
+    o[t.abbr]=[Math.round((.55*(x[i].ox-mo)+l+f1)*100)/100,Math.round((.45*(x[i].dx-md)+l+f2)*100)/100]});
+  return o;
+}
+/* How often real final scores land on each number, per 1,000 (2015-2026) */
+var SCF={0:10,3:17,6:17,7:18,8:2,9:17,10:48,11:3,12:12,13:38,14:28,15:11,16:40,17:62,18:11,19:27,20:71,21:34,22:21,23:46,24:62,25:15,26:31,27:60,28:27,29:16,30:37,31:41,32:9,33:20,34:33,35:16,36:8,37:15,38:21,39:4,40:8,41:11,42:8,43:3,44:4,45:6,46:1,47:2,48:4,49:1,51:2,52:1,55:.5,56:.5,59:.3},SCK=Object.keys(SCF).map(Number);
+function toScore(x,r){x=Math.max(0,Math.min(58,x));var w=SCK.map(function(s){return SCF[s]*Math.exp(-(s-x)*(s-x)/4.5)}),k=r()*sum(w);for(var i=0;i<w.length;i++){k-=w[i];if(k<=0)return SCK[i]}return SCK[0]}
+function playGame(s,h,a,key,neutral,ko){
+  var r=rng(FA.season.seed+"|"+FAY+"|"+key+"|"+h+a),e=neutral?0:.95,z=rgauss(r)*2.5,x=[22.4+s[h][0]-s[a][1]+e+z+rgauss(r)*8.4,22.4+s[a][0]-s[h][1]-e+z+rgauss(r)*8.4].map(function(v){return toScore(v,r)}),g={h:h,a:a,hs:x[0],as:x[1],ot:false};
+  if(g.hs===g.as){g.ot=true;if(ko||r()>.06){var p=r()<.6?3:6;if(r()<.5+.012*(s[h][0]+s[h][1]-s[a][0]-s[a][1]))g.hs+=p;else g.as+=p}}
+  return g;
+}
+function winPct(s,h,a){return 1/(1+Math.exp(-(s[h][0]+s[h][1]-s[a][0]-s[a][1]+1.9)/7.3))}
+/* Records after w weeks */
+function seaRec(W,w){
+  var R={},h2={};TEAMS.forEach(function(t){R[t.abbr]={t:t.abbr,c:t.div.slice(0,3),d:t.div,w:0,l:0,x:0,pf:0,pa:0,dv:[0,0],cf:[0,0],op:[]}});
+  W.slice(0,Math.min(w,SWK)).forEach(function(k){k.forEach(function(g){[[g.h,g.a,g.hs,g.as],[g.a,g.h,g.as,g.hs]].forEach(function(q){var m=R[q[0]],o=R[q[1]],v=q[2]>q[3]?1:q[2]<q[3]?0:.5;
+    if(v===1)m.w++;else if(!v)m.l++;else m.x++;m.pf+=q[2];m.pa+=q[3];m.op.push(q[1]);if(m.d===o.d){m.dv[0]+=v;m.dv[1]++}if(m.c===o.c){m.cf[0]+=v;m.cf[1]++}
+    var z=h2[q[0]+q[1]]=h2[q[0]+q[1]]||[0,0];z[0]+=v;z[1]++})})});
+  Object.keys(R).forEach(function(k){var m=R[k],n=m.w+m.l+m.x;m.p=n?(m.w+.5*m.x)/n:.5});R._h=h2;return R;
+}
+/* Best first. Ties: head to head, division record (inside a division), conference record, then points */
+function seaRank(R,a,dv){
+  var gp={},rt=function(x){return x[1]?x[0]/x[1]:.5};a.forEach(function(t){var k=R[t].p.toFixed(6);(gp[k]=gp[k]||[]).push(t)});
+  return Object.keys(gp).sort(function(x,y){return y-x}).reduce(function(o,k){var g=gp[k];
+    if(g.length>1){var key={};g.forEach(function(t){var h=[0,0];if(dv||g.length===2)g.forEach(function(u){var z=R._h[t+u];if(z){h[0]+=z[0];h[1]+=z[1]}});key[t]=[rt(h),dv?rt(R[t].dv):0,rt(R[t].cf),R[t].pf-R[t].pa,hash32(t)/1e10]});
+      g.sort(function(x,y){for(var i=0;i<5;i++)if(Math.abs(key[x][i]-key[y][i])>1e-9)return key[y][i]-key[x][i];return 0})}
+    return o.concat(g)},[]);
+}
+function seaSeeds(R,c){var win=SDIV.map(function(d){return seaRank(R,divTeams(c,d),true)[0]});return seaRank(R,win).concat(seaRank(R,Object.keys(R).filter(function(t){return R[t].c===c&&win.indexOf(t)<0})).slice(0,3))}
+/* The whole season, worked out once: weeks, records, playoffs, draft order. What the page shows stops at the week reached */
+function seaAll(){
+  var s=FA.season,k=s&&s.s?s.seed+"|"+FAY+"|"+JSON.stringify(s.s):FA.seed+"|"+FAY+"|"+(ACTIVE?ACTIVE.n:0)+"|"+!!DR;if(SEAC.k===k)return SEAC;
+  var sch=seaWeeks(seaGames(FAY,DR.rec),rng(FA.seed+"|"+FAY+"|schedule")),o={k:k,sch:sch};
+  if(s&&s.s){
+    o.wk=sch.map(function(w,i){return w.map(function(g){return playGame(s.s,g[0],g[1],i+1)})});
+    var R=o.rec=seaRec(o.wk,SWK),sd=o.seeds={AFC:seaSeeds(R,"AFC"),NFC:seaSeeds(R,"NFC")},out={},alive={AFC:sd.AFC.slice(),NFC:sd.NFC.slice()};o.po=[];
+    for(var n=0;n<3;n++){var rd=[];["AFC","NFC"].forEach(function(c){var a=alive[c],pr=n===0?[[1,6],[2,5],[3,4]]:n===1?[[0,3],[1,2]]:[[0,1]];
+        pr.forEach(function(p){var g=playGame(s.s,a[p[0]],a[p[1]],"po"+n,false,true);g.c=c;rd.push(g);out[g.hs>g.as?g.a:g.h]=n});
+        alive[c]=sd[c].filter(function(t){return a.indexOf(t)>=0&&out[t]==null})});o.po.push(rd)}
+    var f=playGame(s.s,alive.AFC[0],alive.NFC[0],"po3",true,true);o.po.push([f]);o.ch=f.hs>f.as?f.h:f.a;out[f.hs>f.as?f.a:f.h]=3;out[o.ch]=4;o.out=out;
+    /* Draft order: teams that missed the playoffs by record, then by the round they went out. Same record: the easier schedule picks first */
+    var sos=function(t){return sum(R[t].op.map(function(u){return R[u].p}))/17};
+    o.order=TEAMS.map(function(t){return t.abbr}).sort(function(a,b){var x=out[a]==null?-1:out[a],y=out[b]==null?-1:out[b];return x-y||R[a].p-R[b].p||sos(a)-sos(b)||hash32(a)-hash32(b)});
+  }
+  return SEAC=o;
+}
+function seaSeason(){if(!FA.seed)FA.seed=newSeed();if(!FA.season||FA.season.y!==FAY){FA.season={y:FAY,seed:FA.seed,w:0};faSave()}return FA.season}
+/* Play on to week w. The rosters are fixed the moment week 1 kicks off */
+function seaPlay(w){var s=seaSeason();if(!s.s){s.s=seaStr(true);SEAC={k:""}}s.w=Math.max(s.w,Math.min(SEND,w));return s}
+function cleanSea(s){if(!s||typeof s!=="object")return null;var o={y:Math.round(+s.y),seed:Math.round(+s.seed),w:Math.round(+s.w)};if(!(o.y>2000&&o.y<2100&&o.seed>0&&o.seed<1e10&&o.w>=0&&o.w<=22))return null;
+  if(s.s){o.s={};if(!TEAMS.every(function(t){var v=s.s[t.abbr];if(!Array.isArray(v)||!isFinite(v[0])||!isFinite(v[1]))return false;o.s[t.abbr]=[0,1].map(function(i){return Math.max(-40,Math.min(40,+v[i]))});return true}))return null}else o.w=0;return o}
+function wlt(r){return r.w+"\u2013"+r.l+(r.x?"\u2013"+r.x:"")}
+var OUTT=["lost in the wild card round","lost in the divisional round","lost the conference championship","lost the Super Bowl","won the Super Bowl"];
+/* What the next step is called */
+function seaNext(w){return w<SWK?"Play week "+(w+1):w<SEND?["Play the wild card round","Play the divisional round","Play the conference games","Play the Super Bowl"][w-SWK]:"Start the "+(FAY+1)+" offseason"}
+function seaGo(to){
+  if(!drReady()||!RAT){Promise.all([loadAll(),loadDraft()]).then(function(){if(drReady()&&RAT)seaGo(to);else toast("The season can\u2019t start because some files didn\u2019t load. Check your connection and try again.",true)},function(){toast("The season can\u2019t start because some files didn\u2019t load. Check your connection and try again.",true)});return}
+  if(!seaWk()){var ov=overTeam();if(ov){toast(ov.abbr+" is "+money(-teamSpace(ov,FAY))+" over the "+FAY+" cap. Get under it before the season starts.",true);return}
+    if(!confirm("Kick off the "+FAY+" season? Rosters lock once week 1 is played, so you can\u2019t come back to change the offseason. To keep a copy, choose Cancel and use Save to file first."))return}
+  var was=seaWk();seaPlay(to);SEAV.wk=0;SEAV.tab=to>SWK?"playoffs":to===SWK?"standings":SEAV.tab==="playoffs"?"games":SEAV.tab;S.gmTab="season";ACT.warn=false;if(!was)prevClear();LOCK={k:""};faSave();renderAll(false);if(innerWidth>560)window.scrollTo(0,0);else window.scrollTo(0,$("gm-sea").getBoundingClientRect().top+window.scrollY-10);goFocus($("sea-h"));
+}
+function seaTm(a,b){var t=teamBy(a);return '<img src="'+logo(t)+'" alt="">'+(b?'<b>'+a+'</b>':'<span>'+a+'</span>')}
+function gameLi(g,me,lbl){
+  var d=g.hs!=null,hw=d&&g.hs>g.as,aw=d&&g.as>g.hs;
+  return '<li class="'+(g.h===me||g.a===me?'me':'')+'"><span class="'+(aw?'win':'')+'">'+seaTm(g.a,aw)+(d?'<em>'+g.as+'</em>':'')+'</span><span class="'+(hw?'win':'')+'">'+seaTm(g.h,hw)+(d?'<em>'+g.hs+'</em>':'')+'</span><small>'+(lbl||(d?(g.ot?'Final, OT':'Final'):g.a+' at '+g.h))+'</small></li>'}
+function renderSeason(){
+  var el=$("gm-sea"),team=TEAMS[S.t],me=team.abbr,w=seaWk();if(!seaSt()){el.innerHTML="";return}
+  if(!drReady()||!RAT){el.innerHTML='<p class="bx-sum">'+(PFAIL||RATF||drFail?'The season needs files that didn\u2019t load. <button class="lnkb" data-retry>Try again</button>':'Loading the season\u2026')+'</p>';
+    if(!(PFAIL||RATF||drFail))Promise.all([loadAll(),loadRatings(),loadDraft().catch(function(){drFail=true})]).then(function(){if(faOn()&&S.gmTab==="season")renderAll(false)});return}
+  seaSeason();var A=seaAll(),R=A.wk?seaRec(A.wk,w):seaRec([],0),r=R[me],place=seaRank(R,TEAMS.filter(function(t){return t.div===team.div}).map(function(t){return t.abbr}),true).indexOf(me)+1,known=seaStr(false),h="";
+  var over=w===SEND,ti=w===0?FAY+" season":w<SWK?"After week "+w+" of 18":w===SWK?"Regular season over":over?FAY+" season complete":"After the "+PRND[w-SWK-1].toLowerCase();
+  h+='<div class="sea-top"><div><h2 id="sea-h">'+ti+'</h2><p>'+(w?'<b>'+me+' '+wlt(r)+'</b> \u00b7 '+ord(place)+' in the '+team.div:esc(team.name)+' open the season '+(function(){var g=A.sch[0].filter(function(g){return g[0]===me||g[1]===me})[0];return g[0]===me?'at home against '+g[1]:'at '+g[0]})()+'.')+(w>=SWK?' \u00b7 '+seaFate(A,me,w):'')+'</p></div>';
+  h+='<div class="sea-b">'+(w<SWK?'<button data-sea="'+SWK+'">'+(w?'Finish the regular season':'Play all 18 weeks')+'</button>':'')+(w<SEND?'<button data-sea="'+SEND+'">'+(w<SWK?'Play the whole season':'Finish the playoffs')+'</button>':'<button data-share="sea">Share</button>')+'</div></div>';
+  if(over){var c=teamBy(A.ch),f=A.po[3][0];h+='<div class="sea-ch" style="--c1:'+c.c1+';--c2:'+c.c2+'"><img src="'+logo(c)+'" alt=""><p><b>'+esc(c.name)+' win the Super Bowl</b><span>'+Math.max(f.hs,f.as)+'\u2013'+Math.min(f.hs,f.as)+' over the '+esc(teamBy(f.h===A.ch?f.a:f.h).name)+(f.ot?' in overtime':'')+'</span></p></div>'}
+  /* Your last game and the next one */
+  function mine(k){return (A.wk?A.wk[k]:A.sch[k].map(function(g){return {h:g[0],a:g[1]}})).filter(function(g){return g.h===me||g.a===me})[0]}
+  function resTxt(g){var u=g.h===me?g.hs:g.as,v=g.h===me?g.as:g.hs;return (u>v?'Beat ':u<v?'Lost to ':'Tied ')+(g.h===me?g.a:g.h)+' '+Math.max(u,v)+'\u2013'+Math.min(u,v)+(g.ot?' (OT)':'')}
+  if(w<SWK){var l=w?mine(w-1):null,n=mine(w),pc=n?Math.round(100*(n.h===me?winPct(known,n.h,n.a):1-winPct(known,n.h,n.a))):0;
+    h+='<dl class="sea-n">'+(w?'<div><dt>Week '+w+'</dt><dd>'+(l?resTxt(l):'Bye week')+'</dd></div>':'')+'<div><dt>Week '+(w+1)+'</dt><dd>'+(n?(n.h===me?'Home vs ':'At ')+(n.h===me?n.a:n.h)+' <small>'+pc+'% to win</small>':'Bye week')+'</dd></div></dl>'}
+  h+='<div class="sea-t" role="group" aria-label="Season views">'+[["games","Scores"],["sched",me+" schedule"],["standings","Standings"],["playoffs","Playoffs"]].map(function(t){return '<button type="button" data-seat="'+t[0]+'" aria-pressed="'+(SEAV.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
+  if(SEAV.tab==="games"){var k=SEAV.wk||Math.max(1,Math.min(SWK,w));
+    h+='<div class="sea-w"><button data-seaw="'+(k-1)+'"'+(k===1?' disabled':'')+' aria-label="Previous week">\u2039</button><b>Week '+k+'</b><button data-seaw="'+(k+1)+'"'+(k===SWK?' disabled':'')+' aria-label="Next week">\u203a</button></div><ul class="sea-g">'
+      +(k<=w?A.wk[k-1]:A.sch[k-1].map(function(g){return {h:g[0],a:g[1]}})).slice().sort(function(x,y){return (y.h===me||y.a===me)-(x.h===me||x.a===me)}).map(function(g){return gameLi(g,me)}).join("")+'</ul>'}
+  else if(SEAV.tab==="sched"){h+='<ol class="sea-s">';for(var i=0;i<SWK;i++){var g=mine(i),o=g&&(g.h===me?g.a:g.h),dn=i<w&&g,u=dn&&(g.h===me?g.hs-g.as:g.as-g.hs);
+      h+='<li class="'+(i===w?'nx':'')+'"><i>'+(i+1)+'</i>'+(g?'<span><em>'+(g.h===me?'vs':'at')+'</em>'+seaTm(o)+'</span><b class="'+(dn?u>0?'w':u<0?'l':'':'')+'">'+(dn?(u>0?'W ':u<0?'L ':'T ')+Math.max(g.hs,g.as)+'\u2013'+Math.min(g.hs,g.as)+(g.ot?' OT':''):'')+'</b>':'<span class="by">Bye</span><b></b>')+'</li>'}
+    if(w>SWK)A.po.slice(0,w-SWK).forEach(function(rd,n){var g=rd.filter(function(g){return g.h===me||g.a===me})[0];if(!g)return;var u=g.h===me?g.hs-g.as:g.as-g.hs;h+='<li class="po"><i>'+["WC","DIV","CONF","SB"][n]+'</i><span><em>'+(n===3?'vs':g.h===me?'vs':'at')+'</em>'+seaTm(g.h===me?g.a:g.h)+'</span><b class="'+(u>0?'w':'l')+'">'+(u>0?'W ':'L ')+Math.max(g.hs,g.as)+'\u2013'+Math.min(g.hs,g.as)+(g.ot?' OT':'')+'</b></li>'});
+    h+='</ol>'}
+  else if(SEAV.tab==="standings"){var sd=w?{AFC:seaSeeds(R,"AFC"),NFC:seaSeeds(R,"NFC")}:null,cs=team.div.slice(0,3)==="AFC"?["AFC","NFC"]:["NFC","AFC"];
+    h+=(w?'<p class="bx-sum">The number by a team is its playoff seed'+(w<SWK?' if the season ended today':'')+'.</p>':'')+cs.map(function(c){return '<h3 class="rd">'+c+'</h3><div class="sea-d">'+["East","North","South","West"].map(function(d){
+      return '<table><thead><tr><th scope="col">'+d+'</th><th scope="col">W\u2013L</th><th scope="col">Div</th><th scope="col">Pts</th></tr></thead><tbody>'+seaRank(R,divTeams(c,d),true).map(function(t){var x=R[t],s=sd?sd[c].indexOf(t)+1:0,pd=x.pf-x.pa,dw=x.dv[0],dl=x.dv[1]-x.dv[0];return '<tr class="'+(t===me?'me':'')+'"><td>'+seaTm(t,true)+(s?'<i class="sd"><span class="vh">seed </span>'+s+'</i>':'')+'</td><td>'+wlt(x)+'</td><td>'+(dw%1?dw.toFixed(1):dw)+'\u2013'+(dl%1?dl.toFixed(1):dl)+'</td><td>'+(pd>0?'+':pd<0?'\u2212':'')+Math.abs(pd)+'</td></tr>'}).join("")+'</tbody></table>'}).join("")+'</div>'}).join("")}
+  else{
+    if(w<SWK){h+=w?'<p class="bx-sum">If the season ended today:</p><div class="sea-p">'+["AFC","NFC"].map(function(c){var s=seaSeeds(R,c);return '<section><h3 class="rd">'+c+'</h3><ol class="sea-sd">'+s.map(function(t,i){return '<li class="'+(t===me?'me':'')+'"><i>'+(i+1)+'</i>'+seaTm(t,true)+'<small>'+wlt(R[t])+(i===0?' \u00b7 bye':'')+'</small></li>'}).join("")+'</ol></section>'}).join("")+'</div>':'<p class="bx-sum">Seven teams from each conference make it. The top seed gets the first week off.</p>'}
+    else{for(var n=Math.min(3,w-SWK);n>=0;n--){var rd=A.po[n],pl=n<w-SWK;h+='<h3 class="rd">'+PRND[n]+(pl?'':' \u00b7 next')+'</h3><ul class="sea-g">'+rd.map(function(g){var sdn=function(t){return A.seeds[R[t].c].indexOf(t)+1};return gameLi(pl?g:{h:g.h,a:g.a},me,(n<3?g.c+' \u00b7 ':'')+'#'+sdn(g.a)+(n===3?' vs #':' at #')+sdn(g.h)+(pl&&g.ot?' \u00b7 OT':''))}).join("")+'</ul>'}}
+  }
+  el.innerHTML=h;
+}
+function seaFate(A,t,w){var o=A.out[t],n=w-SWK;if(o==null)return "missed the playoffs";if(o<n)return OUTT[o];if(o===4&&n===4)return OUTT[4];return n===0&&A.seeds[teamBy(t).div.slice(0,3)][0]===t?"top seed, first-round bye":"still in the playoffs"}
+
+/* Rosters are locked from week 1 on: anything that still changes one is put back */
+var LOCK={k:""},LOCKT="Rosters are locked: the season has started. You can make moves again in the next offseason.";
+function lockCheck(){if(!locked()){LOCK={k:""};return}
+  var F=["sign","cut","rs","draft"],k=FA.season.y+"|"+FA.season.seed,v=JSON.stringify(F.map(function(f){return FA[f]}));if(LOCK.k!==k){LOCK={k:k,v:v};return}
+  if(LOCK.v!==v){var o=JSON.parse(LOCK.v);F.forEach(function(f,i){FA[f]=o[i]});setTimeout(function(){toast(LOCKT,true)},0)}}
+$("gm-sea").addEventListener("click",function(e){
+  var b=e.target.closest("[data-sea]");if(b){seaGo(+b.getAttribute("data-sea"));return}
+  if(e.target.closest("[data-retry]")){drFail=false;PFAIL=false;RATF=false;renderSeason();return}
+  var t=e.target.closest("[data-seat]");if(t){SEAV.tab=t.getAttribute("data-seat");renderSeason();goFocus(this.querySelector('[data-seat="'+SEAV.tab+'"]'));return}
+  var w=e.target.closest("[data-seaw]");if(w){var d=+w.getAttribute("data-seaw"),up=w.getAttribute("aria-label");SEAV.wk=d;renderSeason();var n=this.querySelector('[aria-label="'+up+'"]');if(n&&n.disabled)n=this.querySelector(".sea-w button:not([disabled])");goFocus(n)}
+});
 /* How the season went, at the top of a later offseason */
 function seasonHTML(team){
-  if(!ACTIVE)return "";var ab=team.abbr,r=DR.rec[ab],l=ACTIVE.log[ab]||{up:[],dn:[]},pk=DR.order.indexOf(ab)+1;
+  if(!ACTIVE)return "";var ab=team.abbr,r=DR.rec[ab],l=ACTIVE.log[ab]||{up:[],dn:[]},pk=DR.order.indexOf(ab)+1,lt=ACTIVE.last;
   function li(a){return a.map(function(x){return '<li><b>'+esc(x[0])+'</b> <small>'+esc(x[1])+'</small> <span>about '+money(x[3]*ACTIVE.mk)+' a year</span></li>'}).join("")}
-  return '<div class="ps-w sea"><h3>'+(FAY-1)+' season, simulated</h3><p><b>'+ab+' went '+r[0]+'\u2013'+r[1]+'</b> and has the '+ord(pk)+' spot in the '+FAY+' draft order.'+(ACTIVE.mk<.95?' Good players outnumber the cap room this year, so asking prices are about '+Math.round((1-ACTIVE.mk)*100)+'% lower.':'')+'</p>'
+  return '<div class="ps-w sea"><h3>'+(FAY-1)+' season, simulated</h3><p><b>'+ab+' went '+r[0]+'\u2013'+r[1]+(r[2]?'\u2013'+r[2]:'')+'</b>'+(lt?lt.out[ab]==null?', missed the playoffs':lt.ch===ab?' and '+OUTT[4]:', '+OUTT[lt.out[ab]]:'')+(lt?', and has':' and has')+' the '+ord(pk)+' spot in the '+FAY+' draft order.'+(lt&&lt.ch!==ab?' The '+esc(teamBy(lt.ch).name)+' won the Super Bowl.':'')+(ACTIVE.mk<.95?' Good players outnumber the cap room this year, so asking prices are about '+Math.round((1-ACTIVE.mk)*100)+'% lower.':'')+'</p>'
     +(l.up.length||l.dn.length?'<div class="sea-c">'+(l.up.length?'<div><h4>On the rise</h4><ul>'+li(l.up)+'</ul></div>':'')+(l.dn.length?'<div><h4>Slipping</h4><ul>'+li(l.dn)+'</ul></div>':'')+'</div>':'')+'</div>';
 }
 /* A world from a plan file: keep only what has the right shape */
@@ -2837,6 +3042,7 @@ function cleanWorld(w){
   var ok=TEAMS.map(function(t){return t.abbr}),PS="QB RB FB WR TE LT LG C RG RT EDGE IDL LB CB S K P LS".split(" "),DP=Object.keys(DRG),num=function(v,a,b){v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):0},str=function(s){return String(s==null?"":s).slice(0,60)},ID=/^[\w-]{1,24}$/;
   function own(o,re){var r={};Object.keys(o||{}).forEach(function(k){if(re.test(k)&&ok.indexOf(o[k])>=0)r[k]=o[k]});return r}
   var o={v:1,mk:w.mk?num(w.mk,.5,1):1,n:Math.round(num(w.n,1,50)),y0:Math.round(+w.y0),lc:{},D:{asOf:window.REAL.asOf,src:window.REAL.src,teams:{}},EST:{},DR:null,log:{}};
+  if(w.last&&ok.indexOf(w.last.ch)>=0){o.last={ch:w.last.ch,out:{}};ok.forEach(function(a){var v=(w.last.out||{})[a];if(v>=0&&v<=4)o.last.out[a]=Math.floor(+v)})}
   Object.keys(w.lc||{}).forEach(function(y){if(/^\d{4}$/.test(y))o.lc[y]=num(w.lc[y],100,3000)});
   for(var y=o.y0-1;y<=o.y0+4;y++)if(!o.lc[y])return null;
   for(var i=0;i<32;i++){var ab=ok[i],t=w.D.teams[ab],rc=w.DR.rec&&w.DR.rec[ab];if(!t||!Array.isArray(t.pl)||!Array.isArray(rc))return null;
@@ -3091,8 +3297,8 @@ function renderAll(full){
   $("b-off").setAttribute("aria-pressed",S.side==="off");$("b-def").setAttribute("aria-pressed",S.side==="def");
   $("v-field").setAttribute("aria-pressed",!list);$("v-list").setAttribute("aria-pressed",list);
   $("stage").hidden=list;$("app").classList.toggle("is-list",list);$("ledger").hidden=!list;
-  hidePosCard();renderField();if(faOn()){simEnsure();try{localStorage.setItem("gm-team",team.abbr)}catch(e){}if(!S.gmTab||["resign","fa","rework","draft","roster","recaps"].indexOf(S.gmTab)<0)S.gmTab=stageTab();renderFA();var tb=S.gmTab;["resign","fa","rework","draft","roster","recaps"].forEach(function(t){$("app").classList.toggle("tab-"+t,tb===t);$("tab-"+t).setAttribute("aria-selected",tb===t);$("tab-"+t).tabIndex=tb===t?0:-1});
-    renderRsHead();renderOffers();renderRecaps();renderAct();gmTabs();if(tb==="fa")renderFAList();if(tb==="draft")renderDraft();if(tb==="rework")renderRework()}else{["tab-fa","tab-rework","tab-draft","tab-roster","tab-resign","tab-recaps"].forEach(function(c){$("app").classList.remove(c)});renderBoxes()}renderLedger();renderTracker();renderLeague();applyFilter();persist();
+  hidePosCard();renderField();if(faOn()){simEnsure();try{localStorage.setItem("gm-team",team.abbr)}catch(e){}if(!S.gmTab||["season","resign","fa","rework","draft","roster","recaps"].indexOf(S.gmTab)<0||(S.gmTab==="season"&&!seaSt()))S.gmTab=stageTab();renderFA();var tb=S.gmTab;["season","resign","fa","rework","draft","roster","recaps"].forEach(function(t){$("app").classList.toggle("tab-"+t,tb===t);$("tab-"+t).setAttribute("aria-selected",tb===t);$("tab-"+t).tabIndex=tb===t?0:-1});
+    lockCheck();renderRsHead();renderOffers();renderRecaps();if(tb==="season")renderSeason();renderAct();gmTabs();if(tb==="fa")renderFAList();if(tb==="draft")renderDraft();if(tb==="rework")renderRework()}else{["tab-fa","tab-rework","tab-draft","tab-roster","tab-resign","tab-recaps","tab-season"].forEach(function(c){$("app").classList.remove(c)});renderBoxes()}renderLedger();renderTracker();renderLeague();applyFilter();persist();
   refocus(fk);announce();
 }
 
