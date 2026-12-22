@@ -17,6 +17,7 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - My GM builds can continue into later seasons. The season in between is simulated, player values change at rates measured on real players since 2019, and drafts after 2027 use made-up prospects.
 - Profile photos load from ESPN by player id, with NFL.com as the backup; `profiles_build.py` stores the id.
 - `market_check.json` is kept by hand: how far top free agents' prices move once published projections are weighed in, with the sources. Graded on the 2025 and 2026 classes, projections by reporters beat the model on big names and a blend beat both. Redo it when a new season starts.
+- Void years: `build_page.py` marks the first void year of a contract, and the page ends the deal there. The leftover charge stays on the team as dead money, or stays spread if his old team re-signs him before free agency.
 - `honors.json` holds All-Pro and Pro Bowl selections since 2012 (from Wikipedia, by `build_honors.py`). `contract_model.py` uses them as a measure of quality that stats miss, mostly for linemen and corners.
 - `pick_trades.json` lists real pick trades and is kept by hand; `build_draft.py` applies it to the draft order.
 - Contract estimates in My GM come from `contract_model.py`, trained on every free agent deal and extension signed since 2015 (nflverse's contract history, snap counts, stats and Pro Football Reference advanced stats). `python contract_model.py --backtest` checks it against classes it wasn't trained on.
