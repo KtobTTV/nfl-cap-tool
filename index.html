@@ -1090,9 +1090,9 @@ img:not(#team-logo)[src*="/500/nyj.png"],img:not(#team-logo)[src*="/500/nyg.png"
 .pf-cap{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:12px 0 4px}.pf-cap div:first-child b{color:var(--accent-text,var(--accent))}.pf-src{margin:22px 0 0;color:var(--muted);font-size:12px;line-height:1.45}.pf-f{justify-content:flex-end}
 /* ---------- Roster bar: pinned above the re-sign list ---------- */
 .rsb{position:sticky;top:0;z-index:30;margin:-10px -12px 8px;padding:8px 12px;border-radius:13px;background:var(--panel2);border-bottom:1px solid var(--line);box-shadow:0 8px 16px -8px rgba(0,0,0,.6)}
-.rsb-h{display:flex;align-items:center;gap:10px}#rsb-t{flex:1;min-width:0;min-height:44px;position:relative;padding:0 26px 0 0;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
-#rsb-t b{display:block;font-size:15px}#rsb-t small{display:block;font-size:13px;color:var(--muted)}
-#rsb-t::after{content:"";position:absolute;right:8px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}#rsb-t[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:-2px}
+.rsb-h{display:flex;align-items:center;gap:10px}.rsb-tg{flex:1;min-width:0;min-height:44px;position:relative;padding:0 26px 0 0;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.rsb-tg b{display:block;font-size:15px}.rsb-tg small{display:block;font-size:13px;color:var(--muted)}
+.rsb-tg::after{content:"";position:absolute;right:8px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}.rsb-tg[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:-2px}
 .rsb .uc button{min-height:44px;padding:0 12px}.rsb .uc button[aria-pressed="true"]{background:var(--accent);color:var(--ink-a);box-shadow:none}
 .rsb-l{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .rsb-l button{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;padding:6px 2px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font:inherit;cursor:pointer}
@@ -1114,6 +1114,11 @@ html:has(#app.is-fa.tab-resign){scroll-padding-top:calc(var(--rsh,60px) + 10px)}
 .call{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px;align-items:center;margin:10px 0;padding:12px 14px;border:1px solid var(--accent-text);border-radius:12px;background:var(--panel)}.call img{width:40px;height:40px;object-fit:contain}.call p{margin:0}.call p span{display:block;font-size:13px;color:var(--muted)}.call .call-o,.call .dr-act{grid-column:1/-1}.call .dr-act{margin:6px 0 0}
 .tr-gm{margin:8px 0 0;font-size:13px;color:var(--muted);max-width:52ch}.tr-gm b{color:var(--text)}
 .gms h3{margin:12px 12px 4px;font-size:14px;font-weight:600;color:var(--text)}.gms>p.bx-sum{max-width:70ch}.gms ul{list-style:none;margin:0 12px;padding:0 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:0 24px}.gms li{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.gms li img{width:28px;height:28px;object-fit:contain}.gms li p{margin:0;font-size:14px}.gms li span{display:block;font-size:13px;color:var(--muted)}.gms em{font-style:normal;font-size:12px;font-weight:600;color:#ffd166}
+/* ---------- Needs in free agency, prices in a column, season view ---------- */
+.rsb.rsb-fa{position:static;box-shadow:none;margin-bottom:10px}.rsb-l .os{display:none}.nt{font-style:normal;font-weight:600;color:#ffb26b}.dr-box .needs span b{color:var(--text)}
+@media (min-width:1000px){.rsb-fa .rsb-l .os{display:block}.rsb-fa .uc{display:none}}
+@media (min-width:561px){#fa-leave .am{min-width:64px;white-space:nowrap}}#fa-leave .am .w-only small{font-size:12px}
+#app.in-sea #sim{display:none}
 </style>
 <div class="boxes" id="boxes">
 <section class="box fa-only fa-list" id="fa-list" aria-labelledby="fal-h"></section>
@@ -1694,9 +1699,22 @@ function teamOvr(team){
     TEAMS.forEach(function(t){var x=SOVR.t[t.abbr];x.rank=1+TEAMS.filter(function(u){return SOVR.t[u.abbr].raw>x.raw+1e-9}).length})}
   return SOVR.t[team.abbr];
 }
+/* The same number for the coming week, with injured players out. Only during the season */
+var WOVR={k:""};
+function weekOvr(team){
+  var w=seaWk();if(!RAT||!w||w>=SEND)return null;var k=FA.ver+"|"+FAY+"|"+w;
+  if(WOVR.k!==k){WOVR={k:k,t:{}};var hu=injNow(null,w);TEAMS.forEach(function(t){var out={},by={};hu.forEach(function(x){if(x[0]===t.abbr)out[x[1]]=1});
+      rosterFor(t,FAY).forEach(function(p){if(hitIn(p,FAY)>0&&STARTN[p.g]&&p.pos!=="FB"&&!out[injId(p)])(by[p.g]=by[p.g]||[]).push(ovr(p)||NOR)});
+      var f=function(W){return sum(Object.keys(W).map(function(g){var a=(by[g]||[]).sort(function(x,y){return y-x}).slice(0,STARTN[g]);while(a.length<STARTN[g])a.push(NOR);return W[g]*sum(a)/STARTN[g]}))},o=f(SOFF),d=f(SDEF);
+      WOVR.t[t.abbr]={off:Math.round(o),def:Math.round(d),raw:.55*o+.45*d,all:Math.round(.55*o+.45*d),n:Object.keys(out).length}});
+    TEAMS.forEach(function(t){var x=WOVR.t[t.abbr];x.rank=1+TEAMS.filter(function(u){return WOVR.t[u.abbr].raw>x.raw+1e-9}).length})}
+  return WOVR.t[team.abbr];
+}
 function strHTML(team){
   if(RATF&&!RAT)return '<span class="ga-st">Ratings didn\u2019t load. <button class="lnkb" data-rat>Try again</button></span>';
-  var x=teamOvr(team);return x?'<span class="ga-st">'+(simOn()&&FA.sim.stage===0?'Strength so far':'Strength')+' <b>'+x.all+'</b> \u00b7 '+ord(x.rank)+' of 32<span class="w-only"> \u00b7 offense '+x.off+', defense '+x.def+'</span></span>':''}
+  var x=teamOvr(team),z=x&&weekOvr(team);
+  if(z)return '<span class="ga-st">Strength this week <b>'+z.all+'</b> \u00b7 '+ord(z.rank)+' of 32'+(z.n?' \u00b7 '+(x.all===z.all?z.n+' starter'+(z.n===1?'':'s')+' hurt':x.all+' when healthy'):'')+'<span class="w-only"> \u00b7 offense '+z.off+', defense '+z.def+'</span></span>';
+  return x?'<span class="ga-st">'+(simOn()&&FA.sim.stage===0?'Strength so far':'Strength')+' <b>'+x.all+'</b> \u00b7 '+ord(x.rank)+' of 32<span class="w-only"> \u00b7 offense '+x.off+', defense '+x.def+'</span></span>':''}
 $("app").addEventListener("click",function(e){var b=e.target.closest("[data-rat]");if(!b)return;b.disabled=true;loadRatings().then(function(){renderAll(false);goFocus(document.querySelector("[data-rat]")||curTab())})});
 var PROF_DATA={},allP=null,PFAIL=false;
 /* Estimates first, so no price is worked out without them */
@@ -1822,8 +1840,8 @@ function renderFA(){
     return '<li class="fl-gh"><h3>'+(G[0]==="ST"?"K / P / LS":G[0]==="OL"?"Offensive line":G[0])+' <small>'+n+' expiring</small></h3></li>'}
   var ps=st0?mine.filter(function(e){return cheapPS(e)&&!FA.sign[e.k]}):[],any=mine.length;if(ps.length)mine=mine.filter(function(e){return ps.indexOf(e)<0});
   function row(e,inPS){var s=FA.sign[e.k],here=s&&s.t===ab,wk=!s&&FA.walk&&FA.walk[e.k];e.est=estCost(e);
-    return (inPS?'':grpHead(e))+'<li class="'+(inPS?'ps':here?'kept':wk?'walk':s?'gone':'und')+'"><div class="fa-row"><img src="'+logo(team)+'" alt=""><span><button class="nm lnk" data-pid="'+esc(e.p.id)+'" aria-label="'+esc(e.p.name)+', open profile">'+esc(e.p.name)+'</button><span class="mt">'+(e.p.st?'<i class="stt s-'+e.p.st+'">'+e.p.st+'</i> ':'')+ovB(e.p)+potTxt(e.p)+e.p.pos+' \u00b7 '+moneyS(e.p.c[0])+' in '+(y-1)+voidNote(e,here?s:null,st0)+(s&&!here?' \u00b7 signed by '+s.t:'')+(!s?' <span class="ask"><span class="dot">\u00b7 </span>asks about '+money(askNow(e))+' for '+askYrs(e)+' yr'+(st0&&!inPS&&estRange(e.p.id,1)?'<span class="rg'+(askNow(e)<3?' lo':'')+'"><span class="w-only"> \u00b7 </span>likely range '+rangeTxt(estRange(e.p.id,1))+'</span>':'')+'</span>':'')+'</span>'+backLine(e,back)+'</span>'
-      +'<span class="am">'+(here?money(s.cost)+'<small>'+s.yrs+' yr</small>':'')+'</span>'
+    return (inPS?'':grpHead(e))+'<li class="'+(inPS?'ps':here?'kept':wk?'walk':s?'gone':'und')+'"><div class="fa-row"><img src="'+logo(team)+'" alt=""><span><button class="nm lnk" data-pid="'+esc(e.p.id)+'" aria-label="'+esc(e.p.name)+', open profile">'+esc(e.p.name)+'</button><span class="mt">'+(e.p.st?'<i class="stt s-'+e.p.st+'">'+e.p.st+'</i> ':'')+ovB(e.p)+potTxt(e.p)+e.p.pos+' \u00b7 '+moneyS(e.p.c[0])+' in '+(y-1)+voidNote(e,here?s:null,st0)+(s&&!here?' \u00b7 signed by '+s.t:'')+(!s?' <span class="ask"><span class="n-only">asks about '+money(askNow(e))+' for '+askYrs(e)+' yr</span>'+(st0&&!inPS&&estRange(e.p.id,1)?'<span class="rg'+(askNow(e)<3?' lo':'')+'"><span class="w-only"> \u00b7 </span>likely range '+rangeTxt(estRange(e.p.id,1))+'</span>':'')+'</span>':'')+'</span>'+backLine(e,back)+'</span>'
+      +'<span class="am">'+(here?money(s.cost)+'<small>'+s.yrs+' yr</small>':!s?'<span class="w-only">'+money(askNow(e))+'<small>asks, '+askYrs(e)+' yr</small></span>':'')+'</span>'
       +(locked()?'':here?'<span class="dec"><button data-ofr="'+esc(e.k)+'" aria-label="Edit '+esc(e.p.name)+'\u2019s deal">Edit</button><button data-unrs="'+esc(e.k)+'" aria-label="Undo re-signing '+esc(e.p.name)+'">Undo</button></span>'
         :s?'<span class="dec"><button disabled>Gone</button></span>'
         :'<span class="dec">'+(st0?'<button class="rs keep" data-rs="'+esc(e.k)+'" aria-label="Re-sign '+esc(e.p.name)+'">Re-sign</button>':'<button class="keep" data-ofr="'+esc(e.k)+'" aria-label="'+(myOffer(e.k)?'Edit your offer to ':'Make an offer to ')+esc(e.p.name)+'">'+(myOffer(e.k)?'Edit offer':signLbl(e))+'</button>')+(st0&&!inPS?'<button data-walk="'+esc(e.k)+'" aria-pressed="'+!!wk+'" aria-label="Let go of '+esc(e.p.name)+'">'+(wk?'Letting go':'Let go')+'</button>':'')+'</span>')+'</div></li>'}
@@ -1838,7 +1856,7 @@ function renderSides(){
   var rows=SIDEG.map(function(G){var ps=ros.filter(function(p){return G[1].indexOf(p.g)>=0});return {G:G,n:ps.length,v:sum(ps.map(function(p){return hitIn(p,y)}))}});
   var mx=Math.max.apply(0,rows.map(function(r){return r.n}).concat([1]));
   $("gm-count").innerHTML='<h2>Players by position</h2><ul>'+rows.map(function(r){var thin=r.n<r.G[2];
-    return '<li class="'+(thin?'thin':'')+'"><b>'+r.G[0]+'</b><span class="bar"><i style="width:'+(r.n/mx*100).toFixed(0)+'%"></i></span><span class="n">'+r.n+' <small>'+r.G[2]+(r.G[3]>r.G[2]?'\u2013'+r.G[3]:'')+'</small></span></li>'}).join("")+'</ul><p class="foot">Small numbers: a typical 53-man range. Orange: below it.</p>';
+    return '<li class="'+(thin?'thin':'')+'"><b>'+r.G[0]+'</b><span class="bar"><i style="width:'+(r.n/mx*100).toFixed(0)+'%"></i></span><span class="n">'+r.n+'<small>/'+r.G[2]+'</small></span></li>'}).join("")+'</ul><p class="foot">Players you have, out of what a normal roster needs. Orange: short.</p>';
   var pm=Math.max.apply(0,rows.map(function(r){return r.v/cap*100}).concat([1]));
   $("gm-spend").innerHTML='<h2>'+y+' cap by position</h2><ul>'+rows.map(function(r){var pct=r.v/cap*100,g=r.G[0]==="ST"?null:r.G[0],avg=g?posSpend(y,g).avg:null;
     return '<li><b>'+r.G[0]+'</b><span class="bar"><i style="width:'+(pct/pm*100).toFixed(0)+'%"></i>'+(avg!=null?'<u style="left:'+Math.min(100,avg/pm*100).toFixed(0)+'%" title="League average '+avg.toFixed(1)+'%"></u>':'')+'</span><span class="n">'+pct.toFixed(1)+'%</span></li>'}).join("")+'</ul><p class="foot">Share of the '+money(cap)+' cap. Dashed line: league average.</p>';
@@ -1859,7 +1877,8 @@ function renderFAList(){
   rows.sort(FL2.sort==="name"?function(a,b){return last(a.p.name).localeCompare(last(b.p.name))}:FL2.sort==="ovr"?function(a,b){return ovSort(b.p)-ovSort(a.p)||b.est-a.est}:FL2.sort==="young"?function(a,b){return (a.age||99)-(b.age||99)||b.est-a.est}:function(a,b){return b.est-a.est});
   if(faDayN())rows=rows.filter(function(e){return !FA.sign[e.k]}).concat(rows.filter(function(e){return FA.sign[e.k]}));
   var focusId=document.activeElement&&document.activeElement.id,nf=(FL2.pos?1:0)+(FL2.yrs?1:0)+(FL2.amt?1:0);
-  var html='<div class="bx-top"><h2 class="tlabel" id="fal-h">'+FAY+' free agents</h2><p class="bx-sum"><b>'+rows.length+'</b> of '+all.length+(loaded?'':' \u00b7 loading estimates\u2026')+'<span class="n-only"> \u00b7 '+(locked()?'yearly estimates':'asking prices'+(faDayN()?' today':''))+'</span></p></div>'
+  var fN=rosterNeeds(team);
+  var html='<div class="rsb rsb-fa" role="group" aria-label="Your roster by position">'+needBar(team,true)+'</div></div><div class="bx-top"><h2 class="tlabel" id="fal-h">'+FAY+' free agents</h2><p class="bx-sum"><b>'+rows.length+'</b> of '+all.length+(loaded?'':' \u00b7 loading estimates\u2026')+'<span class="n-only"> \u00b7 '+(locked()?'yearly estimates':'asking prices'+(faDayN()?' today':''))+'</span></p></div>'
     +lockNote()+'<div class="flt'+(FLO?' open':'')+'"><input type="search" id="fl2-q" placeholder="Search players" aria-label="Search free agents" value="'+esc(FL2.q)+'">'
     +'<button type="button" id="fl2-b" class="flt-b" aria-expanded="'+FLO+'" aria-controls="fl2-m">Filters'+(nf?' <b>'+nf+'</b><span class="vh"> on</span>':'')+'</button><div class="flt-m" id="fl2-m">'
     +'<select id="fl2-pos" aria-label="Position">'+groups.map(function(g){return '<option value="'+g[0]+'"'+(g[0]===FL2.pos?' selected':'')+'>'+g[1]+'</option>'}).join("")+'</select>'
@@ -1871,7 +1890,7 @@ function renderFAList(){
   if(space<0)html=html.replace('<div class="tw">','<div class="capwarn" role="note"><b>'+team.abbr+' is '+money(-space)+' over the '+FAY+' cap.</b> Signings are blocked until you clear space. <button class="lnkb" data-open-rb>See ways to get under it</button></div><div class="tw">');
   if(!rows.length)html+='<tr><td colspan="5" class="empty">No free agents match these filters. <button class="lnkb" data-clear-fl>Clear filters</button></td></tr>';
   rows.slice(0,FL2.n).forEach(function(e){var from=TEAMS[e.ti],s=FA.sign[e.k],sl=statLine(e),ask=Math.max(VMIN,Math.round(e.est*dm*10)/10),cant=!s&&hit1(ask,projYears(e))>space;
-    html+='<tr><td><img src="'+logo(from)+'" alt="'+from.abbr+'"><b>'+plE(e)+'</b><small>'+ovB(e.p)+potTxt(e.p)+e.p.pos+'<span class="n-only"> \u00b7 '+from.abbr+(e.age?' \u00b7 age '+e.age:'')+'</span>'+(e.cut?'<span class="n-only"> \u00b7 released</span>':'')+(sl?'<span class="w-only"> \u00b7 </span><span class="st">'+sl+'</span>':'')+(e.cut?'<span class="w-only"> \u00b7 released</span>':'')+'</small></td>'
+    html+='<tr><td><img src="'+logo(from)+'" alt="'+from.abbr+'"><b>'+plE(e)+'</b><small>'+ovB(e.p)+potTxt(e.p)+e.p.pos+'<span class="n-only"> \u00b7 '+from.abbr+(e.age?' \u00b7 age '+e.age:'')+'</span>'+(!s&&needAt(fN,e.p.g)&&needAt(fN,e.p.g).ask?' \u00b7 <i class="nt">'+(needAt(fN,e.p.g).st?'could start':'fills a need')+'</i>':'')+(e.cut?'<span class="n-only"> \u00b7 released</span>':'')+(sl?'<span class="w-only"> \u00b7 </span><span class="st">'+sl+'</span>':'')+(e.cut?'<span class="w-only"> \u00b7 released</span>':'')+'</small></td>'
       +'<td class="hide-s">'+from.abbr+'<small>'+moneyS(e.p.c[0])+' in '+(FAY-1)+'</small></td><td class="r hide-s">'+(e.age||'\u2013')+'</td>'
       +'<td class="r am">'+money(s?s.cost:ask)+'<small>'+(s?s.yrs:projYears(e))+' yr'+((s?s.yrs:projYears(e))>1?'s':'')+'</small></td>'
       +'<td class="r">'+(s?'<button disabled>'+(s.t===team.abbr?'Signed':s.t)+'</button>':locked()?'':FA.sim&&FA.sim.stage>0?'<button data-ofr="'+esc(e.k)+'"'+(myOffer(e.k)?' class="offered"':cant?' class="cant"':'')+' aria-label="'+(myOffer(e.k)?'Edit your offer to ':signLbl(e)==="Offer"?'Make an offer to ':'Sign ')+esc(e.p.name)+(cant&&!myOffer(e.k)?' (more than your cap space)':'')+'">'+(myOffer(e.k)?'Edit '+money(myOffer(e.k).cost):signLbl(e))+'</button>'
@@ -1886,6 +1905,10 @@ $("fa-list").addEventListener("input",function(e){if(e.target.id==="fl2-q"){FL2.
 function falTop(){var el=$("fa-list");if(el.getBoundingClientRect().top<0)el.scrollIntoView({block:"start"})}
 $("fa-list").addEventListener("change",function(e){var m={"fl2-pos":"pos","fl2-yrs":"yrs","fl2-amt":"amt","fl2-sort":"sort"}[e.target.id];if(m){FL2[m]=e.target.value;FL2.n=60;renderFAList();falTop()}});
 $("fa-list").addEventListener("click",function(e){
+  var ru=e.target.closest("[data-rsu]"),pg=e.target.closest("[data-pg]"),kp=function(q){var el=$("fa-list").querySelector(q);if(el)el.focus({preventScroll:true})};
+  if(e.target.closest("#fab-t")){RSB=!RSB;try{localStorage.setItem("gm-rsb",RSB?"1":"0")}catch(x){}renderFAList();kp("#fab-t");return}
+  if(ru){RSU=ru.getAttribute("data-rsu");RSB=true;try{localStorage.setItem("gm-rsu",RSU);localStorage.setItem("gm-rsb","1")}catch(x){}renderFAList();kp('[data-rsu="'+RSU+'"]');return}
+  if(pg){var pv=pg.getAttribute("data-pg");FL2.pos=FL2.pos===pv?"":pv;FL2.n=60;renderFAList();kp('[data-pg="'+pv+'"]');return}
   if(e.target.closest("#fl2-b")){FLO=!FLO;renderFAList();falTop();return}
   if(e.target.id==="fl2-more"){FL2.n+=60;renderFAList();return}
   if(e.target.closest("[data-clear-fl]")){FL2={q:"",pos:"",yrs:"",amt:"",sort:"cost",n:60};renderFAList();$("fl2-q").focus();return}
@@ -2074,21 +2097,21 @@ function renderDraft(){
   var me=onClock?ct:team.abbr,mt=teamBy(me),rec=DR.rec[me]||[0,0,0,0];
   var h='<div class="bx-top"><h2 class="tlabel" id="dr-h">'+FAY+' draft room</h2><p class="bx-sum">'+me+' is '+rec[0]+'\u2013'+rec[1]+(rec[2]?'\u2013'+rec[2]:'')+' \u00b7 picks left <b>'+(teamPicks(me,nx).map(function(n){return '#'+n}).join(", ")||'none')+'</b></p></div>';
   var undoB=DRU.length?'<button class="dr-un" data-dr="undo">Undo '+esc(DRU[DRU.length-1].l)+'</button>':'';
-  if(nx>224)h+='<p class="bx-sum">Draft complete. Every rookie is on his team\u2019s '+FAY+' roster with a rookie contract. Choose Finish the offseason to see your summary.</p>'+(undoB?'<div class="dr-act">'+undoB+'</div>':'');
+  if(nx>224)h+='<p class="bx-sum">Draft complete. Every rookie is on his team\u2019s '+FAY+' roster with a rookie contract.'+(FA.sim.stage<5?' Choose Finish the offseason to see your summary.':'')+'</p>'+(undoB?'<div class="dr-act">'+undoB+'</div>':'');
   else if(!onClock){
     h+=billNote()+'<div class="clock"><b>On the clock: '+ct+' \u00b7 pick #'+nx+'</b> <span class="bx-sum">round '+Math.ceil(nx/32)+'</span></div>'
       +'<div class="dr-act">'+'<button data-dr="one">Sim one pick</button>'+(nu?'<button data-dr="all">Auto-draft the rest</button>':'')+'<button data-ctl="user" data-ct="'+ct+'">Take over '+ct+'</button>'+undoB+'</div>';
   }else{
-    var nd=needs(mt),taken=drTaken(),sc=starterCount(mt,rosterFor(mt,FAY)),ns=needSplit(nd,sc);
+    var nd=needs(mt),taken=drTaken(),sc=starterCount(mt,rosterFor(mt,FAY)),ns=needSplit(nd,sc),N=rosterNeeds(mt),hi=N.filter(function(x){return x.ask}).sort(function(a,b){return (a.k==="ST")-(b.k==="ST")||(b.st>0)-(a.st>0)||b.ask-a.ask});
     var avail=DR.pr.map(function(p,i){return {p:p,i:i}}).filter(function(o){return !taken[o.i]&&(!DRF.pos||o.p[1]===DRF.pos)}).slice(0,40);
     var ps=[];DR.pr.forEach(function(p){if(ps.indexOf(p[1])<0)ps.push(p[1])});ps.sort();
     h+=billNote()+'<div class="clock"><b>'+me+' is on the clock \u00b7 pick #'+nx+'</b> <span class="bx-sum">round '+Math.ceil(nx/32)+' \u00b7 '+money((DR.pay[nx-1]||[0])[0])+' cap hit in '+FAY+' \u00b7 '+Math.round(pickVal(nx)).toLocaleString()+' points in a trade</span>'
-      +'<div class="needs">'+(ns.miss.length?'<i class="n-only">Needs</i>'+ns.miss.map(function(g){return '<span class="hi"><i class="w-only">Need: '+(GN[g]||g)+'</i><i class="n-only">'+g+'</i></span>'}).join(""):'<span>No empty spots'+(ns.up.length?'':': take the best player')+'</span>')
+      +'<div class="needs">'+(hi.length?'<i>Needs</i>'+hi.map(function(x){return '<span class="'+(x.st&&x.k!=="ST"?'hi':'')+'"><b>'+x.nm+'</b> '+(x.need||'')+(x.k==="ST"?' \u00b7 free agents only':x.st?(x.need?' \u00b7 ':'')+x.st+' starter'+(x.st===1?'':'s'):'')+'</span>'}).join(""):'<span>No needs: take the best player</span>')
       +(ns.up.length?'<i class="n-only">Upgrade</i>'+ns.up.map(function(g){return '<span><i class="w-only">Could upgrade: '+esc(sc[g].gap.join(", "))+', </i>'+g+'</span>'}).join(""):'')+'</div></div>'
       +callHTML(nx,me)+'<div class="dr-act"><button data-dr="cpu">CPU pick for '+me+'</button><button data-ctl="cpu" data-ct="'+me+'">Hand '+me+' to CPU</button><button data-dr="all">Auto-draft the rest</button>'+undoB+'</div>'
       +'<div class="flt"><select id="dr-pos" aria-label="Position"><option value="">All positions</option>'+ps.map(function(x){return '<option'+(x===DRF.pos?' selected':'')+'>'+x+'</option>'}).join("")+'</select></div>'
       +'<div class="dr-pool"><table aria-label="Available prospects"><tbody>'
-      +(avail.length?avail.map(function(o){var nn=prNeed(nd,o.p[1]);return '<tr><td class="r rk">'+(o.i+1)+'</td><td><b>'+plB(o.p[0],'','','pr:'+o.i)+'</b><small>'+prRange(o.i,o.p[1])+o.p[1]+prPot(o.i,o.p[1])+' \u00b7 '+esc(o.p[2])+(nn.v>=.5?ns.up.indexOf(nn.g)>=0?' \u00b7 could upgrade '+nn.g:' \u00b7 fills a need':'')+'</small></td><td class="r"><button data-pick="'+o.i+'" aria-label="Draft '+esc(o.p[0])+' for '+me+'">Draft</button></td></tr>'}).join(""):'<tr><td class="empty">No prospects left at this position.</td></tr>')
+      +(avail.length?avail.map(function(o){var nn=prNeed(nd,o.p[1]);return '<tr><td class="r rk">'+(o.i+1)+'</td><td><b>'+plB(o.p[0],'','','pr:'+o.i)+'</b><small>'+prRange(o.i,o.p[1])+o.p[1]+prPot(o.i,o.p[1])+' \u00b7 '+esc(o.p[2])+(function(x){return x&&x.st?' \u00b7 <i class="nt">could start</i>':x&&x.need?' \u00b7 <i class="nt">fills a need</i>':nn.v>=.5&&ns.up.indexOf(nn.g)>=0?' \u00b7 could upgrade '+nn.g:''})(needAt(N,nn.g))+'</small></td><td class="r"><button data-pick="'+o.i+'" aria-label="Draft '+esc(o.p[0])+' for '+me+'">Draft</button></td></tr>'}).join(""):'<tr><td class="empty">No prospects left at this position.</td></tr>')
       +'</tbody></table></div>';
   }
   if(nx<=224)h+=tradeHTML(nx,onClock?ct:"");
@@ -2508,15 +2531,29 @@ function pickStrip(team){if(!DR)return "";var ps=teamPicks(team.abbr,drNext()),r
    ball at a time. Choosing a position lists who is there and filters the players below */
 var RSB=true,RSU="off";try{RSB=localStorage.getItem("gm-rsb")!=="0";if(localStorage.getItem("gm-rsu")==="def")RSU="def"}catch(e){}
 function renderRsBar(){
-  var team=TEAMS[S.t],back=posBack(team),O=["QB","RB","WR","TE","OL"];
-  var gs=SIDEG.filter(function(G){return (O.indexOf(G[0])>=0)===(RSU==="off")}).map(function(G){var w=[].concat.apply([],G[1].map(function(g){return back[g]||[]}));return {G:G,w:w,n:w.length,need:Math.max(0,G[2]-w.length),nm:G[0]==="ST"?"K/P/LS":G[0]}});
-  var sh=gs.filter(function(x){return x.need}),tot=sum(sh.map(function(x){return x.need})),sel=gs.filter(function(x){return x.G[0]===FA.fl})[0],det="";
+  var team=TEAMS[S.t],sel=rosterNeeds(team).filter(function(x){return x.k===FA.fl})[0],det="";if(sel&&(["QB","RB","WR","TE","OL"].indexOf(sel.k)>=0)!==(RSU==="off"))sel=null;
   if(RSB&&sel){var G=sel.G,lv=leaving(team).filter(function(e){return G[1].indexOf(e.p.g)>=0&&!FA.sign[e.k]&&!cheapPS(e)&&!(FA.walk&&FA.walk[e.k])}).length,how=function(p){return p.drafted?"drafted":!p.signed?"":p.from===team?"re-signed":"signed"};
     det='<div class="rsb-d"><p><b>'+(G[0]==="ST"?"Kicker, punter and long snapper":G[0]==="OL"?"Offensive line":GN[G[0]]||G[0])+'</b> '+lv+' expiring and undecided <button type="button" class="lnkb" data-pg="">Show all positions</button></p>'
       +(sel.n?'<ul>'+sel.w.slice().sort(function(a,b){return hitIn(b,FAY)-hitIn(a,FAY)}).map(function(p){return '<li>'+plB(p.name,p.pos,team.abbr,p.id)+' <span>'+(G[1].length>1?p.g+' \u00b7 ':'')+money(hitIn(p,FAY))+(how(p)?' \u00b7 '+how(p):'')+'</span></li>'}).join("")+'</ul>':'<p>No one yet.</p>')+'</div>'}
-  $("rs-bar").innerHTML='<div class="rsb-h"><button type="button" id="rsb-t" aria-expanded="'+RSB+'" aria-controls="rsb-b"><span><b>'+FAY+' roster</b><small>'+(tot?'Need '+tot+' more on '+(RSU==="off"?"offense":"defense"):'Enough players here')+'</small></span></button>'
+  $("rs-bar").innerHTML=needBar(team,false)+det+'</div>';
+}
+/* What a team is short of, by position group: the one count every My GM screen uses. need: how many more players to reach
+   a normal roster. st: starting spots with no one good enough in place. ask: the number to act on */
+function rosterNeeds(team){
+  var back=posBack(team),sc=starterCount(team,rosterFor(team,FAY));
+  return SIDEG.map(function(G){var w=[].concat.apply([],G[1].map(function(g){return back[g]||[]})),st=sum(G[1].map(function(g){return sc[g]?Math.max(0,sc[g].want-sc[g].cov):0})),need=Math.max(0,G[2]-w.length);
+    return {G:G,k:G[0],nm:G[0]==="ST"?"K/P/LS":G[0],w:w,n:w.length,need:need,st:st,ask:Math.max(need,st)}})}
+function needWord(x){return x.need?"need "+x.need:x.st?x.st===1?"starter":x.st+" starters":"set"}
+function needSum(N){var f=function(o){return sum(N.filter(function(x){return (["QB","RB","WR","TE","OL"].indexOf(x.k)>=0)===o}).map(function(x){return x.ask}))},a=f(true),b=f(false);
+  return a||b?"Need "+(a&&b?a+" on offense, "+b+" on defense and kicking":a?a+" on offense":b+" on defense and kicking"):"Enough players everywhere"}
+function needAt(N,g){return N.filter(function(x){return x.G[1].indexOf(g)>=0})[0]}
+/* The row of counts: on the Re-sign tab a position lists who is there, in free agency it filters the market */
+function needBar(team,fa){
+  var N=rosterNeeds(team),O=["QB","RB","WR","TE","OL"],id=fa?"fab":"rsb",cur=fa?FL2.pos:FA.fl;
+  return '<div class="rsb-h"><button type="button" id="'+id+'-t" class="rsb-tg" aria-expanded="'+RSB+'" aria-controls="'+id+'-b"><span><b>'+FAY+' roster</b><small>'+needSum(N)+'</small></span></button>'
     +'<div class="uc" role="group" aria-label="Side of the ball"><button type="button" data-rsu="off" aria-pressed="'+(RSU==="off")+'">Offense</button><button type="button" data-rsu="def" aria-pressed="'+(RSU==="def")+'">Defense</button></div></div>'
-    +'<div id="rsb-b"'+(RSB?'':' hidden')+'><ul class="rsb-l">'+gs.map(function(x){return '<li><button type="button" data-pg="'+x.G[0]+'" aria-pressed="'+(sel===x)+'" aria-label="'+x.nm+': '+x.n+' on the '+FAY+' roster, '+(x.need?'need '+x.need+' more':'enough')+'. A typical team has '+x.G[2]+(x.G[3]>x.G[2]?' to '+x.G[3]:'')+'"><span>'+x.nm+'</span><b>'+x.n+'<i>/'+x.G[2]+'</i></b><em class="'+(x.need?'nd':'')+'">'+(x.need?'need '+x.need:'set')+'</em></button></li>'}).join("")+'</ul>'+det+'</div>';
+    +'<div id="'+id+'-b"'+(RSB?'':' hidden')+'><ul class="rsb-l">'+N.map(function(x){var on=cur===x.k,off=(O.indexOf(x.k)>=0)!==(RSU==="off");if(off&&!fa)return "";
+      return '<li'+(off?' class="os"':'')+'><button type="button" data-pg="'+x.k+'" aria-pressed="'+on+'" aria-label="'+x.nm+': '+x.n+' on the '+FAY+' roster, '+(x.need?'need '+x.need+' more':x.st?'enough players':'enough')+(x.st?', '+x.st+' starting spot'+(x.st===1?'':'s')+' open':'')+'.'+(fa?' Show free agents here':'')+'"><span>'+x.nm+'</span><b>'+x.n+'<i>/'+x.G[2]+'</i></b><em class="'+(x.ask?'nd':'')+'">'+needWord(x)+'</em></button></li>'}).join("")+'</ul>';
 }
 /* The draft picks fold into one row until there's room beside the list */
 var PBO=false;try{PBO=localStorage.getItem("gm-pb")==="1"}catch(e){}
@@ -2560,13 +2597,14 @@ function summaryHTML(team){
     else if(b.have<b.want)ups.push('<li><b>'+GN[g]+'</b> <span>'+gp+(b.gap.length>1?' are':' is')+' in place</span></li>');
     if(b.have>a.have)fixed.push('<li><b>'+GN[g]+'</b> <span>'+a.have+' \u2192 '+b.have+' of '+b.want+'</span></li>');
     else if(b.cov>a.cov)fixed.push('<li><b>'+GN[g]+'</b> <span>'+gp+(b.gap.length>1?' are':' is')+' in place, with room to upgrade</span></li>')});
+  var dep=rosterNeeds(team).filter(function(x){return x.need&&x.k!=="ST"});
   var others=TEAMS.filter(function(t){return t!==team&&userTeam(t.abbr)});
   return '<section class="sm" aria-labelledby="sm-h"><h2 id="sm-h">'+(you?'Your '+FAY+' offseason':esc(team.name)+', '+FAY+' offseason')+'</h2>'
     +'<p class="sm-lead">'+(you?'You':ab)+' re-signed '+kept.length+' of '+pl(exp.length,"expiring player")+', signed '+pl(added.length,"free agent")+' and drafted '+pl(rook.length,"rookie")+'.</p><div class="sm-b sm-s"><button class="pri" data-share="sum">Share as an image</button></div>'
     +'<dl class="sm-n"><div><dt>'+FAY+' cap space</dt><dd class="'+(space<0?'neg':'')+'">'+(space<0?'\u2212':'')+money(Math.abs(space))+'</dd></div><div><dt>'+(FAY+1)+' cap space so far</dt><dd class="'+(nextRoll(team)<0?'neg':'')+'">'+(nextRoll(team)<0?'\u2212':'')+money(Math.abs(nextRoll(team)))+'</dd></div><div><dt>On the roster</dt><dd>'+rosterCount(team)+'<small> of '+ROSTER_MAX+'</small></dd></div><div><dt>Spent on new deals in '+FAY+'</dt><dd>'+money(nw)+'</dd></div></dl>'+(rosterCount(team)<60?'<p class="bx-sum">Real teams fill the rest of the '+ROSTER_MAX+' with minimum-salary players before camp.</p>':'')
-    +'<div class="sm-h"><section><h3>'+(open.length?'Still short of starters':'Starters')+'</h3>'+(open.length?'<ul class="open">'+open.join("")+'</ul>':'<p>'+(ups.length?'Someone is in place at every position.':'Every position has its starters.')+'</p>')+(ups.length?'<h3 class="up">Could upgrade</h3><ul>'+ups.join("")+'</ul>':'')+'</section>'
+    +'<div class="sm-h"><section><h3>'+(open.length?'Still short of starters':'Starters')+'</h3>'+(open.length?'<ul class="open">'+open.join("")+'</ul>':'<p>'+(ups.length?'Someone is in place at every position.':'Every position has its starters.')+'</p>')+(ups.length?'<h3 class="up">Could upgrade</h3><ul>'+ups.join("")+'</ul>':'')+(dep.length?'<h3 class="up">Short on depth</h3><p>'+dep.map(function(x){return x.nm+' '+x.n+' of '+x.G[2]}).join(', ')+'</p>':'')+'</section>'
     +'<section><h3>Holes you filled</h3>'.replace("you",you?"you":"they")+(fixed.length?'<ul class="fixed">'+fixed.join("")+'</ul>':'<p>None. No position has more starters than before.</p>')+'</section></div>'
-    +'<p class="sm-note">A starter is a player whose pay, market value or production fits the job, or a top-64 rookie. \u201cCould upgrade\u201d means someone is in place but falls short of that. Expiring players don\u2019t count until they re-sign.</p>'
+    +'<p class="sm-note">A starter is a player whose pay, market value or production fits the job, or a top-64 rookie. \u201cCould upgrade\u201d means someone is in place but falls short of that. Expiring players don\u2019t count until they re-sign. Strength counts starters on offense and defense only: kickers, punters and long snappers don\u2019t change it, or the results of games.</p>'
     +'<div class="sm-gs">'+grp("kept","Re-signed",kept.map(function(p){return row(p.name,p.pos,deal(p),p.id)}),"No one.")
     +grp("add","Signed",added.map(function(p){return row(p.name,p.pos,'from '+p.from.abbr+' \u00b7 '+deal(p),p.id)}),"No outside free agents.")
     +grp("dr","Drafted",rook.map(function(p){return row(p.name,p.pos,'#'+p.pick+' \u00b7 <b>'+money(p.c[1])+'</b> in '+FAY,p.id)}),"No picks.")
@@ -2630,6 +2668,7 @@ function gmTabs(){
   var st=FA.sim.stage,team=TEAMS[S.t],d=st===0&&userTeam(team.abbr)?decideCounts(team).und.length:0,o=st>=1&&st<=3?offerCount(team.abbr):0,r=(FA.sim.recaps||[]).length;
   var b={resign:d,fa:o,recaps:r};
   ["season","resign","fa","rework","draft","roster","recaps"].forEach(function(t){var el=$("tab-"+t);el.querySelector(".tb").textContent=b[t]?b[t]:"";el.classList.toggle("now",STAGETAB[st]===t&&st<5)});
+  var on=locked();$("app").classList.toggle("in-sea",on);["resign","fa","rework","draft"].forEach(function(t){$("tab-"+t).hidden=on});
   var hs=st!==5&&histAll().length>0;$("tab-season").hidden=st!==5&&!hs;$("tab-season").firstChild.textContent=hs?"History":"Season";$("tab-season").classList.toggle("hist",hs);$("tab-season").classList.toggle("now",st===5);
   $("tab-recaps").firstChild.textContent=st===5?"Summary":"Recaps";if(st===5)$("tab-recaps").querySelector(".tb").textContent="";
 }
@@ -3471,7 +3510,8 @@ function seaNext(w){return w<SWK?"Play week "+(w+1):w<SEND?["Play the wild card 
 function seaGo(to){
   if(!drReady()||!RAT){Promise.all([loadAll(),loadDraft()]).then(function(){if(drReady()&&RAT)seaGo(to);else toast("The season can\u2019t start because some files didn\u2019t load. Check your connection and try again.",true)},function(){toast("The season can\u2019t start because some files didn\u2019t load. Check your connection and try again.",true)});return}
   if(!seaWk()){var ov=overTeam();if(ov){toast(ov.abbr+" is "+money(-teamSpace(ov,FAY))+" over the "+FAY+" cap. Get under it before the season starts.",true);return}
-    var sh=TEAMS.filter(function(t){return userTeam(t.abbr)}).map(function(t){var n=starterCount(t,rosterFor(t,FAY)),g=Object.keys(n).filter(function(k){return n[k].cov<n[k].want}).map(function(k){return GN[k].toLowerCase()});return g.length?t.abbr+" is short at "+g.join(", ")+". ":""}).join("");
+    var sh=TEAMS.filter(function(t){return userTeam(t.abbr)}).map(function(t){var n=starterCount(t,rosterFor(t,FAY)),g=Object.keys(n).filter(function(k){return n[k].cov<n[k].want}),nm=function(l){return l.map(function(k){return GN[k].toLowerCase()}).join(", ")},a=g.filter(function(k){return STARTN[k]}),b=g.filter(function(k){return !STARTN[k]});
+      return (a.length?t.abbr+" is short of starters at "+nm(a)+". ":"")+(b.length?t.abbr+" has no "+b.map(function(k){return GN[k].toLowerCase().replace(/s$/,"")}).join(", ").replace(/, ([^,]*)$/," or $1")+", which doesn\u2019t change game results. ":"")}).join("");
     if(!confirm(sh+"Kick off the "+FAY+" season? Once week 1 is played you can still sign free agents, but you can\u2019t come back to change the offseason. To keep a copy, choose Cancel and use Save to file first."))return}
   var was=seaWk();seaPlay(to);SEAV.wk=0;SEAV.tab=to>SWK?"playoffs":to===SWK?"standings":SEAV.tab==="playoffs"?"games":SEAV.tab;S.gmTab="season";ACT.warn=false;if(!was)prevClear();LOCK={k:""};faSave();renderAll(false);if(innerWidth>560)window.scrollTo(0,0);else window.scrollTo(0,$("gm-sea").getBoundingClientRect().top+window.scrollY-10);goFocus($("sea-h"));
 }
@@ -4151,7 +4191,7 @@ function renderAll(full){
   $("b-off").setAttribute("aria-pressed",S.side==="off");$("b-def").setAttribute("aria-pressed",S.side==="def");
   $("v-field").setAttribute("aria-pressed",!list);$("v-list").setAttribute("aria-pressed",list);
   $("stage").hidden=list;$("app").classList.toggle("is-list",list);$("ledger").hidden=!list;
-  hidePosCard();renderField();if(faOn()){simEnsure();try{localStorage.setItem("gm-team",team.abbr)}catch(e){}if(!S.gmTab||["season","resign","fa","rework","draft","roster","recaps"].indexOf(S.gmTab)<0||(S.gmTab==="season"&&!seaSt()&&!histAll().length))S.gmTab=stageTab();renderFA();var tb=S.gmTab;["season","resign","fa","rework","draft","roster","recaps"].forEach(function(t){$("app").classList.toggle("tab-"+t,tb===t);$("tab-"+t).setAttribute("aria-selected",tb===t);$("tab-"+t).tabIndex=tb===t?0:-1});
+  hidePosCard();renderField();if(faOn()){simEnsure();try{localStorage.setItem("gm-team",team.abbr)}catch(e){}if(!S.gmTab||["season","resign","fa","rework","draft","roster","recaps"].indexOf(S.gmTab)<0||(S.gmTab==="season"&&!seaSt()&&!histAll().length)||(locked()&&/^(resign|fa|rework|draft)$/.test(S.gmTab)))S.gmTab=stageTab();renderFA();var tb=S.gmTab;["season","resign","fa","rework","draft","roster","recaps"].forEach(function(t){$("app").classList.toggle("tab-"+t,tb===t);$("tab-"+t).setAttribute("aria-selected",tb===t);$("tab-"+t).tabIndex=tb===t?0:-1});
     lockCheck();renderRsHead();renderOffers();renderRecaps();if(tb==="season")renderSeason();renderAct();renderRival();gmTabs();if(tb==="fa")renderFAList();if(tb==="draft")renderDraft();if(tb==="rework")renderRework()}else{["tab-fa","tab-rework","tab-draft","tab-roster","tab-resign","tab-recaps","tab-season"].forEach(function(c){$("app").classList.remove(c)});renderBoxes();gmCard()}renderLedger();renderTracker();renderLeague();applyFilter();persist();
   refocus(fk);announce();
 }
