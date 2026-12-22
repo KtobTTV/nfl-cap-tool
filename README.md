@@ -15,6 +15,7 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - The cap for 2026–2027 is each team's adjusted cap, and 2028 is Over The Cap's projection. 2029–2030 are estimates (+5% a year).
 - Contract summaries, player bios and season stats come from [nflverse](https://github.com/nflverse/nflverse-data) (open data; its contract data is also from Over The Cap). Stat ranks compare players at the same position league-wide; rate stats need a minimum number of attempts.
 - My GM builds can continue into later seasons. The season in between is simulated, player values change at rates measured on real players since 2019, and drafts after 2027 use made-up prospects.
+- Watching a game in My GM: the final score and every player's line are drawn first, then the plays are built to match them, so the watched game, the box score and the season stats always agree. Nothing extra is saved.
 - Profile photos load from ESPN by player id, with NFL.com as the backup; `profiles_build.py` stores the id.
 - `market_check.json` is kept by hand: how far top free agents' prices move once published projections are weighed in, with the sources. Graded on the 2025 and 2026 classes, projections by reporters beat the model on big names and a blend beat both. Redo it when a new season starts.
 - Void years: `build_page.py` marks the first void year of a contract, and the page ends the deal there. The leftover charge stays on the team as dead money, or stays spread if his old team re-signs him before free agency.
