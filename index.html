@@ -436,6 +436,8 @@ li:first-child>.fa-row{border-top:0}
 .pf{width:100%;max-width:640px;max-height:92%;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;overflow:hidden}
 .pf-h{flex:none;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
 .pf-h img{width:44px;height:44px;object-fit:contain;margin-top:2px}
+.pf-id{display:flex;flex-direction:column;align-items:center;gap:10px;width:80px}
+.pf-h img.pf-ph{width:80px;height:58px;margin:0;object-fit:contain;object-position:bottom;border-bottom:1px solid var(--line)}
 .pf-h h2{margin:0;font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:.02em;text-transform:uppercase;line-height:1.05}
 .pf-h p{margin:3px 0 0;color:var(--muted);font-size:13px;line-height:1.35}
 .pf-h p.ps{color:var(--text);font-weight:600;font-size:14px}
@@ -2510,7 +2512,7 @@ function addRs(d,x){var y0=x[0],per=x[1]/x[2]*1000;
 function worldProf(w){
   var idx={},out={};TEAMS.forEach(function(t){var P=RW.PROF[t.abbr]||{};Object.keys(P).forEach(function(id){if(!idx[id]||(P[id].d&&P[id].d[BASEY[1]]))idx[id]=P[id]})});
   TEAMS.forEach(function(t){var o=out[t.abbr]={};w.D.teams[t.abbr].pl.forEach(function(r){
-    var b=idx[r[4]]||{},m=r[6]||{},q={b:b.b,gp:b.gp,s:b.s,k:b.k,h:b.h||[],d:b.d},a=m.a;
+    var b=idx[r[4]]||{},m=r[6]||{},q={b:b.b,i:b.i,gp:b.gp,s:b.s,k:b.k,h:b.h||[],d:b.d},a=m.a;
     if(a){var hits=a[4]||[],tot=sum(hits),n=hits.length;q.d=dealD(a[2],hits,a[0],a[3]==="Drafted"&&m.n<=32?"r1":"");q.k=[n,tot,a[3]==="Drafted"?tot/n:a[0],q.d[a[2]][7]/1000+q.d[a[2]][1]*n/1000,a[2],a[3]];
       q.h=q.h.map(function(c){c=c.slice();if(c[6]==="Active")c[6]="Expired";return c}).concat([[a[2],a[5],a[3],n,tot,q.k[3],"Active"]])}
     if(m.n)q.b=[null,null,m.s||"Made-up prospect",[a[2],Math.ceil(m.n/32),m.n,a[5]]];
@@ -3038,6 +3040,9 @@ function slotFor(team,p,y){
   var hit=null;[["off",OFF],["def",DEF]].forEach(function(u){u[1].forEach(function(s){if(!hit&&under(team,s.id,y).some(function(o){return o.p===p}))hit={side:u[0],slot:s.id}})});
   return hit;
 }
+/* Player photo, small size: ESPN by player id, or NFL.com by image id. No photo, no gap */
+function photoHTML(P){var i=P&&P.i;if(!i||!/^[a-z0-9]{3,40}$/.test(i))return "";
+  return '<img class="pf-ph" src="'+(/^\d+$/.test(i)?'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+i+'.png&w=220&h=160':'https://static.www.nfl.com/image/upload/f_auto,q_auto,w_220/league/'+i)+'" alt="" onerror="this.remove()">'}
 function openProfile(id,opener){
   var p=findPlayer(id);if(!p)return;
   PF={p:p,team:TEAMS[S.t],y:S.year,opener:opener,data:null,err:false};
@@ -3105,7 +3110,7 @@ function depthHTML(p){
 function renderProfile(){
   if(!PF)return;
   var p=PF.p,team=PF.team,P=PF.data,html="";
-  html+='<header class="pf-h"><img src="'+logo(team)+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><h2 id="pf-name">'+esc(p.name)+'</h2>'
+  html+='<header class="pf-h"><div class="pf-id"><img src="'+logo(team)+'" alt="" onerror="this.style.visibility=\'hidden\'">'+photoHTML(P)+'</div><div><h2 id="pf-name">'+esc(p.name)+'</h2>'
     +'<p class="ps">'+(POSN[p.pos]||p.pos)+' \u00b7 '+esc(team.name)+'</p>'+(P&&P.b?'<p>'+bioLine(P.b,team)+'</p>':'')+pspendHTML(p,team)+'</div>'
     +'<button class="pf-x">Close</button></header><div class="pf-b">';
   if(PF.err){

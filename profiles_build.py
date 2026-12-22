@@ -7,6 +7,7 @@ Usage (after otc_scrape.py):
 Reads otc.json and otc_detail.json; downloads from nflverse (open data):
   - historical_contracts.parquet: Over The Cap contract summaries, OTC id -> NFL id, bio
   - stats_player_reg_<season>.csv: regular-season player stats
+  - players.csv: ESPN player id (or NFL.com image id) for the profile photo
 Writes profiles/<TEAM>.json for every team and profiles/meta.json.
 """
 import datetime, io, json, pathlib, sys, urllib.error, urllib.request
@@ -189,6 +190,26 @@ for g, rows in SETS.items():
         stats[pid] = {"g": int(gm), "t": lines[pid]}
 games = dict(zip(st.player_id, st.games.astype(int)))
 
+# ---- photo: ESPN player id where there is one, else NFL.com's image id. If the list can't be read, keep last week's
+photo = {}
+try:
+    pl = pd.read_csv(io.BytesIO(fetch(REL + "players/players.csv")), low_memory=False)
+    by_gsis = {}
+    for g, o, e, h in zip(pl.gsis_id, pd.to_numeric(pl.otc_id, errors="coerce"), pd.to_numeric(pl.espn_id, errors="coerce"), pl.headshot):
+        pic = str(int(e)) if pd.notna(e) else h.rsplit("/", 1)[-1] if isinstance(h, str) and "/upload/" in h and "/league/" in h else None
+        if pic:
+            by_gsis[g] = pic
+            if pd.notna(o):
+                photo[str(int(o))] = pic
+    for oid, g in gsis_of.items():
+        if g in by_gsis:
+            photo.setdefault(oid, by_gsis[g])
+except Exception as e:
+    print("no photo list:", e, file=sys.stderr)
+    for f in outdir.glob("*.json"):
+        if f.stem != "meta":
+            photo.update({k: v["i"] for k, v in json.loads(f.read_text(encoding="utf-8")).items() if v.get("i")})
+
 # ---- write one file per team
 outdir.mkdir(exist_ok=True)
 found = 0
@@ -206,6 +227,8 @@ for abbr, t in teams.items():
             prof["s"] = stats[g]; found += 1
         elif g in games:
             prof["s"] = {"g": games[g], "t": []}; found += 1
+        if oid in photo:
+            prof["i"] = photo[oid]
         out[oid] = prof
     (outdir / (abbr + ".json")).write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 (outdir / "meta.json").write_text(json.dumps({"season": SEASON, "week": through_week, "tg": team_games_now}), encoding="utf-8")
