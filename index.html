@@ -1847,7 +1847,7 @@ var PROF_DATA={},allP=null,PFAIL=false;
 /* Estimates first, so no price is worked out without them */
 var estP;
 function loadEst(){if(!estP)estP=getJSON("estimates.json").then(function(r){if(r.y===BASEY[1]){RW.EST=r.e;if(!ACTIVE)EST=r.e}},function(){estP=null});return estP}
-function loadAll(){if(!allP)allP=loadEst().then(function(){return Promise.all([loadRatings()].concat(TEAMS.map(function(t){return realProfiles(t.abbr).then(function(r){RW.PROF[t.abbr]=r[0]},function(){})})))}).then(function(){PFAIL=TEAMS.some(function(t){return !RW.PROF[t.abbr]});if(PFAIL)allP=null;if(!ACTIVE)PROF_DATA=RW.PROF;else applyWorld(true)});return allP}
+function loadAll(){if(!allP)allP=loadEst().then(function(){return Promise.all([loadRatings(),loadClasses().catch(function(){})].concat(TEAMS.map(function(t){return realProfiles(t.abbr).then(function(r){RW.PROF[t.abbr]=r[0]},function(){})})))}).then(function(){PFAIL=TEAMS.some(function(t){return !RW.PROF[t.abbr]});if(PFAIL)allP=null;if(!ACTIVE)PROF_DATA=RW.PROF;else applyWorld(true)});return allP}
 function statLine(e){var s=statTxt(e);return s&&ACTIVE?s+" in "+BASEY[0]:s}
 function statTxt(e){var P=PROF_DATA[TEAMS[e.ti].abbr],s=P&&P[e.p.id]&&P[e.p.id].s;if(!s||!s.t||!s.t.length)return "";var t=s.t[0];
   if(t[5])return t[1].toLocaleString()+' '+t[0].toLowerCase()+' \u00b7 '+(+t[4]).toFixed(t[4]<10?2:1).replace(/\.?0+$/,'')+' a game ('+(t[6]?'T-':'')+ord(t[5])+')';
@@ -2212,11 +2212,12 @@ function fullBoard(d){
     do n=pickNm(r);while(used[n]);used[n]=1;d.pr.push([n,mix.pop(),"made-up prospect"])}
   return d}
 /* ---------- Later draft classes ----------
-   classes.json: real players for the three drafts after this one, best first (build_classes.py). College players are ranked
-   on early draft boards, freshman All-America teams and recruiting stars; the last class is still in high school, so only stars.
-   CLW is how much that order still means by draft day: a lot for the first class, little for the next, nothing for the last.
+   classes.json: real players for the six drafts after this one, best first (build_classes.py). College players are ranked
+   on early draft boards, freshman All-America teams and recruiting stars; from the third class on they are still in high
+   school, so only stars. CLW is how much that order still means by draft day: a lot for the first class, little for the next,
+   nothing after that.
    The rest is luck from the run's seed plus the player, so the same man can go first in one run and undrafted in another.
-   After those three classes every prospect is made up. */
+   After those classes nobody has been ranked yet, so every prospect is made up. */
 var CLS=null,clsP=null,CLW={2028:.7,2029:.35,2030:0};
 function loadClasses(){if(!clsP)clsP=getJSON("classes.json").then(function(c){CLS=c}).catch(function(e){clsP=null;throw e});return clsP}
 /* The board for a later draft, best first, or null when there is no real class for that year */
@@ -2224,9 +2225,19 @@ function classFor(y){
   var c=CLS&&CLS[y];if(!c)return null;var w=CLW[y]||0,n=c.length;
   return c.map(function(p,i){var q=1-(i+.5)/n,z=4.91*(Math.pow(q,.14)-Math.pow(1-q,.14)); /* his place in the class as a bell-curve score */
     return {p:p.slice(),s:w*z+Math.sqrt(1-w*w)*rgauss(rng(FA.seed+"|class|"+y+"|"+p[0]))}}).sort(function(a,b){return b.s-a.s}).map(function(o){return o.p})}
+/* Builds saved before a class was real still hold made-up prospects. Anyone not drafted yet makes way for a real one */
+function realBoard(d){
+  if(!CLS||!CLS[d.year]||!d.pr.some(madeP))return d;
+  var got={},on={},next,ch=0;(FA.draft?FA.draft.res:[]).forEach(function(r){if(r.i!=null)got[r.i]=1});d.pr.forEach(function(p){on[p[0]]=1});
+  next=classFor(d.year).filter(function(p){return !on[p[0]]});
+  d.pr=d.pr.map(function(p,i){if(got[i]||!madeP(p)||!next.length)return p;ch=1;return next.shift()});
+  /* Keep it: a reload would otherwise find the old name on someone drafted since */
+  if(ch&&WORLD&&d===WORLD.DR)saveWorld();return d}
+function madeP(p){return p[2]==="made-up prospect"}
 function classNote(){
-  if(!DR.pr.some(function(p){return p[2]!=="made-up prospect"}))return "Every prospect in this draft is made up: the real classes stop at "+(BASEY[1]+3)+".";
-  var w=CLW[DR.year];return "These are real players, mostly at the schools they first signed with"+(w?", ranked on "+(w>.5?"early draft boards, freshman honors and recruiting rankings":"freshman honors and recruiting rankings")+". Some have risen or fallen since, differently in every run.":". They were still in high school in 2026, so who turns out good is pure luck, different in every run.")+(DR.pr.some(function(p){return p[2]==="made-up prospect"})?" The last few late-round names are made up.":"")}
+  var y=DR.year,w=CLW[y];
+  if(DR.pr.every(madeP))return "Every prospect in this draft is made up: "+(CLS&&CLS[y]?"it was drafted before real players were added.":"no real players have been ranked this far ahead"+(CLS?". The real classes stop at "+Math.max.apply(null,Object.keys(CLS))+".":"."));
+  return "These are real players"+(w?", mostly at the schools they first signed with, ranked on "+(w>.5?"early draft boards, freshman honors and recruiting rankings":"freshman honors and recruiting rankings")+". Some have risen or fallen since, differently in every run.":". They were still in high school in 2026, so who turns out good is pure luck, different in every run.")+(DR.pr.some(madeP)?" A few names are made up.":"")}
 /* A plan saved during or after the draft needs the draft file before its picks, rookies and cap totals can be shown */
 var drWait=false,drFail=false;
 function draftPending(){
@@ -3558,7 +3569,7 @@ function worldProf(w){
 function applyWorld(force){
   var w=S.mode==="fa"?WORLD:null,rdy=Object.keys(RW.PROF).length===TEAMS.length;
   if(w===ACTIVE&&!force)return;if(w!==ACTIVE)WPROF=null;ACTIVE=w;
-  YEARS=w?[0,1,2,3,4].map(function(i){return w.y0+i}):BASEY.slice();FAY=YEARS[1];D=w?w.D:window.REAL;DR=w?fullBoard(w.DR):RW.DR;EST=w?w.EST:RW.EST;
+  YEARS=w?[0,1,2,3,4].map(function(i){return w.y0+i}):BASEY.slice();FAY=YEARS[1];D=w?w.D:window.REAL;DR=w?fullBoard(realBoard(w.DR)):RW.DR;EST=w?w.EST:RW.EST;
   PROF_DATA=w?(rdy?WPROF||(WPROF=worldProf(w)):{}):RW.PROF;
   cache={};acache={};pcache={};RCACHE={};POOL=null;MKT=null;STQ={};ODDS={key:"",v:{}};LCAPM={};if(w)Object.keys(w.lc).forEach(function(y){LCAPM[y]=w.lc[y]});
   $("year").innerHTML=YEARS.map(function(y){return '<option value="'+y+'">'+y+'</option>'}).join("");
@@ -6021,7 +6032,7 @@ function pspendHTML(p,team){
 function rookHTML(p,team){
   if(p.prospect){var g=p.pos,n=FA.draft?FA.draft.res.map(function(x){return x.i}).indexOf(p.i):-1;
     return '<h3>Draft board</h3><div class="kf"><div><b>'+ord(p.i+1)+'</b><span>Board rank</span></div></div><p>'+(prRange(p.i,g)+prPot(p.i,g)).replace(/^ \u00b7 /,'')+'</p>'+(n>=0?'<p>Drafted by '+FA.draft.res[n].t+' with pick #'+(n+1)+'.</p>':'<p>His real rating is hidden until he\u2019s drafted.</p>')}
-  return ratHTML(p)+injCardHTML(p)+careerHTML(p)+(team===TEAMS[S.t]&&!locked()?'<section class="gm-act"><h3>My GM \u00b7 '+FAY+'</h3>'+depthHTML(p)+'</section>':'')+'<h3>Rookie contract</h3><div class="kf"><div><b>#'+p.pick+'</b><span>'+FAY+' pick, round '+Math.ceil(p.pick/32)+'</span></div>'+(p.school?'<div><b>'+esc(p.school)+'</b><span>College</span></div>':'')+'</div>'
+  return ratHTML(p)+injCardHTML(p)+careerHTML(p)+(team===TEAMS[S.t]&&!locked()?'<section class="gm-act"><h3>My GM \u00b7 '+FAY+'</h3>'+depthHTML(p)+'</section>':'')+'<h3>Rookie contract</h3><div class="kf"><div><b>#'+p.pick+'</b><span>'+FAY+' pick, round '+Math.ceil(p.pick/32)+'</span></div>'+(p.school?'<div><b>'+esc(p.school)+'</b><span>School</span></div>':'')+'</div>'
     +'<table class="gpt" aria-label="Rookie contract cap hits"><thead><tr><th scope="col">Season</th><th scope="col">Cap hit</th></tr></thead><tbody>'+p.c.map(function(v,i){return v?'<tr><td>'+YEARS[i]+'</td><td>'+money(v)+'</td></tr>':''}).join("")+'</tbody></table>'}
 /* My GM actions for the player in the profile: cut, June 1 cut, restructure, or re-sign */
 function gmHTML(p,P){

@@ -12,7 +12,7 @@ As in build_draft.py, the lists are read by hand and not committed. Only names, 
 combined order are kept.
 
 The first folder's year must be draft.json's: its players go after the ones already there, up to BOARD in all.
-Later years are saved whole. A player is only ever in one class, the earliest one that lists him.
+Later years are cut to BOARD too. A player is only ever in one class, the earliest one that lists him.
 How sure the order is for each year, and the luck that changes it from run to run, is in index.html (CLW, classFor).
 """
 import json, sys
@@ -49,9 +49,9 @@ def main():
     seen = {key(p[0]) for p in draft["pr"]}
     extra = combine(years[0], seen)
     draft["pr"] = (draft["pr"] + extra)[:max(BOARD, len(draft["pr"]))]
-    classes = {d.name: combine(d, seen) for d in years[1:]}
+    classes = {d.name: combine(d, seen)[:BOARD] for d in years[1:]}
     for y, c in classes.items():
-        assert len(c) >= 224, f"{y} has {len(c)} players, fewer than the 224 picks in a draft"
+        assert len(c) == BOARD, f"{y} has {len(c)} players, fewer than {BOARD}, so the end of its board would be made up"
     path.write_text(json.dumps(draft, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     (HERE / "classes.json").write_text(json.dumps(classes, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     print(draft["year"], len(draft["pr"]), {y: len(c) for y, c in classes.items()})
