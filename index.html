@@ -1333,7 +1333,8 @@ function faCard(){
 /* ---------- Market estimate ----------
    Prices come from estimates.json, built weekly by contract_model.py: a model trained on every free agent deal and extension
    signed since 2015, using only what was known before each one (snap share, availability, production, age, draft slot,
-   earlier pay and the position's going rate). Each price is a share of the cap. */
+   honors, tracking data, earlier pay and the position's going rate). Top free agents are also weighed against published
+   projections (market_check.json). Each price is a share of the cap. */
 var VMIN=1.3,MKT=null,EST={},MKTT={UFA:1,Extension:1,Franchise:1,RFA:1,SFA:1,Other:1};
 /* League salary cap by year, so old deals are compared as a share of the cap they were signed under.
    Through 2025: the official caps. Later years: the median team cap in the data (close to the base cap). */
@@ -1501,7 +1502,7 @@ function renderFAList(){
       +'<td class="r">'+(s?'<button disabled>'+(s.t===team.abbr?'Signed':s.t)+'</button>':FA.sim&&FA.sim.stage>0?'<button data-ofr="'+esc(e.k)+'"'+(myOffer(e.k)?' class="offered"':cant?' class="cant"':'')+' aria-label="'+(myOffer(e.k)?'Edit your offer to ':signLbl(e)==="Offer"?'Make an offer to ':'Sign ')+esc(e.p.name)+(cant&&!myOffer(e.k)?' (more than your cap space)':'')+'">'+(myOffer(e.k)?'Edit '+money(myOffer(e.k).cost):signLbl(e))+'</button>'
         :e.ti===S.t?'<button data-sign2="'+esc(e.k)+'"'+(cant?' class="cant" aria-disabled="true"':'')+' aria-label="Re-sign '+esc(e.p.name)+(cant?' (not enough cap space)':'')+'">Re-sign</button>':'<span class="d1">Opens day 1</span>')+'</td></tr>'});
   html+='</tbody></table></div>'+(rows.length>FL2.n?'<p style="text-align:center;margin:8px 0 2px"><button id="fl2-more" class="faback" type="button">Show '+Math.min(60,rows.length-FL2.n)+' more</button></p>':'')
-    +'<p class="bx-sum" style="margin:6px 0 2px">Prices and lengths come from a model trained on real deals signed since 2015. Offers and signings go to '+esc(team.name)+'. Ages are as of March '+FAY+'.</p>';
+    +'<p class="bx-sum" style="margin:6px 0 2px">Prices and lengths come from a model trained on real deals signed since 2015, weighed against published projections for the top free agents. Offers and signings go to '+esc(team.name)+'. Ages are as of March '+FAY+'.</p>';
   $("fa-list").innerHTML=html;
   if(focusId&&$(focusId)){var f=$(focusId);f.focus();if(f.setSelectionRange&&f.type==="search")f.setSelectionRange(f.value.length,f.value.length)}
 }

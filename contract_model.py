@@ -3,7 +3,7 @@
 A model trained on every free agent deal and extension signed since 2015 (nflverse's copy of
 Over The Cap's contract history), matched only to what was known before each deal was signed:
 snap share, availability, production against the rest of the position (including coverage and
-pressure numbers for defenders), All-Pro and Pro Bowl honors (honors.json), age, draft slot, earlier pay, and the position's going rate.
+pressure numbers for defenders), All-Pro and Pro Bowl honors (honors.json), tracking data, size, age, draft slot, earlier pay, and the position's going rate.
 Prices are a share of the salary cap, so old and new deals compare fairly.
 
 Usage (after otc_scrape.py and profiles_build.py):
@@ -164,6 +164,21 @@ def addhon(X,H):
     X["h_old"]=[sum(z.get(int(i),0) for q,z in H.items() if q<y-1) for i,y in zip(X.otc_id,X.Y)];return hsum(X)
 def hsum(X):
     X["h_best"]=X[["h_1","h_2","h_3"]].max(axis=1);X["h_sum"]=X[["h_1","h_2","h_3"]].sum(axis=1);X["h_car"]=X.h_old+X.h_1.fillna(0);return X
+def tracking(X,b):
+    """NFL tracking numbers (separation, yards over expected), ESPN's QBR, 40-yard time and weight"""
+    rd=lambda p,**k: pd.read_csv(get(p),low_memory=False,**k)
+    one=lambda f,cols: f.rename(columns={"player_gsis_id":"gsis","gsis_id":"gsis"})[["gsis","season"]+cols].dropna(subset=["gsis"]).drop_duplicates(["gsis","season"]).set_index(["gsis","season"])
+    ng=lambda p: (lambda f: f[(f.week==0)&(f.season_type=="REG")])(rd(p,compression="gzip"))
+    q=rd("espn_data/qbr_season_level.csv");q=q[q.season_type.astype(str).str.lower().str.startswith("reg")]
+    t=[one(ng("nextgen_stats/ngs_receiving.csv.gz"),["avg_separation","avg_yac_above_expectation","avg_cushion"]),one(ng("nextgen_stats/ngs_rushing.csv.gz"),["rush_yards_over_expected_per_att"]),one(q,["qbr_total"])]
+    B=b.drop_duplicates("otc_id").set_index("otc_id");gs=X.otc_id.map(B.gsis)
+    for l in (1,2):
+        ix=pd.MultiIndex.from_arrays([gs,X.Y-l])
+        for f in t:
+            z=f.reindex(ix)
+            for c in z.columns: X[f"x_{c}_{l}"]=z[c].values
+    cb=rd("combine/combine.csv").dropna(subset=["pfr_id"]).drop_duplicates("pfr_id").set_index("pfr_id")
+    X["x_forty"]=X.otc_id.map(B.pfr).map(cb.forty);X["x_wt"]=pd.to_numeric(X.otc_id.map(B.weight),errors="coerce");return X
 def early(X):
     """Only stars get a new deal before their fourth season is over, so the model must not read "third-year player" as "star" """
     k=(X.prk==1)&(X.exp<4);X.loc[k,"pago"]+=4-X.exp[k];X.loc[k,"exp"]=4.;return X
@@ -192,7 +207,8 @@ def model(tr,te):
     kw["monotonic_cst"]={**{c:1 for c in A.columns if c in UP},"pick":-1}   # more playing time, production or honors never lowers a price
     h=np.mean([np.log(HistGradientBoostingRegressor(loss="gamma",random_state=s,**kw).fit(A,np.exp(y),sample_weight=w).predict(B)) for s in range(3)],axis=0)
     et=ExtraTreesRegressor(300,min_samples_leaf=4,max_features=.4,n_jobs=-1,random_state=1).fit(A.fillna(-1),y,sample_weight=w)
-    p=np.exp(.6*h+.4*et.predict(B.fillna(-1)))*te.l15.values
+    big=np.clip((np.exp(h)*te.l15.values*330-2)/3,0,1);a=.6-.45*big   # the first model is better on real contracts, the average of both on minimum deals
+    p=np.exp((1-a)*h+a*et.predict(B.fillna(-1)))*te.l15.values
     v=(tr.type!="SFA")&tr.yrs.between(1,6)
     A2,B2=A[v].assign(pr=tr.share[v]/tr.l15[v]),B.assign(pr=p/te.l15.values)
     n=HistGradientBoostingRegressor(random_state=0,learning_rate=.05,max_iter=150,max_leaf_nodes=10,min_samples_leaf=25).fit(A2,tr.yrs[v].clip(upper=5)).predict(B2)
@@ -201,10 +217,10 @@ def model(tr,te):
 
 def main():
     season=json.loads((here/"profiles"/"meta.json").read_text(encoding="utf-8"))["season"];nxt=season+1
-    paths=["contracts/historical_contracts.parquet","players/players.csv"]+[f"pfr_advstats/advstats_season_{k}.csv" for k in ("def","rec","rush","pass")]
+    paths=["contracts/historical_contracts.parquet","players/players.csv"]+[f"pfr_advstats/advstats_season_{k}.csv" for k in ("def","rec","rush","pass")]+["nextgen_stats/ngs_receiving.csv.gz","nextgen_stats/ngs_rushing.csv.gz","combine/combine.csv","espn_data/qbr_season_level.csv"]
     paths+=[f"snap_counts/snap_counts_{y}.csv" for y in range(2013,season+1)]+[f"stats_player/stats_player_reg_{y}.csv" for y in range(2012,season+1)]
     with ThreadPoolExecutor(8) as ex: BLOB.update(zip(paths,ex.map(fetch,paths)))
-    b,c,S,A,T=load(season);sea=seasons(b,S,A,T);lv=market(c,b);tg=targets(c);H=honors(b,c);prep=lambda k:early(addhon(extra(k),H))
+    b,c,S,A,T=load(season);sea=seasons(b,S,A,T);lv=market(c,b);tg=targets(c);H=honors(b,c);prep=lambda k:tracking(early(addhon(extra(k),H)),b)
     X=prep(frame(tg[["otc_id","Y"]],b,c,sea,lv).merge(tg[["otc_id","Y","type","yrs","share","apy","gtd"]],on=["otc_id","Y"]))
     X=X[X.g.notna()&(X.g!="LS")&X.l15.notna()].reset_index(drop=True)
     if "--backtest" in sys.argv:
@@ -224,8 +240,17 @@ def main():
     p,n=model(X,P)
     # Still under contract past this season: the market priced him recently, so that deal counts too (weights checked on past re-signings)
     thru={int(r[4]):r[3] for t in teams.values() for r in t["pl"]}
+    for ab in teams:   # void years aren't real seasons: the contract ends the year before the first one
+        g=here/"profiles"/f"{ab}.json"
+        for i,r in (json.loads(g.read_text(encoding="utf-8")) if g.exists() else {}).items():
+            v=[int(y) for y,d in ((r.get("d") or {}) if isinstance(r,dict) else {}).items() if len(d)>15 and d[15]==1]
+            if v and i.isdigit() and int(i) in thru: thru[int(i)]=min(thru[int(i)],min(v)-1)
     held=(P.otc_id.map(thru)>season)&(P.prk==0)&(P.psh>=.04)&(P.pago<=3);a=np.where(held,np.where(P.pago<=1,.6,.35),0)
-    p=np.exp((1-a)*np.log(p)+a*np.log(P.psh.fillna(1).clip(lower=1e-4)));out={};q=lambda v:None if v!=v else round(float(v),2)
+    p=np.exp((1-a)*np.log(p)+a*np.log(P.psh.fillna(1).clip(lower=1e-4)))
+    # Upcoming free agents: weigh in published projections, which know about injuries, roles and reported asks (market_check.json, kept by hand)
+    f=here/"market_check.json";mc=json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    if mc.get("y")==nxt: p=p*np.array([float(np.clip(mc["f"][str(i)][1],.4,2.5)) if str(i) in mc["f"] and thru.get(int(i))==season else 1. for i in P.otc_id])
+    out={};q=lambda v:None if v!=v else round(float(v),2)
     for i,r in enumerate(P.itertuples()):
         out[str(r.otc_id)]=[round(float(p[i]),5),int(np.clip(round(n[i]),1,5)),int(r.age) if r.age==r.age else None,q(r.pct_2),q(r.pct_1),q(r.mavg_1 if r.mavg_1==r.mavg_1 else r.mavg_2)]
     assert len(out)>1500 and .1<max(v[0] for v in out.values())<.35, "estimates look wrong, keeping the old file"
