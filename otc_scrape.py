@@ -8,7 +8,7 @@ Usage: python otc_scrape.py <out.json> [<detail.json>]
  other, guaranteed, cap number, dead if cut, saved if cut, dead if cut after
  June 1, saved if cut after June 1, dead if traded, saved if traded, void(0/1)]
 """
-import json, re, sys, time, urllib.request
+import json, pathlib, re, sys, time, urllib.request
 from bs4 import BeautifulSoup
 
 BASE = "https://overthecap.com"
@@ -141,6 +141,13 @@ for abbr, name in TEAMS.items():
     cap = [round((liab[y] + space[y]) / 1e6, 3) if y in liab and y in space else None for y in SHOW]
     out[abbr] = {"cap": cap, "liab": [round(liab[y] / 1e6, 3) if y in liab else None for y in SHOW], "pl": pl}
     print(abbr, len(pl), cap, file=sys.stderr)
+
+# The league's salary cap per season (a team's own cap also includes money carried over, so it is no use for pricing players)
+base = [int(x.replace(",", "")) / 1e6 for x in re.findall(r"Base Salary Cap:\s*\$([\d,]+)", BeautifulSoup(get("/salary-cap-space"), "html.parser").get_text(" "))]
+if len(base) >= 2 and all(250 < v < 600 for v in base) and base == sorted(base):
+    pathlib.Path(sys.argv[1]).with_name("league_cap.json").write_text(json.dumps({str(YEARS[0] + i): round(v, 3) for i, v in enumerate(base)}), encoding="utf-8")
+else:
+    print("league cap not found, keeping the saved one:", base, file=sys.stderr)
 
 # Sanity check before overwriting good data: a site change or a blocked request should fail loudly
 total = sum(len(t["pl"]) for t in out.values())

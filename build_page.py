@@ -12,6 +12,9 @@ html = page.read_text(encoding="utf-8")
 
 data = {"asOf": datetime.date.today().isoformat(), "src": "Over The Cap",
         "teams": json.loads((here / "otc.json").read_text(encoding="utf-8"))}
+lc = here / "league_cap.json"
+if lc.exists():
+    data["lc"] = json.loads(lc.read_text(encoding="utf-8"))
 # Void years aren't real seasons: note the first one, so the page ends the contract the year before it
 detail = json.loads((here / "otc_detail.json").read_text(encoding="utf-8"))
 for abbr, t in data["teams"].items():

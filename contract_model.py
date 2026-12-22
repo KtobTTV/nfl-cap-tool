@@ -8,7 +8,8 @@ Prices are a share of the salary cap, so old and new deals compare fairly.
 
 Usage (after otc_scrape.py and profiles_build.py):
     python contract_model.py              writes estimates.json
-    python contract_model.py --backtest   trains on earlier years only and checks each later class
+    python contract_model.py --backtest   trains on earlier years only and checks each class since 2019, as it would look in
+                                          December (that season's honors unknown). Add --march to include them
 
 estimates.json: {"y": season priced, "e": {otc id: [share of cap, years, age, snap share last season,
 snap share this season, production percentile]}}
@@ -70,7 +71,7 @@ def load(last):
         d["sn"]=d[["offense_snaps","defense_snaps"]].max(axis=1);d["pc"]=d[["offense_pct","defense_pct"]].max(axis=1)
         tg=d.groupby("team").week.nunique().median()
         a=d.groupby("pfr_player_id").agg(gp=("week","nunique"),pct=("pc","mean"),tot=("pc","sum"),st=("pc",lambda v:(v>=.5).sum()),stp=("st_pct","mean"),late=("pc",lambda v:v.tail(6).mean())).reset_index()
-        a["gp"]/=tg;a["tot"]/=tg;a["st"]/=tg;a["season"]=y;S.append(a)
+        a["gp"]/=tg;a["tot"]/=tg;a["st"]/=tg;a["season"]=y;a["sp"]=a.pfr_player_id.map(d.groupby("pfr_player_id").position.agg(lambda v:v.mode().iloc[0] if len(v.mode()) else None));S.append(a)
     S=pd.concat(S).rename(columns={"pfr_player_id":"pfr"})
     A={k:pd.read_csv(get(f"pfr_advstats/advstats_season_{k}.csv"),low_memory=False) for k in ["def","rec","rush","pass"]}
     T=[]
@@ -88,7 +89,12 @@ def seasons(b,S,A,T):
     for k,c in dict(sk="def_sacks",qh="def_qb_hits",tfl="def_tackles_for_loss",it="def_interceptions",pd="def_pass_defended",ff="def_fumbles_forced",ry="receiving_yards",rc="receptions",rt="receiving_tds",tg="targets",ru="rushing_yards",rutd="rushing_tds",py="passing_yards",pt="passing_tds",pi="passing_interceptions",repa="receiving_epa",ruepa="rushing_epa",pepa="passing_epa",yac="receiving_yards_after_catch",fd="receiving_first_downs").items(): o[k]=f(c)/n
     for k,c in dict(tsh="target_share",wopr="wopr",racr="racr",cpoe="passing_cpoe").items(): o[k]=t[c] if c in t else np.nan
     o["ypt"]=(f("receiving_yards")/f("targets").where(f("targets")>=15)) ; o["ypc"]=f("rushing_yards")/f("carries").where(f("carries")>=40)
-    o["fgp"]=f("fg_made")/f("fg_att").where(f("fg_att")>=8)
+    # Field goals made beyond what the league makes from the same distances, per try: plain percentage punishes long kicks
+    ex=0
+    for q in ("0_19","20_29","30_39","40_49","50_59","60_"):
+        mk=f("fg_made_"+q);at=mk+f("fg_missed_"+q);ex=ex+at*(mk.groupby(t.season).transform("sum")/at.groupby(t.season).transform("sum").clip(lower=1))
+    o["fgp"]=(f("fg_made")-ex)/f("fg_att").where(f("fg_att")>=8);o["pnt"]=f("pt_net_yards")/f("pt_att").where(f("pt_att")>=20)
+    o["kl"]=((f("fg_made_50_59")+f("fg_made_60_"))/n).where(f("fg_att")>=8);o["kg"]=t.games.where((f("fg_att")>=8)|(f("pt_att")>=20))
     s=s.merge(o.drop_duplicates(["gsis","season"]),on=["gsis","season"],how="left")
     d=A["def"].rename(columns={"pfr_id":"pfr"})
     d=d.assign(c_ypt=(d.yds/d.tgt.where(d.tgt>=20)),c_rat=d.rat.where(d.tgt>=20),c_cmp=d.cmp_percent.where(d.tgt>=20),c_tgt=d.tgt/d.g,c_yds=d.yds/d.g,prs=d.prss/d.g,hur=d.hrry/d.g,mt=d.m_tkl_percent)[["pfr","season","c_ypt","c_rat","c_cmp","c_tgt","c_yds","prs","hur","mt"]].drop_duplicates(["pfr","season"])
@@ -97,25 +103,28 @@ def seasons(b,S,A,T):
     s=s.merge(r,on=["pfr","season"],how="left")
     met=[c for c in s.columns if c not in("otc_id","gsis","pfr","g","season","n")]
     # production as a percentile among regulars at the position that season
-    out=s[["otc_id","season","g","gp","pct","tot","st","stp","late"]].copy()
+    out=s[["otc_id","season","g","gp","pct","tot","st","stp","late","sp"]+KP].copy()
     reg=(s.tot>.2)
     USE={"QB":["py","pt","pepa","cpoe","ru"],"RB":["ru","rutd","ypc","ry","ruepa"],"FB":["ru","ry"],"WR":["ry","rc","wopr","ypt","rt","r_rat"],"TE":["ry","rc","tsh","ypt","rt"],"OT":[],"IOL":[],
-     "EDGE":["sk","prs","qh","tfl","hur"],"IDL":["sk","prs","tfl","qh","tk"],"LB":["tk","tfl","sk","c_rat","pd"],"CB":["c_ypt","c_rat","c_yds","pd","it"],"S":["c_rat","c_ypt","tk","it","pd"],"ST":["fgp"],"LS":[]}
+     "EDGE":["sk","prs","qh","tfl","hur"],"IDL":["sk","prs","tfl","qh","tk"],"LB":["tk","tfl","sk","c_rat","pd"],"CB":["c_ypt","c_rat","c_yds","pd","it"],"S":["c_rat","c_ypt","tk","it","pd"],"ST":["fgp","pnt"],"LS":[]}
     inv={"c_ypt","c_rat","c_yds","c_cmp"}
     for i in range(6): out[f"m{i}"]=np.nan
     for g,ms in USE.items():
         for i,mm in enumerate(ms):
             k=(s.g==g)
             def rk(z):
-                ref=z[mm][z.tot>.2].dropna().sort_values().values
+                ref=z[mm][(z.tot>.2)|(g=="ST")].dropna().sort_values().values
                 if len(ref)<8: return pd.Series(np.nan,index=z.index)
                 q=np.searchsorted(ref,z[mm].values,side="right")/len(ref);q=np.where(z[mm].isna(),np.nan,q);return pd.Series(1-q if mm in inv else q,index=z.index)
             for y,z in s[k].groupby("season"): out.loc[z.index,f"m{i}"]=rk(z)
     out["mavg"]=out[[f"m{i}" for i in range(6)]].mean(axis=1)
     return out
+KP=["fgp","kl","pnt","kg"]   # kickers and punters play no offensive or defensive snaps, so they get their own numbers
 MK=["gp","pct","tot","st","stp","late"]+[f"m{i}" for i in range(6)]+["mavg"]
+THEN={"T":"OT","G":"IOL","C":"IOL","S":"S","FS":"S","SS":"S","CB":"CB","TE":"TE","WR":"WR"}
 def market(c,b):
-    v=c[c.type.isin(["UFA","Extension","SFA"])].merge(b[["otc_id","g"]],on="otc_id").drop_duplicates(["otc_id","Y","apy"])
+    v=c[c.type.isin(["UFA","Extension","SFA"])].merge(b[["otc_id","g","position"]],on="otc_id").drop_duplicates(["otc_id","Y","apy"])
+    v["g"]=v.g.where(v.g!="ST",v.position)   # kickers and punters are separate markets
     lv={}
     for Y in range(2015,2029):
         for g,z in v[(v.Y<Y)&(v.Y>=Y-3)].groupby("g"):
@@ -130,18 +139,25 @@ def frame(keys,b,c,sea,lv):
     for l in (1,2,3):
         z=sx.reindex(pd.MultiIndex.from_arrays([k.otc_id,k.Y-l]))
         for m in MK: k[f"{m}_{l}"]=z[m].values
+        if l==1: then=z.sp.map(THEN)
+        if l<3:
+            for m in KP: k[f"{m}_{l}"]=np.where(k.g=="ST",z[m].values.astype(float),np.nan)
         for m in ["gp","tot","st"]: k[f"{m}_{l}"]=k[f"{m}_{l}"].fillna(0).where(k.exp>=l)
+    # He is paid as what he played then, not what he plays today. Only clear labels: "end" and "tackle" mean different things by scheme
+    then=pd.Series(then.values,index=k.index,dtype=object);k["g"]=k.g.where(~(then.notna()&k.g.isin(set(THEN.values()))),then)
     w=np.array([.5,.3,.2])
     for m in ["tot","st","mavg","m0","m1"]:
         a=k[[f"{m}_{l}" for l in(1,2,3)]].values;ww=np.where(np.isnan(a),0,w);k[m+"_w"]=np.nansum(a*w,axis=1)/np.where(ww.sum(1)>0,ww.sum(1),np.nan);k[m+"_mx"]=np.nanmax(np.where(np.isnan(a),-1,a),axis=1)
     k["prod"]=k.mavg_w*k.tot_w
     p=c[~c.type.isin(["Practice"])].sort_values(["Y","apy"])
     p2=p.rename(columns={"Y":"pY"});kk=k.reset_index()[["index","otc_id","Y"]].merge(p2,on="otc_id");kk=kk[kk.pY<kk.Y].groupby("index").last()
+    # How long his last deal was, and whether it still had time left when the new one was signed
+    k["pyrs"]=kk.yrs.reindex(k.index);k["left"]=((kk.pY+kk.yrs).reindex(k.index)-k.Y).clip(-3,5);k["held"]=(k.left>0).astype(float)
     k["psh"]=kk.share.reindex(k.index);k["pago"]=k.Y-kk.pY.reindex(k.index);k["prk"]=kk.type.isin(["Drafted","UDFA"]).reindex(k.index).astype(float)
     mx=k.reset_index()[["index","otc_id","Y"]].merge(p2[~p2.type.isin(["Drafted","UDFA"])],on="otc_id");mx=mx[mx.pY<mx.Y].groupby("index").share.max();k["pmax"]=mx.reindex(k.index)
     lp=c[c.Y.notna()].sort_values("Y",kind="stable");lp=k.reset_index()[["index","otc_id","Y"]].merge(lp[["otc_id","Y","type"]].rename(columns={"Y":"pY"}),on="otc_id");lp=lp[lp.pY<lp.Y].groupby("index").last()
     k["psq"]=((lp.type=="Practice")&(lp.pY==lp.Y-1)).reindex(k.index).fillna(False).astype(float)   # ended last season on a practice squad
-    L=np.array([lv.get((y,g),(np.nan,)*3) for y,g in zip(k.Y,k.g)]);k["l5"],k["l15"],k["l40"]=L[:,0],L[:,1],L[:,2]
+    L=np.array([lv.get((y,g),(np.nan,)*3) for y,g in zip(k.Y,k.g.where(k.g!="ST",k.position))]);k["l5"],k["l15"],k["l40"]=L[:,0],L[:,1],L[:,2]
     k["psr"]=k.psh/k.l15;k["pmr"]=k.pmax/k.l15
     return k
 def plain(n):
@@ -181,14 +197,16 @@ def tracking(X,b):
     X["x_forty"]=X.otc_id.map(B.pfr).map(cb.forty);X["x_wt"]=pd.to_numeric(X.otc_id.map(B.weight),errors="coerce");return X
 def early(X):
     """Only stars get a new deal before their fourth season is over, so the model must not read "third-year player" as "star" """
-    k=(X.prk==1)&(X.exp<4);X.loc[k,"pago"]+=4-X.exp[k];X.loc[k,"exp"]=4.;return X
-def targets(c,first=2015):
-    v=c[c.type.isin(["UFA","Extension","SFA","Transition"])&(c.Y>=first)].copy()
+    # Same for years left: nearly every rookie deal replaced with two or more years to go belonged to a player who was cut
+    k=(X.prk==1)&(X.exp<4);X.loc[k,"left"]-=4-X.exp[k];X["held"]=(X.left>0).astype(float)
+    X.loc[k,"pago"]+=4-X.exp[k];X.loc[k,"exp"]=4.;return X
+def targets(c,first=2015,types=("UFA","Extension","SFA","Transition")):
+    v=c[c.type.isin(types)&(c.Y>=first)].copy()
     v=v.sort_values("apy").drop_duplicates(["otc_id","Y"],keep="last");return v
 
 DROP={"otc_id","Y","type","yrs","share","apy","gtd","player","g","position","birth","rook","draft_overall","h_old"}
 def extra(X):
-    X["lt"]=(X.position=="LT").astype(float);X["ctr"]=(X.position=="C").astype(float)
+    X["lt"]=(X.position=="LT").astype(float);X["ctr"]=(X.position=="C").astype(float);X["punter"]=(X.position=="P").astype(float)
     X["snapsum"]=X[["tot_1","tot_2","tot_3"]].sum(axis=1);X["yng"]=((X.age<=27.5)&(X.exp<=5)).astype(float);return X
 def matrix(X,F,GS):
     Z=X[F].astype(float).copy()
@@ -215,6 +233,20 @@ def model(tr,te):
     return p,n
 
 
+def restricted(X,RX,te):
+    """A three-year player whose deal is up can only be offered a tender or matched, which is worth less than an open market"""
+    return model(pd.concat([X.assign(rights=0.),RX.assign(rights=1.)],ignore_index=True),te.assign(rights=1.))
+def three(X): return (X.Y-X.rook==3)&(X.held==0)
+def report(R):
+    """Accuracy by price, position and kind of deal, in the salary cap dollars of each year"""
+    R=R[~((R.type=="SFA")&(R.share<.0065)&(R.psh>.03))].copy();cap=R.Y.map(CAP);R["est"]=R.p*cap;R["miss"]=(R.est-R.apy).abs();R["ok"]=(R.est/R.apy-1).abs()<=.25;big=R[R.apy>=5]
+    print("deals %d, correlation %.2f, average miss $%.2fM"%(len(R),np.corrcoef(R.est,R.apy)[0,1],R.miss.mean()))
+    print("deals of $5M+: %d, correlation %.2f, median miss $%.1fM, within 25%%: %d%%, within 40%%: %d%%"%(len(big),np.corrcoef(big.est,big.apy)[0,1],big.miss.median(),100*big.ok.mean(),100*((big.est/big.apy-1).abs()<=.4).mean()))
+    q=big[big.type!="SFA"];print("length, $5M+: average miss %.2f years"%(q.n.round().clip(1,5)-q.yrs).abs().mean())
+    N=R[R.type.isin(["UFA","Extension"])]
+    for nm,z,k in(("free agents and extensions, by estimated price",N,pd.cut(N.est,[0,2,5,10,20,999])),("$5M+ on either side, by position",R,R.g),("$5M+ on either side, by kind of deal",R,R.type),("all deals, by year",R,R.Y)):
+        if nm.startswith("$5M"): s=z[["est","apy"]].max(axis=1)>=5;z,k=z[s],k[s]
+        print("\n"+nm);print(z.groupby(k,observed=True).apply(lambda v:pd.Series({"deals":len(v),"estimate":v.est.mean(),"real":v.apy.mean(),"bias %":(v.est.sum()/v.apy.sum()-1)*100,"avg miss":v.miss.mean(),"within 25%":v.ok.mean()*100})).round(1).to_string())
 def main():
     season=json.loads((here/"profiles"/"meta.json").read_text(encoding="utf-8"))["season"];nxt=season+1
     paths=["contracts/historical_contracts.parquet","players/players.csv"]+[f"pfr_advstats/advstats_season_{k}.csv" for k in ("def","rec","rush","pass")]+["nextgen_stats/ngs_receiving.csv.gz","nextgen_stats/ngs_rushing.csv.gz","combine/combine.csv","espn_data/qbr_season_level.csv"]
@@ -223,17 +255,15 @@ def main():
     b,c,S,A,T=load(season);sea=seasons(b,S,A,T);lv=market(c,b);tg=targets(c);H=honors(b,c);prep=lambda k:tracking(early(addhon(extra(k),H)),b)
     X=prep(frame(tg[["otc_id","Y"]],b,c,sea,lv).merge(tg[["otc_id","Y","type","yrs","share","apy","gtd"]],on=["otc_id","Y"]))
     X=X[X.g.notna()&(X.g!="LS")&X.l15.notna()].reset_index(drop=True)
+    RT=targets(c,types=("RFA",));RX=prep(frame(RT[["otc_id","Y"]],b,c,sea,lv).merge(RT[["otc_id","Y","type","yrs","share","apy","gtd"]],on=["otc_id","Y"]));RX=RX[RX.g.notna()&(RX.g!="LS")&RX.l15.notna()].reset_index(drop=True)
     if "--backtest" in sys.argv:
         R=[]
-        for Y in range(season-2,season+1):
+        for Y in range(2019,season+1):
             te=X[X.Y==Y].copy()
-            if "--december" in sys.argv: te["h_1"]=np.nan;te=hsum(te)
+            if "--march" not in sys.argv: te["h_1"]=np.nan;te=hsum(te)
             te["p"],te["n"]=model(X[X.Y<Y],te);R.append(te)
-        R=pd.concat(R);R=R[~((R.type=="SFA")&(R.share<.0065)&(R.psh>.03))];cap=R.Y.map(CAP);R["est"]=R.p*cap;big=R[R.apy>=5];top=R[R.est>=15]
-        print("deals %d, correlation %.2f, average miss $%.2fM"%(len(R),np.corrcoef(R.est,R.apy)[0,1],(R.est-R.apy).abs().mean()))
-        print("deals of $5M+: %d, median miss $%.1fM, within 25%%: %d%%, within 40%%: %d%%"%(len(big),(big.est-big.apy).abs().median(),100*((big.est/big.apy-1).abs()<=.25).mean(),100*((big.est/big.apy-1).abs()<=.4).mean()))
-        print("priced at $15M+: %d, average estimate $%.1fM, average real deal $%.1fM"%(len(top),top.est.mean(),top.apy.mean()))
-        q=big[big.type!="SFA"];print("length: average miss %.2f years"%(q.n.round().clip(1,5)-q.yrs).abs().mean());R.to_pickle(os.environ["BT_OUT"]) if os.environ.get("BT_OUT") else None
+        R=pd.concat(R);report(R)
+        if os.environ.get("BT_OUT"): R.to_pickle(os.environ["BT_OUT"])
         return
     teams=json.loads((here/"otc.json").read_text(encoding="utf-8"));ids=sorted({int(r[4]) for t in teams.values() for r in t["pl"]})
     P=prep(frame(pd.DataFrame({"otc_id":ids,"Y":nxt}),b,c,sea,lv));P=P[P.g.notna()&P.l15.notna()&(P.g!="LS")].reset_index(drop=True)
@@ -245,6 +275,9 @@ def main():
         for i,r in (json.loads(g.read_text(encoding="utf-8")) if g.exists() else {}).items():
             v=[int(y) for y,d in ((r.get("d") or {}) if isinstance(r,dict) else {}).items() if len(d)>15 and d[15]==1]
             if v and i.isdigit() and int(i) in thru: thru[int(i)]=min(thru[int(i)],min(v)-1)
+    # Restricted free agents (three seasons played, deal up): priced on what restricted players really got
+    r=(three(P)&(P.otc_id.map(thru)==season)).values
+    if r.any(): pr,nr=restricted(X,RX,P[r]);p[r]=np.minimum(p[r],pr);n[r]=nr
     held=(P.otc_id.map(thru)>season)&(P.prk==0)&(P.psh>=.04)&(P.pago<=3);a=np.where(held,np.where(P.pago<=1,.6,.35),0)
     p=np.exp((1-a)*np.log(p)+a*np.log(P.psh.fillna(1).clip(lower=1e-4)))
     # Upcoming free agents: weigh in published projections, which know about injuries, roles and reported asks (market_check.json, kept by hand)
