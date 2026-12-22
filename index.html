@@ -534,6 +534,14 @@ li:first-child>.fa-row{border-top:0}
 .sh-pic{margin-top:14px;min-height:200px}.sh-pic img{display:block;width:auto;max-width:100%;height:auto;max-height:58vh;margin:0 auto;border-radius:8px}
 .sh-go{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.sh-go a,.sh-go button,.sh-pic button{flex:1 1 140px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}
 .sh-go .pri{background:var(--accent);border-color:var(--accent);color:var(--ink-a)}.sh-n{margin:10px 0 0;color:var(--muted);font-size:13.5px;line-height:1.4;text-align:center}.sh-n:empty{display:none}
+.ps-w{margin-top:12px}.ps-w h3{margin:0 0 6px;font-size:14px;font-weight:600}.ps-w p{margin:6px 0 0;color:var(--muted);font-size:12.5px}
+.ps-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
+@media (max-width:760px){.ps-l{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.ps-w{margin-top:6px}}
+.ps-l li{padding:5px 2px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-align:center;line-height:1.15}
+.ps-l span{display:block;font-size:12.5px;font-weight:600;color:var(--muted)}.ps-l b{font-family:var(--display);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.ps-l small{display:block;color:var(--muted);font-size:12px}
+@media (min-width:761px){.pk-l{max-width:640px}}.ps-l.pk-l{grid-template-columns:repeat(7,minmax(0,1fr))}.pk-l .no{opacity:.6}
+.ps-l .thin{border-color:rgba(255,178,107,.55)}.ps-l .thin b{color:#ffb26b}
+.fa-row .bk{display:block;margin-top:2px;color:var(--muted);font-size:12.5px;line-height:1.4;white-space:normal}.fa-row .bk b{color:var(--text);font-weight:600}.fa-row .bk.none b{color:#ffb26b}
 .sm-b.sm-s{margin-top:14px}.gm-mbody .wide{flex:1 1 100%}
 @media (min-width:700px){#offer,#share{align-items:center}.of,.sh{border-radius:18px}}
 @media (max-width:560px){.gm-offers li{flex-wrap:wrap;gap:4px 12px}.gm-offers li .of-bt{flex:1 1 100%}.gm-offers li .of-bt button{flex:1;min-height:44px}.gm-offers .of-lk{min-width:0}.gm-offers li .of-bt{order:1}.fa-list td button{height:44px}}
@@ -1450,9 +1458,9 @@ function renderFA(){
   var mine=FA.fl?mineAll.filter(function(e){return e.p.pos===FA.fl}):mineAll;
   $("fl-h").textContent="Leaving "+ab+" after "+(y-1);
   $("fl-sum").innerHTML=mineAll.length?'<b>'+mineAll.length+'</b> players \u00b7 <b>'+money(sum(mineAll.map(function(e){return e.p.c[0]})))+'</b> in '+(y-1)+' cap hits':'';
-  var st0=simOn()&&FA.sim.stage===0;
+  var st0=simOn()&&FA.sim.stage===0,back=posBack(team);
   $("fa-leave").innerHTML=mine.length?mine.map(function(e){var s=FA.sign[e.k],here=s&&s.t===ab,wk=!s&&FA.walk&&FA.walk[e.k];e.est=estCost(e);
-    return '<li class="'+(here?'kept':wk?'walk':s?'gone':'und')+'"><div class="fa-row"><img src="'+logo(team)+'" alt=""><span><button class="nm lnk" data-pid="'+esc(e.p.id)+'" aria-label="'+esc(e.p.name)+', open profile">'+esc(e.p.name)+'</button><span class="mt">'+(e.p.st?'<i class="stt s-'+e.p.st+'">'+e.p.st+'</i> ':'')+e.p.pos+' \u00b7 '+money(e.p.c[0])+' in '+(y-1)+(s&&!here?' \u00b7 signed by '+s.t:'')+(!s?' <span class="ask"><span class="dot">\u00b7 </span>asks about '+money(askNow(e))+' for '+askYrs(e)+' yr</span>':'')+'</span></span>'
+    return '<li class="'+(here?'kept':wk?'walk':s?'gone':'und')+'"><div class="fa-row"><img src="'+logo(team)+'" alt=""><span><button class="nm lnk" data-pid="'+esc(e.p.id)+'" aria-label="'+esc(e.p.name)+', open profile">'+esc(e.p.name)+'</button><span class="mt">'+(e.p.st?'<i class="stt s-'+e.p.st+'">'+e.p.st+'</i> ':'')+e.p.pos+' \u00b7 '+money(e.p.c[0])+' in '+(y-1)+(s&&!here?' \u00b7 signed by '+s.t:'')+(!s?' <span class="ask"><span class="dot">\u00b7 </span>asks about '+money(askNow(e))+' for '+askYrs(e)+' yr</span>':'')+'</span>'+backLine(e,back)+'</span>'
       +'<span class="am">'+(here?money(s.cost)+'<small>'+s.yrs+' yr</small>':'')+'</span>'
       +(here?'<span class="dec"><button data-ofr="'+esc(e.k)+'" aria-label="Edit '+esc(e.p.name)+'\u2019s deal">Edit</button><button data-unrs="'+esc(e.k)+'" aria-label="Undo re-signing '+esc(e.p.name)+'">Undo</button></span>'
         :s?'<span class="dec"><button disabled>Gone</button></span>'
@@ -1936,12 +1944,26 @@ function byAsk(a,b){return askNow(b)-askNow(a)||b.p.c[0]-a.p.c[0]}
 function decideCounts(team){var ab=team.abbr,r={re:0,walk:0,gone:0,und:[]};
   leaving(team).forEach(function(e){var s=FA.sign[e.k];if(s&&s.t===ab)r.re++;else if(s)r.gone++;else if(FA.walk&&FA.walk[e.k])r.walk++;else r.und.push(e)});
   r.und.sort(byAsk);return r}
+/* Who is on the FAY roster at each position so far: under contract, re-signed or added. Expiring players don't count until they re-sign */
+function posBack(team){var o={};rosterFor(team,FAY).forEach(function(p){if(hitIn(p,FAY)>0)(o[p.g]=o[p.g]||[]).push(p)});
+  Object.keys(o).forEach(function(g){o[g].sort(function(a,b){return hitIn(b,FAY)-hitIn(a,FAY)})});return o}
+function backLine(e,back){var a=back[e.p.g]||[],n=a.length;
+  function nm(m,c){return '<span class="'+c+'">'+a.slice(0,m).map(function(p){return esc(last(p.name))}).join(", ")+(n>m?' +'+(n-m):'')+'</span>'}
+  return '<span class="bk'+(n?'':' none')+'"><b>'+e.p.g+'<span class="w-only"> for '+FAY+'</span>: '+(n||'none')+'</b>'+(n?' \u00b7 '+nm(3,"w-only")+nm(2,"n-only"):'')+'</span>'}
+/* The team's picks still to come, by round, so you know what help the draft can bring */
+function pickStrip(team){if(!DR)return "";var ps=teamPicks(team.abbr,drNext()),rd={};if(!ps.length)return drNext()>224?"":'<div class="ps-w"><h3>No '+FAY+' draft picks left</h3></div>';
+  ps.forEach(function(n){var r=Math.ceil(n/32);(rd[r]=rd[r]||[]).push("#"+n)});
+  return '<div class="ps-w"><h3 id="pk-h">'+ps.length+' pick'+(ps.length===1?'':'s')+(FA.draft?' left':'')+' in the '+FAY+' draft</h3><ul class="ps-l pk-l" aria-labelledby="pk-h">'+[1,2,3,4,5,6,7].map(function(r){var a=rd[r]||[];
+    return '<li class="'+(a.length?'':'no')+'"><span>'+ordR(r)+'<i class="vh"> round:</i></span><b>'+(a.length||'0')+'</b><small>'+(a.join(", ")||'none')+'</small></li>'}).join("")+'</ul></div>'}
+function posStrip(team){var back=posBack(team);
+  return '<div class="ps-w"><h3 id="ps-h">On the '+FAY+' roster so far<span class="n-only">, of a typical 53-man team</span></h3><ul class="ps-l" aria-labelledby="ps-h">'+SIDEG.map(function(G){var n=sum(G[1].map(function(g){return (back[g]||[]).length})),r=G[2]+(G[3]>G[2]?'\u2013'+G[3]:'');
+    return '<li class="'+(n<G[2]?'thin':'')+'"><span>'+(G[0]==="ST"?"K/P/LS":G[0])+'</span><b>'+n+'</b><small><span class="vh">typical </span>of '+r+'</small></li>'}).join("")+'</ul><p class="w-only">Under contract or re-signed, next to a typical 53-man roster. Orange is short.</p></div>'}
 function renderRsHead(){
   var team=TEAMS[S.t],st=FA.sim.stage,d=decideCounts(team),n=d.re+d.walk+d.gone+d.und.length,psU=d.und.filter(isPS);
   $("rs-head").innerHTML='<h2 class="rs-t">'+(st===0?'Decide who to keep':'Your expiring players')+'</h2>'
     +'<p class="rs-p">'+(st===0?n+' '+team.abbr+' contracts end after '+(FAY-1)+'. Re-sign the players you want before free agency opens. Everyone you don\u2019t re-sign hits the market.':'Free agency is open: anyone you didn\u2019t re-sign is on the market. You can still make them offers on the Free agents tab.')+'</p>'
     +(st===0&&psU.length?'<button type="button" class="rs-ps" id="rs-ps">Re-sign all '+psU.length+' practice squad player'+(psU.length===1?'':'s')+'<small>'+money(PS_MIN)+' each, 1 yr at the league minimum</small></button>':'')
-    +'<ul class="rs-c'+(st===0?' st0':'')+'"><li><b>'+d.re+'</b> re-signed</li><li><b>'+d.walk+'</b> letting go</li>'+(st===0?'<li class="'+(d.und.length?'und':'')+'"><b>'+d.und.length+'</b> undecided</li>':'<li><b>'+(d.gone+d.und.length)+'</b> on the market or signed elsewhere</li>')+'</ul>';
+    +'<ul class="rs-c'+(st===0?' st0':'')+'"><li><b>'+d.re+'</b> re-signed</li><li><b>'+d.walk+'</b> letting go</li>'+(st===0?'<li class="'+(d.und.length?'und':'')+'"><b>'+d.und.length+'</b> undecided</li>':'<li><b>'+(d.gone+d.und.length)+'</b> on the market or signed elsewhere</li>')+'</ul>'+posStrip(team)+pickStrip(team);
 }
 var OFO=false; /* the phone's list of offers is open */
 function renderOffers(){
