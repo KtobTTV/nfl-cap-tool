@@ -8,9 +8,10 @@ POS = {"QB", "RB", "WR", "TE", "T", "IOL", "EDGE", "IDL", "LB", "CB", "S"}
 
 
 class Classes(unittest.TestCase):
-    def test_every_class_covers_a_full_draft(self):
+    def test_no_board_needs_made_up_names(self):
+        """index.html fills any board shorter than 288 (PRN) with made-up prospects"""
         for y, c in BOARDS.items():
-            self.assertGreaterEqual(len(c), 224, y)
+            self.assertGreaterEqual(len(c), 288, y)
 
     def test_every_position_is_there(self):
         for y, c in BOARDS.items():
