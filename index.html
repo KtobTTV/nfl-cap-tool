@@ -1981,6 +1981,22 @@ function fullBoard(d){
   while(d.pr.length<PRN){if(!mix.length)mix=shuf("QB RB RB WR WR WR TE TE T T IOL IOL IOL EDGE EDGE IDL IDL LB LB CB CB CB S S".split(" "),r);
     do n=pickNm(r);while(used[n]);used[n]=1;d.pr.push([n,mix.pop(),"made-up prospect"])}
   return d}
+/* ---------- Later draft classes ----------
+   classes.json: real players for the three drafts after this one, best first (build_classes.py). College players are ranked
+   on early draft boards, freshman All-America teams and recruiting stars; the last class is still in high school, so only stars.
+   CLW is how much that order still means by draft day: a lot for the first class, little for the next, nothing for the last.
+   The rest is luck from the run's seed plus the player, so the same man can go first in one run and undrafted in another.
+   After those three classes every prospect is made up. */
+var CLS=null,clsP=null,CLW={2028:.7,2029:.35,2030:0};
+function loadClasses(){if(!clsP)clsP=getJSON("classes.json").then(function(c){CLS=c}).catch(function(e){clsP=null;throw e});return clsP}
+/* The board for a later draft, best first, or null when there is no real class for that year */
+function classFor(y){
+  var c=CLS&&CLS[y];if(!c)return null;var w=CLW[y]||0,n=c.length;
+  return c.map(function(p,i){var q=1-(i+.5)/n,z=4.91*(Math.pow(q,.14)-Math.pow(1-q,.14)); /* his place in the class as a bell-curve score */
+    return {p:p.slice(),s:w*z+Math.sqrt(1-w*w)*rgauss(rng(FA.seed+"|class|"+y+"|"+p[0]))}}).sort(function(a,b){return b.s-a.s}).map(function(o){return o.p})}
+function classNote(){
+  if(!DR.pr.some(function(p){return p[2]!=="made-up prospect"}))return "Every prospect in this draft is made up: the real classes stop at "+(BASEY[1]+3)+".";
+  var w=CLW[DR.year];return "These are real players, mostly at the schools they first signed with"+(w?", ranked on "+(w>.5?"early draft boards, freshman honors and recruiting rankings":"freshman honors and recruiting rankings")+". Some have risen or fallen since, differently in every run.":". They were still in high school in 2026, so who turns out good is pure luck, different in every run.")+(DR.pr.some(function(p){return p[2]==="made-up prospect"})?" The last few late-round names are made up.":"")}
 /* A plan saved during or after the draft needs the draft file before its picks, rookies and cap totals can be shown */
 var drWait=false,drFail=false;
 function draftPending(){
@@ -2151,7 +2167,7 @@ function renderDraft(){
         h+='<li class="'+(userTeam(x.t)?'me':'')+'"><span class="no">'+k+'</span><img src="'+logo(tt)+'" alt="'+x.t+'"><span>'+(pr?'<b>'+plB(pr[0],'','','dr:'+k)+'</b> <small>'+pr[1]+' \u00b7 '+esc(pr[2])+(x.t!==origTeam(k)?' \u00b7 via '+origTeam(k):'')+'</small>':'<small>'+(x.pos||x.g)+' from outside the top '+(DR.nr||DR.pr.length)+'</small>')+'</span></li>'}
       h+='</ol>'}
   }
-  h+=ACTIVE?'<p class="src">Every prospect in this draft is made up: real boards only cover '+BASEY[1]+'. Draft order: the simulated '+DR.season+' season, worst record first, with picks where your trades left them.</p>':'<p class="src">Prospect order is our own average of three public big boards (<a href="https://www.thedraftroom.app/2027-nfl-draft-big-board" target="_blank" rel="noopener">The Draft Room</a>, <a href="https://nfldraftmock.com/2027/big-board/" target="_blank" rel="noopener">NFL Mock Draft</a>, <a href="https://bigboard.cc/" target="_blank" rel="noopener">BigBoard.cc</a>), read in December 2026: '+(DR.nr||DR.pr.length)+' prospects.'+(DR.nr?' The boards stop there, so the late-round prospects after them are made up.':'')+' Draft order: '+DR.season+' standings so far, worst record first. Traded picks are with the teams that own them in real life, as of December 21, 2026; compensatory picks aren\u2019t included. Rookie pay: '+DR.payFrom+' draftees\u2019 cap hits by pick, grown with the cap.</p>';
+  h+=ACTIVE?'<p class="src">'+classNote()+' Draft order: the simulated '+DR.season+' season, worst record first, with picks where your trades left them.</p>':'<p class="src">Prospect order is our own average of three public big boards (<a href="https://www.thedraftroom.app/2027-nfl-draft-big-board" target="_blank" rel="noopener">The Draft Room</a>, <a href="https://nfldraftmock.com/2027/big-board/" target="_blank" rel="noopener">NFL Mock Draft</a>, <a href="https://bigboard.cc/" target="_blank" rel="noopener">BigBoard.cc</a>), read in December 2026: '+(DR.nr||DR.pr.length)+' prospects.'+(DR.nr?' The boards stop there, so the late-round prospects after them are made up.':'')+' Late-round names were filled in from NFL Mock Draft and <a href="https://www.tankathon.com/nfl/big-board" target="_blank" rel="noopener">Tankathon</a> alone. Draft order: '+DR.season+' standings so far, worst record first. Traded picks are with the teams that own them in real life, as of December 21, 2026; compensatory picks aren\u2019t included. Rookie pay: '+DR.payFrom+' draftees\u2019 cap hits by pick, grown with the cap.</p>';
   box.innerHTML=h;tradeSync();
 }
 /* Totals, verdict and buttons only, so ticking a pick doesn't redraw the lists you're scrolling through */
@@ -3372,12 +3388,12 @@ function rollover0(){
   /* Keep the league's total talent where it is today, so later seasons don't drift up or down */
   var tot=function(E){return sum(Object.keys(E).map(function(k){return E[k][0]}))},nf=Math.min(1.15,Math.max(.8,tot(RW.EST)/tot(w.EST)));
   Object.keys(w.EST).forEach(function(k){var x=w.EST[k];if(x[0]>.012&&nf<1)x[0]=Math.round(x[0]*nf*1e5)/1e5});
-  /* Draft: worst record first, picks where trades left them, and a class of made-up prospects */
+  /* Draft: worst record first, picks where trades left them, and the year's real class, or made-up prospects once those run out */
   var ord=A.order.slice(),own={},fut={},gr=lc[y0+1]/LC(y0);
   [DR.fut||{},(FA.draft&&FA.draft.fut)||{}].forEach(function(f){Object.keys(f).forEach(function(k){fut[k]=f[k]})});
   Object.keys(fut).forEach(function(k){var a=k.split("-");if(+a[0]<=y0+1){if(+a[0]===y0+1&&fut[k]!==a[2])own[(+a[1]-1)*32+ord.indexOf(a[2])+1]=fut[k];delete fut[k]}else if(fut[k]===a[2])delete fut[k]});
   w.DR={year:y0+1,season:y0,order:ord,rec:rec,payFrom:DR.payFrom,pay:DR.pay.map(function(p){return p.map(function(v){return Math.round(v*gr*100)/100})}),own:own,fut:fut,
-    pr:DR.pr.map(function(p,i){return {g:p[1],s:i+Math.random()*24}}).sort(function(a,b){return a.s-b.s}).map(function(o){return [madeUp(used),o.g,"made-up prospect"]})};
+    pr:classFor(y0+1)||DR.pr.map(function(p,i){return {g:p[1],s:i+Math.random()*24}}).sort(function(a,b){return a.s-b.s}).map(function(o){return [madeUp(used),o.g,"made-up prospect"]})};
   /* Season notes for each team: who moved the most */
   var kp={};TEAMS.forEach(function(t){w.D.teams[t.abbr].pl.forEach(function(r){kp[r[4]]=1})});w.cs=careers(kp);
   w.mv=1;w.hist=histAll();snapKeep(w);w.last={ch:A.ch,out:A.out};w.log={};TEAMS.forEach(function(t){var l=log.filter(function(x){return x.t===t.abbr});l.forEach(function(x){var e=RT[x.id];x.ra=e?e[3]:0;x.rb=e?e[0]:0;x.d=e?x.rb-x.ra:x.b-x.a});l=l.filter(function(x){return Math.max(x.ra,x.rb)>=58||!RT[x.id]});l.sort(function(a,b){return b.d-a.d||b.b-a.b});
@@ -3397,7 +3413,7 @@ function nextSeason(){
   simEnsure();if(FA.sim.stage!==5)return;if(seaWk()<SEND){S.gmTab="season";renderAll(false);return}
   var ow=ownWait();if(ow.length){S.t=TEAMS.indexOf(teamBy(ow[0]));S.gmTab="season";OWNO=true;renderAll(true);toast(ow[0]+"\u2019s owner let you go. Pick your next step first.",true);var oj=$("gm-sea").querySelector(".ow");if(oj){oj.scrollIntoView({block:"center"});goFocus(oj.querySelector("[data-job]"))}return}
   if(!confirm("Start the "+(FAY+1)+" offseason? You can\u2019t come back to "+FAY+" afterwards. To keep a copy, choose Cancel and use Save to file first."))return;
-  Promise.all([loadAll(),loadDraft()]).then(function(){if(!drReady())throw 0;rollover();window.scrollTo(0,0);toast("The "+YEARS[0]+" season is over. Welcome to the "+FAY+" offseason.");goFocus(document.querySelector(".sea h3")||curTab())})
+  Promise.all([loadAll(),loadDraft(),loadClasses()]).then(function(){if(!drReady())throw 0;rollover();window.scrollTo(0,0);toast("The "+YEARS[0]+" season is over. Welcome to the "+FAY+" offseason.");goFocus(document.querySelector(".sea h3")||curTab())})
     .catch(function(e){if(e)console.error(e);toast("The next season couldn\u2019t start because some files didn\u2019t load. Check your connection and try again.",true)});
 }
 /* Back to the real league and its first offseason */
