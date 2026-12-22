@@ -129,7 +129,7 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 .gm-sea button:disabled{opacity:.4;cursor:default}.gm-sea .lnkb{min-height:0;padding:0;border:0;background:none;text-decoration:underline}
 .sea-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px}.sea-top p{margin:6px 0 0;color:var(--muted)}.sea-top p b{color:var(--text)}
 .sea-b{display:flex;flex-wrap:wrap;gap:8px}
-.sea-ch{display:flex;align-items:center;gap:14px;margin:16px 0 0;padding:14px 16px;border-radius:14px;background:var(--c1);color:#fff;box-shadow:inset 0 -5px 0 var(--c2)}.gm-sea .sea-ch img{width:56px;height:56px;padding:6px;border-radius:50%;background:#fff}.sea-ch p{margin:0}.sea-ch b{display:block;font-family:var(--display);font-size:26px;line-height:1.05}
+.sea-ch{display:flex;align-items:center;gap:14px;margin:16px 0 0;padding:14px 16px;border-radius:14px;background:var(--c1);color:var(--ink1);box-shadow:inset 0 -5px 0 var(--c2)}.gm-sea .sea-ch img{width:56px;height:56px;padding:6px;border-radius:50%;background:#fff}.sea-ch p{margin:0}.sea-ch b{display:block;font-family:var(--display);font-size:26px;line-height:1.05}
 .sea-n{display:flex;flex-wrap:wrap;gap:8px 32px;margin:16px 0 0}.sea-n dt{font-size:13px;color:var(--muted)}.sea-n dd{margin:2px 0 0;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}.sea-n small{font-weight:400;font-size:14px;color:var(--muted)}
 .sea-t{display:flex;gap:6px;margin:18px 0 12px}.sea-t button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
 .sea-i{margin:14px 0 0;max-width:75ch;line-height:1.5}.sea-i span{color:var(--muted)}.sea-i i{padding:1px 6px;border-radius:6px;background:#ffb26b;color:#1a0f04;font-style:normal;font-weight:700;font-size:12px}
@@ -162,6 +162,7 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 .dr-box .dr-act{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
 .dr-box .dr-act button{min-height:40px;padding:6px 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .dr-box .dr-act button.pri{background:var(--accent);border-color:var(--accent);color:var(--ink-a)}
+.dr-box .dr-act button:disabled{background:var(--panel);border-color:var(--line);color:var(--muted);cursor:not-allowed}
 .dr-box .clock{margin:4px 0 10px;padding:10px 12px;border-radius:12px;border:1px solid #ffd166;background:rgba(255,209,102,.08)}
 .dr-box .clock b{font-family:var(--display);font-size:20px;letter-spacing:.03em;text-transform:uppercase}
 .dr-box .needs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
@@ -268,7 +269,7 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 .recap .lnkb{margin:8px 12px 10px;min-height:32px}
 .recap>p.bx-sum{margin:10px 12px}
 .recap>:last-child{margin-bottom:10px}
-button.offered{border-color:var(--accent)!important;color:var(--accent-text)!important}
+button.offered{border-color:var(--accent)!important;background:var(--panel2)!important;color:var(--accent-text)!important}
 .dr-pool{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
 .dr-pool table{width:100%;border-collapse:collapse}
 .trade{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
@@ -284,8 +285,8 @@ button.offered{border-color:var(--accent)!important;color:var(--accent-text)!imp
 .tp label span{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
 .tp input{width:18px;height:18px;accent-color:var(--accent)}
 .tr-v{margin:10px 0 0;padding:8px 10px;border-radius:8px;font-size:13.5px}
-.tr-v.ok{background:rgba(126,226,168,.08);color:#a8f0c6}.tr-v.no{background:rgba(255,107,107,.07);color:#ffb4b4}
-.trade .dr-act{margin-top:8px}.trade>p.bx-sum{margin-bottom:10px}
+.tr-v:not(.ok,.no){padding:0;color:var(--muted)}.tr-v.ok{background:rgba(126,226,168,.08);color:#a8f0c6}.tr-v.no{background:rgba(255,107,107,.07);color:#ffb4b4}
+.dr-box .trade .dr-act{margin:8px 12px 10px}.trade>p.bx-sum{margin-bottom:10px}
 .tr-log{margin:4px 0 0;padding-left:18px;font-size:13.5px;line-height:1.5}
 /* A small square in the top right that stays in view; its panel floats over the page */
 .rb-btn{position:relative;z-index:20;align-self:flex-end;flex:none;width:58px;height:58px;margin:8px 8px -74px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;border-radius:12px;border:1px solid var(--accent-text);background:color-mix(in srgb,var(--accent) 24%,var(--panel));color:var(--text);font:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}
@@ -1277,8 +1278,8 @@ function cr(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)
 /* Text on a team-color fill: whichever of white or near-black reads better */
 function ink(hex){return cr(hex,"#ffffff")>=cr(hex,"#06080c")?"#ffffff":"#06080c"}
 function mix(hex,t){return "#"+[1,3,5].map(function(i){var v=parseInt(hex.substr(i,2),16);return ("0"+Math.round(v+(255-v)*t).toString(16)).slice(-2)}).join("")}
-/* Team color used as text on the dark panels: lightened until it reaches 4.5:1 */
-function textSafe(hex){var t=0,c=hex;while(cr(c,"#0f141b")<5&&t<1){t+=.05;c=mix(hex,t)}return c}
+/* Team color used as text on the dark panels and buttons: lightened until it reads clearly on the lighter of the two */
+function textSafe(hex){var t=0,c=hex;while(cr(c,"#151c26")<4.6&&t<1){t+=.05;c=mix(hex,t)}return c}
 function money(m){return "$"+m.toFixed(1)+"M"}
 function $(id){return document.getElementById(id)}
 
@@ -2021,8 +2022,8 @@ function renderDraft(){
 function tradeSync(){
   var d=$("dr-box").querySelector(".trade");if(!d)return;var v=tradeVerdict(),ga=sumVal(TR.ga),gb=sumVal(TR.gb),on=TR.b&&(ga||gb);
   [["a",ga],["b",gb]].forEach(function(x){var el=d.querySelector('[data-trs="'+x[0]+'"]');if(el)el.textContent=Math.round(x[1])});
-  var t=d.querySelector(".tr-v");t.className="tr-v "+(v.ok?"ok":"no");t.textContent=v.t;
-  d.querySelector('[data-dr="propose"]').disabled=!on;d.querySelector('[data-dr="force"]').hidden=!on||v.ok;
+  var t=d.querySelector(".tr-v");t.className="tr-v"+(on?v.ok?" ok":" no":"");t.textContent=v.t;
+  d.querySelector('[data-dr="propose"]').disabled=!on||!v.ok;d.querySelector('[data-dr="force"]').hidden=!on||v.ok;
 }
 $("dr-box").addEventListener("change",function(e){
   if(e.target.id==="dr-pos"){DRF.pos=e.target.value;renderDraft();goFocus($("dr-pos"));return}
@@ -2069,14 +2070,14 @@ var PREV=[];try{var pv0=JSON.parse(localStorage.getItem("gm-prev")||"null");if(p
 function prevSave(){try{if(PREV.length)localStorage.setItem("gm-prev",JSON.stringify(PREV[PREV.length-1]));else localStorage.removeItem("gm-prev")}catch(e){try{localStorage.removeItem("gm-prev")}catch(x){}}}
 function prevClear(){PREV=[];DRU=[];prevSave()}
 function prevTop(){var p=PREV[PREV.length-1];return p&&FA.sim&&p.y===FAY&&p.st===FA.sim.stage-1?p:null}
-function backLbl(){var p=prevTop();return p?"Go back to "+["re-signing","free agency, day 1","free agency, day 2","free agency, day 3","the draft"][p.st]:""}
+function backLbl(){var p=prevTop();return p?"Undo back to "+["re-signing","free agency, day 1","free agency, day 2","free agency, day 3","the draft"][p.st]:""}
 function goBack(){
-  var p=prevTop();if(!p)return;var nm=backLbl().slice(11);
-  if(!confirm("Go back to "+nm+"? Everything since then is undone for every team, and the computer teams will choose again when you move on."))return;
+  var p=prevTop();if(!p)return;var nm=backLbl().slice(13);
+  if(!confirm("Undo back to "+nm+"? Every move since then is erased, for every team, and the computer teams will choose again when you move on."))return;
   var g=JSON.parse(p.s);PREV.pop();DRU=[];
   ["sign","cut","rs","depth","offers","walk","ctl"].forEach(function(k){FA[k]=g[k]||{}});FA.draft=g.draft||null;FA.sim=g.sim;
   RB.undo={};RCO={};RCF={};ACT.warn=false;TR={a:"",b:"",ga:{},gb:{}};S.gmTab=STAGETAB[p.st];
-  prevSave();faSave();renderAll(false);window.scrollTo(0,0);toast("Back to "+nm+".");goFocus(curTab());
+  prevSave();faSave();renderAll(false);window.scrollTo(0,0);toast("Undone. You\u2019re back at "+nm+".");goFocus(curTab());
 }
 $("app").addEventListener("click",function(e){var b=e.target.closest("[data-back]");if(!b)return;var d=b.closest("details.gm-menu");if(d)d.open=false;goBack()});
 /* Undo in the draft room: the whole draft before each action, newest last */
@@ -2397,7 +2398,7 @@ function summaryHTML(team){
 }
 function renderRecaps(){
   var el=$("gm-recaps"),st=FA.sim.stage,rs=FA.sim.recaps||[];
-  var next=[null,["fa","Make offers in free agency"],["fa","Back to free agency, day 2"],["fa","Back to free agency, day 3"],["draft","Go to the draft room"],null][st];
+  var next=[null,["fa","Make offers in free agency"],["fa","Open day 2 free agents"],["fa","Open day 3 free agents"],["draft","Open the draft room"],null][st];
   var h=next?'<div class="rc-next"><p>'+(rs.length?'Here\u2019s what happened around the league.':'')+'</p><span>'+(prevTop()?'<button data-back>'+backLbl()+'</button>':'')+'<button class="pri" data-gotab="'+next[0]+'">'+next[1]+'</button></span></div>':'';
   if(st===5)h=(draftPending()?'<p class="bx-sum">'+(drFail?'The draft file didn\u2019t load, so the summary can\u2019t be shown. Use Try again below.':'Loading your summary\u2026')+'</p>':summaryHTML(TEAMS[S.t]))+(prevTop()?'<p class="rc-back"><button data-back>'+backLbl()+'</button></p>':'')+(rs.length?'<h2 class="tlabel sm-al">Around the league</h2>':'');
   if(!rs.length)h+='<p class="bx-sum rc-none">Recaps appear here each time you advance: who re-signed, who signed where and for how much, and every draft pick.</p>';
@@ -3277,7 +3278,7 @@ function renderSeason(){
   var over=w===SEND,ti=w===0?FAY+" season":w<SWK?"After week "+w+" of 18":w===SWK?"Regular season over":over?FAY+" season complete":"After the "+PRND[w-SWK-1].toLowerCase();
   h+='<div class="sea-top"><div><h2 id="sea-h">'+ti+'</h2><p>'+(w?'<b>'+me+' '+wlt(r)+'</b> \u00b7 '+ord(place)+' in the '+team.div:esc(team.name)+' open the season '+(function(){var g=A.sch[0].filter(function(g){return g[0]===me||g[1]===me})[0];return g[0]===me?'at home against '+g[1]:'at '+g[0]})()+'.')+(w>=SWK?' \u00b7 '+seaFate(A,me,w):'')+'</p></div>';
   h+='<div class="sea-b">'+(w<SWK?'<button data-sea="'+SWK+'">'+(w?'Finish the regular season':'Play all 18 weeks')+'</button>':'')+(w<SEND?'<button data-sea="'+SEND+'">'+(w<SWK?'Play the whole season':'Finish the playoffs')+'</button>':'<button data-share="sea">Share</button>')+'</div></div>';
-  if(over){var c=teamBy(A.ch),f=A.po[3][0];h+='<div class="sea-ch" style="--c1:'+c.c1+';--c2:'+c.c2+'"><img src="'+logo(c)+'" alt=""><p><b>'+esc(c.name)+' win the Super Bowl</b><span>'+Math.max(f.hs,f.as)+'\u2013'+Math.min(f.hs,f.as)+' over the '+esc(teamBy(f.h===A.ch?f.a:f.h).name)+(f.ot?' in overtime':'')+'</span></p></div>'+awStrip(me)}
+  if(over){var c=teamBy(A.ch),f=A.po[3][0];h+='<div class="sea-ch" style="--c1:'+c.c1+';--c2:'+c.c2+';--ink1:'+ink(c.c1)+'"><img src="'+logo(c)+'" alt=""><p><b>'+esc(c.name)+' win the Super Bowl</b><span>'+Math.max(f.hs,f.as)+'\u2013'+Math.min(f.hs,f.as)+' over the '+esc(teamBy(f.h===A.ch?f.a:f.h).name)+(f.ot?' in overtime':'')+'</span></p></div>'+awStrip(me)}
   /* Your last game and the next one */
   function mine(k){return (A.wk?A.wk[k]:A.sch[k].map(function(g){return {h:g[0],a:g[1]}})).filter(function(g){return g.h===me||g.a===me})[0]}
   function resTxt(g){var u=g.h===me?g.hs:g.as,v=g.h===me?g.as:g.hs;return (u>v?'Beat ':u<v?'Lost to ':'Tied ')+(g.h===me?g.a:g.h)+' '+Math.max(u,v)+'\u2013'+Math.min(u,v)+(g.ot?' (OT)':'')}
