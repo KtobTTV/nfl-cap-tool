@@ -45,8 +45,8 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 #picker[hidden]{display:none}
 #profile{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
 #profile[hidden]{display:none}
-#pool,#offer{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
-#pool[hidden],#offer[hidden]{display:none}
+#pool,#offer,#share{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
+#pool[hidden],#offer[hidden],#share[hidden]{display:none}
 #app:not(.is-fa) .fa-only,#app.is-fa .main-only,#app.is-fa .yearsel,#app.is-fa .viewsw{display:none!important}
 .po-row button[disabled]{border-color:var(--line);background:none;color:var(--muted);cursor:default}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;max-width:min(560px,calc(100vw - 24px));padding:10px 14px;border-radius:10px;background:#1d2a1f;border:1px solid #7ee0a1;color:#e8f8ee;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
@@ -151,7 +151,7 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 .fa-list{grid-column:1/-1}
 .fa-list .flt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .fa-list .flt input,.fa-list .flt select{height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;padding:0 8px;min-width:0}
-.fa-list .flt input{flex:1 1 180px}
+.fa-list .flt input{flex:1 1 180px}.fa-list .flt-m{display:contents}.fa-list .flt-b,.of-tg{display:none}
 .fa-list table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
 .fa-list th{position:sticky;top:0;background:var(--panel2);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .fa-list th.r,.fa-list td.r{text-align:right}
@@ -169,9 +169,6 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 #slots.drag-on .slot{outline:1px dashed rgba(255,255,255,.18);outline-offset:2px;border-radius:6px}
 #slots .slot.drop-at{outline:2px solid var(--accent);outline-offset:2px}
 #slots .chip.dragging{opacity:.35}
-.gm-file{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-@media (min-width:1000px){.gm-file{width:100%;max-width:640px;align-self:center}}
-.gm-file .gmt{flex:1 1 200px;color:var(--muted);font-size:13px}
 .gm-menu{flex:none;position:relative}
 .gm-menu>summary{list-style:none;min-height:40px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);font-size:14px;font-weight:600;cursor:pointer}
 .gm-menu>summary::-webkit-details-marker{display:none}
@@ -181,12 +178,11 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 .gm-mbody .gm-name{flex:1 1 100%}
 .gm-mbody button,.gm-mbody .gm-open{flex:1 1 auto;justify-content:center}
 .gm-mbody .danger{flex:1 1 100%;margin-top:6px;color:#ffb4b4;border-color:rgba(255,107,107,.4)}
-.gm-file .gmt b{color:var(--text)}
-.gm-file .gm-name{flex:1 1 160px;display:flex}
-.gm-file input[type=text]{flex:1;min-width:0;height:40px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;padding:0 10px}
-.gm-file button,.gm-file .gm-open{min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.gm-file button:hover,.gm-file .gm-open:hover{border-color:var(--accent)}
-.gm-file input[type=file]:focus-visible+.gm-open,.gm-file .gm-open:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.gm-mbody .gm-name{display:flex}
+.gm-mbody input[type=text]{flex:1;min-width:0;height:40px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;padding:0 10px}
+.gm-mbody button,.gm-mbody .gm-open{min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.gm-mbody button:hover,.gm-mbody .gm-open:hover{border-color:var(--accent)}
+.gm-mbody .gm-open:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sim{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 @media (min-width:1000px){.sim{width:100%;max-width:640px;align-self:center}}
@@ -534,7 +530,12 @@ li:first-child>.fa-row{border-top:0}
 .gm-offers .of-lk{flex:none;min-width:86px;font-size:13px;font-weight:600}.of-lk.hi{color:#7ee2a8}.of-lk.mid{color:#ffd166}.of-lk.lo{color:#ff9d9d}
 .gm-offers li .of-bt{flex:none;display:flex;gap:6px}
 .fa-list .d1{color:var(--muted);font-size:12.5px;white-space:nowrap}
-@media (min-width:700px){#offer{align-items:center}.of{border-radius:18px}}
+.sh{max-width:520px}.sh-h{grid-template-columns:1fr auto;align-items:center}.sh .pf-b{padding-bottom:16px}
+.sh-pic{margin-top:14px;min-height:200px}.sh-pic img{display:block;width:auto;max-width:100%;height:auto;max-height:58vh;margin:0 auto;border-radius:8px}
+.sh-go{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.sh-go a,.sh-go button,.sh-pic button{flex:1 1 140px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}
+.sh-go .pri{background:var(--accent);border-color:var(--accent);color:var(--ink-a)}.sh-n{margin:10px 0 0;color:var(--muted);font-size:13.5px;line-height:1.4;text-align:center}.sh-n:empty{display:none}
+.sm-b.sm-s{margin-top:14px}.gm-mbody .wide{flex:1 1 100%}
+@media (min-width:700px){#offer,#share{align-items:center}.of,.sh{border-radius:18px}}
 @media (max-width:560px){.gm-offers li{flex-wrap:wrap;gap:4px 12px}.gm-offers li .of-bt{flex:1 1 100%}.gm-offers li .of-bt button{flex:1;min-height:44px}.gm-offers .of-lk{min-width:0}.gm-offers li .of-bt{order:1}.fa-list td button{height:44px}}
 @media (prefers-reduced-motion:reduce){.of-bar i{transition:none}}
 .fa-row .stt{margin:0 2px 0 0;font-size:10px;padding:0 4px}
@@ -549,8 +550,24 @@ li:first-child>.fa-row{border-top:0}
   #app input:not([type=checkbox]):not([type=file]),#app select{font-size:16px}
   #app #of-c{font-size:24px!important}
   .plp-t th,.plp-t td{padding-left:5px;padding-right:5px}.plp-t th.r,.plp-t td.r{white-space:nowrap}.plp-t th{letter-spacing:.03em}
-  .faback,#fa-reset,.bx-f,.fabar summary,.fa-list .flt input,.fa-list .flt select,.fa-row select,.fa-row input,.fa-row .x,.fa-row .rs,#fa-leave .dec button,.gm-file button{min-height:44px}
-  .fa-list .flt{display:grid;grid-template-columns:1fr 1fr}.fa-list .flt input{grid-column:1/-1}.fa-list .flt select{width:100%}
+  .faback,#fa-reset,.bx-f,.fabar summary,.fa-list .flt input,.fa-list .flt select,.fa-row select,.fa-row input,.fa-row .x,.fa-row .rs,#fa-leave .dec button,.gm-mbody button{min-height:44px}
+  /* Free agents: search and one Filters button, then the players. The page scrolls the list, with search kept in reach */
+  .fa-list .flt{display:grid;grid-template-columns:minmax(0,1fr) auto;position:sticky;top:0;z-index:5;margin:4px -4px 4px;padding:6px 4px;background:var(--panel)}
+  .fa-list .flt.open{position:static}
+  .fa-list .flt-b{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .fa-list .flt-b[aria-expanded=true]{border-color:var(--accent)}
+  .fa-list .flt-b b{min-width:20px;height:20px;padding:0 5px;border-radius:10px;display:inline-grid;place-items:center;background:var(--accent);color:var(--ink-a);font-size:12px}
+  .fa-list .flt-m{display:none;grid-column:1/-1;grid-template-columns:1fr 1fr;gap:6px}.fa-list .flt.open .flt-m{display:grid}.fa-list .flt select{width:100%}
+  .fa-list .tw{max-height:none;overflow:visible;border:0;border-radius:0}
+  .fa-list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .fa-list table,.fa-list tbody{display:block}.fa-list tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto 82px;gap:0 10px;align-items:center;border-bottom:1px solid #1b2431}
+  .fa-list td{border:0;padding:8px 0}.fa-list td.empty{grid-column:1/-1}.fa-list td:first-child{position:relative}.fa-list td:first-child:not(.empty){padding-left:30px}
+  .fa-list td:first-child img{position:absolute;left:0;top:9px;margin:0}
+  .fa-list td b,.fa-list td small,.fa-list td .st{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fa-list td:last-child button{width:82px;padding:0 4px}
+  .gm-offers.none,.gm-offers .of-top,.gm-offers:not(.open) ul{display:none!important}
+  .gm-offers .of-tg{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font:inherit;font-size:14px;cursor:pointer}.gm-offers .of-tg span{color:var(--muted);font-weight:600}
+  .gm-offers ul{margin-top:6px}
   /* The Re-sign tab gets to the players sooner: the stage note and counts repeat what the heading and bottom bar say */
   #app.tab-resign .sim-now,.rs-c.st0{display:none}
   .rs-ps{align-self:stretch;margin-top:2px;padding:6px 14px;gap:0 10px}
@@ -585,6 +602,7 @@ li:first-child>.fa-row{border-top:0}
 <div id="toast" role="status" hidden></div>
 <div id="offer" hidden><div class="pf of" role="dialog" aria-modal="true" aria-labelledby="of-h" id="of"></div></div>
 <div id="pool" hidden><div class="pf po" role="dialog" aria-modal="true" aria-labelledby="po-h" id="po"></div></div>
+<div id="share" hidden><div class="pf sh" role="dialog" aria-modal="true" aria-labelledby="sh-t" id="sh"></div></div>
 <div id="profile" hidden><div class="pf" role="dialog" aria-modal="true" aria-labelledby="pf-name" id="pf"></div></div>
 <div class="top">
   <button class="arrow" id="prev" aria-label="Previous team"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -618,6 +636,7 @@ li:first-child>.fa-row{border-top:0}
   <details class="gm-menu"><summary>Plan file</summary><div class="gm-mbody">
     <p id="gm-teams" class="gmt"></p>
     <label class="gm-name"><span class="vh">Save file name</span><input id="gm-fname" type="text" maxlength="60" placeholder="Save name, e.g. lions-2027" autocomplete="off"></label>
+    <button type="button" data-share="menu" class="wide">Share as an image</button>
     <button type="button" id="gm-save">Save to file</button>
     <label class="gm-open" for="gm-file">Open file</label><input type="file" id="gm-file" accept=".json,application/json" class="vh">
     <button type="button" id="fa-reset" class="danger">Reset this team</button>
@@ -1454,7 +1473,7 @@ function renderSides(){
     return '<li><b>'+r.G[0]+'</b><span class="bar"><i style="width:'+(pct/pm*100).toFixed(0)+'%"></i>'+(avg!=null?'<u style="left:'+Math.min(100,avg/pm*100).toFixed(0)+'%" title="League average '+avg.toFixed(1)+'%"></u>':'')+'</span><span class="n">'+pct.toFixed(1)+'%</span></li>'}).join("")+'</ul><p class="foot">Share of the '+money(cap)+' cap. Dashed line: league average.</p>';
 }
 /* ---------- Free agents tab ---------- */
-var FL2={q:"",pos:"",yrs:"",amt:"",sort:"cost",n:60};
+var FL2={q:"",pos:"",yrs:"",amt:"",sort:"cost",n:60},FLO=false; /* FLO: the phone's Filters panel is open */
 var AMTS=[["","Any amount"],["0-2","Under $2M"],["2-5","$2M\u2013$5M"],["5-10","$5M\u2013$10M"],["10-20","$10M\u2013$20M"],["20-999","$20M+"]];
 function renderFAList(){
   var team=TEAMS[S.t],loaded=Object.keys(PROF_DATA).length===TEAMS.length,all=pool();
@@ -1468,19 +1487,20 @@ function renderFAList(){
     return true});
   rows.sort(FL2.sort==="name"?function(a,b){return last(a.p.name).localeCompare(last(b.p.name))}:FL2.sort==="young"?function(a,b){return (a.age||99)-(b.age||99)||b.est-a.est}:function(a,b){return b.est-a.est});
   if(faDayN())rows=rows.filter(function(e){return !FA.sign[e.k]}).concat(rows.filter(function(e){return FA.sign[e.k]}));
-  var focusId=document.activeElement&&document.activeElement.id;
-  var html='<div class="bx-top"><h2 class="tlabel" id="fal-h">'+FAY+' free agents</h2><p class="bx-sum"><b>'+rows.length+'</b> of '+all.length+(loaded?'':' \u00b7 loading estimates\u2026')+'</p></div>'
-    +'<div class="flt"><input type="search" id="fl2-q" placeholder="Search players" aria-label="Search free agents" value="'+esc(FL2.q)+'">'
+  var focusId=document.activeElement&&document.activeElement.id,nf=(FL2.pos?1:0)+(FL2.yrs?1:0)+(FL2.amt?1:0);
+  var html='<div class="bx-top"><h2 class="tlabel" id="fal-h">'+FAY+' free agents</h2><p class="bx-sum"><b>'+rows.length+'</b> of '+all.length+(loaded?'':' \u00b7 loading estimates\u2026')+'<span class="n-only"> \u00b7 asking prices'+(faDayN()?' today':'')+'</span></p></div>'
+    +'<div class="flt'+(FLO?' open':'')+'"><input type="search" id="fl2-q" placeholder="Search players" aria-label="Search free agents" value="'+esc(FL2.q)+'">'
+    +'<button type="button" id="fl2-b" class="flt-b" aria-expanded="'+FLO+'" aria-controls="fl2-m">Filters'+(nf?' <b>'+nf+'</b><span class="vh"> on</span>':'')+'</button><div class="flt-m" id="fl2-m">'
     +'<select id="fl2-pos" aria-label="Position">'+groups.map(function(g){return '<option value="'+g[0]+'"'+(g[0]===FL2.pos?' selected':'')+'>'+g[1]+'</option>'}).join("")+'</select>'
     +'<select id="fl2-yrs" aria-label="Projected length"><option value="">Any length</option>'+[1,2,3,4].map(function(n){return '<option value="'+n+'"'+(String(n)===FL2.yrs?' selected':'')+'>'+n+' yr'+(n>1?'s':'')+'</option>'}).join("")+'</select>'
     +'<select id="fl2-amt" aria-label="Projected amount">'+AMTS.map(function(a){return '<option value="'+a[0]+'"'+(a[0]===FL2.amt?' selected':'')+'>'+a[1]+'</option>'}).join("")+'</select>'
-    +'<select id="fl2-sort" aria-label="Sort"><option value="cost">Highest projected</option><option value="young"'+(FL2.sort==="young"?' selected':'')+'>Youngest</option><option value="name"'+(FL2.sort==="name"?' selected':'')+'>Name</option></select></div>'
+    +'<select id="fl2-sort" aria-label="Sort"><option value="cost">Highest projected</option><option value="young"'+(FL2.sort==="young"?' selected':'')+'>Youngest</option><option value="name"'+(FL2.sort==="name"?' selected':'')+'>Name</option></select></div></div>'
     +'<div class="tw"><table><thead><tr><th>Player</th><th class="hide-s">'+(FAY-1)+' team</th><th class="r hide-s">Age</th><th class="r">'+(faDayN()?'Asks today':'Asks')+'</th><th></th></tr></thead><tbody>';
   var space=teamSpace(team,FAY)-offerSum(team.abbr),dm=dayMult();
   if(space<0)html=html.replace('<div class="tw">','<div class="capwarn" role="note"><b>'+team.abbr+' is '+money(-space)+' over the '+FAY+' cap.</b> Signings are blocked until you clear space. <button class="lnkb" data-open-rb>See ways to get under it</button></div><div class="tw">');
   if(!rows.length)html+='<tr><td colspan="5" class="empty">No free agents match these filters. <button class="lnkb" data-clear-fl>Clear filters</button></td></tr>';
   rows.slice(0,FL2.n).forEach(function(e){var from=TEAMS[e.ti],s=FA.sign[e.k],sl=statLine(e),ask=Math.max(VMIN,Math.round(e.est*dm*10)/10),cant=!s&&ask>space;
-    html+='<tr><td><img src="'+logo(from)+'" alt="'+from.abbr+'"><b>'+esc(e.p.name)+'</b><small>'+e.p.pos+(sl?' \u00b7 '+sl:'')+(e.cut?' \u00b7 released':'')+'</small></td>'
+    html+='<tr><td><img src="'+logo(from)+'" alt="'+from.abbr+'"><b>'+esc(e.p.name)+'</b><small>'+e.p.pos+'<span class="n-only"> \u00b7 '+from.abbr+(e.age?' \u00b7 age '+e.age:'')+'</span>'+(e.cut?'<span class="n-only"> \u00b7 released</span>':'')+(sl?'<span class="w-only"> \u00b7 </span><span class="st">'+sl+'</span>':'')+(e.cut?'<span class="w-only"> \u00b7 released</span>':'')+'</small></td>'
       +'<td class="hide-s">'+from.abbr+'<small>'+money(e.p.c[0])+' in '+(FAY-1)+'</small></td><td class="r hide-s">'+(e.age||'\u2013')+'</td>'
       +'<td class="r am">'+money(s?s.cost:ask)+'<small>'+(s?s.yrs:projYears(e))+' yr'+((s?s.yrs:projYears(e))>1?'s':'')+'</small></td>'
       +'<td class="r">'+(s?'<button disabled>'+(s.t===team.abbr?'Signed':s.t)+'</button>':FA.sim&&FA.sim.stage>0?'<button data-ofr="'+esc(e.k)+'"'+(myOffer(e.k)?' class="offered"':cant?' class="cant"':'')+' aria-label="'+(myOffer(e.k)?'Edit your offer to ':signLbl(e)==="Offer"?'Make an offer to ':'Sign ')+esc(e.p.name)+(cant&&!myOffer(e.k)?' (asks more than your cap space)':'')+'">'+(myOffer(e.k)?'Edit '+money(myOffer(e.k).cost):signLbl(e))+'</button>'
@@ -1490,9 +1510,12 @@ function renderFAList(){
   $("fa-list").innerHTML=html;
   if(focusId&&$(focusId)){var f=$(focusId);f.focus();if(f.setSelectionRange&&f.type==="search")f.setSelectionRange(f.value.length,f.value.length)}
 }
-$("fa-list").addEventListener("input",function(e){if(e.target.id==="fl2-q"){FL2.q=e.target.value;FL2.n=60;renderFAList()}});
-$("fa-list").addEventListener("change",function(e){var m={"fl2-pos":"pos","fl2-yrs":"yrs","fl2-amt":"amt","fl2-sort":"sort"}[e.target.id];if(m){FL2[m]=e.target.value;FL2.n=60;renderFAList()}});
+$("fa-list").addEventListener("input",function(e){if(e.target.id==="fl2-q"){FL2.q=e.target.value;FL2.n=60;renderFAList();falTop()}});
+/* On a phone the page scrolls the list, so a new search or filter starts again from its first row */
+function falTop(){var el=$("fa-list");if(el.getBoundingClientRect().top<0)el.scrollIntoView({block:"start"})}
+$("fa-list").addEventListener("change",function(e){var m={"fl2-pos":"pos","fl2-yrs":"yrs","fl2-amt":"amt","fl2-sort":"sort"}[e.target.id];if(m){FL2[m]=e.target.value;FL2.n=60;renderFAList();falTop()}});
 $("fa-list").addEventListener("click",function(e){
+  if(e.target.closest("#fl2-b")){FLO=!FLO;renderFAList();falTop();return}
   if(e.target.id==="fl2-more"){FL2.n+=60;renderFAList();return}
   if(e.target.closest("[data-clear-fl]")){FL2={q:"",pos:"",yrs:"",amt:"",sort:"cost",n:60};renderFAList();$("fl2-q").focus();return}
   if(e.target.closest("[data-open-rb]")){S.gmTab="resign";RB.open=true;renderAll(false);$("rebuild").scrollIntoView({block:"start"});return}
@@ -1889,7 +1912,7 @@ function renderSim(){
     "<b>Free agency, day 3, the last day.</b> Leftovers are 15% cheaper. Advancing starts the draft.",
     "<b>The draft.</b> Make your picks, trade picks, or let the computer pick for you.",
     "<b>The offseason is done.</b> Leftover free agents can still sign. Save your plan from the Plan file menu."][st];
-  el.innerHTML='<ol class="sim-steps" aria-label="Offseason stages">'+SIMST.map(function(s,i){return '<li class="'+(i<st?'done':i===st?'now':'')+'"'+(i===st?' aria-current="step"':'')+'>'+(i<st?'<span class="vh">Done: </span>':'')+s+'</li>'}).join("")+'</ol><p class="sim-now">'+now+'</p>';
+  el.innerHTML='<ol class="sim-steps" aria-label="Offseason stages">'+SIMST.map(function(s,i){return '<li class="'+(i<st?'done':i===st?'now':'')+'"'+(i===st?' aria-current="step"':'')+'>'+(i<st?'<span class="vh">Done: </span>':'')+s+'</li>'}).join("")+'</ol><p class="sim-now"><span class="w-only">'+now+'</span><span class="n-only">'+["Re-sign players first. Free agency opens next.","Prices run 12% high today.","Players accept a little less than they ask.","Last day: leftovers are 15% cheaper.","Pick, trade picks, or let the computer choose.","Leftover free agents can still sign."][st]+'</span></p>';
   var rail=el.querySelector(".sim-steps"),nw=rail.querySelector(".now");if(nw&&rail.scrollWidth>rail.clientWidth)rail.scrollLeft=nw.offsetLeft-rail.clientWidth/2+nw.offsetWidth/2;
 }
 $("sim").addEventListener("click",function(e){
@@ -1920,11 +1943,13 @@ function renderRsHead(){
     +(st===0&&psU.length?'<button type="button" class="rs-ps" id="rs-ps">Re-sign all '+psU.length+' practice squad player'+(psU.length===1?'':'s')+'<small>'+money(PS_MIN)+' each, 1 yr at the league minimum</small></button>':'')
     +'<ul class="rs-c'+(st===0?' st0':'')+'"><li><b>'+d.re+'</b> re-signed</li><li><b>'+d.walk+'</b> letting go</li>'+(st===0?'<li class="'+(d.und.length?'und':'')+'"><b>'+d.und.length+'</b> undecided</li>':'<li><b>'+(d.gone+d.und.length)+'</b> on the market or signed elsewhere</li>')+'</ul>';
 }
+var OFO=false; /* the phone's list of offers is open */
 function renderOffers(){
   var el=$("gm-offers"),st=FA.sim.stage;if(st<1||st>3){el.innerHTML="";return}
   var ks=Object.keys(FA.offers||{}).filter(function(k){return Object.keys(FA.offers[k]).some(userTeam)});
-  el.innerHTML='<div class="of-top"><h2 class="tlabel">Your offers</h2><p class="bx-sum">'+(ks.length?'Players answer when you advance the day.':'None yet. Choose Offer next to a player to set the price and years.')+'</p></div>'
-    +(ks.length?'<ul>'+ks.map(function(k){var e=POOLK[k];return Object.keys(FA.offers[k]).map(function(t){var o=FA.offers[k][t];if(e)e.est=estCost(e);
+  el.className="gm-offers fa-only"+(ks.length?"":" none")+(OFO?" open":"");
+  el.innerHTML=(ks.length?'<button type="button" class="of-tg" aria-expanded="'+OFO+'" aria-controls="of-ul"><b>'+ks.length+' offer'+(ks.length===1?'':'s')+' out</b><span>'+(OFO?'Hide':'Show')+'</span></button>':'')+'<div class="of-top"><h2 class="tlabel">Your offers</h2><p class="bx-sum">'+(ks.length?'Players answer when you advance the day.':'None yet. Choose Offer next to a player to set the price and years.')+'</p></div>'
+    +(ks.length?'<ul id="of-ul">'+ks.map(function(k){var e=POOLK[k];return Object.keys(FA.offers[k]).map(function(t){var o=FA.offers[k][t];if(e)e.est=estCost(e);
 var r=e&&offerRead(k,o,t),me=t===TEAMS[S.t].abbr,nm=esc(e?e.p.name:k);
       return '<li><span><b>'+nm+'</b> <small>'+(e?e.p.pos:'')+(me?'':' \u00b7 for '+t)+'</small></span>'+(r?'<span class="of-lk '+(r.p==null?'':r.p>=.55?'hi':r.p>=.35?'mid':'lo')+'">'+r.w+'</span>':'')+'<span class="of-d">'+o.yrs+' yr \u00b7 <b>'+money(o.cost)+'</b>/yr</span><span class="of-bt">'+(me?'<button data-ofr="'+esc(k)+'" aria-label="Edit your offer to '+nm+'">Edit</button>':'')+'<button data-wd="'+esc(k)+'" data-wt="'+t+'" aria-label="Withdraw the offer to '+nm+'">Withdraw</button></span></li>'}).join("")}).join("")+'</ul>':'');
 }
@@ -1950,7 +1975,7 @@ function summaryHTML(team){
     else if(b.cov>a.cov)fixed.push('<li><b>'+GN[g]+'</b> <span>'+gp+(b.gap.length>1?' are':' is')+' in place, with room to upgrade</span></li>')});
   var others=TEAMS.filter(function(t){return t!==team&&edited(t.abbr)});
   return '<section class="sm" aria-labelledby="sm-h"><h2 id="sm-h">'+(you?'Your '+FAY+' offseason':esc(team.name)+', '+FAY+' offseason')+'</h2>'
-    +'<p class="sm-lead">'+(you?'You':ab)+' re-signed '+kept.length+' of '+pl(exp.length,"expiring player")+', signed '+pl(added.length,"free agent")+' and drafted '+pl(rook.length,"rookie")+'.</p>'
+    +'<p class="sm-lead">'+(you?'You':ab)+' re-signed '+kept.length+' of '+pl(exp.length,"expiring player")+', signed '+pl(added.length,"free agent")+' and drafted '+pl(rook.length,"rookie")+'.</p><div class="sm-b sm-s"><button class="pri" data-share="sum">Share as an image</button></div>'
     +'<dl class="sm-n"><div><dt>'+FAY+' cap space</dt><dd class="'+(space<0?'neg':'')+'">'+(space<0?'\u2212':'')+money(Math.abs(space))+'</dd></div><div><dt>On the roster</dt><dd>'+rosterCount(team)+'<small> of '+ROSTER_MAX+'</small></dd></div><div><dt>Spent on new deals in '+FAY+'</dt><dd>'+money(nw)+'</dd></div></dl>'
     +'<div class="sm-h"><section><h3>'+(open.length?'Still short of starters':'Starters')+'</h3>'+(open.length?'<ul class="open">'+open.join("")+'</ul>':'<p>'+(ups.length?'Someone is in place at every position.':'Every position has its starters.')+'</p>')+(ups.length?'<h3 class="up">Could upgrade</h3><ul>'+ups.join("")+'</ul>':'')+'</section>'
     +'<section><h3>Holes you filled</h3>'.replace("you",you?"you":"they")+(fixed.length?'<ul class="fixed">'+fixed.join("")+'</ul>':'<p>None. No position has more starters than before.</p>')+'</section></div>'
@@ -1962,7 +1987,7 @@ function summaryHTML(team){
     +grp("cut","Released",cuts.map(function(c){var s=FA.sign[c.k];return row(c.p.name,c.p.pos,(s?'now '+s.t+' \u00b7 ':'')+(c.sv<0?'costs ':'saved ')+'<b>'+money(Math.abs(c.sv))+'</b>')}))
     +grp("rs","Restructured",rss.map(function(c){return row(c.p.name,c.p.pos,'freed <b>'+money(c.sv)+'</b>')}))
     +grp("tr","Pick trades",((FA.draft&&FA.draft.trades)||[]).filter(function(t){return t.a===ab||t.b===ab}).map(function(t){var A=t.a===ab;return '<li class="tr"><span>Sent '+((A?t.ga:t.gb).map(pickLbl).join(", ")||"nothing")+' to '+(A?t.b:t.a)+' for '+((A?t.gb:t.ga).map(pickLbl).join(", ")||"nothing")+'</span></li>'}))+'</div>'
-    +'<div class="sm-b"><button class="pri" data-gotab="roster">See the finished roster</button><button data-gotab="fa">Sign leftover free agents</button>'+others.map(function(t){return '<button data-smt="'+t.abbr+'">'+t.abbr+'\u2019s summary</button>'}).join("")+'</div></section>';
+    +'<div class="sm-b"><button data-gotab="roster">See the finished roster</button><button data-gotab="fa">Sign leftover free agents</button>'+others.map(function(t){return '<button data-smt="'+t.abbr+'">'+t.abbr+'\u2019s summary</button>'}).join("")+'</div></section>';
 }
 function renderRecaps(){
   var el=$("gm-recaps"),st=FA.sim.stage,rs=FA.sim.recaps||[];
@@ -1994,7 +2019,7 @@ function renderAct(){
   else if(st===4){var nx=FA.draft?drNext():1;dis=nx<=224;h=nx<=224?'Draft in progress \u00b7 pick #'+nx+(FA.draft?' \u00b7 '+pickTeam(nx)+' on the clock':''):'Draft complete. Rookie contracts are on the roster.';btn=NEXTB[4]}
   else h=sp<-.05?'<b class="neg">'+ab+' finished '+money(-sp)+' over the cap.</b> Cut or restructure to get under it. <button class="lnkb" data-open-rb>See ways out</button>':'<b>Offseason complete.</b> Leftover free agents can still sign.';
   el.className="ga-bar fa-only"+(ov||(st===5&&sp<-.05)?" tall":"");
-  el.innerHTML='<div class="ga-msg">'+h+spTxt+'</div><div class="ga-btns">'+(btn?'<button class="pri" data-act="next"'+(dis?' aria-disabled="true"':'')+'>'+btn+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>':(S.gmTab==="recaps"?'<button data-gotab="roster">See roster</button>':'<button data-gotab="recaps">See summary</button>'))+'</div>';
+  el.innerHTML='<div class="ga-msg">'+h+spTxt+'</div><div class="ga-btns">'+(btn?'<button class="pri" data-act="next"'+(dis?' aria-disabled="true"':'')+'>'+btn+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>':(S.gmTab==="recaps"?'<button data-gotab="roster">See roster</button>':'<button data-gotab="recaps">See summary</button>')+'<button class="pri" data-share="bar">Share</button>')+'</div>';
 }
 function gmTabs(){
   var st=FA.sim.stage,team=TEAMS[S.t],d=st===0?decideCounts(team).und.length:0,o=st>=1&&st<=3?offerCount(team.abbr):0,r=(FA.sim.recaps||[]).length;
@@ -2029,7 +2054,7 @@ $("rs-head").addEventListener("click",function(e){var b=e.target.closest("#rs-ps
   loadAll().then(function(){var team=TEAMS[S.t],ok=0,err=null;
     decideCounts(team).und.filter(isPS).forEach(function(x){var r=signDefault(x.k);if(r){err=err||r}else{ok++;if(FA.walk)delete FA.walk[x.k]}});
     faSave();renderAll(false);toast(ok?"Re-signed "+ok+" practice squad player"+(ok===1?"":"s")+"."+(err?" Some couldn\u2019t be signed: "+err:""):(err||"No practice squad players to re-sign."),!ok)})});
-$("gm-offers").addEventListener("click",function(e){var w=e.target.closest("[data-wd]");if(w){withdrawOffer(w.getAttribute("data-wd"),w.getAttribute("data-wt"));renderAll(false);toast("Offer withdrawn.")}});
+$("gm-offers").addEventListener("click",function(e){if(e.target.closest(".of-tg")){OFO=!OFO;renderOffers();this.querySelector(".of-tg").focus();return}var w=e.target.closest("[data-wd]");if(w){withdrawOffer(w.getAttribute("data-wd"),w.getAttribute("data-wt"));renderAll(false);toast("Offer withdrawn.")}});
 $("gm-restart").addEventListener("click",function(){if(!confirm("Restart the offseason? Every move, offer and draft pick for every team is cleared."))return;this.closest("details").open=false;simRestart();toast("Offseason restarted.")});
 /* ---------- Offer sheet ----------
    One place to set terms, opened from the free agent list, your offers, a jersey, the Re-sign tab or a profile.
@@ -2134,6 +2159,99 @@ $("app").addEventListener("click",function(e){
   if(PO&&$("pool").contains(b)){g=PO.sl.g;back=PO.opener&&focusKey(PO.opener)||"";closePool()}
   openOffer(k,g,back);
 });
+/* ---------- Share image ----------
+   A 1080 x 1350 picture of the team you're running: the starting 22 as jerseys, then the moves. Drawn here in the
+   browser, so nothing is uploaded. It's ready before you tap Share, because phones only open their share menu straight from a tap. */
+var SH=null,SHN=0;
+var SHC={re:"#ffd166",fa:"#7ee0a1",dr:"#c9a7ff"};
+function loadImg(src){return new Promise(function(ok){var im=new Image(),t=setTimeout(function(){ok(null)},4000);im.crossOrigin="anonymous";
+  im.onload=function(){clearTimeout(t);ok(im)};im.onerror=function(){clearTimeout(t);ok(null)};im.src=src})}
+function shareStats(team){
+  var ab=team.abbr,sg=signedPlayers(team),by=function(a,b){return b.c[1]-a.c[1]},cuts=[];
+  players(team).forEach(function(p){if(FA.cut[ab+":"+p.id])cuts.push(p)});cuts.sort(function(a,b){return hitIn(b,FAY)-hitIn(a,FAY)});
+  return {re:sg.filter(function(p){return p.from===team}).sort(by),fa:sg.filter(function(p){return p.from!==team}).sort(by),dr:draftedFor(team),cut:cuts,
+    lost:leaving(team).map(function(e){return {e:e,s:FA.sign[e.k]}}).filter(function(o){return o.s&&o.s.t!==ab}).sort(function(a,b){return b.s.cost-a.s.cost}),
+    space:teamSpace(team,FAY),done:simOn()&&FA.sim.stage===5}
+}
+function drawShare(team,lg){
+  var W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;
+  var x=c.getContext("2d"),s=shareStats(team),ab=team.abbr,D7='700 ',DF='px "Barlow Condensed","Arial Narrow",sans-serif',BF='px "Barlow",system-ui,sans-serif';
+  function T(t,px,py,size,col,o){o=o||{};var sz=size,f=function(){x.font=(o.b?"600 ":D7)+sz+(o.b?BF:DF)};f();while(o.max&&x.measureText(t).width>o.max&&sz>size*.55){sz-=1;f()}
+    if(o.max&&x.measureText(t).width>o.max){while(t.length>2&&x.measureText(t+"\u2026").width>o.max)t=t.slice(0,-1);t=t.replace(/[ ,]+$/,"")+"\u2026"}
+    x.fillStyle=col;x.textAlign=o.a||"left";x.textBaseline="alphabetic";x.fillText(t,px,py);return x.measureText(t).width}
+  function box(l,t,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(l,t,w,h,r);else x.rect(l,t,w,h)}
+  x.fillStyle="#0a0e14";x.fillRect(0,0,W,H);
+  /* Header in the team's color */
+  var ik=ink(team.c1);x.fillStyle=team.c1;x.fillRect(0,0,W,176);x.fillStyle=team.c2;x.fillRect(0,176,W,8);
+  if(lg){x.fillStyle="#fff";x.beginPath();x.arc(98,88,64,0,7);x.fill();var k=Math.min(104/lg.width,104/lg.height);x.drawImage(lg,98-lg.width*k/2,88-lg.height*k/2,lg.width*k,lg.height*k)}
+  var lx=lg?186:44,sp=(s.space<-.05?"\u2212":"")+money(Math.abs(s.space));
+  T(team.name.toUpperCase(),lx,92,76,ik,{max:836-lx-20});
+  T(FAY+(s.done?" offseason, rebuilt in My GM":" rebuild in progress in My GM"),lx,136,30,ik,{b:1,max:836-lx-20});
+  T(sp,1036,92,76,ik,{a:"right",max:190});T(FAY+" cap space",1036,136,26,ik,{b:1,a:"right",max:200});
+  /* Field: defense on top, offense below, facing each other */
+  var ft=184,fh=566,los=ft+280;x.save();x.beginPath();x.rect(0,ft,W,fh);x.clip();
+  for(var i=0;i<8;i++){x.fillStyle=i%2?"#114427":"#0e3b22";x.fillRect(0,ft+i*71,W,71)}
+  x.fillStyle="rgba(255,255,255,.16)";for(i=0;i<4;i++)x.fillRect(0,ft+70+i*142,W,2);
+  x.fillStyle="rgba(127,179,255,.75)";x.fillRect(0,los-2,W,4);x.restore();
+  var shirt=new Path2D(SHIRT),trim=new Path2D("M1 29 L12 33 L14 27 L8 14 Z M63 29 L52 33 L50 27 L56 14 Z");
+  function man(sl,cx,top){
+    var o=under(team,sl.id,FAY)[0],p=o&&o.p,tag=p?(p.drafted?SHC.dr:p.signed?(p.from===team?SHC.re:SHC.fa):""):"";
+    x.save();x.translate(cx-32,top);x.fillStyle=p?team.c1:"rgba(255,255,255,.1)";x.fill(shirt);if(p){x.fillStyle=team.c2;x.fill(trim)}
+    x.lineWidth=1.6;x.strokeStyle="rgba(255,255,255,.75)";x.stroke(shirt);x.restore();
+    T(sl.l,cx,top+44,24,p?ik:"rgba(255,255,255,.75)",{a:"center"});
+    var w=102;x.fillStyle="#0a0e14";box(cx-w/2,top+60,w,48,7);x.fill();if(tag){x.fillStyle=tag;box(cx-w/2,top+60,w,5,2);x.fill()}
+    T(p?last(p.name):"Open",cx,top+84,22,tag||"#fff",{a:"center",max:w-8});T(p?money(o.hit):"no starter",cx,top+103,18,"#b9c4d2",{a:"center",b:1,max:w-8})}
+  var DY={FS:12,SS:12,OLB1:34,MLB:34,OLB2:34,CB1:138,CB2:138},OY={WR3:26,WR2:26,QB:148,RB:148};
+  DEF.forEach(function(sl){man(sl,Math.max(58,Math.min(W-58,sl.x/100*W)),ft+(DY[sl.id]||162))});
+  OFF.forEach(function(sl){man(sl,Math.max(58,Math.min(W-58,sl.x/100*W)),los+(OY[sl.id]||12))});
+  /* The moves: three columns whose colors match the tags on the field */
+  var y0=800,cw=312;
+  [["Re-signed",s.re,SHC.re],["Signed",s.fa,SHC.fa],["Drafted",s.dr,SHC.dr]].forEach(function(g,i){
+    var l=44+i*(cw+28),n=g[1].length;x.fillStyle=g[2];x.fillRect(l,y0-38,cw,4);
+    T(g[0],l,y0+6,38,g[2]);T(String(n),l+cw,y0+6,38,"#fff",{a:"right"});
+    if(!n){T(i===2&&!(FA.draft&&drNext()>1)?"Draft still to come":"No one",l,y0+50,25,"#8b97a8",{b:1});return}
+    var lim=n>7?6:7;g[1].slice(0,lim).forEach(function(p,j){var y=y0+50+j*40,v=p.drafted?"#"+p.pick:money(p.c[1]),vw;
+      vw=T(v,l+cw,y,27,"#b9c4d2",{a:"right"});var pw=T(p.pos,l,y,22,"#8b97a8",{});T(p.name,l+Math.max(pw,46)+8,y,26,"#fff",{b:1,max:cw-Math.max(pw,46)-8-vw-12})});
+    if(n>lim)T("and "+(n-lim)+" more",l,y0+50+lim*40,24,"#8b97a8",{b:1})});
+  function line(lbl,names,y){var w=T(lbl,44,y,30,"#fff");T(names,44+w+16,y,26,"#b9c4d2",{b:1,max:W-88-w-16})}
+  function few(a,f){return a.slice(0,3).map(f).join(", ")+(a.length>3?" and "+(a.length-3)+" more":"")}
+  x.fillStyle="#263041";x.fillRect(44,1118,W-88,2);var ly=1164;
+  if(s.cut.length){line("Released",few(s.cut,function(p){return p.name}),ly);ly+=46}
+  if(s.lost.length){line("Lost",few(s.lost,function(o){return o.e.p.name+" ("+o.s.t+")"}),ly);ly+=46}
+  if(ly===1164)T("No one released or lost to another team.",44,ly,26,"#b9c4d2",{b:1});
+  x.fillStyle="#151c26";x.fillRect(0,H-84,W,84);T("Build yours",44,H-31,36,"#fff");T("ktobttv.github.io/nfl-cap-tool",W-44,H-32,28,"#b9c4d2",{b:1,a:"right"});
+  return c;
+}
+function shareAlt(team){var s=shareStats(team);return team.name+", "+FAY+" rebuild: starting lineup on a field, "+s.re.length+" re-signed, "+s.fa.length+" signed, "+s.dr.length+" drafted, "+(s.space<0?"minus ":"")+money(Math.abs(s.space))+" of cap space."}
+function openShare(from){
+  var team=TEAMS[S.t],tok=++SHN;SH={from:from,team:team};$("toast").hidden=true;$("share").hidden=false;setInert(true,$("share"));
+  $("sh").innerHTML='<header class="pf-h sh-h"><h2 id="sh-t">Share your rebuild</h2><button data-sh="close">Close</button></header><div class="pf-b"><div class="sh-pic"><p class="msg" role="status">Drawing your team\u2026</p></div><div class="sh-go"></div><p class="sh-n" role="status"></p></div>';
+  $("sh").querySelector("[data-sh=close]").focus();
+  var F=document.fonts?Promise.all(['700 40px "Barlow Condensed"','600 26px "Barlow"'].map(function(f){return document.fonts.load(f).catch(function(){})})):Promise.resolve();
+  Promise.all([loadAll(),loadDraft(),loadImg("https://a.espncdn.com/i/teamlogos/nfl/500/"+(ESPN[team.abbr]||team.abbr.toLowerCase())+".png"),F]).then(function(r){
+    if(tok!==SHN||!SH)return;return new Promise(function(ok,no){drawShare(team,r[2]).toBlob(function(b){b?ok(b):no()},"image/png")})})
+  .then(function(b){if(!b||tok!==SHN||!SH)return;
+    SH.file=new File([b],team.abbr.toLowerCase()+"-"+FAY+"-rebuild.png",{type:"image/png"});SH.url=URL.createObjectURL(b);
+    var can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[SH.file]}))}catch(e){}
+    var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),cp=!can&&!!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
+    $("sh").querySelector(".sh-pic").innerHTML='<img src="'+SH.url+'" width="1080" height="1350" alt="'+esc(shareAlt(team))+'">';
+    /* On an iPhone a download lands in Files, not Photos, so the share menu's Save Image is the way in */
+    $("sh").querySelector(".sh-go").innerHTML=(can?'<button class="pri" data-sh="go">Share or text it</button>':'')+(can&&ios?'':'<a class="'+(can?'':'pri')+'" href="'+SH.url+'" download="'+SH.file.name+'">Save image</a>')+(cp?'<button data-sh="copy">Copy image</button>':'');
+    $("sh").querySelector(".sh-n").textContent=can&&ios?"To keep it in your camera roll, choose Save Image in the menu that opens.":can?"":"To text it, save the image and attach it to a message.";
+    if(document.activeElement===document.body||document.activeElement.getAttribute("data-sh")==="close")$("sh").querySelector(".sh-go").firstChild.focus()})
+  .catch(function(){if(tok===SHN&&SH)$("sh").querySelector(".sh-pic").innerHTML='<p class="msg" role="alert">The image couldn\u2019t be made. Check your connection, then try again.</p><button data-sh="retry">Try again</button>'});
+}
+function closeShare(){if(!SH)return;var f=SH.from,u=SH.url;SH=null;SHN++;$("share").hidden=true;$("sh").innerHTML="";setInert(false,$("share"));if(u)setTimeout(function(){URL.revokeObjectURL(u)},5000);
+  var el=f&&document.querySelector(f);if(el&&el.offsetParent!==null)el.focus({preventScroll:true})}
+$("share").addEventListener("click",function(e){
+  if(!SH)return;if(e.target===$("share")){closeShare();return}
+  var b=e.target.closest("[data-sh]");if(!b)return;var a=b.getAttribute("data-sh"),n=$("sh").querySelector(".sh-n");
+  if(a==="close")closeShare();
+  else if(a==="retry")openShare(SH.from);
+  else if(a==="go")navigator.share({files:[SH.file]}).catch(function(er){if(er&&er.name==="AbortError")return;if(n)n.textContent="Your phone didn\u2019t open its share menu. Press and hold the picture to save or send it."});
+  else if(a==="copy")navigator.clipboard.write([new ClipboardItem({"image/png":SH.file})]).then(function(){n.textContent="Copied. Paste it into a message."},function(){n.textContent="Copying was blocked. Save the image instead."});
+});
+$("app").addEventListener("click",function(e){var b=e.target.closest("[data-share]");if(!b)return;var d=b.closest("details");if(d)d.open=false;openShare(d?".gm-menu>summary":'[data-share="'+b.getAttribute("data-share")+'"]')});
 /* ---------- AI Guided Rebuild ----------
    Suggestions from simple rules, all computed here in the browser:
    market value against cap hit (cuts), cap space (restructures), quality and age (re-sign or let walk),
@@ -2655,6 +2773,7 @@ $("slots").addEventListener("click",function(e){
 document.addEventListener("keydown",function(e){
   if(!$("picker").hidden){if(e.key==="Escape")closePicker();return}
   if(!$("offer").hidden){if(e.key==="Escape")closeOffer();return}
+  if(!$("share").hidden){if(e.key==="Escape")closeShare();return}
   if(!$("profile").hidden){if(e.key==="Escape")closeProfile();return}
   if(!$("pool").hidden){if(e.key==="Escape")closePool();return}
   if(e.key==="Escape"&&S.filter){S.filter=null;applyFilter();return}
