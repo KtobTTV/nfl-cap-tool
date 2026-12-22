@@ -102,7 +102,7 @@ for r in hc.itertuples():
     summary[oid] = {
         "h": past,
         "k": [int(r.years) if pd.notna(r.years) else None, r.value, r.apy, r.guaranteed, int(r.year_signed), kind],
-        "b": [r.height or None, r.weight or None, r.college or None, draft,
+        "b": [v if pd.notna(v) and v else None for v in (r.height, r.weight, r.college)] + [draft,
               str(r.date_of_birth)[:10] if isinstance(r.date_of_birth, str) or pd.notna(r.date_of_birth) else None],
     }
     if isinstance(r.gsis_id, str) and r.gsis_id:
@@ -230,7 +230,7 @@ for abbr, t in teams.items():
         if oid in photo:
             prof["i"] = photo[oid]
         out[oid] = prof
-    (outdir / (abbr + ".json")).write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    (outdir / (abbr + ".json")).write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False, allow_nan=False), encoding="utf-8")
 (outdir / "meta.json").write_text(json.dumps({"season": SEASON, "week": through_week, "tg": team_games_now}), encoding="utf-8")
 
 total = sum(len(t["pl"]) for t in teams.values())

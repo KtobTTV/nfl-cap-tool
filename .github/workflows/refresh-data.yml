@@ -52,6 +52,19 @@ jobs:
       - name: Refresh the draft order and rookie pay (prospect list stays as built by hand)
         run: python build_draft.py
 
+      - name: Check that browsers can read every data file (nothing is published if one can't be read)
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          def bad(x):
+              raise ValueError(x + " isn't valid JSON")
+          for f in [*pathlib.Path(".").glob("*.json"), *pathlib.Path("profiles").glob("*.json")]:
+              try:
+                  json.loads(f.read_text(encoding="utf-8"), parse_constant=bad)
+              except ValueError as e:
+                  raise SystemExit(f"{f}: {e}")
+          PY
+
       - name: Rebuild page and publish if anything changed
         env:
           GH_TOKEN: ${{ github.token }}
