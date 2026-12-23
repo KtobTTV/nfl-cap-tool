@@ -57,6 +57,18 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - The 2027 draft uses real prospects and the 2028 class starts with ten real recruits. Later players are made up.
 - `node tests/test_nba.js` checks the rules and plays eight seasons.
 
+## Head coaches
+
+Every sport has a head coach (a manager in baseball) with an archetype and a skill tree. `coaches.js` holds all of it: the archetypes and skills of each sport as data at the top, then the rules, then the screen. Each game calls `Coaches.make` once in its engine and asks it what a coach is worth where games, growth, injuries and offers are worked out.
+
+- He earns experience from wins, playoff rounds and titles. Each level is a point to spend in one of three branches, and a second archetype opens at level 10.
+- What counts is how far a coach is above or below the league average, so the league as a whole never gets better or worse.
+- Computer teams spend their points too, and those that keep losing change coaches. You can hire one of three each offseason.
+- In the NFL only teams run by people have a tree. Its tactics are added to the week's points when the week is played, so nothing already played changes.
+- Saves from before this open as they are, and get their coaches the first time they are asked for.
+
+`python3 build_coaches.py` writes `coach_names.js` with every NBA, NHL, MLB, FBS and Division I coach from ESPN's roster pages. NFL coaches and their schemes are in `index.html` (`HCR`). Archetypes and levels are the game's own and say nothing about the real people. Checks: `node tests/test_coaches.js`.
+
 ## Playing with friends
 
 **Play with friends** in My GM starts a shared league: each player runs one team from their own computer. Free agency days, the draft, every week and the next year wait until everyone has advanced, and trades between players need the other one's yes.

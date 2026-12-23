@@ -11,6 +11,13 @@ var CR=null,CO={},CS={};
 function dirty(t){if(t){delete CO[t];delete CS[t]}else{CR=null;CO={};CS={};if(G)G.avg=0}}
 E.dirty=dirty;
 
+/* ---------- head coaches: ../coaches.js has the archetypes and the skill tree, this is where they touch the game ---------- */
+var CL=root.Coaches||(typeof require!=="undefined"?require("../coaches.js"):null),nil=function(){return 0};
+var HC=E.HC=CL?CL.make({sport:"nba",S:function(){return G},teams:function(){return AB},me:function(){return G.me},year:function(){return G.yr},seed:function(){return G.seed},
+  on:function(){return G.phase==="season"||G.phase==="playoffs"},off:function(){return G.phase!=="season"&&G.phase!=="playoffs"},
+  wins:function(t){return G.T[t].w/82},rounds:function(t){return Math.max(0,(G.T[t].res||0)-1)},champ:function(t){return!!G.po&&G.po.champ===t},
+  label:function(t){return TI[t].name},dirty:function(){dirty()}}):{eff:nil,own:nil,pts:nil,turn:nil,badge:nil,panel:nil};
+
 /* chance: one stream, saved with the game */
 function rnd(){var t=G.rs=(G.rs+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
 function nrm(){return Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(6.2831853*rnd())}
@@ -89,7 +96,7 @@ E.like=function(p,t,sal,yrs,opt){
   var avg=0,own=p.rt===t,r=own?.08:.05;for(var i=0;i<yrs;i++)avg+=sal*(1+r*i);avg/=yrs;
   var a=E.ask(p),w=E.wantYears(p),aavg=0;for(i=0;i<w;i++)aavg+=a*(1+.05*i);aavg/=w;
   var s=avg/aavg-Math.abs(yrs-w)*(yrs<w&&p.age<32?.035:.02)+(opt?.03:0),q=(E.pw(t)-41)/41;
-  if(p.age>30)q*=1.5;
+  if(p.age>30)q*=1.5;s+=HC.eff(t,own?"keep":"draw");
   s+=clamp(q*.07,-.06,.08)+(own?.02:0);
   if(E.atMax(p,sal))s=Math.max(s,1.001);
   return s;
@@ -128,7 +135,7 @@ E.order=function(t,all){
 };
 E.mins=function(o,po){var n=Math.min(10,o.length),m=MIN.slice(0,n),s=0;if(po)m=m.map(function(x,i){return i<5?x+4:Math.max(0,x-4)});m.forEach(function(x){s+=x});return m.map(function(x){return x*240/s})};
 E.strOf=function(o,po){var m=E.mins(o,po),s=0;m.forEach(function(x,i){s+=x/48*Math.max(0,val(o[i].o)-(i<5?pen(fit(o[i],i)):0))});return s};
-E.str=function(t){return CS[t]!==undefined?CS[t]:(CS[t]=E.strOf(E.order(t)))};
+E.str=function(t){return CS[t]!==undefined?CS[t]:(CS[t]=E.strOf(E.order(t))+HC.pts(t))};
 E.val=val;
 
 /* ---------- one game ---------- */
@@ -156,16 +163,16 @@ function tally(b,key){b.forEach(function(l){var p=G.P[l[0]],s=p[key]||(p[key]=[0
 function heal(t){E.roster(t).forEach(function(p){if(p.inj){p.inj--;if(!p.inj){p.iw="";dirty(t)}}})}
 var PARTS=["ankle","knee","hamstring","back","shoulder","wrist","calf","foot","groin","hip"];
 function play(h,a,po,neutral){
-  var oh=E.order(h),oa=E.order(a),sh=E.strOf(oh,po),sa=E.strOf(oa,po),m=(sh-sa)*1.02+(neutral?0:2.4)+nrm()*11.6,b=115+nrm()*8.5,x=Math.round(b+m/2),y=Math.round(b-m/2),ot=0;
+  var oh=E.order(h),oa=E.order(a),sh=E.strOf(oh,po),sa=E.strOf(oa,po),m=(sh-sa)*1.02+HC.pts(h,!neutral,po)-HC.pts(a,false,po)+(neutral?0:2.4)+nrm()*11.6,b=115+nrm()*8.5,x=Math.round(b+m/2),y=Math.round(b-m/2),ot=0;
   if(x===y){ot=1;if(rnd()<.5+clamp((sh-sa)*.03,-.3,.3)){x+=9+Math.floor(rnd()*4);y+=5+Math.floor(rnd()*4)}else{y+=9+Math.floor(rnd()*4);x+=5+Math.floor(rnd()*4)}}
   var bh=box(h,oh,x,po),ba=box(a,oa,y,po);tally(bh,po?"ps":"st");tally(ba,po?"ps":"st");
   heal(h);heal(a);
-  bh.concat(ba).forEach(function(l){var p=G.P[l[0]];if(rnd()<.0088*(p.age>32?1.35:1)*l[1]/30){p.inj=hurtSize();dirty(p.t);p.iw=pick(PARTS);
+  bh.concat(ba).forEach(function(l){var p=G.P[l[0]];if(rnd()<.0088*(p.age>32?1.35:1)*(1-HC.eff(p.t,"health"))*l[1]/30){p.inj=hurtSize();dirty(p.t);p.iw=pick(PARTS);
     if(p.t===G.me||(p.o>=86&&p.inj>=8))news(p.n+" ("+p.t+") is out about "+p.inj+" game"+(p.inj>1?"s":"")+" with a "+p.iw+" injury.",p.t)}});
   return{h:h,a:a,x:x,y:y,ot:ot,bh:bh,ba:ba};
 }
 E.play=play;
-E.odds=function(h,a,neutral){var d=(E.str(h)-E.str(a))*1.02+(neutral?0:2.4);return 1/(1+Math.exp(-d/6.9))};
+E.odds=function(h,a,neutral){var d=(E.str(h)-E.str(a))*1.02+(neutral?0:2.4+HC.eff(h,"home"));return 1/(1+Math.exp(-d/6.9))};
 
 /* ---------- schedule: 4 against the division, 3 or 4 in the conference, 2 against the other ---------- */
 function schedule(){
@@ -283,6 +290,7 @@ E.poStep=function(){
 function score(s){return s?(s[2]+s[3]*.9+s[4]*1.25+s[5]*1.6+s[6]*1.6-s[7]*.8-(s[9]-s[8])*.55)/Math.max(1,s[0]):0}
 E.score=score;
 function finals(){
+  HC.turn();
   var c=G.po.champ,b=E.roster(c).filter(function(p){return p.ps}).sort(function(a,b){return score(b.ps)-score(a.ps)})[0];
   G.aw.fmvp=b?b.i:0;if(b)b.aw=(b.aw||[]).concat([[G.yr,"Finals MVP"]]);
   G.T[c].titles=(G.T[c].titles||0)+1;var T=G.T[G.me],nm=function(i){return i&&G.P[i]?[G.P[i].n,G.P[i].t]:null};
@@ -353,6 +361,7 @@ function develop(p){
   if(a<25.5){var gap=p.pt-p.o;ch=gap*(a<21?.3:a<23?.32:.4)+nrm()*1.7}
   else if(a<29)ch=(p.pt-p.o)*.4+nrm()*1.3+.1;else if(a<32)ch=-.35+nrm()*1.2;else if(a<35)ch=-1.2+nrm()*1.4;else ch=-2.1-(a-35)*.35+nrm()*1.7;
   if(a>37&&p.o>=86)ch*=.8;
+  if(p.t&&(a<25||a>=31))ch+=HC.eff(p.t,a<25?"young":"vet");
   var o=Math.round(clamp(p.o+ch,58,99)),d=o-p.o;p.ch=d;p.o=o;
   if(a<26)p.pt=Math.round(clamp(p.pt+nrm()*1.6-(a>23?.4:0),o,99));else p.pt=Math.max(o,Math.min(p.pt,o+(a<28?2:0)));
   p.sk=p.sk.map(function(s,i){return Math.round(clamp(s+d*(i===2?.6:.9)+(a>31&&(i===3||i===4)?-.5:0)+nrm()*.8,38,99))});

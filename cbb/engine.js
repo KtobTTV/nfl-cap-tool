@@ -8,6 +8,16 @@ var ST=["gp","min","pts","reb","ast","stl","blk","to","fgm","fga","tpm","tpa","f
 var YR=["","Freshman","Sophomore","Junior","Senior","Fifth year"];
 var TMPL=[33,32,30,28,26,19,15,10,7];
 var CAP=15,LASTWK=18,HOURS=12,ROUNDS=5,GAMES=32;
+/* ---------- head coaches: ../coaches.js has the archetypes and the skill tree, this is where they touch the game ---------- */
+var CL=root.Coaches||(typeof require!=="undefined"?require("../coaches.js"):null),nil=function(){return 0};
+var HC=CL?CL.make({sport:"cbb",byIndex:true,bad:.3,S:function(){return G},teams:function(){return ALLT(G.t.length)},me:function(){return G.me},year:function(){return G.y},
+  on:function(){return G.ph==="season"||G.ph==="conf"||G.ph==="ncaa"},off:function(){return G.ph==="stay"||G.ph==="portal"||G.ph==="ready"},
+  wins:function(t){return Math.min(1,G.t[t].w/GAMES)},rounds:function(t){return .7*finishOf(t)},champ:function(t){return !!G.br&&G.br.champ===t},
+  label:function(t){return D.teams[t].n},rivals:function(){var c=G.t[G.me].c;return ALLT(G.t.length).filter(function(t){return G.t[t].c===c})},rivalsTitle:function(){return "Every coach in the "+D.confs[G.t[G.me].c][0]},
+  dirty:function(){dirty()}}):{eff:nil,own:nil,pts:nil,turn:nil,badge:nil,panel:nil};
+var ALL_=[];function ALLT(n){while(ALL_.length<n)ALL_.push(ALL_.length);return ALL_}
+/* coaching hours a week: more with a coach who puts in long weeks */
+function hrs(){return HOURS+Math.round(HC.own(G.me,"hours"))}
 var TYPES={money:"Wants to be paid",play:"Wants minutes",win:"Wants to win",home:"Wants to stay close to home",dev:"Wants a path to the NBA"};
 // Rough middle of each state, for distance from home
 var LL={AL:[32.8,-86.8],AK:[64,-152],AZ:[34.2,-111.7],AR:[34.8,-92.4],CA:[36.5,-119.5],CO:[39,-105.5],CT:[41.6,-72.7],DE:[39,-75.5],DC:[38.9,-77],FL:[28.6,-82.4],GA:[32.6,-83.4],HI:[20.3,-156.4],ID:[44.4,-114.6],IL:[40,-89.2],IN:[39.9,-86.3],IA:[42,-93.5],KS:[38.5,-98.4],KY:[37.5,-85.3],LA:[31,-92],ME:[45.4,-69.2],MD:[39,-76.8],MA:[42.3,-71.8],MI:[44.3,-85.4],MN:[46.3,-94.3],MS:[32.7,-89.7],MO:[38.4,-92.5],MT:[47,-109.6],NE:[41.5,-99.8],NV:[39.3,-116.6],NH:[43.7,-71.6],NJ:[40.2,-74.7],NM:[34.4,-106.1],NY:[42.5,-75],NC:[35.6,-79.4],ND:[47.4,-100.5],OH:[40.3,-82.8],OK:[35.6,-97.5],OR:[43.9,-120.6],PA:[40.9,-77.8],RI:[41.7,-71.6],SC:[33.9,-80.9],SD:[44.4,-100.2],TN:[35.9,-86.4],TX:[31.5,-99.3],UT:[39.3,-111.7],VT:[44.1,-72.7],VA:[37.5,-78.9],WA:[47.4,-120.5],WV:[38.6,-80.6],WI:[44.6,-90],WY:[43,-107.6]};
@@ -83,8 +93,8 @@ function rate(t){
     for(var i=0;i<5;i++)k[i]+=p.k[i]*x/200;if(big(p))bg+=x;if(guard(p))gd+=x;l.push([p,x])});
   l.sort(function(a,b){return b[1]-a[1]});
   em-=Math.max(0,34-bg)*.12+Math.max(0,60-gd)*.06;
-  em+=T.cq-G.mu;
-  var sk=((k[0]+k[1]+k[2])/3-(k[3]+k[4])/2)*.35+T.od;
+  var co=HC.eff(t,"off"),cd=HC.eff(t,"def");em+=T.cq-G.mu+co+cd;
+  var sk=((k[0]+k[1]+k[2])/3-(k[3]+k[4])/2)*.35+T.od+(co-cd)/2;
   return T.c_={em:em,off:em/2+sk,def:em/2-sk,k:k,l:l,m:m,pace:T.pace};
 }
 function dirty(t){if(t==null)G.t.forEach(function(T){T.c_=null});else G.t[t].c_=null}
@@ -103,13 +113,15 @@ function edge(me,op,pl){
 }
 function planEdge(op){var p=G.plan||{};return edge(G.me,op,p.o||"bal")+edge(G.me,op,p.d||"man")}
 function sigma(x){return 1/(1+Math.exp(-x))}
+// the home floor, the coach's hold on it, and what coaches add in the NCAA tournament
+function extra(h,a,n){return (n?0:3.1+HC.eff(h,"home"))+(G.ph==="ncaa"?HC.eff(h,"big")-HC.eff(a,"big"):0)}
 function winp(h,a,n){   // chance the first team wins
-  var x=rate(h),y=rate(a),s=(x.em-y.em)*(x.pace+y.pace)/200+(n?0:3.1);
+  var x=rate(h),y=rate(a),s=(x.em-y.em)*(x.pace+y.pace)/200+extra(h,a,n);
   if(h===G.me)s+=planEdge(a);if(a===G.me)s-=planEdge(h);
   return sigma(s*1.7/10.8);
 }
 function play(h,a,n,box){
-  var x=rate(h),y=rate(a),poss=(x.pace+y.pace)/2+nrm(0,2.5),hc=n?0:3.1;
+  var x=rate(h),y=rate(a),poss=(x.pace+y.pace)/2+nrm(0,2.5),hc=extra(h,a,n);
   if(h===G.me)hc+=planEdge(a);if(a===G.me)hc-=planEdge(h);
   var ph=poss*(1.07+(x.off-y.def)/100)+hc/2+nrm(0,7.6),pa=poss*(1.07+(y.off-x.def)/100)-hc/2+nrm(0,7.6);
   ph=Math.round(cl(ph,34,130));pa=Math.round(cl(pa,34,130));var ot=0;
@@ -154,7 +166,7 @@ function tally(b){b.s.forEach(function(q){var t=q.p.st||(q.p.st=[0,0,0,0,0,0,0,0
 function pack(b){return b.s.map(function(q){return [q.p.id,q.p.n].concat(q.s.slice(1))}).sort(function(a,b){return b[2]-a[2]})}
 var HURT=[["ankle sprain",1,3],["knee sprain",3,6],["hamstring strain",1,4],["concussion",1,2],["broken hand",4,7],["foot fracture",6,10],["torn knee ligament",30,30]];
 function hurt(t,x){
-  x.l.forEach(function(q){if(rnd()<.0032*q[1]/25){var i=wpick([34,14,18,14,9,8,3]),h=HURT[i],p=q[0];p.inj=ri(h[1],h[2]);p.in=h[0];G.t[t].c_=null;
+  x.l.forEach(function(q){if(rnd()<.0032*(1-HC.eff(t,"health"))*q[1]/25){var i=wpick([34,14,18,14,9,8,3]),h=HURT[i],p=q[0];p.inj=ri(h[1],h[2]);p.in=h[0];G.t[t].c_=null;
     if(t===G.me)say("bad",p.n+" is hurt: "+p.in+", "+(p.inj>=20?"out for the season":"out about "+p.inj+(p.inj===1?" week":" weeks")))}});
 }
 function heal(){G.t.forEach(function(T,t){T.ros.forEach(function(p){if(p.inj){p.inj--;if(p.inj<=0){delete p.inj;delete p.in;T.c_=null;if(t===G.me)say("good",p.n+" is healthy again")}}})})}
@@ -177,7 +189,7 @@ function myWeek(w){return G.gs.filter(function(g){return wkOf(g[0])===w&&(g[1]==
 function week(){          // play one week of the regular season
   var w=G.wk;
   G.gs.forEach(function(g){if(g[5]==null&&wkOf(g[0])<=w)doGame(g)});
-  heal();recruitWeek();G.hrs=HOURS;G.plan={};
+  heal();recruitWeek();G.hrs=hrs();G.plan={};
   poll();
   G.wk++;
   if(G.wk>LASTWK){G.ph="conf";confTourneys()}
@@ -218,7 +230,7 @@ function confRound(){     // one round everywhere, leagues with more rounds star
       var g=doGame([133-Math.round(need),a,b,1,1],"ct");G.gs.push(g);r.push(g);nx.push(g[5]>g[6]?a:b)}
     x.rs.push(r);x.cur=nx;if(nx.length===1){x.w=nx[0];if(x.w===G.me)say("good","You won the "+D.confs[x.c][0]+" tournament")}
   });
-  if(need<=1){heal();recruitWeek();G.hrs=HOURS;selection()}
+  if(need<=1){heal();recruitWeek();G.hrs=hrs();selection()}
   return true;
 }
 var REG=["East","West","South","Midwest"],SLOT=[1,16,8,9,5,12,4,13,6,11,3,14,7,10,2,15];
@@ -295,7 +307,7 @@ function util(p,t,pay,rel,prom){
   if(ask<=40)mo*=.35;
   var ro=(Math.max(role(t,p),prom==="start"?.95:prom==="rot"?.6:0)-.5)*2;
   return win*(ty==="win"?1.6:.85)+mo*(ty==="money"?1.55:.9)+ro*(ty==="play"?1.5:.8)+near(p.s,G.t[t].st)*(ty==="home"?1.7:.45)
-    +(ty==="dev"?cl((G.t[t].dv||0)*.5+(lv-60)/60,-.6,.9):0)+(rel||0);
+    +(ty==="dev"?cl((G.t[t].dv||0)*.5+(lv-60)/60,-.6,.9):0)+(rel||0)+1.4*HC.eff(t,G.t[t].ros.indexOf(p)>=0?"keep":"draw");
 }
 var TAU=.55;
 function odds(p){         // [team, chance] for everyone in on a recruit or transfer, you included if you've offered
@@ -374,6 +386,7 @@ function offer(p,pay,pr){
 
 // ---- the offseason ----
 function endSeason(){
+  HC.turn();
   G.ph="stay";awards();
   var f=finishOf(G.me),T=G.t[G.me],met=goalMet();
   G.trust=cl(G.trust+(met?12:-13)+(f>=5?12:f>=3?6:0)+(f===7?20:0),0,100);
@@ -394,7 +407,7 @@ function endSeason(){
   G.rep=cl((G.rep||0)*.5-.12*G.brk.length,-.6,0);
   if(G.brk.length)say("bad","You didn't give "+G.brk.join(" and ")+" the minutes you promised. Recruits heard about it.");
   T.ros.forEach(function(p){if(!gone(p))p.np=askStay(p)});
-  G.fired=G.trust<20&&G.years>1;G.jobs=jobs();G.hrs=HOURS+3;
+  G.fired=G.trust<20&&G.years>1;G.jobs=jobs();G.hrs=hrs()+3;
 }
 function askStay(p){return p.r<60?0:Math.round(worth(p)*(p.ty==="money"?1.05:.95)/5)*5}
 function jobs(){          // schools that want you
@@ -457,7 +470,7 @@ function openPortal(){
 function portalRound(){
   var l=G.por.concat(G.rec).filter(function(p){return p.to==null&&p.dw<=G.rd}).sort(function(a,b){return b.r-a.r});
   l.forEach(function(p){if(!decide(p)){suitors(p,6);p.dw=G.rd+1}});
-  G.por.forEach(function(p){p.cd=0});G.rec.forEach(function(p){p.cd=0});G.hrs=HOURS+3;
+  G.por.forEach(function(p){p.cd=0});G.rec.forEach(function(p){p.cd=0});G.hrs=hrs()+3;
   G.rd++;if(G.rd>ROUNDS){fill();G.ph="ready"}
 }
 function fill(){          // everyone still looking lands somewhere, then walk-ons fill the bench
@@ -470,17 +483,17 @@ function fill(){          // everyone still looking lands somewhere, then walk-o
     while(X.ros.length+X.cm.length<13){var p=mk(["G","F","C"][wpick([5,4,1.6])],Math.round(10*cl(nrm(61+X.pr*.17,3.2),46,72))/10,0,X.st&&rnd()<.6?X.st:pick(RECST)[0]);p.wo=1;X.cm.push(p)}
   });
 }
-function grow(p){
+function grow(p,b){       // b: how much faster his coach makes him improve
   var gap=Math.max(0,p.pt-p.r),m=[0,.42,.36,.3,.22,0][p.y]||.2,g=p.st&&p.st[0]?cl(p.st[1]/p.st[0]/25,.3,1.15):.5;
-  var d=cl(gap*m*(.6+.5*g)+nrm(0,1.5),-3.5,8);
+  var d=cl(gap*m*(.6+.5*g)*(1+b)+nrm(0,1.5),-3.5,8);
   p.r=Math.round(10*cl(p.r+d,40,97))/10;p.pt=Math.max(p.pt,p.r);
   p.k=p.k.map(function(x){return Math.round(cl(x+d+nrm(0,1.2),25,99))});
 }
 function newYear(){
   G.y++;
-  G.t.forEach(function(X){
-    X.ros.forEach(function(p){hist(p);grow(p);p.y++;p.pay=p.np||0});
-    X.cm.forEach(function(p){if(p.y){hist(p);grow(p)}p.y++;p.st=null;p.pay=p.pay||0});
+  G.t.forEach(function(X,t){
+    var b=HC.eff(t,"grow");X.ros.forEach(function(p){hist(p);grow(p,b);p.y++;p.pay=p.np||0});
+    X.cm.forEach(function(p){if(p.y){hist(p);grow(p,b)}p.y++;p.st=null;p.pay=p.pay||0});
     X.ros=X.ros.concat(X.cm);X.cm=[];
     X.ros.forEach(function(p){p.st=null;["np","rel","of","su","dw","sc","sr","cd","vis","mk","nq","to","ask","inj","in","mad"].forEach(function(k){delete p[k]})});
     X.w=X.l=X.cw=X.cl=X.pf=X.pa=0;X.cq=Math.round(100*(X.cq*.55+nrm(0,1.6)))/100;X.od*=.5;
@@ -488,7 +501,7 @@ function newYear(){
   if(G.y===2028)moves();
   G.ph="new";G.mu=0;dirty();
   G.mu=sum(G.t.map(function(_,t){return rate(t).em}))/G.t.length;dirty();
-  G.gs=schedule();G.bx={};G.wk=1;G.ct=null;G.br=null;G.por=null;G.dr=null;G.aw=null;G.jobs=[];G.min=null;G.plan={};G.hrs=HOURS;G.ph0=false;G.ph="season";
+  G.gs=schedule();G.bx={};G.wk=1;G.ct=null;G.br=null;G.por=null;G.dr=null;G.aw=null;G.jobs=[];G.min=null;G.plan={};G.hrs=hrs();G.ph0=false;G.ph="season";
   makeClass();setGoal();poll();G.pre=G.top.slice();
 }
 function hist(p){if(!p.st||!p.st[0])return;(p.hx=p.hx||[]).push([G.y-(G.ph==="ready"?1:0),p.fr!=null&&p.to!=null?p.fr:-1,Math.round(p.r)].concat(p.st))}
@@ -578,7 +591,7 @@ function clean(){G.t.forEach(function(T){delete T.c_});return G}
 function find(id){for(var t=0;t<G.t.length;t++){var r=G.t[t].ros;for(var i=0;i<r.length;i++)if(r[i].id===id)return [r[i],t];r=G.t[t].cm;for(i=0;i<r.length;i++)if(r[i].id===id)return [r[i],t]}
   var l=G.rec.concat(G.por||[]);for(i=0;i<l.length;i++)if(l[i].id===id)return [l[i],l[i].to==null?-1:l[i].to];return null}
 
-root.E={pays:pays,SK:SK,ST:ST,YR:YR,TYPES:TYPES,OFF:OFF,DEF:DEF,REG:REG,RN:RN,CAP:CAP,LASTWK:LASTWK,ROUNDS:ROUNDS,HOURS:HOURS,SLOT:SLOT,
+root.E={HC:HC,pays:pays,SK:SK,ST:ST,YR:YR,TYPES:TYPES,OFF:OFF,DEF:DEF,REG:REG,RN:RN,CAP:CAP,LASTWK:LASTWK,ROUNDS:ROUNDS,HOURS:HOURS,SLOT:SLOT,
   start:start,load:load,clean:clean,week:week,confRound:confRound,ncaaRound:ncaaRound,openPortal:openPortal,portalRound:portalRound,newYear:newYear,takeJob:takeJob,
   rate:rate,dirty:dirty,ranks:ranks,winp:winp,edge:edge,auto:auto,minutes:minutes,table:table,myWeek:myWeek,wkOf:wkOf,poll:poll,nextOpp:nextOpp,alive:alive,finishOf:finishOf,finishText:finishText,goalMet:goalMet,
   worth:worth,market:market,level:level,odds:odds,wouldBe:wouldBe,stayP:stayP,stayErr:stayErr,askStay:askStay,spring:spring,room:room,cash:cash,owed:owed,nextBud:nextBud,offersOut:offersOut,offer:offer,act:act,seen:seen,role:role,back:back,gone:gone,find:find,val:val,near:near,

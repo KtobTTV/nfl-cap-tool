@@ -55,19 +55,20 @@ var T0_=null;function T0(){return T0_||(T0_=D.teams.map(function(t,i){return [i,
 function begin(t){U.pick=0;G=E.start(D,t,Math.floor(Math.random()*2e9)+1);U.tab="season";U.last=null;save();draw(1)}
 
 // ---- frame ----
-var IC={season:"M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8",stay:"M4 20h16M5 15l9-9 3 3-9 9H5zM13 7l3 3",portal:"M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4",
+var IC={coach:"M9 4h6v3H9zM8 5H6v15h12V5h-2M9 12l2 2 4-4M9 17h6",season:"M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8",stay:"M4 20h16M5 15l9-9 3 3-9 9H5zM13 7l3 3",portal:"M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4",
   recruit:"M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 20c0-4 3-6 7-6 1.500 0 2.800.3 4 .8M18 14v6M15 17h6",roster:"M7 3v3c0 3-1 4-3 5l1 10h14l1-10c-2-1-3-2-3-5V3h-3a3 3 0 0 1-6 0z",games:"M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 15l2 2 5-4",
   league:"M4 6h16M4 12h16M4 18h16M9 6v12",money:"M12 3v18M16.500 7c-1-1.300-2.600-2-4.500-2-2.500 0-4.500 1.200-4.500 3.300 0 4.700 9.500 2.300 9.500 7 0 2.200-2.200 3.700-5 3.700-2.200 0-4-.8-5-2.300",history:"M12 7v5l3.500 2M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500",more:"M5 12h.01M12 12h.01M19 12h.01"};
 function icon(k){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[k]+'"/></svg>'}
 // Tabs run down the left like the NFL game. On a phone the first four for this part of the year sit along the bottom, the rest under More.
 function tabs(){
   var l=[["season","Season"],["stay","Keep"]];if(G.ph==="portal"||G.ph==="ready")l.push(["portal","Portal"]);
-  return l.concat([["recruit","Recruiting"],["roster","Roster"],["games","Games"],["league","League"],["money","NIL"],["history","History"]]);
+  return l.concat([["recruit","Recruiting"],["roster","Roster"],["coach","Coach"],["games","Games"],["league","League"],["money","NIL"],["history","History"]]);
 }
 function near4(){return G.ph==="stay"&&!G.fired?["season","stay","recruit","roster"]:G.ph==="portal"||G.ph==="ready"?["stay","portal","recruit","roster"]:["season","recruit","roster","league"]}
 function first(){return G.ph==="stay"&&!G.fired?"stay":G.ph==="portal"||G.ph==="ready"?"portal":"season"}
 function todo(k){   // the yellow count on a tab: something there still needs you
   if(k==="stay"&&G.ph==="stay"&&!G.fired)return E.back(G.me).filter(function(p){return E.stayP(p)<.5}).length;
+  if(k==="coach")return E.HC.badge();
   if(k==="portal"&&G.ph==="portal")return Math.max(0,E.room(G.me));
   return 0;
 }
@@ -114,7 +115,7 @@ function draw(top){
   var tb=tabs(),n4=near4(),a=document.activeElement,fk=a&&a.dataset&&a.dataset.a?["a","k","i","d","v"].filter(function(k){return a.dataset[k]!=null}).map(function(k){return "[data-"+k+'="'+a.dataset[k]+'"]'}).join(""):"";
   if(!tb.some(function(x){return x[0]===U.tab}))U.tab=first();
   U.rk=E.ranks();
-  var pl=E.table(G.t[me].c).indexOf(me)+1,y=scrollY,k=U.tab,wide=k==="league"||k==="games"||k==="history";
+  var pl=E.table(G.t[me].c).indexOf(me)+1,y=scrollY,k=U.tab,wide=k==="league"||k==="games"||k==="history"||k==="coach";
   app.innerHTML='<header class="top"><button class="tm" data-a="other" aria-haspopup="dialog" aria-label="'+esc(T(me).n)+', look at another school">'+logo(me,1)+"<h1>"+esc(T(me).n)+'</h1><i aria-hidden="true"></i></button><small>'+wl(me)+" · "+ord(pl)+" in "+D.confs[G.t[me].c][0]+(G.top.indexOf(me)>=0?" · #"+(G.top.indexOf(me)+1):"")+'</small></header>'
    +'<div class="r"><a class="btn sm back" href="#">← Teams</a><button class="btn sm" data-a="menu">Save file</button></div><div class="hud" role="group" aria-label="Your team right now">'+hud()+"</div>"
    +'<nav class="tabs" aria-label="My GM">'+tb.map(function(x){var n=todo(x[0]);return '<button data-a="tab" data-k="'+x[0]+'"'+(x[0]===k?' aria-current="page"':"")+(n4.indexOf(x[0])<0?' class="xm"':"")+">"+icon(x[0])+"<span>"+x[1]+"</span>"+(n?'<em>'+n+'<span class="vh"> to settle</span></em>':"")+"</button>"}).join("")
@@ -156,7 +157,9 @@ function game(g){
 }
 function news(n){return '<ul class="news">'+(G.news.slice(0,n).map(function(x){return '<li class="'+x[2]+'">'+esc(x[3])+"</li>"}).join("")||'<li>Nothing yet. Play a week.</li>')+"</ul>"}
 function goalCard(){return '<div class="card"><div class="row sp"><h3>Athletic director</h3><span>Trust <b class="'+(G.trust>=60?"g":G.trust<30?"b":"w")+'">'+Math.round(G.trust)+'</b> · '+(G.trust>=60?'happy':G.trust<30?'uneasy':'steady')+'</span></div><p>'+(G.ph==="stay"||G.ph==="portal"||G.ph==="ready"?(G.hist[0].met?'<span class="g">Goal met:</span> ':'<span class="b">Goal missed:</span> ')+G.hist[0].goal:"This season’s goal: <b>"+G.goal.x+"</b>")+'</p><small>Below 20 trust you can lose the job, but never after your first season.</small></div>'}
+if(E.HC.cfg)E.HC.cfg.done=function(){save();draw()};
 var V={
+ coach:function(){return E.HC.panel()},
 season:function(){
   U.rk=E.ranks();var h="",i,ops;
   if(G.ph==="season"){

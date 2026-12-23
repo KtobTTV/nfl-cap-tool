@@ -230,12 +230,22 @@ function callUp(S,p){const e=roster(S,p.t).length>=R.control;if(e)return`The ros
 function sendDown(S,p){if(p.svc>=5)return"A player with five years of service can refuse to go down.";if(p.c.some(c=>!c.k&&c.y>=S.year&&c.s>3))return"He's on a guaranteed deal, so he stays with the big club.";
   p.mlb=false;p.c=[];S.teams[p.t].lineup=null;return null}
 
+/* ---------- managers: ../coaches.js has the archetypes and the skill tree. coach(S) is this league's ---------- */
+const CL=root.Coaches||(typeof require!=="undefined"?require("../coaches.js"):null),nil=()=>0;let CS=null;
+const HC=CL?CL.make({sport:"mlb",S:()=>CS,teams:()=>Object.keys(CS.teams),me:()=>CS.team,year:()=>CS.year,
+  on:()=>CS.phase==="season"||CS.phase==="playoffs",off:()=>CS.phase==="off"||CS.phase==="end",
+  wins:t=>CS.phase==="off"?0:CS.teams[t].w/R.games,champ:t=>!!CS.ps&&CS.ps.champ===t,label:t=>nm(CS,t),
+  /* series won, counting the bye the top two seeds get */
+  rounds:t=>{const p=CS.ps;if(!p)return 0;let n=["AL","NL"].some(l=>p.seeds[l].indexOf(t)>=0&&p.seeds[l].indexOf(t)<2)?1:0;for(const r of p.all)for(const s of r)if(s.hi===t&&s.w[0]===s.need||s.lo===t&&s.w[1]===s.need)n++;return n}
+  }):{eff:nil,own:nil,turn:nil,badge:nil,panel:nil};
+const coach=S=>{CS=S;return HC};
+
 /* Extensions: new seasons on top of the years a team already controls */
 function extAsk(S,p,yrs){
   const n=control(S,p);let o=p.ovr,sum=0;
   for(let i=0;i<n+yrs;i++){if(i>=n)sum+=market(p,S.year+i,o);const a=p.age+i;o=a<27?Math.min(p.pot,o+(p.pot-o)*.25):o-ageDrop(p,a)}
   const wait=n>1?.88:1, near=p.svc>=5&&n<=1?1.04:1;
-  return r1(Math.max(1.5,sum/yrs*wait*near));
+  return r1(Math.max(1.5,sum/yrs*wait*near*(p.t?1-coach(S).eff(p.t,"keep"):1)));
 }
 function extend(S,p,yrs){
   const n=control(S,p),a=extAsk(S,p,yrs);
@@ -317,7 +327,7 @@ function side(S,id){
 }
 const strength=(S,id)=>{const s=side(S,id),h=s.bat.reduce((n,x)=>n+war(x.p),0),a=s.rot.reduce((n,x)=>n+war(x.p),0),b=s.pen.slice(0,6).reduce((n,x)=>n+Math.max(-.5,war(x.p)),0);return{bat:r1(h),sp:r1(a),rp:r1(b),all:r1(h+a+b)}};
 root.MLB={R,POS,POSRUN,LG,clamp,r1,r2,rnd,pick,gauss,shuffle,isP,kind,war,ovrOf,hitRates,pitRates,newPlayer,newLeague,addProspect,depthProspect,madeUpName,shape,log,
-  roster,farm,salary,minSal,taxHit,payroll,payrollRaw,taxBill,lineOf,capOn,capAt,floorAt,room,market,askOf,ageDrop,control,arbPay,payIn,value,sign,canAdd,release,callUp,sendDown,extAsk,extend,
+  roster,farm,salary,minSal,taxHit,payroll,payrollRaw,taxBill,lineOf,capOn,capAt,floorAt,room,market,askOf,ageDrop,control,arbPay,payIn,value,sign,canAdd,release,callUp,sendDown,extAsk,extend,coach,
   tradeCheck,tradeView,doTrade,healthy,atPos,bestLineup,side,strength,nm};
 
 function draftOrder(S,D){return Object.keys(S.teams).sort((a,b)=>(S.teams[a].last||.5)-(S.teams[b].last||.5))}
