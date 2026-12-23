@@ -58,19 +58,25 @@ competing offers, draft trades, injuries, awards, All-Pros, career stats, histor
 - Holdouts and trade demands: an underpaid star can stay home from opening day, and an unhappy one can ask out during the season.
   Pay him, talk him round, take the best offer other teams would really make, or wait. Stars on losing computer teams ask out too.
 
-**Added alongside it:** contract extensions, trades during the season, a depth chart you set yourself with roster limits and
-injured reserve, ratings that change every week, a new draft class every year, rosters and images of past seasons.
+**Tags, tenders and fifth-year options (Re-sign and Contracts tabs):**
+- One franchise or transition tag a team each year, first-round, second-round and original-round tenders for restricted free agents,
+  and exclusive-rights tenders. Prices are Over The Cap's 2027 projections, moved with the cap, or 120% of last year's pay if that's more.
+- Offer sheets both ways: a team can match or take the picks. Tagged stars can hold out.
+- Fifth-year options on first-round picks. A player's rating stands in for Pro Bowls when his price is set.
 
-**Being built separately:** games you can watch.
+**Undrafted rookies (Draft tab, after the last pick):**
+- Anyone left on the board signs for three years at close to the minimum. Each time you sign one, other teams sign three more, and they
+  take the rest when the offseason ends. They become restricted free agents after three seasons.
+
+**Added alongside it:** contract extensions, trades during the season, games you can watch, a depth chart you set yourself with roster limits and
+injured reserve, ratings that change every week, a new draft class every year, rosters and images of past seasons.
 
 **Also built:** shared leagues, where friends each run a team online.
 
 **Next, in this order:**
-1. Franchise and transition tags, restricted free agent tenders and fifth-year options.
-2. Signing undrafted rookies right after the draft.
-3. Scouting: spend scouts to narrow a prospect's rating range.
-4. Contract talks over several rounds, with guarantees, incentives and no-trade clauses.
-5. Practice squad moves and weekly waivers.
-6. Ability tiers for stars, and weather for late-season games.
+1. Scouting: spend scouts to narrow a prospect's rating range.
+2. Contract talks over several rounds, with guarantees, incentives and no-trade clauses.
+3. Practice squad moves and weekly waivers.
+4. Ability tiers for stars, and weather for late-season games.
 
 **Left out:** playing the game with a controller, card packs, coach outfits, broadcast packages.
