@@ -63,6 +63,8 @@ injured reserve, ratings that change every week, a new draft class every year, r
 
 **Being built separately:** games you can watch.
 
+**Also built:** shared leagues, where friends each run a team online.
+
 **Next, in this order:**
 1. Franchise and transition tags, restricted free agent tenders and fifth-year options.
 2. Signing undrafted rookies right after the draft.
@@ -71,4 +73,4 @@ injured reserve, ratings that change every week, a new draft class every year, r
 5. Practice squad moves and weekly waivers.
 6. Ability tiers for stars, and weather for late-season games.
 
-**Left out:** playing the game with a controller, card packs, coach outfits, online leagues, broadcast packages.
+**Left out:** playing the game with a controller, card packs, coach outfits, broadcast packages.

@@ -31,6 +31,15 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - My GM follows the NFL's 2026 roster limits: 90 in the offseason, then 53 active and 16 on the practice squad (six with more than two seasons). An injury that costs at least four games puts a player on injured reserve, and a team can bring back eight a season, ten with the playoffs. Shorter injuries drop him to the bottom of the depth chart.
 - Team logos load from ESPN's image server. They are the property of their teams and the NFL.
 
+## Playing with friends
+
+**Play with friends** in My GM starts a shared league: each player runs one team from their own computer. Free agency days, the draft, every week and the next year wait until everyone has advanced, and trades between players need the other one's yes.
+
+- The league is kept in a free Firebase Realtime Database. Its address is `MPDB` in `index.html`; leave that empty to hide the feature. `firebase-rules.json` is what the database's Rules tab has to hold.
+- There are no accounts. A league is found by its 12-letter code only, and anyone with the code can join and make moves.
+- Every save goes through only if it follows the last one, so two players can't overwrite each other. The later one's moves are put on top of the new plan, or taken back if they clash.
+- `node tests/test_shared_league.js` checks how two players' moves are combined.
+
 ## Refreshing the data
 
 A GitHub Action (`.github/workflows/refresh-data.yml`) pulls fresh contracts and stats every Tuesday (after Monday night's game) and republishes the site when anything changed. To refresh right away, open the **Actions** tab, pick **Refresh contracts and stats**, and click **Run workflow**.
