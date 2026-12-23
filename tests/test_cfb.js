@@ -11,9 +11,14 @@ const everyone = () => S.ros.flat();
 assert.strictEqual(L.T.length, 138);
 assert.strictEqual(L.T.reduce((n, t) => n + (t.conf === "SEC"), 0), 16);
 assert(everyone().every(p => p.o >= 38 && p.o <= 99 && p.t >= p.o && p.y >= 1 && p.y <= 5));
-assert(L.ovr(L.at.UGA).all > L.ovr(L.at.AKR).all + 15);
+assert(L.ovr(L.at.UGA).all > L.ovr(L.at.AKR).all + 6);
 const toney = L.team(L.at.MIA).find(p => p.n === "Malachi Toney");
-assert(toney && toney.p === "WR" && toney.y === 3 && toney.o > 88);
+assert(toney && toney.p === "WR" && toney.y === 3 && toney.r);
+// Everyone EA rates keeps his rating, on his own team, and nobody the 2027 draft takes is still here
+const D = require("../cfb/data.js"), had = L.T.map((t, i) => new Set(L.team(i).map(p => p.n + p.o)));
+D.real.forEach(r => assert(had[L.at[r[2]]].has(r[0] + r[4]), r[0]));
+assert(!L.team(L.at.OSU).some(p => p.n === "Jeremiah Smith" && p.r));
+assert(S.ros.every(l => l.length >= 85 && l.length <= L.RULES.roster));
 
 for (let year = 0; year < 2; year++) {
   // Money: raising pay lowers the risk, and you can't spend what you don't have

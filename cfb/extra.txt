@@ -1,0 +1,90 @@
+Jared Graham|T|Alabama|1|75
+Quinn Olson|S|Arizona|3|81
+Danny Beale III|IDL|Arkansas|1|74
+Bott Mulitalo|IOL|BYU|1|78
+Drey Braxton|CB|Bowling Green|3|82
+Jaxon Cherry|IDL|Central Michigan|3|81
+Jonathan Patterson|CB|Charlotte|3|82
+Chance Barclay|IOL|Clemson|1|73
+Davian Groce|WR|Florida|1|76
+Dylan Purter|S|Florida|1|71
+JaReylan McCoy|EDGE|Florida|1|76
+Travis Jackson|CB|Florida Atlantic|1|80
+Xavier Tiller|TE|Florida State|1|73
+Brayden Fogle|TE|Georgia|1|71
+Caden Harris|CB|Georgia|1|72
+Jae Lamar|RB|Georgia|1|71
+Justice Fitzpatrick|CB|Georgia|1|74
+Tyreek Jemison|IOL|Georgia|1|72
+Chris Hewitt Jr.|S|Georgia Tech|1|80
+Carson Nielsen|T|Iowa|1|76
+Tradon Bessinger|QB|Iowa|1|72
+Jace Gilbert|EDGE|Iowa State|2|81
+JQ Brooks|CB|Jacksonville State|1|81
+Jameson McCollough|LB|Jacksonville State|1|81
+JoJo Scott|CB|Kansas State|2|81
+Andrew Purcell|CB|Kentucky|2|79
+Elijah Barnes|LB|Kentucky|2|82
+Matt Ponatoski|QB|Kentucky|1|71
+Brysten Martinez|T|LSU|1|75
+Husan Longstreet|QB|LSU|1|78
+Richard Anderson|IDL|LSU|1|78
+Solomon Thomas|IOL|LSU|1|77
+Rayshun Hurt|RB|Louisiana Tech|1|80
+Taeden Rogers|CB|Louisiana Tech|2|82
+Drew Bellisari|QB|Miami (OH)|1|80
+Tommy Fraumann|T|Michigan|1|76
+Howie Johnson|IDL|Minnesota|1|71
+Tajh Overton|IDL|Missouri|1|70
+Michael Barrow|WR|Navy|3|82
+Claude Mpouma|T|Nebraska|1|72
+Malcolm Simpson|IDL|Nebraska|2|75
+TJ Washington Jr.|RB|New Mexico State|3|81
+Jaylen McGill|RB|North Carolina|2|80
+Keeyun Chapman|WR|North Carolina|1|74
+Vodney Cleveland|IDL|North Carolina|1|75
+Taron Dickens|QB|Northern Illinois|3|82
+Luke Dehnicke|TE|Northwestern|2|81
+Ben Nichols|IOL|Notre Dame|1|73
+Tyler Merrill|IOL|Notre Dame|1|74
+Josh Rodriguez|WR|Old Dominion|1|81
+Carius Curne|IOL|Ole Miss|2|77
+Carmelow Reed|IDL|Ole Miss|1|75
+Maison Dunn|CB|Ole Miss|1|76
+Tony Cumberland|IDL|Oregon|1|74
+Tristan Phillips|LB|Oregon|1|71
+Jo Chavez|IDL|Rice|3|81
+JJ Conyers|CB|Rutgers|1|82
+Evan Goodwin|T|SMU|1|75
+Leki Holani|LB|Sacramento State|1|82
+Noah King|CB|Sacramento State|1|79
+Jayden Robertson|CB|San Jose State|3|81
+Jayland McGlothen|IDL|San Jose State|3|82
+Fred Johnson|LB|South Carolina|3|82
+Lasiah Jackson|S|Stanford|1|75
+Zion Robinson|WR|Stanford|1|74
+Jason Bradford|S|TCU|1|75
+Brayden Rouse|LB|Tennessee|1|75
+Carter Gooden|EDGE|Tennessee|1|74
+Hezekiah Harris|EDGE|Tennessee|1|71
+Tyreek King|WR|Tennessee|1|74
+John Turntine III|T|Texas|1|75
+Josiah Sharma|IDL|Texas|2|75
+Jerome Myles|WR|Texas A&M|1|78
+Nelson McGuire|IOL|Texas A&M|1|76
+Qui Beck|LB|Texas A&M|1|72
+Tank King|LB|Texas A&M|1|71
+LaDamion Guyton|EDGE|Texas Tech|1|81
+Nathaniel Chandler|IDL|Toledo|3|82
+Jo'Tavion Pierce|CB|UAB|1|82
+Rod Robinson II|RB|UAB|3|82
+Hayden Pegg|LB|UConn|3|82
+Ty McKinstry|CB|UConn|3|81
+Alex Graham|CB|USC|1|80
+Jahkeem Stewart|IDL|USC|2|82
+Tanook Hines|WR|USC|2|81
+Jireh Moe|IDL|Utah|2|81
+Tilden Riley|TE|Vanderbilt|1|77
+Messiah Mickens|RB|Virginia Tech|1|71
+JD Hill|IDL|Washington|1|72
+Jackquintin Bal|S|Washington State|3|81

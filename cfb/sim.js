@@ -3,7 +3,8 @@
    A side is {t, name, ab, u: unit ratings, p: players by position (best first), style}. It knows nothing about the league. */
 (function(root){
 "use strict";
-var OFFW={QB:1,RB:3,WR:5,TE:2};
+/* Rating points that make one step of difference. EA's ratings sit close together, so small gaps count */
+var SC=6.6;
 function gauss(r){return Math.sqrt(-2*Math.log(1-r()*.99999))*Math.cos(6.2832*r())}
 function clamp(v,a,b){return v<a?a:v>b?b:v}
 function pick(l,w,r){var s=0,i;for(i=0;i<l.length;i++)s+=w(l[i],i);s*=r();for(i=0;i<l.length;i++){s-=w(l[i],i);if(s<=0)return l[i]}return l[l.length-1]}
@@ -47,7 +48,7 @@ Game.prototype={
     var o=this.op?1-this.of:this.of;
     if(this.ot>=3){this.o=o;this.y=97;this.to=100;this.d=1;this.dv++;var ok=this.two(o);if(ok)this.score(o,2);this.say({k:"two",o:o,y:97,y2:ok?100:97,tx:this.ab(o)+" two-point try is "+(ok?"good.":"no good.")});return this.otNext()}
     this.start(o,75)},
-  two:function(o){return this.r()<clamp(.44+(this.t[o].u.ro+this.t[o].u.po-this.t[1-o].u.rd-this.t[1-o].u.pd)*.004,.2,.7)},
+  two:function(o){return this.r()<clamp(.44+(this.t[o].u.ro+this.t[o].u.po-this.t[1-o].u.rd-this.t[1-o].u.pd)*.006,.2,.7)},
   pat:function(o){
     var m=this.sc[o]-this.sc[1-o],k=(this.t[o].p.K||[])[0],go=this.ot===2||(!this.ot&&this.q===4&&this.ck<600&&[-2,-5,-10,1,5].indexOf(m)>=0);
     if(this.ot===1&&this.op===1&&m>0)return "";if(!this.ot&&this.ck<=0&&this.q===4&&m!==0&&Math.abs(m)>2)return "";
@@ -78,23 +79,23 @@ Game.prototype={
     c=c||this.coach();var D=DEF[dc||this.dcoach()],e={o:o,y:y,d:this.d,to:this.to,y2:y},rush=!this.ot&&(this.q===2&&this.ck<110||this.q===4&&m<0&&this.ck<240),tick=rush?17:(this.q===4&&m>0&&this.ck<420?38:29)-(A.tempo||0)*5;
     if(c==="kneel"){this.run(40);e.k="kneel";e.tx=A.ab+" takes a knee.";this.say(e);if(this.turn())return;this.d++;if(this.d>4)this.lose(y);return}
     if(c==="fg"){
-      var ds=z+17,k=(A.p.K||[])[0],ok=r()<1/(1+Math.exp((ds-52.5-(A.u.k-70)*.22)/5.6));this.run(5);this.add(k,"fga",1);e.k="fg";e.ok=ok;if(ok){this.add(k,"fgm",1);this.score(o,3)}
+      var ds=z+17,k=(A.p.K||[])[0],ok=r()<1/(1+Math.exp((ds-52.5-(A.u.k-76)*.22)/5.6));this.run(5);this.add(k,"fga",1);e.k="fg";e.ok=ok;if(ok){this.add(k,"fgm",1);this.score(o,3)}
       e.tx=(k?k.n:"The kicker")+" "+(ok?"makes":"misses")+" from "+ds+" yards.";if(ok)e.so=o;this.say(e);
       if(this.ot)return this.otNext();if(ok){if(!this.turn())this.kick(o);return}return this.lose(Math.min(80,y-7<1?1:y-7))}
     if(c==="punt"){
-      var g=Math.round(42+(A.u.p-68)*.12+gauss(r)*7),l=y+g;if(l>=100)l=r()<.4?92+Math.floor(r()*7):80;else l-=r()<.45?Math.floor(r()*14):0;l=Math.max(y+8,Math.min(l,99));this.run(9);e.k="punt";e.y2=l;e.tx=A.ab+" punts "+(l-y)+" yards.";this.say(e);return this.lose(l)}
+      var g=Math.round(42+(A.u.p-76)*.12+gauss(r)*7),l=y+g;if(l>=100)l=r()<.4?92+Math.floor(r()*7):80;else l-=r()<.45?Math.floor(r()*14):0;l=Math.max(y+8,Math.min(l,99));this.run(9);e.k="punt";e.y2=l;e.tx=A.ab+" punts "+(l-y)+" yards.";this.say(e);return this.lose(l)}
     if(r()<.056){ /* a flag instead of a play */
       var fl=pick([[-5,"False start",3],[-10,"Holding",2.4],[5,"Defensive offside",1.3],[12,"Pass interference",1.1]],function(x){return x[2]},r),n=fl[0];if(n<0&&y+n<1)n=-Math.floor(y/2);if(y+n>98)n=Math.floor(z/2);
       e.k="pen";this.y=y+n;e.y2=this.y;this.tm[n<0?o:u].pen++;e.tx="Flag: "+fl[1].toLowerCase()+", "+Math.abs(n)+" yards.";this.run(6);if(n===12||this.y>=this.to){this.d=1;this.to=Math.min(100,this.y+10);T.fd++}this.say(e);this.turn();return}
     T.pl++;var hm=this.ed[o]-(Math.abs(m)>27&&this.q>2?(m>0?2.4:-1.2):0),gain=0,ball=null,inb=true,third=this.d===3;if(third)T.d3++;
     var tk=function(run,deep){var l=[];[["EDGE",3],["IDL",3],["LB",3],["CB",3],["S",2]].forEach(function(x){(B.p[x[0]]||[]).slice(0,x[1]).forEach(function(p,i){l.push([p,(run?{EDGE:.9,IDL:.9,LB:2.3,CB:.6,S:1.2}:{EDGE:.25,IDL:.2,LB:1.6,CB:1.4,S:1.5})[x[0]]*(deep&&(x[0]==="S"||x[0]==="CB")?2:1)*(1-i*.18)*Math.exp((p.o-70)*.02)])})});return l.length?pick(l,function(x){return x[1]},r)[0]:null};
     if(c==="run"){
-      var dr=(A.u.ro-B.u.rd)/10+hm*.18,q=(A.p.QB||[])[0],qr=q?((q.i*7919)%100)/100:0,byq=r()<.08+qr*.15;
+      var dr=(A.u.ro-B.u.rd)/SC+hm*.18,q=(A.p.QB||[])[0],qr=q?((q.i*7919)%100)/100:0,byq=r()<.08+qr*.15;
       ball=byq?q:pick((A.p.RB||[]).slice(0,3),function(p,i){return [5,3,1.4][i]*Math.exp((p.o-70)*.02)},r);
       gain=3.9+dr*1.12+D.r+gauss(r)*2.9-(f<=2?.5:0);if(r()<clamp(.075*(1+dr*.32)*D.b,.012,.22))gain+=7-11*Math.log(1-r()*.985);if(A.oplan==="run")gain+=.25;gain=Math.max(-5,Math.round(gain));
       if(gain>=z){gain=z}if(y+gain<1)gain=1-y;T.ry+=gain;this.add(ball,"car",1);this.add(ball,"ry",gain);e.k="run"}
     else{
-      var Y=TY[c]||TY.med,dp=(A.u.po-B.u.pd)/10+hm*.18,Q=(A.p.QB||[])[0],qn=Q?Q.n:"The quarterback";if(A.oplan==="quick"&&c==="short")dp+=.25;if(A.oplan==="deep"&&c==="deep")dp+=.25;
+      var Y=TY[c]||TY.med,dp=(A.u.po-B.u.pd)/SC+hm*.18,Q=(A.p.QB||[])[0],qn=Q?Q.n:"The quarterback";if(A.oplan==="quick"&&c==="short")dp+=.25;if(A.oplan==="deep"&&c==="deep")dp+=.25;
       if(r()<clamp((Y.sk+D.s)*(1-dp*.26),.008,.2)){gain=-Math.min(y-1,4+Math.floor(r()*7));var by=pick([].concat((B.p.EDGE||[]).slice(0,3),(B.p.IDL||[]).slice(0,3),(B.p.LB||[]).slice(0,2)),function(p){return Math.exp((p.o-70)*.05)*(p.p==="EDGE"?2:p.p==="IDL"?1:.6)},r);
         e.k="sack";this.add(by,"sk",1);this.add(by,"tk",1);T.ry+=gain;this.tm[u].sk++;e.tx=qn+" is sacked by "+(by?by.n:"the rush")+" for "+(-gain)+".";
         if(y<=4&&r()<.35){this.run(8);this.score(u,2);e.k2="saf";e.so=u;e.tx+=" Safety!";this.say(e);if(this.ot)return this.end();if(this.turn())return;return this.start(u,30+Math.floor(r()*12))}}
