@@ -180,6 +180,7 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 .gd .gd-x{flex:none;width:44px;padding:0;font-size:24px;line-height:1}
 .gd-m{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr);max-width:1500px;width:100%;margin:0 auto}.gd-l{min-width:0;padding:14px 16px;overflow-y:auto}.gd-r{min-height:0;display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--panel)}
 .gd-f{position:relative;border-radius:12px;overflow:hidden;background:#1d4526}.gd-f canvas{display:block;width:100%}
+.gd-nm{position:absolute;transform:translateX(-50%);padding:2px 8px;border-radius:6px;border:2px solid;background:#06080c;color:#c3cedb;font-size:14px;white-space:nowrap;pointer-events:none;z-index:2}.gd-nm b{color:#fff}.gd-rg{position:absolute;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;pointer-events:none}:is(.gd-nm,.gd-rg)[hidden]{display:none}
 .gd-bn{position:absolute;left:12px;bottom:12px;padding:4px 14px;border-radius:8px;background:var(--t);color:var(--ti);font-family:var(--display);font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.45);animation:gdin .22s ease-out}.gd-bn.big{left:0;right:0;bottom:auto;top:0;height:23%;display:grid;place-items:center;padding:0 8px;border-radius:0;font-size:clamp(34px,5vw,56px);line-height:1;text-align:center;text-transform:uppercase}.gd-bn[hidden]{display:none!important}@keyframes gdin{from{transform:translateX(-24px);opacity:0}}
 .gd .gd-x+.gd-x{margin-left:-6px}.gd-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 .gd-call{margin:12px 0}.gd-call[hidden],.gd-tx[hidden]{display:none}.gd-q{margin:0;font-size:18px;line-height:1.35}.gd-q b{font-family:var(--display);font-size:26px;line-height:1.1;margin-right:6px}.gd-q span,.gd-lk{color:#b4c0cf}.gd-lk{margin:4px 0 10px}.gd-cs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gd-cs.two{grid-template-columns:repeat(2,minmax(0,1fr))}.gd .gd-cs button{height:auto;min-height:60px;padding:8px 14px;text-align:left;white-space:normal}.gd-cs b{display:block;font-size:17px;line-height:1.25}.gd-cs small{display:block;font-size:13px;line-height:1.35;color:#b4c0cf}.gd-cx{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin-top:4px}.gd .gd-cx .lnkb{min-height:44px}
@@ -609,6 +610,7 @@ li:first-child>.fa-row{border-top:0}
 .controls{display:flex;gap:10px;align-items:center}
 .seg{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
 .seg button{min-width:0;border:0;background:transparent;height:36px;border-radius:7px;font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.seg.u3{grid-template-columns:1fr 1fr 1.25fr}@media (max-width:560px){.seg.u3{grid-template-columns:1fr 1fr 1fr}.seg.u3 button{font-size:16px;letter-spacing:.03em;padding:0 2px}.seg .st-w{display:none}}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--ink-a,#06080c)}
 .yearsel{flex:none;position:relative}
 .yearsel select{appearance:none;-webkit-appearance:none;height:44px;padding:0 34px 0 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-family:var(--display);font-weight:600;font-size:20px;letter-spacing:.04em;cursor:pointer}
@@ -853,9 +855,10 @@ b.ov.ov.ov{display:inline-block;width:auto;font-size:12px;color:var(--text)}b.ov
 <div class="ry fa-only" id="ry"></div>
 <section class="gm-past fa-only" id="gm-past" aria-label="Final roster and scores" hidden></section>
 <div class="controls">
-  <div class="seg" role="group" aria-label="Unit">
+  <div class="seg u3" role="group" aria-label="Unit">
     <button id="b-off" aria-pressed="true">Offense</button>
     <button id="b-def" aria-pressed="false">Defense</button>
+    <button id="b-st" aria-pressed="false" aria-label="Special teams">Special<span class="st-w"> teams</span></button>
   </div>
   <label class="yearsel"><span class="sr" style="position:absolute;left:-9999px">Season</span><select id="year" aria-label="Season"></select></label>
   <div class="viewsw" role="group" aria-label="View">
@@ -1431,6 +1434,14 @@ var DEF=[
 {id:"FS",l:"S",ph:[10,49],n:"Safety (left)",x:21,y:50,g:"S"},
 {id:"SS",l:"S",ph:[90,49],n:"Safety (right)",x:79,y:50,g:"S"}
 ];
+/* Special teams. The returner is a job, not a position: any back, receiver or defensive back can have it. My GM only, because
+   contracts don't say who returns kicks */
+var SPT=[
+{id:"LS",l:"LS",ph:[50,4],n:"Long snapper",x:50,y:4,g:"LS"},
+{id:"P",l:"P",ph:[20,20],n:"Punter",x:26,y:18,g:"P"},
+{id:"K",l:"K",ph:[80,20],n:"Kicker",x:74,y:18,g:"K"},
+{id:"RET",l:"RET",ph:[50,49],n:"Returner",x:50,y:44,g:"RET"}
+],SPI={LS:1,P:1,K:1,RET:1},RETG={WR:1,RB:1,CB:1,S:1};
 /* List view sections, in OTC position order */
 var UNITS=[
  ["off","Offense",["QB","RB","FB","WR","TE","LT","LG","C","RG","RT"]],
@@ -1582,7 +1593,7 @@ function assign(team,y){
   var k=team.abbr+y+(faOn()&&y>=FAY?'fa'+(RAT?'r':'')+(y===FAY?seaWk():''):'')+FA.ver;if(acache[k])return acache[k];
   return acache[k]=chartNow(team,y,chartBase(team,y));
 }
-function under(team,slotId,y){return assign(team,y)[slotId]}
+function under(team,slotId,y){return SPI[slotId]?specNow(team,y,slotId):assign(team,y)[slotId]}
 function unitTotal(team,slots,y){var t=0;slots.forEach(function(s){under(team,s.id,y).forEach(function(o){t+=o.hit})});return t}
 /* Everything else on the books: special teams, dead money, injured reserve, other non-active players */
 function otherTotal(team,y,off,def){
@@ -1604,7 +1615,7 @@ function $(id){return document.getElementById(id)}
 
 /* ---------- State ---------- */
 var saved=(window.claude&&window.claude.hot&&window.claude.hot.data)||{};
-var S={t:saved.t|0,side:saved.side==="def"?"def":"off",year:YEARS.indexOf(saved.year)>=0?saved.year:2026,slot:saved.slot||"QB",view:saved.view==="list"?"list":"field",filter:null,mode:"main"};
+var S={t:saved.t|0,side:saved.side==="def"||saved.side==="st"?saved.side:"off",year:YEARS.indexOf(saved.year)>=0?saved.year:2026,slot:saved.slot||"QB",view:saved.view==="list"?"list":"field",filter:null,mode:"main"};
 if(S.t<0||S.t>=TEAMS.length)S.t=0;
 /* Reloading inside My GM comes back to the team you were running */
 if(/^#fa/.test(location.hash)&&saved.t==null)try{var gt=localStorage.getItem("gm-team");TEAMS.forEach(function(t,i){if(t.abbr===gt)S.t=i})}catch(e){}
@@ -1613,7 +1624,7 @@ if(/^#fa/.test(location.hash)&&saved.t==null)try{var gt=localStorage.getItem("gm
    Changing team, season or filters rewrites the address in place, so a reload or a shared link comes back to the same view.
    Opening a page or a profile adds a step, so the browser's Back closes the profile instead of leaving. */
 var PAGE="main",NAV=0,AFTER=[],SHOW=null,GMT=["season","resign","fa","rework","draft","roster","recaps"],FSEG={exp:"expiring",top:"top-10",rook:"rookie-deals","new":"signed-this-year","void":"void-years",cut:"cut-savings"};
-function teamAddr(){return "#"+TEAMS[S.t].abbr+(S.year!==YEARS[0]?"/"+S.year:"")+(S.side==="def"?"/defense":"")+(S.view==="list"?"/list":"")+(FSEG[S.filter]?"/"+FSEG[S.filter]:"")}
+function teamAddr(){return "#"+TEAMS[S.t].abbr+(S.year!==YEARS[0]?"/"+S.year:"")+(S.side==="def"?"/defense":S.side==="st"?"/special-teams":"")+(S.view==="list"?"/list":"")+(FSEG[S.filter]?"/"+FSEG[S.filter]:"")}
 function addr(noPf){
   var h;
   if(PAGE==="players"){
@@ -1639,7 +1650,7 @@ function readAddr(from){
   var g=h.split("/");
   if(g[0]==="join"){o.page="fa";o.join=String(g[1]||"").toUpperCase().replace(/[^A-Z]/g,"");o.tab=null;return o}
   if(g[0]==="fa"){o.page="fa";o.ti=ti(g[1]);o.tab=GMT.indexOf(g[2])>=0?g[2]:null;return o}
-  o.ti=ti(g[0]);g.slice(1).forEach(function(x){if(/^\d{4}$/.test(x))o.year=+x;else if(x==="defense")o.side="def";else if(x==="list")o.view="list";else Object.keys(FSEG).forEach(function(k){if(FSEG[k]===x)o.filter=k})});
+  o.ti=ti(g[0]);g.slice(1).forEach(function(x){if(/^\d{4}$/.test(x))o.year=+x;else if(x==="defense")o.side="def";else if(x==="special-teams")o.side="st";else if(x==="list")o.view="list";else Object.keys(FSEG).forEach(function(k){if(FSEG[k]===x)o.filter=k})});
   return o}
 function openAt(o,again){
   var ti=o.pt>=0?o.pt:S.t;if(PF||!o.id)return;
@@ -1730,7 +1741,7 @@ function jersey(sl,list,y){
 }
 
 /* ---------- Render ---------- */
-function slotsFor(){return S.side==="off"?OFF:DEF}
+function slotsFor(){return S.side==="off"?OFF:S.side==="def"?DEF:faOn()?SPT:SPT.slice(0,3)}
 function hue(hex){var c=[1,3,5].map(function(i){return parseInt(hex.substr(i,2),16)/255}),mx=Math.max.apply(0,c),mn=Math.min.apply(0,c),d=mx-mn;
   if(!d)return {h:0,s:0};var h=mx===c[0]?((c[1]-c[2])/d)%6:mx===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;h*=60;if(h<0)h+=360;return {h:h,s:d/(1-Math.abs(mx+mn-1))}}
 /* Red means "over the cap" in this app, so a red-hued team color is never the accent.
@@ -2085,11 +2096,23 @@ function addExt(d,x){
   return d}
 /* A player's record with an extension written in: contract details, the deal's summary and his contract history */
 function extQ(q,x,nm){
-  var o={},d={};Object.keys(q).forEach(function(k){o[k]=q[k]});Object.keys(q.d||{}).forEach(function(y){d[y]=q.d[y]});o.d=addExt(d,x);if(x[4])return o;
+  var o={},d={};Object.keys(q).forEach(function(k){o[k]=q[k]});Object.keys(q.d||{}).forEach(function(y){d[y]=q.d[y]});o.d=addExt(d,x);if(x[4]){o.h=(q.h||[]).concat([[x[0],nm,"Option",1,x[2],x[2],"Picked up",1]]);return o}
   var c=x[2],n=x[3],b=(c>=4?.4:.12)*c*n,g=b+(c>=10&&d[x[1]+1]?d[x[1]+1][7]/1000:0);
   o.k=[n,r3(c*n),c,r3(g),x[0],"Extension"];
-  o.h=(q.h||[]).map(function(h){h=h.slice();if(h[6]==="Active")h[6]="Extended";return h}).concat([[x[0],nm,"Extension",n,r3(c*n),r3(g),"Active"]]);
+  o.h=(q.h||[]).map(function(h){h=h.slice();if(h[6]==="Active")h[6]="Extended";return h}).concat([[x[0],nm,"Extension",n,r3(c*n),r3(g),"Active",1]]);
   return o}
+/* His contract history with this plan's deals in it. k: his key in the plan. Entries made in the build end in 1, so they can be told from real ones */
+function planH(h,k,sign){
+  var ab=k.split(":")[0],s=sign&&FA.sign[k],end=function(l,st){return l.map(function(c){c=c.slice();if(c[6]==="Active")c[6]=st;return c})};h=end(h||[],goneFrom(k.slice(ab.length+1),ab)?"Terminated":s?"Expired":"Active");
+  if(s){var hits=[];for(var i=0;i<s.yrs;i++)hits.push(r3(hitOf(s.cost,s.yrs,i)));var d=dealD(FAY,hits,s.cost,"")[FAY];
+    h.push([FAY,teamBy(s.t).name.split(" ").pop(),s.tag?TGK[s.tag]:s.wk?"SFA":s.t===ab?"Extension":"UFA",s.yrs,r3(sum(hits)),r3((d[7]+d[1]*s.yrs)/1000),goneFrom("fa:"+k,s.t)?"Terminated":"Active",1])}
+  return h}
+/* Deals from the build that his next contract would write over. e: his free agent entry */
+function pastH(e,sign){
+  var ab=TEAMS[e.ti].abbr,q=(PROF_DATA[ab]||{})[e.p.id]||{},x=FA.ext[e.k],r0=D.teams[ab].pl.filter(function(r){return r[4]===e.p.id})[0],o={};
+  if(x&&q.d)q=extQ(q,extRec(e.p,x),teamBy(ab).name.split(" ").pop());
+  if(r0&&r0[6]&&r0[6].c||FA.cut[e.k]&&(q.h||[]).some(function(c){return !c[7]&&c[6]==="Active"}))o.c=1;
+  var h=planH(q.h,e.k,sign).filter(function(c){return c[7]}).map(function(c){if(c[6]==="Active")c[6]="Expired";return c.slice(0,7)});if(h.length)o.h=h.slice(-12);return o}
 function extRec(p,x){return [FAY,x.t0,x.cost,x.yrs].concat(x.opt?1:[])}
 /* Why he can't be extended right now, or "" */
 function extWhy(team,p){
@@ -3310,16 +3333,14 @@ function renderAct(){
   else if(st===4){var nx=FA.draft?drNext():1;dis=nx<=224;h=nx<=224?'Draft in progress \u00b7 pick #'+nx+(FA.draft?' \u00b7 '+pickTeam(nx)+' on the clock':''):'Draft complete. You can sign undrafted rookies before you finish.';btn=nx>224?NEXTB[4]:'';
     if(!btn){var nuA=FA.draft?nextUserPick(nx):0,mineA=FA.draft&&nuA===nx&&myTeam(pickTeam(nx)),frA=FA.draft&&nuA===nx&&!mineA;btn=frA?esc(mpOf(pickTeam(nx)).n)+" is picking":mineA?'Make your pick':nuA?'Skip to pick #'+nuA:'Finish the draft';act=frA?'wait':mineA?'pick':nuA?'skip':'rest';dis=frA}}
   else if(seaWk()&&!DR){h="Loading the season\u2026";spTxt="";btn="";loadDraft().then(function(){if(faOn())renderAct()},function(){})}
-  else if(seaWk()){var sw=seaWk(),sA=seaAll(),sR=seaRec(sA.wk,sw);h='<b>'+ab+' '+wlt(sR[ab])+'</b> \u00b7 '+(sw>=SWK?seaFate(sA,ab,sw):ord(seaRank(sR,TEAMS.filter(function(t){return t.div===team.div}).map(function(t){return t.abbr}),true).indexOf(ab)+1)+' in the '+team.div);spTxt="";btn=sw<SEND?seaNext(sw):"";act="seaplay";
-    /* Your team isn't in this round: the bar stays, and says you're simulating other teams' games */
-    if(sw>=SWK&&sw<SEND&&!sA.po[sw-SWK].some(function(g){return g.h===ab||g.a===ab}))btn=btn.replace("Play","Sim")}
+  else if(seaWk()){var sw=seaWk(),sA=seaAll(),sR=seaRec(sA.wk,sw);h='<b>'+ab+' '+wlt(sR[ab])+'</b> \u00b7 '+(sw>=SWK?seaFate(sA,ab,sw):ord(seaRank(sR,TEAMS.filter(function(t){return t.div===team.div}).map(function(t){return t.abbr}),true).indexOf(ab)+1)+' in the '+team.div);spTxt="";btn=sw<SEND?"Advance week":"";act="seaplay";}
   else h=sp<-.05?'<b class="neg">'+ab+' finished '+money(-sp)+' over the cap.</b> Cut or restructure to get under it. <button class="lnkb" data-open-rb>See ways out</button>':'<b>Offseason complete.</b><span class="w-only"> Sign leftover free agents, or kick off the season.</span>';
   var oR=st>=4&&(st===5||dis===false&&act==="next")&&seaWk()<SEND?overRos():null;
   if(oR&&!ov){h='<b class="neg">'+esc(rosWhy(oR))+'</b> <button class="lnkb" data-goros="'+oR.abbr+'">Make the cuts</button>'}
-  var wt=st===5&&!ov&&!oR&&!(sp<-.05&&!seaWk())&&(!MP.on||!cpu)&&gdNext(ab,seaWk())?'<button type="button" class="ga-w" data-act="watch">Game day</button>':"";
-  el.className="ga-bar fa-only"+(oR||ov||(st===5&&sp<-.05)?" tall":"");
+  var wt=st===5&&!ov&&!oR&&!(sp<-.05&&!seaWk())&&(!MP.on||!cpu)&&gdNext(ab,seaWk())?'<button type="button" class="ga-w" data-act="watch">Play/Watch Game</button>':"";
+  el.className="ga-bar fa-only"+(oR||ov||wt||(st===5&&sp<-.05)?" tall":"");
   el.classList.toggle("more",!!ACT.more);
-  el.innerHTML='<div class="ga-msg">'+h+spTxt+strHTML(team)+'</div>'+(ov?'':'<button type="button" class="ga-more" data-more aria-expanded="'+!!ACT.more+'" aria-label="More about your cap and team strength"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>')+'<div class="ga-btns">'+wt+(btn?'<button class="pri" data-act="'+act+'"'+(dis?' aria-disabled="true"':'')+'>'+btn+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>':'<button'+(wt?' class="w-only"':'')+' data-share="bar">Share</button><button class="pri" data-act="'+(seaWk()?'season">Continue to '+(FAY+1):'seaplay">Play week 1')+'</button>')+'</div>';mpAct(el);
+  el.innerHTML='<div class="ga-msg">'+h+spTxt+strHTML(team)+'</div>'+(ov?'':'<button type="button" class="ga-more" data-more aria-expanded="'+!!ACT.more+'" aria-label="More about your cap and team strength"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>')+'<div class="ga-btns">'+wt+(btn?'<button class="pri" data-act="'+act+'"'+(dis?' aria-disabled="true"':'')+'>'+btn+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>':'<button'+(wt?' class="w-only"':'')+' data-share="bar">Share</button><button class="pri" data-act="'+(seaWk()?'season">Continue to '+(FAY+1):'seaplay">Advance week')+'</button>')+'</div>';mpAct(el);
 }
 function gmTabs(){
   var st=FA.sim.stage,team=TEAMS[S.t],d=st===0&&myTeam(team.abbr)?decideCounts(team).und.length:0,o=st>=1&&st<=3?offerCount(team.abbr):0,r=(FA.sim.recaps||[]).length;
@@ -3901,7 +3922,7 @@ $("fa-reset").addEventListener("click",function(){var a=TEAMS[S.t].abbr,n=0;
 var PO=null;
 var OLG=["LT","LG","C","RG","RT"];
 function openPool(slotId,opener){
-  var sl=OFF.concat(DEF).filter(function(s){return s.id===slotId})[0];if(!sl)return;
+  var sl=OFF.concat(DEF,SPT).filter(function(s){return s.id===slotId})[0];if(!sl||slotId==="RET")return;
   PO={sl:sl,opener:opener,q:"",sort:"cost",ol:OLG.indexOf(sl.g)>=0};
   $("pool").hidden=false;setInert(true,$("pool"));renderPool();
   var x=$("po").querySelector(".po-x");if(x)x.focus();
@@ -3992,7 +4013,7 @@ function worldProf(w){
   TEAMS.forEach(function(t){var o=out[t.abbr]={};w.D.teams[t.abbr].pl.forEach(function(r){
     var b=idx[r[4]]||{},m=r[6]||{},q={b:b.b,i:b.i,gp:b.gp,s:b.s,k:b.k,h:b.h||[],d:b.d},a=m.a;
     if(a){var hits=a[4]||[],tot=sum(hits),n=hits.length;q.d=dealD(a[2],hits,a[0],a[3]==="Drafted"&&m.n<=32?"r1":"");q.k=[n,tot,a[3]==="Drafted"?tot/n:a[0],q.d[a[2]][7]/1000+q.d[a[2]][1]*n/1000,a[2],a[3]];
-      q.h=q.h.map(function(c){c=c.slice();if(c[6]==="Active")c[6]="Expired";return c}).concat([[a[2],a[5],a[3],n,tot,q.k[3],"Active"]])}
+      q.h=q.h.map(function(c){c=c.slice();if(c[6]==="Active")c[6]=m.c?"Terminated":"Expired";return c}).concat((m.h||[]).map(function(c){return c.concat([1])}),[[a[2],a[5],a[3],n,tot,q.k[3],"Active",1]])}
     if(m.n)q.b=[null,null,m.s||"Made-up prospect",[a[2],Math.ceil(m.n/32),m.n,a[5]]];
     /* Someone who came in during the build keeps his draft story after his first deal. It's in his id: r27-130 was pick 130 in 2027, r27-300 went undrafted */
     var ri=/^r(\d\d)-(\d+)$/.exec(r[4]);if(ri&&!q.b)q.b=[null,null,m.s||null,+ri[2]<UDN?[2000+ +ri[1],Math.ceil(ri[2]/32),+ri[2],null]:[2000+ +ri[1],null,null,a&&a[3]==="UDFA"?a[5]:null]];
@@ -4032,7 +4053,7 @@ function fillRosters(T,w,SPENT){
     var to=!e.cut&&!(FA.walk&&FA.walk[e.k])&&fits(home)?home:TEAMS.map(function(t){return t.abbr}).filter(function(a){return a!==home&&fits(a)}).sort(function(a,b){return cost>=2?T.sp[b]-T.sp[a]:T.n[a]-T.n[b]})[0];
     if(!to){if(cost<2)return;cost=1.1;to=TEAMS.map(function(t){return t.abbr}).filter(function(a){return !userTeam(a)&&T.n[a]<ROS_ACT+ROS_PS}).sort(function(a,b){return T.n[a]-T.n[b]})[0];if(!to)return}
     T.seen[e.p.id]=1;T.n[to]++;if(cost>=2){T.sp[to]-=cost;paid[to]+=cost}
-    var row=[e.p.name,e.p.pos,[cost,0,0,0,0],FAY,e.p.id,T.n[to]>53&&cost<2?"PS":"",{a:[cost,1,FAY,"SFA",[cost],teamBy(to).name.split(" ").pop()]}];w.D.teams[to].pl.push(row);if(cost<2)late[to].push(row)});
+    var row=[e.p.name,e.p.pos,[cost,0,0,0,0],FAY,e.p.id,T.n[to]>53&&cost<2?"PS":"",Object.assign({a:[cost,1,FAY,"SFA",[cost],teamBy(to).name.split(" ").pop()]},pastH(e,1))];w.D.teams[to].pl.push(row);if(cost<2)late[to].push(row)});
   TEAMS.forEach(function(t){var ab=t.abbr,L=late[ab],o=w.D.teams[ab],room=Math.max(0,Math.min(T.sp[ab],Math.max(1,5-(SPENT[ab]||0)))),c=Math.max(.001,Math.floor(Math.min(1.1,room/(L.length||1))*1000)/1000);
     L.forEach(function(row){row[2][0]=c;row[6].a[4]=[c];paid[ab]+=c});T.late[ab]=c*L.length;o.liab[0]=r3(o.liab[0]+paid[ab])});
 }
@@ -4048,7 +4069,7 @@ function rollover0(){
     rosterFor(t,FAY).forEach(function(p){
       if(p.cutPlan||!(p.c[1]>0))return;var id=p.fk?POOLK[p.fk].p.id:p.drafted?"r"+(y0%100)+"-"+p.pick:p.id;if(T.seen[id])return;T.seen[id]=1;
       var oa=p.oab||ab,sh=p.sh||{},c=p.c.slice(1),m=null,name=p.name,pos=p.pos,thru=p.thru;
-      if(p.fk){var s=FA.sign[p.fk],hits=[];for(var i=0;i<s.yrs;i++)hits.push(r3(hitOf(s.cost,s.yrs,i)));c.push(hits[4]||0);m={a:[s.cost,s.yrs,y0,s.tag?TGK[s.tag]:p.from===t?"Extension":"UFA",hits,p.oab?teamBy(oa).name.split(" ").pop():nm]};if(p.g!==POOLK[p.fk].p.g)pos=p.g}
+      if(p.fk){var s=FA.sign[p.fk],hits=[];for(var i=0;i<s.yrs;i++)hits.push(r3(hitOf(s.cost,s.yrs,i)));c.push(hits[4]||0);m={a:[s.cost,s.yrs,y0,s.tag?TGK[s.tag]:p.from===t?"Extension":"UFA",hits,p.oab?teamBy(oa).name.split(" ").pop():nm]};if(s.wk)m.a[3]="SFA";Object.assign(m,pastH(POOLK[p.fk]));if(p.g!==POOLK[p.fk].p.g)pos=p.g}
       else if(p.drafted){RK[id]={k:p.pk,rk:p.rk};c.push(0);pos=p.g;if(!p.school)name=madeUp(used);var dc=(p.raw||p).c.slice(1,p.ud?4:5),dn=dc.length;m={a:[r3(sum(dc)/dn),dn,y0,p.ud?"UDFA":"Drafted",dc,p.oab?teamBy(oa).name.split(" ").pop():nm]};if(!p.ud)m.n=p.pick;if(p.school&&p.school!=="made-up prospect")m.s=p.school}
       else{var P0=p.oab?PROF_DATA[oa]||{}:P,r0=D.teams[oa].pl.filter(function(r){return r[4]===p.id})[0],d=P0[p.id]&&P0[p.id].d&&P0[p.id].d[ny];m=r0&&r0[6]?JSON.parse(JSON.stringify(r0[6])):null;
         var xt=FA.ext[oa+":"+p.id];if(xt){var xd={},x0=P0[p.id].d;Object.keys(x0).forEach(function(y){xd[y]=x0[y]});d=addExt(xd,extRec(p,xt))[ny];m=m||{};delete m.v;(m.e=m.e||[]).push(extRec(p,xt))}
@@ -4386,8 +4407,10 @@ function cleanSea(s){if(!s||typeof s!=="object")return null;var o={y:Math.round(
       o.inj=s.inj.slice(0,2000).filter(function(x){return Array.isArray(x)&&teamBy(x[0])&&/^[\w-]{1,24}$/.test(x[1])&&(STARTN[x[3]]||RG[x[3]])}).map(function(x){return [x[0],String(x[1]),tx(x[2]),x[3],nn(x[4],1,23),nn(x[5],1,99),tx(x[6]),rr(x[3],nn(x[7],40,99))]});o.adj={};if(s.sg&&typeof s.sg==="object")o.sg={};
       ["adj","sg"].forEach(function(m){if(o[m])TEAMS.forEach(function(t){var a=s[m][t.abbr]||{},b=o[m][t.abbr]={};for(var w=1;w<=22;w++)if(Array.isArray(a[w]))b[w]=[0,1].map(function(i){var v=+a[w][i];return isFinite(v)?Math.max(-30,Math.min(30,v)):0})})})}
     if(s.k0&&typeof s.k0==="object"){o.k0={};TEAMS.forEach(function(t){var a=s.k0[t.abbr];if(Array.isArray(a)&&a.length===4&&a.every(isFinite))o.k0[t.abbr]=a.map(function(v){return Math.max(0,Math.min(150,+v))})})}
+    if(s.sp&&typeof s.sp==="object"){o.sp={};TEAMS.forEach(function(t){var a=s.sp[t.abbr];if(Array.isArray(a))o.sp[t.abbr]=a.slice(0,22).filter(function(v){return Array.isArray(v)&&v[0]>=1&&v[0]<=22&&Array.isArray(v[1])}).map(function(v){return [Math.round(+v[0]),v[1].slice(0,4).filter(function(x){return Array.isArray(x)&&/^[\w-]{1,24}$/.test(x[0])&&SPI[x[4]]&&/^(WR|RB|CB|S|K|P|LS)$/.test(x[2])}).map(function(x){return [String(x[0]),String(x[1]==null?"":x[1]).slice(0,60),x[2],Math.round(Math.min(99,Math.max(40,+x[3]||40))),x[4]]})]})})}
     if(s.dc&&typeof s.dc==="object"){o.dc={};TEAMS.forEach(function(t){var a=s.dc[t.abbr];if(Array.isArray(a))o.dc[t.abbr]=a.slice(0,22).filter(function(v){return Array.isArray(v)&&v[0]>=1&&v[0]<=22&&Array.isArray(v[1])}).map(function(v){return [Math.round(+v[0]),v[1].slice(0,70).filter(function(x){return Array.isArray(x)&&/^[\w-]{1,24}$/.test(x[0])&&STDEP[x[2]]}).map(function(x){return [String(x[0]),String(x[1]==null?"":x[1]).slice(0,60),x[2],Math.round(Math.min(99,Math.max(40,+x[3]||40)))]})]})})}
     if(s.ro&&TEAMS.every(function(t){return Array.isArray(s.ro[t.abbr])})){o.ro={};TEAMS.forEach(function(t){o.ro[t.abbr]=s.ro[t.abbr].slice(0,50).filter(function(x){return Array.isArray(x)&&/^[\w-]{1,24}$/.test(x[0])&&STDEP[x[2]]}).map(function(x){return [String(x[0]),String(x[1]==null?"":x[1]).slice(0,60),x[2],rr(x[2],Math.round(Math.min(99,Math.max(40,+x[3]||40))))]})})}
+    if(s.cu&&typeof s.cu==="object"){o.cu={};TEAMS.forEach(function(t){var a=s.cu[t.abbr];if(a&&typeof a==="object")Object.keys(a).forEach(function(g){if(STDEP[g]&&Array.isArray(a[g]))(o.cu[t.abbr]=o.cu[t.abbr]||{})[g]=a[g].slice(0,8).filter(function(x){return Array.isArray(x)&&/^[\w-]{1,24}$/.test(x[0])}).map(function(x){return [String(x[0]),String(x[1]==null?"":x[1]).slice(0,60)]})})})}
     if(Array.isArray(s.tr))o.tr=cleanTrd(s.tr,o.w);
     if(s.gv&&typeof s.gv==="object"){o.gv={};TEAMS.forEach(function(t){var a=s.gv[t.abbr],b={};if(!a)return;for(var w=1;w<=22;w++)if(Array.isArray(a[w]))b[w]=[0,1].map(function(i){var v=+a[w][i];return isFinite(v)?Math.max(-1.6,Math.min(1.6,v)):0});o.gv[t.abbr]=b})}
     if(s.aw&&o.w===22)o.aw=cleanAw(s.aw,was);if(o.aw&&!o.aw.ap.length)delete o.aw;
@@ -4396,7 +4419,7 @@ function cleanSea(s){if(!s||typeof s!=="object")return null;var o={y:Math.round(
   }else o.w=0;if(s.gm)o.gm=cleanGm(s.gm);if(o.s||s.pl)cleanPl(s,o);if(Array.isArray(s.ho))o.ho=cleanHo(s.ho,o.w);return o}
 /* Games you called yourself, and one that isn't finished. Runs while the page loads, so it can't use the lists further down */
 function cleanPl(s,o){
-  var cc=function(c){var x={};Object.keys(c&&typeof c==="object"?c:{}).slice(0,300).forEach(function(k){if(/^\d{1,3}$/.test(k)&&/^(-|dive|sneak|pitch|stretch|sweep|draw|screen|short|medium|long|trick|fg|punt)$/.test(c[k]))x[k]=c[k]});return x},n=function(v,a,b){v=Math.round(+v);return isFinite(v)?Math.max(a,Math.min(b,v)):0};
+  var cc=function(c){var x={};Object.keys(c&&typeof c==="object"?c:{}).slice(0,300).forEach(function(k){if(/^\d{1,3}$/.test(k)&&/^(-|((shot|spread|pistol|single|iform|heavy):)?(dive|sneak|pitch|stretch|sweep|draw|screen|short|medium|long|trick)|fg|punt)$/.test(c[k]))x[k]=c[k]});return x},n=function(v,a,b){v=Math.round(+v);return isFinite(v)?Math.max(a,Math.min(b,v)):0};
   if(s.pl&&typeof s.pl==="object")Object.keys(s.pl).forEach(function(k){var x=s.pl[k];if(!/^([1-9]|1[0-8]|po[0-3])(:[A-Z]{2,3})?$/.test(k)||!x||!teamBy(x.h)||!teamBy(x.a)||!Array.isArray(x.t)||!Array.isArray(x.l)||x.t.length!==2||x.l.length!==2||!x.l.every(Array.isArray)||(k.charAt(0)==="p"&&+x.hs===+x.as))return;
     (o.pl=o.pl||{})[k]={h:x.h,a:x.a,hs:n(x.hs,0,120),as:n(x.as,0,120),ot:x.ot?1:0,u:x.u?1:0,c:cc(x.c),t:x.t.map(function(t){var z={};["td","fg","off","ptd","rtd","att","cmp","pyd","pk","sk","car"].forEach(function(f){z[f]=n(t&&t[f],-99,999)});return z}),
       l:x.l.map(function(L){return L.slice(0,90).filter(function(e){return Array.isArray(e)&&/^[\w-]{0,24}$/.test(e[0])&&STDEP[e[2]]&&e[3]}).map(function(e){var z={};"gp cmp att pyd ptd int skd car ryd rtd tgt rec cyd ctd tkl sk di pd fgm fga".split(" ").forEach(function(f){if(e[3][f])z[f]=n(e[3][f],-99,999)});return [String(e[0]),String(e[1]==null?"":e[1]).slice(0,60),e[2],z]})})}});
@@ -4404,7 +4427,6 @@ function cleanPl(s,o){
 function wlt(r){return r.w+"\u2013"+r.l+(r.x?"\u2013"+r.x:"")}
 var OUTT=["lost in the wild card round","lost in the divisional round","lost the conference championship","lost the Super Bowl","won the Super Bowl"];
 /* What the next step is called */
-function seaNext(w){return w<SWK?"Play week "+(w+1):w<SEND?["Play the wild card round","Play the divisional round","Play the conference games","Play the Super Bowl"][w-SWK]:"Start the "+(FAY+1)+" offseason"}
 /* watch: open that week's game before its score shows anywhere */
 function seaGo(to,watch){
   if(!drReady()||!RAT){Promise.all([loadAll(),loadDraft()]).then(function(){if(drReady()&&RAT)seaGo(to,watch);else toast("The season can\u2019t start because some files didn\u2019t load. Check your connection and try again.",true)},function(){toast("The season can\u2019t start because some files didn\u2019t load. Check your connection and try again.",true)});return}
@@ -4756,9 +4778,27 @@ var STW={tgt:{WR:[.25,.17,.115,.05,.02,.01],TE:[.155,.05,.015],RB:[.11,.05,.015,
       pd:{CB:[1,.92,.72,.24,.08],S:[.5,.46,.15],LB:[.34,.3,.12],EDGE:[.16,.14,.06],IDL:[.14,.12,.05]},tkl:{LB:[7.9,6.6,3.1,1.3,.5],S:[5.6,5.1,2,.7],CB:[4.2,3.9,3.1,1.1,.4],EDGE:[3.1,2.8,1.6,.9,.4],IDL:[2.7,2.4,1.7,1.1,.5]}};
 /* The men each team kicked off with: [id, name, position, rating] */
 function stCastNow(){var o={};TEAMS.forEach(function(t){var by=seaBy(t,0),l=[];Object.keys(by).forEach(function(g){by[g].slice(0,STDEP[g]||0).forEach(function(q){l.push([q.id,q.n,g,q.b])})});
-  var k=rosterFor(t,FAY).filter(function(p){return p.pos==="K"&&hitIn(p,FAY)>0}).sort(function(a,b){return (ovr(b)||0)-(ovr(a)||0)})[0];if(k)l.push([injId(k),k.name,"K",ovr0(k)||72]);o[t.abbr]=l});return o}
+  var k=(specAll(t,FAY,"K")[0]||{}).p;if(k)l.push([injId(k),k.name,"K",ovr0(k)||72]);o[t.abbr]=l});return o}
+/* When a team runs out of men at a spot, a real free agent comes up from the practice squad. Each team gets its own, drawn
+   from the players nobody signed, the cheap ones first, and saved as season.cu: {team: {position: [[id, name]]}} */
+var CUN={QB:1,RB:3,WR:3,TE:2,EDGE:2,IDL:2,LB:2,CB:3,S:2,K:0};
+function cuDraw(ro){
+  var on={},by={},o={};Object.keys(ro).forEach(function(t){ro[t].forEach(function(x){on[x[0]]=1})});
+  pool().forEach(function(e){var g=e.p.pos==="K"?"K":e.p.g;if(CUN[g]==null||e.p.pos==="FB"||on[e.p.id]||FA.sign[e.k])return;on[e.p.id]=1;(by[g]=by[g]||[]).push([e.p.id,e.p.name,ovr0(e.p)||0])});
+  Object.keys(by).forEach(function(g){var top=RS[g][0]-10;by[g].sort(function(a,b){return (a[2]>top)-(b[2]>top)||b[2]-a[2]||(a[0]<b[0]?-1:1)})});
+  /* The teams that are short pick first, then everyone gets cover for injuries */
+  Object.keys(CUN).forEach(function(g){var L=by[g]||[],n={};TEAMS.forEach(function(t){n[t.abbr]=Math.max(0,STDEP[g]-ro[t.abbr].filter(function(x){return x[2]===g}).length)});
+    var up=function(a){var q=L.shift();if(q){o[a]=o[a]||{};(o[a][g]=o[a][g]||[]).push([q[0],q[1]])}};
+    for(var k=0;k<STDEP[g];k++)TEAMS.forEach(function(t){if(k<n[t.abbr])up(t.abbr)});
+    for(k=0;k<CUN[g];k++)TEAMS.forEach(function(t){up(t.abbr)})});
+  return o}
+/* Who a team can call up in week w. Someone signed since then has a team of his own */
+function cuFor(C,t,w){
+  var s=FA.season,m=s.cu&&s.cu[t],o={},has={};if(!m)return o;Object.keys(C).forEach(function(a){if(Array.isArray(C[a]))C[a].forEach(function(q){if(q.wk&&q.wk<w)has[q.id]=1})});
+  Object.keys(m).forEach(function(g){o[g]=m[g].filter(function(x){return !has[x[0]]}).map(function(x){return {id:x[0],n:x[1],g:g,o:50,z:0,t:t,wk:0,cu:1}})});return o}
+function cuAt(L,g,i){var c=L.cu&&L.cu[g];return c&&c[i]||null}
 function stCast(){
-  var s=FA.season,C={};if(!s.ro)s.ro=stCastNow();
+  var s=FA.season,C={};if(!s.ro)s.ro=stCastNow();if(!s.cu)s.cu=cuDraw(s.ro);
   TEAMS.forEach(function(t){C[t.abbr]=s.ro[t.abbr].map(function(x){return {id:x[0],n:x[1],g:x[2],o:eS(x[2],x[3]),wk:0}})});
   pool();Object.keys(FA.sign).forEach(function(k){var x=FA.sign[k],e=x.wk&&POOLK[k];if(e&&C[x.t]&&STDEP[x.g||e.p.g])C[x.t].push({id:e.p.id,n:e.p.name,g:x.g||e.p.g,o:eS(x.g||e.p.g,ovr0(e.p)||NOR),wk:x.wk})});
   /* A traded man plays for his old team through the week of the trade (en) and for the new one after it */
@@ -4781,17 +4821,17 @@ function stScore(P,r){
    without a name, whose numbers aren't kept, so a team's last healthy back doesn't get every carry */
 function stSide(P,Q,A,B,r,add,ow){
   var N=function(){return rgauss(r)},cl=function(v,a,b){return Math.max(a,Math.min(b,v))},by=function(L,g){return L.filter(function(q){return q.g===g})},avg=function(l,n){l=l.slice(0,n);return l.length?sum(l.map(function(q){return q.o}))/l.length:50},
-    share=function(L,W,f){var o=[];Object.keys(W).forEach(function(g){var l=by(L,g);W[g].forEach(function(w,i){var q=l[i]||{g:g,o:50,z:0};o.push({q:q,w:w*f(q)})})});return o},ws=function(l){return l.map(function(x){return x.w})};
+    share=function(L,W,f){var o=[];Object.keys(W).forEach(function(g){var l=by(L,g);W[g].forEach(function(w,i){var q=l[i]||cuAt(L,g,i-l.length)||{g:g,o:50,z:0};o.push({q:q,w:w*f(q)})})});return o},ws=function(l){return l.map(function(x){return x.w})};
   /* ow: the points this side won an overtime game by, so the split always holds that last kick or touchdown */
   var sc=stScore(P-(ow||0),r),td=0,i,qb=by(A,"QB")[0],M=P-Q;if(ow)sc=ow===3?[sc[0],sc[1]+1]:[sc[0]+1,sc[1]];for(i=0;i<sc[0];i++)if(r()>.05)td++;
-  if(!qb)qb={o:45,z:0};var qo=qb.o-70,wr=avg(by(A,"WR"),3)-70,cb=(avg(by(B,"CB"),3)+avg(by(B,"S"),2))/2-70,ru=(avg(by(B,"EDGE"),2)+avg(by(B,"IDL"),2))/2-70;
+  if(!qb){qb=cuAt(A,"QB",0);qb=qb?Object.assign({},qb,{o:45}):{o:45,z:0}}var qo=qb.o-70,wr=avg(by(A,"WR"),3)-70,cb=(avg(by(B,"CB"),3)+avg(by(B,"S"),2))/2-70,ru=(avg(by(B,"EDGE"),2)+avg(by(B,"IDL"),2))/2-70;
   var ptd=0;for(i=0;i<td;i++)if(r()<cl(.617+.003*qo,.45,.75))ptd++;var rtd=td-ptd;
   var att=Math.round(cl(33.2-.2*M+.06*qo+N()*6.2,15,62)),ypa=cl(7.02+.07*(P-22.4)+.022*qo+.014*wr-.012*cb+.28*qb.z+N()*1.15,2.8,13.5),cmp=Math.max(ptd,Math.min(att-1,Math.round(att*cl(.645+.0013*qo+.008*qb.z+.022*(ypa-7)+N()*.05,.3,.88)))),
     pyd=Math.max(ptd*2,Math.round(att*ypa)),pk=Math.min(att-cmp,pois(.75*Math.exp(-.013*M-.007*qo-.08*qb.z+.008*cb),r)),sk=Math.min(11,pois(2.32*Math.exp(.014*ru-.006*qo-.012*M),r)),car=Math.max(rtd,Math.round(cl(26.9+.26*M+N()*4.8,11,50)));
   if(add.tm)add.tm({td:sc[0],fg:sc[1],off:td,ptd:ptd,rtd:rtd,att:att,cmp:cmp,pyd:pyd,pk:pk,sk:sk,car:car});
   add(qb,{gp:1,cmp:cmp,att:att,pyd:pyd,ptd:ptd,"int":pk,skd:sk});
   /* Carries */
-  var run=qb.id?stRun(qb):12,L=share(A,STW.car,function(q){return Math.exp(.011*(q.o-70)+.12*q.z)});L.push({q:qb,w:.045+run*.0052});var W=ws(L),n=L.map(function(){return 0}),ts=n.slice();
+  var run=qb.id&&!qb.cu?stRun(qb):12,L=share(A,STW.car,function(q){return Math.exp(.011*(q.o-70)+.12*q.z)});L.push({q:qb,w:.045+run*.0052});var W=ws(L),n=L.map(function(){return 0}),ts=n.slice();
   for(i=0;i<car;i++)n[pickW(W,r)]++;
   for(i=0;i<rtd;i++){var j=pickW(L.map(function(x,k){return n[k]>ts[k]?n[k]*(x.q===qb?1.35:x.q.g==="RB"?1:.7):0}),r);ts[j]++}
   L.forEach(function(x,k){if(!n[k])return;var q=x.q,m=q===qb?3.1+run*.052:q.g==="WR"?6:4.3+.02*(q.o-70)+.24*q.z,y=Math.round(n[k]*(m+.035*(P-22.4))+N()*5.2*Math.sqrt(n[k]));add(q,{car:n[k],ryd:Math.max(ts[k],-3,y),rtd:ts[k]})});
@@ -4807,14 +4847,14 @@ function stSide(P,Q,A,B,r,add,ow){
   give("sk",sk,.021,.2);give("di",pk,.022,.34);give("pd",Math.min(att-cmp-pk,pois(3.5,r)),.012,.1);
   var pl=(cmp+car)/48.4;Object.keys(STW.tkl).forEach(function(g){by(B,g).slice(0,STW.tkl[g].length).forEach(function(q,i){add(q,{gp:1,tkl:pois(STW.tkl[g][i]*pl*Math.exp(.007*(q.o-70)+.09*q.z),r)})})});
   ["RB","WR","TE"].forEach(function(g){by(A,g).slice(0,STDEP[g]).forEach(function(q){add(q,{gp:1})})});
-  var k=by(A,"K")[0];if(k)add(k,{gp:1,fgm:sc[1],fga:sc[1]+pois(.3*Math.exp(-.02*(k.o-70)),r)});
+  var k=by(A,"K")[0],ck=k?null:cuAt(A,"K",0);if(ck)add(ck,{gp:1,fgm:sc[1],fga:sc[1]});if(k)add(k,{gp:1,fgm:sc[1],fga:sc[1]+pois(.3*Math.exp(-.02*(k.o-70)),r)});
 }
 /* How much a quarterback runs, in yards a game: his real average, or a drawn one for a made-up player */
 function stRun(q){var v=RAT&&RAT.run&&RAT.run[q.id];return v!=null?v:Math.max(3,Math.min(48,16+13*rgauss(rng("run|"+q.id))))}
 /* raw, when given, also collects every entry in order, the unnamed call-ups included */
 function stGame(g,w,key,C,raw){
-  var s=FA.season,out={},av=function(t){var o=outIn(t,w);return castFor(C,t,w).filter(function(q){return !o[q.id]&&q.wk<w&&!(q.en<w)}).map(function(q){var d=devAt(q.id,w-1),z;if(!d)return q;z=Object.create(q);z.o=q.o+d*rsOf(q.g)[1];return z}).sort(function(a,b){return ownWeek(C,t,w)?0:b.o-a.o})},H=av(g.h),V=av(g.a),r=rng(s.seed+"|"+FAY+"|stat|"+key+"|"+g.h+g.a),add=function(q,o){if(raw)raw.push([q,o]);if(!q.id)return;var x=out[q.id]=out[q.id]||{q:q,s:STK.map(function(){return 0})};Object.keys(o).forEach(function(k){x.s[STI[k]]+=o[k]});if(x.s[0]>1)x.s[0]=1};
-  if(raw){raw.cast=[H,V];add.tm=function(t){raw.push(t)}}if(g.pl){pgStats(g,H.concat(V),raw,add);return out}var ow=g.ot?g.hs-g.as:0;stSide(g.hs,g.as,H,V,r,add,Math.max(0,ow));stSide(g.as,g.hs,V,H,r,add,Math.max(0,-ow));return out}
+  var s=FA.season,out={},av=function(t){var o=outIn(t,w);return castFor(C,t,w).filter(function(q){return !o[q.id]&&q.wk<w&&!(q.en<w)}).map(function(q){var d=devAt(q.id,w-1),z;if(!d)return q;z=Object.create(q);z.o=q.o+d*rsOf(q.g)[1];return z}).sort(function(a,b){return ownWeek(C,t,w)?0:b.o-a.o})},H=av(g.h),V=av(g.a),r=rng(s.seed+"|"+FAY+"|stat|"+key+"|"+g.h+g.a),add=function(q,o){if(raw)raw.push([q,o]);if(!q.id)return;var x=out[q.id]=out[q.id]||{q:q,s:STK.map(function(){return 0})};if(q.cu)x.s[0]=1;Object.keys(o).forEach(function(k){x.s[STI[k]]+=o[k]});if(x.s[0]>1)x.s[0]=1};
+  H.cu=cuFor(C,g.h,w);V.cu=cuFor(C,g.a,w);if(raw){raw.cast=[H,V];add.tm=function(t){raw.push(t)}}if(g.pl){pgStats(g,H.concat(V),raw,add);return out}var ow=g.ot?g.hs-g.as:0;stSide(g.hs,g.as,H,V,r,add,Math.max(0,ow));stSide(g.as,g.hs,V,H,r,add,Math.max(0,-ow));return out}
 /* Totals after w weeks: rs the regular season, po the playoffs, gm each team's latest game */
 function seaStats(){
   var w=seaWk();if(!w||!RAT||!drReady())return null;var A=seaAll(),k=A.k+"|"+w+"|"+Object.keys(FA.sign).filter(function(x){return FA.sign[x].wk}).join()+"|"+trdList().map(function(x){return x.w+x.mv.map(function(m){return m.id+m.b}).join()}).join();if(STC.k===k)return STC;
@@ -4936,7 +4976,7 @@ function gdSides(g,w,key){
   raw.forEach(function(e){if(!Array.isArray(e)){c={tm:e,qb:null,car:[],tgt:[],sk:[],di:[],pd:[],tkl:[],fgm:0,fga:0,kq:null};o.push(c);return}
     var q=e[0],s=e[1];if(s.att!=null)c.qb=q;if(s.car)c.car.push({q:q,n:s.car,y:s.ryd,td:s.rtd});if(s.tgt)c.tgt.push({q:q,t:s.tgt,n:s.rec,y:s.cyd,td:s.ctd});
     if(s.sk)c.sk.push(q);if(s.di)c.di.push(q);else if(s.pd)c.pd.push(q);if(s.tkl)for(var i=0;i<s.tkl;i++)c.tkl.push(q);if(s.fga!=null){c.fgm=s.fgm;c.fga=s.fga;c.kq=q}});
-  o.cast=raw.cast;if(!o[0].kq){o[0].fga=o[0].fgm=o[0].tm.fg}if(!o[1].kq){o[1].fga=o[1].fgm=o[1].tm.fg}
+  o.cast=raw.cast;o.ret=[g.h,g.a].map(function(t,i){return specAt(t,"RET",w,raw.cast[i])});o.pun=[g.h,g.a].map(function(t){return specAt(t,"P",w)});if(!o[0].kq){o[0].fga=o[0].fgm=o[0].tm.fg}if(!o[1].kq){o[1].fga=o[1].fgm=o[1].tm.fg}
   return o}
 /* n whole numbers that add up to tot, spread like real gains */
 function gdSplit(n,tot,lo,draw,r){
@@ -5095,7 +5135,8 @@ function gdTeller(g,T,r,E,sc){
   var ab=[g.h,g.a],nm=ab.map(function(a){return teamBy(a).name}),pick=function(a){return a[Math.floor(r()*a.length)]},yd=function(n){return n+(Math.abs(n)===1?" yard":" yards")};
   var ev=function(d,k,o,x){var e={k:k,o:o,h:d.h,di:d.i,sc:sc.slice(),st:[],y:0,y2:0,sec:6,tx:"",dir:Math.floor(r()*3)-1};Object.keys(x||{}).forEach(function(i){e[i]=x[i]});E.push(e);return e};
   var qn=[0,1].map(function(o){return T[o].qb?gdNm(T[o].qb):"the quarterback"}),kn=[0,1].map(function(o){return T[o].kq?gdNm(T[o].kq):"the kicker"});
-  var retr=function(o){var l=T.cast[o].filter(function(q){return q.g==="WR"||q.g==="RB"||q.g==="CB"});return l.length?l[Math.min(l.length-1,l.length>6?4+Math.floor(r()*3):l.length-1)]:null};
+  /* The returner from the depth chart. The draw stays so that games already played read the same otherwise */
+  var retr=function(o){if(T.cast[o].filter(function(q){return q.g==="WR"||q.g==="RB"||q.g==="CB"}).length>6)r();return T.ret[o]};
   var pat=function(d,o){if(d.pat===-1)return;var v=d.pat;sc[o]+=v;ev(d,"pat",o,{y:85,y2:100,pt:v,sec:0,tx:v===1?cap1(kn[o])+" adds the extra point.":v===2?pick(["The two-point try is good.","They go for two and get it."]):pick(["The extra point is no good.","The two-point try fails.","The extra point hits the upright."])});};
   var side=["left","middle","right"],ran={dive:" dives ahead for ",sneak:" sneaks for ",pitch:" takes the pitch for ",stretch:" stretches it wide for ",draw:" takes the draw for "};
   return {ev:ev,open:function(d,pv){
@@ -5103,7 +5144,7 @@ function gdTeller(g,T,r,E,sc){
     if(d.free&&!(d.h===3&&pv&&pv.h===3&&pv.res==="END")){var tb=d.s===35,af=pv&&pv.res==="SAF"&&pv.h===d.h,rq=tb?null:retr(o);
       ev(d,"kick",u,{y:af?20:35,y2:100-d.s,tb:tb,ro:o,sec:tb?0:6,q0:rq,tx:(!pv||pv.h!==d.h?(d.h===3?"Overtime. ":d.h===2?"Second half. ":"We\u2019re under way. "):"")+(af?nm[u]+" kick it away after the safety. "+A+" takes over at "+gdSpot(A,B,d.s)+".":tb?"Touchback. "+A+" starts at the 35.":cap1(rq?gdNm(rq):"the returner")+" brings the kickoff back to "+gdSpot(A,B,d.s)+".")})}
   },play:function(d,p,nx){
-      var o=d.o,u=1-o,A=ab[o],B=ab[u],e=ev(d,p.k,o,{cl:p.cl,look:p.look,y:p.y,y2:p.y2,d:p.d,to:p.to,g:p.k==="pass"||p.k==="run"||p.k==="sack"?p.y2-p.y:p.g,c:p.c,by:p.by,tk:p.tk,td:p.td,nm:p.nm}),c=p.c?gdNm(p.c):"",Q=qn[o],n=p.g,by=p.by?gdNm(p.by):"",mv=p.y2>=p.to&&!p.td,at=gdSpot(A,B,p.y2),tk=p.tk&&p.tk.length?gdNm(p.tk[0]):"";
+      var o=d.o,u=1-o,A=ab[o],B=ab[u],e=ev(d,p.k,o,{cl:p.cl,fm:p.fm,look:p.look,y:p.y,y2:p.y2,d:p.d,to:p.to,g:p.k==="pass"||p.k==="run"||p.k==="sack"?p.y2-p.y:p.g,c:p.c,by:p.by,tk:p.tk,td:p.td,nm:p.nm}),c=p.c?gdNm(p.c):"",Q=qn[o],n=p.g,by=p.by?gdNm(p.by):"",mv=p.y2>=p.to&&!p.td,at=gdSpot(A,B,p.y2),tk=p.tk&&p.tk.length?gdNm(p.tk[0]):"";
       e.fd=mv&&p.k!=="pen"||p.fd?1:0;if(p.td)e.fd=1;
       if(p.k==="run"){e.st.push([p.c,"car",1],[p.c,"ryd",n]);if(p.td)e.st.push([p.c,"rtd",1]);var qbr=T[o].qb&&p.c===T[o].qb,wr=p.c.g==="WR";
         if(p.td)e.tx=n<=2?pick([c+" punches it in from "+yd(n)+" out.",c+(qbr?" sneaks it in.":" dives over the pile.")]):n<15?pick([c+" finds the crease and scores from "+n+" out.",c+" bounces it outside and beats everyone to the pylon."]):pick([c+" is gone! "+yd(n)+" to the house.",c+" breaks one tackle, then another. Nobody catches him. "+yd(n)+"."]);
@@ -5129,8 +5170,8 @@ function gdTeller(g,T,r,E,sc){
       if(p.td)pat(d,o)},
   close:function(d,nx){var o=d.o,u=1-o,A=ab[o],B=ab[u];
     if(d.res==="INTR"||d.res==="INTX"){if(d.res==="INTR")pat(d,u)}
-    else if(/^(P|PR|PRX)$/.test(d.res)){var b=d.e,to=d.res==="P"&&nx&&nx.h===d.h?100-nx.s:Math.min(92,b+44),rq2=retr(u),pt=ev(d,"punt",o,{y:d.e,y2:to,d:4,to:d.to,q0:rq2,sec:12});
-      if(d.res==="P"){var net=to-b;pt.tx=to>=88?A+" pins them deep. "+B+" starts at "+gdSpot(B,A,100-to)+".":net<30?pick([cap1(rq2?gdNm(rq2):"the returner")+" gets a nice return on the punt. ",A+" gets off a short punt. "])+B+" ball at "+gdSpot(B,A,100-to)+".":pick([A+" punts it away. ","Fair catch. ",A+" has to kick it. "])+B+" takes over at "+gdSpot(B,A,100-to)+"."}
+    else if(/^(P|PR|PRX)$/.test(d.res)){var b=d.e,to=d.res==="P"&&nx&&nx.h===d.h?100-nx.s:Math.min(92,b+44),rq2=retr(u),pt=ev(d,"punt",o,{y:d.e,y2:to,d:4,to:d.to,q0:rq2,pn:T.pun[o],sec:12});
+      if(d.res==="P"){var net=to-b;pt.tx=to>=88?A+" pins them deep. "+B+" starts at "+gdSpot(B,A,100-to)+".":net<30?pick([cap1(rq2?gdNm(rq2):"the returner")+" gets a nice return on the punt. ",A+" gets off a short punt. "])+B+" ball at "+gdSpot(B,A,100-to)+".":pick([(T.pun[o]?cap1(gdNm(T.pun[o])):A)+" punts it away. ","Fair catch. ",A+" has to kick it. "])+B+" takes over at "+gdSpot(B,A,100-to)+"."}
       else{pt.y2=Math.min(92,b+46);pt.r2=0;sc[u]+=6;pt.sc=sc.slice();pt.pts=6;pt.so=u;pt.td=1;pt.tx=cap1(rq2?gdNm(rq2):"the returner")+" takes the punt at "+gdSpot(B,A,100-pt.y2)+", finds the sideline and he is gone! Touchdown, "+B+"!";if(d.res==="PR")pat(d,u)}}
     else if(d.res==="FG"||d.res==="MFG"){var ds=117-d.e,gd=d.res==="FG",f=ev(d,"fg",o,{y:d.e,y2:100,d:d.dn>4?4:d.dn,to:d.to,ds:ds,gd:gd,sec:5,by:T[o].kq});if(T[o].kq)f.st.push([T[o].kq,"fga",1]);
       if(gd){sc[o]+=3;f.sc=sc.slice();f.pts=3;f.so=o;if(T[o].kq)f.st.push([T[o].kq,"fgm",1]);f.tx=pick([cap1(kn[o])+" drills it from "+ds+" yards.",cap1(kn[o])+"\u2019s "+ds+"-yard field goal is good."])+(d.wk?" That wins it!":"")}else f.tx=pick([cap1(kn[o])+" pushes the "+ds+"-yarder wide right.","The "+ds+"-yard try hooks left. No good."])}
@@ -5169,12 +5210,12 @@ function gdTell(g,T,D,r,w){
 }
 /* Everything that has happened through moment n: players' lines and team totals */
 function gdUpTo(G,n){
-  var P={},no=0,tm=[0,1].map(function(){return {py:0,ry:0,fd:0,t3:[0,0],to:0,sk:0,pn:0,pny:0,top:0,pl:0}});
+  var P={},no=0,tm=[0,1].map(function(){return {py:0,ry:0,sy:0,fd:0,t3:[0,0],to:0,sk:0,pn:0,pny:0,top:0,pl:0}});
   for(var i=0;i<=n&&i<G.E.length;i++){var e=G.E[i],t=tm[e.o],pl=/^(run|pass|inc|int|sack)$/.test(e.k);
     e.st.forEach(function(s){var q=s[0];if(!q)return;var id=q.id||(q.gk=q.gk||"call"+(++no)+q.g),x=P[id]=P[id]||{q:q,o:-1,s:STK.map(function(){return 0})};x.s[STI[s[1]]]+=s[2];if(x.o<0)x.o=/^(tkl|sk|di|pd)$/.test(s[1])?1-(e.k==="kick"?1-e.o:e.o):e.o});
-    if(pl){t.pl++;if(e.k==="run")t.ry+=e.g;else if(e.k==="pass")t.py+=e.g;else if(e.k==="sack"){t.py+=e.g;t.sk++}if(e.d===3){t.t3[1]++;if(e.fd)t.t3[0]++}if(e.to1)t.to++}
+    if(pl){t.pl++;if(e.k==="run")t.ry+=e.g;else if(e.k==="pass")t.py+=e.g;else if(e.k==="sack"){t.sy-=e.g;t.sk++}if(e.d===3){t.t3[1]++;if(e.fd)t.t3[0]++}if(e.to1)t.to++}
     if(e.fd)t.fd++;if(e.k==="pen"){var f=e.g<0||e.pts?e.o:1-e.o;tm[f].pn++;tm[f].pny+=Math.abs(e.g)}
-    if(e.k!=="kick"&&e.k!=="end")t.top+=Math.max(0,e.t-e.t2)}
+    if(e.k!=="end")tm[e.k==="kick"?1-e.o:e.o].top+=Math.max(0,e.t-e.t2)}
   return {P:P,t:tm};
 }
 function gdDn(e){return e.d?ord(e.d)+" & "+(e.to>=100?"goal":Math.max(1,e.to-e.y)):""}
@@ -5198,83 +5239,185 @@ function gdCam(W,H){var top=H*.23,near=H-8,S=(near-top)/29.13,F=S*118;return {W:
 function gdPt(C,x,z,h){var f=C.F/(118+53.3-z);return [C.W/2+(x-C.x)*f,C.hor+(94-(h||0))*f,f]}
 function gdX(o,y){return o===0?y+10:110-y}
 /* Everyone's paths for one play: who runs where and when, and how the ball travels */
+/* How fast each spot can run, in yards a second */
+var GDV={QB:7.6,RB:8.8,WR:9.3,TE:8.4,OL:6.4,DL:7.4,LB:8.4,CB:9.3,S:9.1,K:6.5,H:8,C:9,B:8.2,R:9.2};
+/* One play as 22 men: some follow a drawn path (the ball carrier, the quarterback, receivers), and the rest have a job.
+   bk is the man a player blocks, man the one he covers, ch says how he chases the ball. The carrier always ends on the
+   right yard line, and tacklers leave their blocks just in time to meet him there */
 function gdScene(e,G,prev){
   var o=e.o,s=o===0?1:-1,X=gdX(o,e.y),r=rng("scene|"+G.k+"|"+e.i),z0=26.65+[-3,0,3][Math.floor(r()*3)],P=[],f={P:P,o:o,ball:[],who:[],T:1,e:e,los:X,fd:e.to&&e.to<100?gdX(o,e.to):null},cz=function(z){return Math.max(1.5,Math.min(51.8,z))},cx=function(x){return Math.max(1,Math.min(119,x))};
-  var add=function(t,x,z,role){var p={t:t,x:cx(X+s*x),z:cz(z),role:role,path:null,spd:7+r()*1.5,a:r()*6,vx:0,vz:0};P.push(p);return p},go=function(p,l){p.path=[[0,p.x,p.z]].concat(l.map(function(q){return [q[0],cx(q[1]),cz(q[2])]}));return p},E2=gdX(o,e.y2),A=[],B=[],i;
-  var kick=e.k==="kick",dz=e.dir||0;
-  if(kick){
-    var K=add(o,-6,26.65,"K");for(i=0;i<10;i++)A.push(add(o,-1,5+i*4.8,"C"));for(i=0;i<9;i++)B.push(add(1-o,24+(i%3)*3,6+i*5.1,"B"));var R=add(1-o,58,26.65,"R");B.push(R);
-    var land=gdX(o,e.tb?103:97),lz=26.65+(r()-.5)*14;go(K,[[.6,X,26.65],[1.4,X+s*5,26.65]]);f.ball=[["at",0,X,26.65],["fly",.6,2.5,X,26.65,land,lz,24]];
-    if(e.tb){f.T=2.5;A.forEach(function(p){go(p,[[.6,p.x,p.z],[2.5,p.x+s*15,p.z]])});go(R,[[2.3,land-s*2,lz]])}
-    else{var d=Math.abs(E2-land)/8.5;go(R,[[2.3,land,lz],[2.5+d*.5,(land+E2)/2,lz+(r()-.5)*16],[2.5+d,E2,lz+(r()-.5)*22]]);f.ball.push(["on",2.5,R]);f.T=2.5+d;f.car=[2.5,R];f.chase=[.6,A];f.end=f.T;if(e.q0)f.who.push([2.2,R,gdNm(e.q0)])}
-    B.forEach(function(p){if(p!==R)go(p,[[1,p.x,p.z],[2.6,p.x-s*13,p.z],[4,p.x-s*15,p.z]])});return gdBlend(f,prev)}
-  var fg=e.k==="fg"||(e.k==="pat"&&/point|upright/.test(e.tx)&&!/two-point/.test(e.tx)),punt=e.k==="punt";
-  for(i=0;i<5;i++)A.push(add(o,-.7,z0+(i-2)*1.7,"OL"));
-  if(fg||punt){
-    for(i=0;i<4;i++)A.push(add(o,-.9,z0+[-6.8,-5.1,5.1,6.8][i],"OL"));var H2=add(o,punt?-7:-7,z0+(punt?3:.6),"H"),KK=add(o,punt?-14:-9.5,z0-(punt?0:1.8),"K");
-    for(i=0;i<9;i++)B.push(add(1-o,.9,z0+(i-4)*1.8,"DL"));B.push(add(1-o,5,z0,"LB"));
-    var t0=.5;
-    if(fg){var good=e.gd||e.pt===1,tx=gdX(o,100)+s*10,wd=good?(r()-.5)*4:(r()<.5?-1:1)*(4.6+r()*3),fl=1.15+Math.abs(tx-X)*.018;B.push(add(1-o,7,z0+4,"LB"));f.ball=[["at",0,X,z0],["fly",t0,t0+.35,X,z0,H2.x,H2.z,1.2],["fly",t0+.75,t0+.75+fl,H2.x,H2.z,tx+s*4,26.65+wd,good?17:15]];go(KK,[[t0+.25,KK.x,KK.z],[t0+.75,H2.x,H2.z],[t0+1.3,H2.x+s*2,H2.z+1]]);f.T=t0+.75+fl;f.kn=1;if(e.by)f.who.push([0,KK,gdNm(e.by)]);f.rush=[t0,B,H2];return gdBlend(f,prev)}
-    var RR=add(1-o,Math.min(97-e.y,46),26.65,"R");B.push(RR);var lx=gdX(o,e.y2),hang=2.1;f.ball=[["at",0,X,z0],["fly",t0,t0+.5,X,z0,KK.x,KK.z,1.5],["on",t0+.5,KK],["fly",t0+1.05,t0+1.05+hang,KK.x+s,KK.z,lx,20+r()*13,26]];var bz=f.ball[3][6];go(RR,[[t0+1.4,RR.x,RR.z],[t0+1+hang,lx,bz]]);f.T=t0+1.05+hang+.2;
-    A.forEach(function(p,i){go(p,[[t0+1,p.x,p.z],[f.T,lx-s*(5+i),z0+(p.z-z0)*2.4]])});
-    if(e.td){var far=gdX(o,-4),t1=t0+1.05+hang,td=Math.abs(far-lx)/11;go(RR,[[t0+1.4,RR.x,RR.z],[t1,lx,bz],[t1+td*.25,lx+(far-lx)*.2,bz>26?46:7],[t1+td,far,bz>26?44:9]]);f.ball.push(["on",t1,RR]);f.T=t1+td;f.car=[t1,RR];f.chase=[t1,A,5.6]}
-    if(e.q0)f.who.push([t0+1.6,RR,gdNm(e.q0)]);return gdBlend(f,prev)}
-  /* Scrimmage */
-  var gun=!(e.cl==="sneak"||(e.k==="run"&&!e.cl&&e.g<=3&&e.y>94)),Q=add(o,gun?-5:-1.4,z0,"QB"),B1=add(o,gun?-5.3:-6,z0+(gun?2.6:0),"RB"),te=add(o,-.8,z0+(r()<.5?-5.2:5.2),"TE"),w=[add(o,-.6,5.5,"WR"),add(o,-.6,47.8,"WR"),add(o,-1.4,z0+(te.z>z0?-11:11),"WR")];A.push(Q,B1,te);A=A.concat(w);
-  for(i=0;i<4;i++)B.push(add(1-o,.9,z0+[-4.6,-1.4,1.5,4.7][i],"DL"));for(i=0;i<3;i++)B.push(add(1-o,4.6,z0+(i-1)*5.2,"LB"));
-  var cb=[add(1-o,Math.min(6,108-e.y),5.8,"CB"),add(1-o,Math.min(6,108-e.y),47.4,"CB")],sf=[add(1-o,Math.min(13,107-e.y),17,"S"),add(1-o,Math.min(13,107-e.y),36,"S")];B=B.concat(cb,sf);
-  f.ball=[["at",0,X,z0],["fly",.5,.72,X,z0,Q.x,Q.z,.4],["on",.72,Q]];var T0=.72,endz=function(z,n){return cz(z+(r()-.5)*Math.min(18,4+Math.abs(n)*.6))},cname=e.c?gdNm(e.c):"",qnm=G.T[o].qb?gdNm(G.T[o].qb):"";
+  var add=function(t,x,z,role){var p={t:t,x:cx(X+s*x),z:cz(z),role:role,path:null,cap:GDV[role]||8,spd:7+r()*1.5,a:r()*6,vx:0,vz:0};P.push(p);return p},E2=gdX(o,e.y2),A=[],B=[],i,dz=e.dir||0;
+  var far=function(p,x,z){return Math.hypot(p.x-x,p.z-z)};
+  /* Stand until t0, then run through the points, evenly paced, to get there at t1 */
+  var leg=function(p,t0,pts,t1){var q=p.path?p.path[p.path.length-1]:[0,p.x,p.z],l=0,d=[],x=q[1],z=q[2];if(!p.path)p.path=[[0,p.x,p.z]];pts=pts.map(function(c){return [cx(c[0]),cz(c[1])]});if(t0>p.path[p.path.length-1][0])p.path.push([t0,x,z]);pts.forEach(function(c){l+=Math.hypot(c[0]-x,c[1]-z);d.push(l);x=c[0];z=c[1]});pts.forEach(function(c,i){p.path.push([t0+(t1-t0)*(l?d[i]/l:(i+1)/pts.length),c[0],c[1]])});return p};
+  var block=function(a,b,st,til){if(!a||!b||a.path)return;a.bk=b;a.st=st||.5;a.til=til||99;if(!b.by)b.by=a};
+  /* Send L after the ball from time see. The man credited with the tackle gets there first if he can, and the carrier's
+     run is slowed when nobody could */
+  var chase=function(L,see,q){
+    var car=f.car[1],m=[f.mx,f.mz],open=e.td||e.pts===6,need=function(p){return far(p,m[0],m[1])/Math.max(.3,f.end-see)/p.cap},W=L.filter(function(p){return !p.path});if(!W.length)return;
+    var role=q&&{EDGE:"DL",IDL:"DL",LB:"LB",CB:"CB",S:"S"}[q.g],w=W.slice().sort(function(a,b){return need(a)-need(b)}),t=role&&w.filter(function(p){return p.role===role})[0];if(!t||need(t)>.92)t=w[0];
+    if(!open){var nd=need(t);if(nd>.92){var t0=f.car[0],k=(see+(f.end-see)*nd/.92-t0)/(f.end-t0);car.path.forEach(function(c){if(c[0]>t0)c[0]=t0+(c[0]-t0)*k});f.end=f.T=t0+(f.end-t0)*k}}
+    f.meet=m;w.splice(w.indexOf(t),1);w.unshift(t);if(!open){f.tk=t;if(q)f.who.push([f.end-.12,t,gdNm(q)])}
+    w.forEach(function(p,i){var a=i*2.4+1.2,b=i<4?.95+.3*(i>1):1.8+i*.25;p.ch={see:see,d:open?.7+i*.22:i<2?i*.08:.15+i*.16,ox:-s*(car.t===o?-1:1)*Math.abs(Math.cos(a))*b*(i%3===2?-1:1),oz:Math.sin(a)*b,n:i}})};
+  if(e.k==="kick"){
+    /* The coverage team lines up at the receiving 40 and nobody but the kicker moves until the ball comes down */
+    var K=add(o,-7,28,"K"),far1=60-e.y;for(i=0;i<10;i++)A.push(add(o,far1,[4,9,14,19,24,29.3,34.3,39.3,44.3,49.3][i],"C"));
+    for(i=0;i<9;i++)B.push(add(1-o,i<7?far1+6:far1+10.5,i<7?5.5+i*7.05:(i===7?18:35.3),"B"));
+    var ly=e.tb?105:92+r()*6,lz=26.65+(r()-.5)*20,land=gdX(o,ly),R=add(1-o,97-e.y,cz(lz+(r()-.5)*5),"R"),R2=add(1-o,95-e.y,lz>26.65?15:38,"R"),tc=3;
+    leg(K,.1,[[X,26.65]],.65);leg(K,.65,[[X+s*4,26.65]],1.3);f.ball=[["at",0,X,26.65],["fly",.62,tc,X,26.65,land,lz,24]];
+    if(e.tb){f.T=3.3;leg(R,1,[[land-s*2.5,lz]],2.9);return gdBlend(f,prev)}
+    leg(R,1.2,[[land,lz]],tc);f.mx=E2;f.mz=cz(lz+(r()-.5)*22);var kd=Math.hypot(E2-land,f.mz-lz);f.car=[tc,R];f.end=f.T=tc+.15+kd/7.9;leg(R,tc,[[land+(E2-land)*.45,cz((lz+f.mz)/2+(r()-.5)*7)],[E2,f.mz]],f.end);f.ball.push(["on",tc,R]);if(e.q0)f.who.push([2.3,R,gdNm(e.q0)]);
+    chase(A,tc-.35,null);var fr=A.filter(function(p){return p!==f.tk});B.forEach(function(p){var c=fr.slice().sort(function(a,b){return far(a,p.x,p.z)-far(b,p.x,p.z)})[0];if(c){fr.splice(fr.indexOf(c),1);block(p,c,tc-.4)}});block(R2,f.tk,tc);if(f.tk)f.tk.by=null;
+    return gdBlend(f,prev)}
+  var fg=e.k==="fg"||(e.k==="pat"&&/point|upright/.test(e.tx)&&!/two-point/.test(e.tx)),punt=e.k==="punt",t0=.5;
+  for(i=0;i<5;i++)A.push(add(o,-.7,z0+(i-2)*(fg||punt?1.7:2.3),"OL"));
+  if(fg){
+    for(i=0;i<4;i++)A.push(add(o,-.9,z0+[-6.8,-5.1,5.1,6.8][i],"OL"));var H2=add(o,-7,z0+.6,"H"),KK=add(o,-9.5,z0-1.8,"K");
+    for(i=0;i<9;i++)B.push(add(1-o,.9,z0+(i-4)*1.7,"DL"));B.push(add(1-o,5,z0,"LB"),add(1-o,7,z0+4,"LB"));var ls=A.slice().sort(function(a,b){return a.z-b.z});ls.forEach(function(p,i){block(p,B[i],.5)});f.gd=[H2.x,H2.z];
+    var good=e.gd||e.pt===1,tx=gdX(o,100)+s*10,wd=good?(r()-.5)*4:(r()<.5?-1:1)*(4.6+r()*3),fl=1.15+Math.abs(tx-X)*.018;f.ball=[["at",0,X,z0],["fly",t0,t0+.35,X,z0,H2.x,H2.z,1.2],["fly",t0+.75,t0+.75+fl,H2.x,H2.z,tx+s*4,26.65+wd,good?17:15]];leg(KK,t0+.25,[[H2.x,H2.z]],t0+.75);leg(KK,t0+.75,[[H2.x+s*2,H2.z+1]],t0+1.3);leg(H2,0,[[H2.x,H2.z]],1);f.T=t0+.75+fl;f.kn=1;if(e.by)f.who.push([0,KK,gdNm(e.by)]);return gdBlend(f,prev)}
+  if(punt){
+    /* Gunners sprint down the sidelines against a jammer each; the line blocks first, then follows */
+    A.push(add(o,-.9,z0-5.1,"OL"),add(o,-.9,z0+5.1,"OL"));var g1=add(o,-.6,4,"C"),g2=add(o,-.6,49.3,"C"),pp=add(o,-6,z0+2,"H"),Pn=add(o,-14,z0,"K");
+    for(i=0;i<7;i++)B.push(add(1-o,.9,z0+(i-3)*1.75,"DL"));B.push(add(1-o,5,z0,"LB"));var j1=add(1-o,1.2,4.6,"CB"),j2=add(1-o,1.2,48.7,"CB"),tk=1.55,net=e.y2-e.y,td=e.td,nice=/nice return/.test(e.tx),fair=!td&&(/Fair catch/.test(e.tx)||e.y2>=88),rl=td||fair?0:Math.min(97-e.y2,nice?Math.max(8,Math.min(22,44-net)):3+Math.floor(r()*6)),gy=e.y2+rl,hang=Math.max(2.5,Math.min(4.3,(gy-e.y)*.072)),tc2=tk+hang,lx=gdX(o,gy),bz=cz(26.65+(r()-.5)*26);
+    var RR=add(1-o,Math.min(98-e.y,gy-e.y+3),cz(bz+(r()-.5)*7),"R");f.gd=[Pn.x,Pn.z];f.ball=[["at",0,X,z0],["fly",t0,t0+.55,X,z0,Pn.x,Pn.z,1.5],["on",t0+.55,Pn],["fly",tk,tc2,Pn.x+s*1.5,Pn.z,lx,bz,26]];leg(Pn,t0+.55,[[Pn.x+s*1.5,Pn.z]],tk);if(e.pn)f.who.push([0,Pn,gdNm(e.pn)]);
+    leg(RR,tk+.3,[[lx,bz]],tc2-.15);if(e.q0)f.who.push([tk+.8,RR,gdNm(e.q0)]);
+    var ls2=A.slice().sort(function(a,b){return a.z-b.z});ls2.forEach(function(p,i){block(p,B[i],.5,tk+.1)});
+    if(fair){f.T=tc2+.35;f.ball.push(["on",tc2,RR]);f.meet=[lx,bz];[g1,g2,pp].concat(A).forEach(function(p,i){var a=i*1.9;p.ch={see:i<2?.5:tk,d:.4+i*.2,ox:-s*(3+i*.7)*Math.abs(Math.cos(a)),oz:Math.sin(a)*(3+i*.5),n:i<2?1:9};if(i<2)p.see=1});f.end=tc2;f.car=[tc2,RR]}
+    else{f.car=[tc2,RR];if(td){f.mx=gdX(o,-4);f.mz=bz>26?46:7;f.end=f.T=tc2+Math.abs(f.mx-lx)/9.6+.3;leg(RR,tc2,[[lx+(f.mx-lx)*.12,f.mz],[f.mx,f.mz]],f.end)}else{f.mx=E2;f.mz=cz(bz+(r()-.5)*12);f.end=f.T=tc2+.15+Math.hypot(E2-lx,f.mz-bz)/7.4;leg(RR,tc2,[[(lx+E2)/2,cz((bz+f.mz)/2+(r()-.5)*4)],[E2,f.mz]],f.end)}
+      f.ball.push(["on",tc2,RR]);chase([g1,g2],.5,null);var t9=f.tk,mm=f.meet;[pp].concat(A).forEach(function(p,i){p.ch={see:tk+.1,d:(td?.9:.35)+i*.18,ox:-s*(1.4+i*.3),oz:(i%2?1:-1)*(1+i*.4),n:4+i}})}
+    block(j1,g1,.45);block(j2,g2,.45);B.forEach(function(p,i){p.fo=[tk+.4,RR,4+i]});
+    return gdBlend(f,prev)}
+  /* Scrimmage. The defense shows its look first */
+  var run=e.k==="run",cl=e.cl||(run?(e.c.g==="WR"?"sweep":dz?"off":"dive"):""),qbr=run&&e.c===G.T[o].qb&&G.T[o].qb;if(qbr)cl=cl==="sneak"?cl:"keep";
+  var fm=e.fm||"",deepB=/^(single|iform|heavy)$/.test(fm),under=deepB||cl==="sneak"||(run&&!e.cl&&e.g<=3&&e.y>94),Q=add(o,under?-1.4:fm==="pistol"?-4:-5,z0,"QB"),B1=add(o,deepB||fm==="pistol"?-7.2:under?-6:-5.3,z0+(under||fm==="pistol"?0:2.6),"RB"),te=add(o,-.8,z0+(r()<.5?-6.9:6.9),"TE"),w=[add(o,-.6,5.5,"WR"),add(o,-.6,47.8,"WR"),add(o,-1.4,z0+(te.z>z0?-11:11),"WR")],OL=A.slice(),tz=te.z>z0?1:-1;
+  /* Who the formation swaps in: a fourth receiver, a fullback, or two more tight ends */
+  var put=function(p,x,z,role){p.x=cx(X+s*x);p.z=p.sz=cz(z);p.role=role;p.cap=GDV[role]||8.2};
+  if(fm==="spread")put(te,-1.4,z0+tz*11,"WR");else if(fm==="iform")put(w[2],-4.3,z0,"FB");else if(fm==="heavy"){put(w[1],-.8,z0-tz*6.9,"TE");put(w[2],-1.2,z0+tz*9.2,"TE")}
+  f.te=te;A.push(Q,B1,te);A=A.concat(w);
+  for(i=0;i<4;i++)B.push(add(1-o,.9,z0+[-6,-1.7,1.9,6.1][i],"DL"));for(i=0;i<3;i++)B.push(add(1-o,4.6,z0+(i-1)*5.2,"LB"));
+  var cb=[add(1-o,Math.min(6,108-e.y),5.8,"CB"),add(1-o,Math.min(6,108-e.y),47.4,"CB")],sf=[add(1-o,Math.min(13,107-e.y),17,"S"),add(1-o,Math.min(13,107-e.y),36,"S")];B=B.concat(cb,sf);if(fm==="heavy"){cb[1].x=cx(X+s*Math.min(3.5,108-e.y));cb[1].z=cz(z0-tz*10.5)}else if(fm==="spread"&&e.look!=="blitz"){B[tz>0?6:4].z=cz(z0+tz*9.5)}
   if(e.look==="box"){B[4].x=B[5].x=B[6].x=cx(X+s*3);sf[0].x=cx(X+s*5.5);sf[0].z=cz(z0-8)}else if(e.look==="blitz"){[4,5,6].forEach(function(i,k){B[i].x=cx(X+s*1.7);B[i].z=cz(z0+(k-1)*3.2)})}else if(e.look==="deep"){sf.forEach(function(p){p.x=cx(X+s*Math.min(18,107-e.y))})}
+  f.ball=[["at",0,X,z0],["fly",.5,.72,X,z0,Q.x,Q.z,.4],["on",.72,Q]];var T0=.72,cname=e.c?gdNm(e.c):"",qnm=G.T[o].qb?gdNm(G.T[o].qb):"";
   if(e.k==="set"||e.k==="pen"||e.k==="knee"||e.k==="pat"||e.k==="end"){f.T=e.k==="pen"?1.1:.7;f.flag=e.k==="pen"?[X-s*3,z0+8]:null;f.ball=[["at",0,X,z0]];if(e.k==="knee"){f.ball.push(["fly",.3,.45,X,z0,Q.x,Q.z,.4],["on",.45,Q])}return gdBlend(f,prev)}
-  var block=function(){A.slice(0,5).forEach(function(p,i){go(p,[[.5,p.x,p.z],[2,p.x+s*(e.k==="run"?1.6:-1.6),p.z+(r()-.5)*1.4],[4,p.x+s*(e.k==="run"?2.2:-2.4),p.z+(r()-.5)*2]])});B.slice(0,4).forEach(function(p,i){p.hold=e.k==="run"?1.5:2.1+r()*.9})};block();
-  var xEnd=e.td?gdX(o,103):E2;
-  if(e.k==="run"){
-    var qbr=e.c===G.T[o].qb&&G.T[o].qb,wr=e.c.g==="WR",cr=qbr?Q:wr?w[2]:B1,gap=z0+(wr?(w[2].z>z0?-14:14):dz*5+(r()-.5)*3),t1=qbr?T0+.35:1.05,dist=Math.abs(xEnd-X),t2=t1+.55,run=Math.max(.35,dist/(e.g>15?9.3:7.4)),ez=endz(gap,e.g);
-    if(e.cl==="pitch"||e.cl==="stretch"||e.cl==="draw"||e.cl==="dive"){
-      var sd=dz||(r()<.5?-1:1),wide=e.cl==="pitch"?13:e.cl==="stretch"?8.5:e.cl==="draw"?1.8:1.2;gap=cz(z0+sd*wide);ez=cz(gap+(ez-gap)*.4);
-      if(e.cl==="draw"){t1=1.75;go(Q,[[T0,Q.x,Q.z],[1.5,X-s*6.6,z0],[t1,X-s*6.4,z0]]);A.slice(0,5).forEach(function(p){go(p,[[.5,p.x,p.z],[1.7,p.x-s*1.4,p.z],[3,p.x+s*1.5,p.z]])});go(cr,[[1.3,cr.x,cr.z],[t1,X-s*6,z0+.9],[t1+.6,X-s*.4,gap],[t1+.6+run,xEnd,ez]]);t2=t1+.6}
-      else if(e.cl==="pitch"){t1=1.3;f.ball.push(["fly",.85,t1,Q.x,Q.z,X-s*6.5,z0+sd*7,.9]);t2=t1+1;go(cr,[[.55,cr.x,cr.z],[t1,X-s*6.5,z0+sd*7],[t2,X-s*.4,gap],[t2+run*.5,X+(xEnd-X)*.5,(gap+ez)/2],[t2+run,xEnd,ez]]);A.slice(0,5).forEach(function(p){go(p,[[.5,p.x,p.z],[2.1,p.x+s*1.4,p.z+sd*5.5],[3.5,p.x+s*2.5,p.z+sd*7]])})}
-      else if(e.cl==="stretch"){t2=t1+.95;go(cr,[[.55,cr.x,cr.z],[t1,Q.x+s*.6,Q.z+sd*1.1],[t1+.55,X-s*2.6,z0+sd*wide*.75],[t2,X-s*.4,gap],[t2+run,xEnd,ez]]);A.slice(0,5).forEach(function(p){go(p,[[.5,p.x,p.z],[2,p.x+s*.9,p.z+sd*4.5],[3.5,p.x+s*2,p.z+sd*5.5]])})}
-      else{t1=.95;t2=t1+.4;go(cr,[[.5,cr.x,cr.z],[t1,Q.x+s*.6,Q.z+.8],[t2,X-s*.3,gap],[t2+run,xEnd,ez]])}}
-    else if(!qbr)go(cr,[[.55,cr.x,cr.z],[t1,Q.x+s*.6,Q.z+(cr.z>Q.z?.9:-.9)],[t2,X-s*.4,gap],[t2+run*.5,X+(xEnd-X)*.5,(gap+ez)/2+(r()-.5)*5],[t2+run,xEnd,ez]]);
-    else go(cr,[[T0,Q.x,Q.z],[t1,Q.x-s*.8,Q.z],[t2,X-s*.5,gap],[t2+run,xEnd,ez]]);
-    if(!qbr)f.ball.push(["on",t1,cr]);f.car=[t1,cr];f.T=f.end=t2+run;f.chase=[t1+.2,B,e.g>15||e.td?6.2:7.6];
-    if(!qbr&&e.cl!=="draw")go(Q,[[t1,Q.x,Q.z],[f.T,Q.x-s*2,Q.z]]);f.who.push([t1,cr,cname]);
-    w.concat([te]).forEach(function(p){if(p!==cr)go(p,[[.5,p.x,p.z],[2.2,p.x+s*6,p.z+(r()-.5)*3],[4,p.x+s*8,p.z]])})}
-  else if(e.k==="sack"){
-    var rs=B[[0,3,1,2][Math.floor(r()*4)]],ts=2.3+r()*.5;go(Q,[[T0,Q.x,Q.z],[1.5,X-s*7,z0],[ts,E2,z0+(rs.z>z0?2:-2)]]);rs.hold=null;go(rs,[[.5,rs.x,rs.z],[1.3,X-s*2.5,rs.z+(rs.z>z0?1.8:-1.8)],[ts,E2+s*.8,z0+(rs.z>z0?2:-2)]]);f.T=f.end=ts+.1;f.who.push([0,Q,qnm],[1.4,rs,e.by?gdNm(e.by):""]);routes(null);f.cover=1}
-  else{
-    var air=e.air||0,ff=e.cl==="trick",tT=T0+(ff?2.1:air<=0?.75:.95+Math.min(.7,air*.03)),tf=.38+Math.abs(air)*.024,cX=X+s*air,rb=e.c&&e.c.g==="RB",tg=!e.c?null:rb?B1:e.c.g==="TE"?te:w[Math.floor(r()*3)],cZ=tg?cz(tg.z<20?tg.z+4+dz*5:tg.z>33?tg.z-4+dz*5:tg.z+dz*8):r()<.5?-2:55;if(rb&&air<=1)cZ=cz(z0+(dz||1)*9);
-    go(Q,[[T0,Q.x,Q.z],[tT-.1,X-s*7.4,z0],[tT+2,X-s*7.6,z0]]);
-    if(e.k==="inc"&&!tg){cX=X+s*(6+r()*12)}
-    /* Flea flicker: hand it off, get it back, throw deep */
-    if(ff){go(B1,[[.55,B1.x,B1.z],[1.05,Q.x+s*.6,Q.z+.8],[1.6,X-s*2.2,z0+1.6],[3.4,X-s*2,z0+2.5]]);f.ball.push(["on",1.05,B1],["fly",1.65,2.05,X-s*2.2,z0+1.6,X-s*7,z0,1],["on",2.05,Q]);go(Q,[[T0,Q.x,Q.z],[1.05,Q.x,Q.z],[2,X-s*7.4,z0],[tT+2,X-s*7.6,z0]]);[4,5,6].forEach(function(i){go(B[i],[[.7,B[i].x,B[i].z],[1.7,X+s*1.6,B[i].z],[3.4,X-s*2.5,B[i].z]])})}
-    if(air<=0&&e.cl==="screen")A.slice(1,4).forEach(function(p,i){go(p,[[.5,p.x,p.z],[1.2,p.x-s*.8,p.z],[2.4,X+s*2.5,cZ+(i-1)*2],[3.6,X+s*7,cZ+(i-1)*3]])});
-    f.ball.push(["fly",tT,tT+tf,X-s*7.4,z0,cX,cZ,Math.min(9,2+Math.abs(air)*.16)]);f.who.push([0,Q,qnm]);if(tg)f.who.push([tT,tg,cname]);routes(tg);
-    if(e.k==="pass"){var yac=Math.abs(xEnd-cX),ty=Math.max(.3,yac/8.8),ez2=endz(cZ,yac);if(e.td&&air===e.g){xEnd=cX+s*2;ty=.35}go(tg,[[.5,tg.x,tg.z],[(tT+.3)*.6,tg.x+(cX-tg.x)*.45,tg.z],[tT+tf,cX,cZ],[tT+tf+ty*.5,(cX+xEnd)/2,(cZ+ez2)/2+(r()-.5)*4],[tT+tf+ty,xEnd,ez2]]);f.ball.push(["on",tT+tf,tg]);f.car=[tT+tf,tg];f.T=f.end=tT+tf+ty;f.chase=[tT+tf*.5,B,e.td||e.g>20?6.3:7.8]}
-    else if(e.k==="inc"){if(tg)go(tg,[[.5,tg.x,tg.z],[(tT+.3)*.6,tg.x+(cX-tg.x)*.45,tg.z],[tT+tf,cX-s*1.3,cZ+.6],[tT+tf+.7,cX+s*2,cZ+1]]);f.T=tT+tf+.55;f.ball.push(["fly",tT+tf,tT+tf+.5,cX,cZ,cX+s*3,cZ+(r()-.5)*4,.8]);if(e.by&&tg){var db=near(cX,cZ);go(db,[[.5,db.x,db.z],[tT+tf,cX+s*.4,cZ-.5],[tT+tf+.6,cX+s*2,cZ-1.5]]);f.who.push([tT+tf-.1,db,gdNm(e.by)])}}
-    else{var dv=near(cX,cZ),bk=e.r2!=null?gdX(o,e.r2?e.r2:-3):cX,tr=Math.max(.3,Math.abs(bk-cX)/9);if(e.r2===0||e.r2==null)tr=Math.max(.3,Math.abs(bk-cX)/10.5);if(tg)go(tg,[[.5,tg.x,tg.z],[tT+tf,cX-s*1.8,cZ+1.2],[tT+tf+tr,cX+(bk-cX)*.6,cZ+2]]);go(dv,[[.5,dv.x,dv.z],[tT*.7,dv.x+s*2,dv.z],[tT+tf,cX,cZ],[tT+tf+tr*.5,(cX+bk)/2,cz(cZ+(cZ>26?6:-6))],[tT+tf+tr,bk,cz(cZ+(cZ>26?9:-9))]]);f.ball.push(["on",tT+tf,dv]);f.car=[tT+tf,dv];f.T=f.end=tT+tf+tr;f.chase=[tT+tf+.25,A,e.pts?5.4:7];f.who.push([tT+tf,dv,e.by?gdNm(e.by):""])}
-    f.cover=1}
-  function near(x,z){return cb.concat(sf).sort(function(a,b){return Math.abs(a.x-x)+Math.abs(a.z-z)-Math.abs(b.x-x)-Math.abs(b.z-z)})[0]}
-  function routes(tg){w.concat([te]).forEach(function(p){if(p===tg)return;var dp=6+r()*13,br=(r()-.5)*18;go(p,[[.5,p.x,p.z],[1.5,p.x+s*dp*.6,p.z],[2.5,p.x+s*dp,p.z+br*.6],[4,p.x+s*(dp+3),p.z+br]])});if(e.look==="blitz"&&!(e.cl==="trick"))go(B[5],[[.5,B[5].x,B[5].z],[1.5,X-s*3,z0+1.6],[2.6,X-s*6,z0+1]]);if(B1!==tg&&e.cl!=="trick")go(B1,[[.8,B1.x,B1.z],[1.6,X-s*3.5,z0+(r()<.5?-2:2)],[4,X-s*3,z0]]);cb[0].man=w[0];cb[1].man=w[1];B[6].man=w[2];B[4].man=te}
+  var xEnd=e.td?gdX(o,103):E2,endz=function(z,n){return cz(z+(r()-.5)*Math.min(18,3+Math.abs(n)*.6))},tq=e.tk&&e.tk[0]||null;
+  f.run=run;f.gd=[X-s*7.4,z0];
+  /* Up front: each lineman has a man, the center helps or climbs to a linebacker */
+  block(OL[0],B[0]);block(OL[1],B[1]);block(OL[3],B[2]);block(OL[4],B[3]);
+  if(run){
+    var sd=dz||(r()<.5?-1:1),wr=!qbr&&e.c.g==="WR",cr=qbr?Q:wr?w[2]:B1;if(wr)sd=w[2].z>z0?-1:1;
+    var wide={pitch:13,stretch:8.5,draw:1.8,dive:1.15,off:5.8,sweep:14,sneak:.5,keep:6}[cl]||3,gap=cz(z0+sd*wide),t1={pitch:1.3,draw:1.75,stretch:1.05,dive:.98,off:1.05,sweep:1.35,sneak:T0+.05,keep:T0+.3}[cl]||1.05,hx=X-s*3.8,ez=endz(gap,e.g),dist=Math.hypot(xEnd-X,ez-gap),fl=(deepB||fm==="pistol")&&/^(dive|stretch|off)$/.test(cl),v=e.g>15||e.td?8.7:6.9,t2;
+    f.lane=gap;f.dv=e.g>7?1.1:e.g>2?.7:e.g>0?.2:-.7;
+    if(cl==="sneak"){t2=t1+.35;leg(Q,t1,[[X-s*.3,gap]],t2)}
+    else if(cl==="keep"){t2=t1+Math.hypot(5,gap-z0)/7;leg(Q,T0,[[Q.x-s*.6,Q.z]],t1);leg(Q,t1,[[X-s*.5,gap]],t2)}
+    else if(cl==="draw"){leg(Q,T0,[[X-s*6.4,z0]],1.5);leg(cr,1.2,[[X-s*6,z0+.7]],t1);t2=t1+.9;leg(cr,t1,[[X-s*.4,gap]],t2)}
+    else if(cl==="pitch"){f.ball.push(["fly",.85,t1,Q.x,Q.z,X-s*6.5,z0+sd*6,.9]);leg(cr,.45,[[X-s*6.5,z0+sd*6]],t1);t2=t1+Math.hypot(6,7)/7.6;leg(cr,t1,[[X-s*4.2,z0+sd*10.5],[X-s*.4,gap]],t2)}
+    else if(cl==="sweep"){leg(cr,.02,[[Q.x+s*.5,Q.z-sd*.5]],t1);t2=t1+Math.hypot(4.5,14)/8.2;leg(cr,t1,[[X-s*3.6,z0+sd*8],[X-s*.4,gap]],t2)}
+    else if(fl){t1=1.12;if(deepB)leg(Q,T0,[[hx-s*.2,z0-sd*.7]],t1);leg(cr,.5,[[hx,z0+sd*.2]],t1);t2=t1+Math.max(.45,Math.hypot(3.4,gap-z0)/7.4);leg(cr,t1,cl==="stretch"?[[X-s*2.4,z0+sd*wide*.75],[X-s*.4,gap]]:[[X-s*.4,gap]],t2)}
+    else{leg(cr,.5,[[Q.x+s*.4,Q.z+(cr.z>Q.z?.5:-.5)]],t1);t2=t1+Math.max(.45,Math.hypot(X-s*.4-Q.x,gap-Q.z)/7);leg(cr,t1,cl==="stretch"?[[X-s*2.6,z0+sd*wide*.75],[X-s*.4,gap]]:[[X-s*.4,gap]],t2)}
+    f.car=[t1,cr];f.end=f.T=t2+Math.max(.3,dist/v);f.mx=cx(xEnd);f.mz=ez;leg(cr,t2,e.g>6?[[X+(xEnd-X)*.5,cz((gap+ez)/2+(r()-.5)*5)],[xEnd,ez]]:[[xEnd,ez]],f.end);if(!qbr)f.ball.push(["on",t1,cr]);f.who.push([t1,cr,cname]);
+    if(cr!==Q&&!Q.path)leg(Q,t1,[[Q.x-s*2,Q.z-sd*1.5]],t1+1.2);
+    chase(B,t1-(cl==="draw"?0:.2),tq);
+    /* Second level: center and tight end to linebackers, receivers to the men across from them, a lead blocker outside */
+    var lb=B.slice(4,7).filter(function(p){return p!==f.tk}),near=function(L,p){return L.slice().sort(function(a,b){return far(a,p.x,p.z)-far(b,p.x,p.z)})[0]},c1=near(lb,OL[2]);block(OL[2],c1,.7);lb=lb.filter(function(p){return p!==c1});var c2=near(lb,te);block(te,c2,.5);
+    [[w[0],cb[0]],[w[1],cb[1]],[w[2],near(sf,w[2])]].forEach(function(m){if(m[0]!==cr&&m[0].role==="WR"||m[0]===w[1])block(m[0],m[1],.5)});if(w[2].role!=="WR")block(w[2],lb.filter(function(p){return p!==c2})[0]||near(sf,w[2]),fm==="iform"?.55:.5);if(cr!==B1){lb=lb.filter(function(p){return p!==c2});block(B1,lb[0]||near(sf,{x:X,z:gap}),.7)}if(cr===w[2]||cl==="pitch"){var pu=OL[sd>0?3:1];pu.bk=null;var fd=B[sd>0?2:1];if(fd.by===pu)fd.by=OL[2];OL[2].bk=fd;block(pu,cb[sd>0?1:0],.55)}
+    return gdBlend(f,prev)}
+  /* Passes: a pocket, routes that take as long as they should, and a throw that meets the receiver */
+  var rush=e.look==="blitz"?B[5]:null;if(rush)rush.rs=1;
+  var routes=function(tg,tE){if(fm==="iform")leg(w[2],.6,[[X+s*.5,z0-tz*7],[X+s*3,z0-tz*12]],2.4);w.concat([te]).forEach(function(p){if(p===tg||p.role==="FB")return;var dp=6+r()*12,br=(r()-.5)*16;leg(p,.5,[[p.x+s*dp*.65,p.z],[p.x+s*dp,p.z+br*.6],[p.x+s*(dp+4),p.z+br*1.3]],.5+(dp+6+Math.abs(br))/7.6)});
+    if(B1!==tg&&!B1.path){if(rush)block(B1,rush,.5);else leg(B1,.75,[[X-s*3,z0+(r()<.5?-3:3)],[X-s*1,z0+(r()<.5?-7:7)]],2.6)}
+    cb[0].man=w[0];cb[1].man=w[1];B[w[2].z>z0?6:4].man=w[2];B[te.z>z0?6:4].man=B[te.z>z0?6:4].man||te;if(!rush)B[5].man=B1;sf.forEach(function(p){p.zone=1})};
+  if(e.k==="sack"){
+    var wh={EDGE:[0,3],IDL:[1,2],LB:[5,4,6],CB:[7,8],S:[9,10]}[e.by&&e.by.g]||[0,3],rs=B[wh[Math.floor(r()*Math.min(2,wh.length))]],ts=Math.max(2.4,.6+far(rs,E2,z0)/5.6)+r()*.4,sz=rs.z>z0?2:-2;leg(Q,T0,[[X-s*7,z0]],1.5);leg(Q,ts-.7,[[E2,z0+sz]],ts);routes(null);rs.man=null;rs.zone=0;rs.rs=1;if(rs.role!=="DL")rs.by=null;
+    f.car=[T0,Q];f.mx=cx(E2);f.mz=z0+sz;f.end=f.T=ts;f.meet=[f.mx,f.mz];f.tk=rs;rs.ch={see:.5,d:0,ox:s*.9,oz:sz>0?.4:-.4,n:0};f.who.push([0,Q,qnm],[ts-.6,rs,e.by?gdNm(e.by):""]);f.sack=1;return gdBlend(f,prev)}
+  var air=e.air||0,ff=cl==="trick",scr=air<=0,rb=e.c&&e.c.g==="RB",tg=!e.c?null:rb?B1:gdTg(G,o,e.c,fm,w,te,Math.floor(r()*3)),cX=X+s*air,cZ=tg?cz(tg.z<20?tg.z+3+dz*4:tg.z>33?tg.z-3+dz*4:tg.z+dz*7):r()<.5?-2:55;if(rb&&air<=1)cZ=cz(z0+(dz||1)*8);if(scr&&!rb&&tg)cZ=cz(tg.z+(tg.z>z0?-2:2));if(!tg)cX=X+s*(6+r()*10);
+  var tf=(scr?.45:.42)+Math.abs(air)*.027,tC=Math.max(T0+(ff?2.1:scr?.8:.85)+tf,tg?.5+far(tg,cX,cZ)/8.6+(air>8?.15:0):0),tT=tC-tf;
+  if(ff&&(deepB||fm==="pistol")){leg(B1,.5,[[X-s*4,z0+.5]],1.05);leg(Q,T0,[[X-s*4.2,z0-.3]],1.05);leg(B1,1.05,[[X-s*2.2,z0+1.6]],1.6);f.ball.push(["on",1.05,B1],["fly",1.65,2.05,X-s*2.2,z0+1.6,X-s*7,z0,1],["on",2.05,Q]);leg(Q,1.05,[[X-s*7.2,z0]],2)}else if(ff){leg(B1,.5,[[Q.x+s*.5,Q.z+.6]],1.05);leg(B1,1.05,[[X-s*2.2,z0+1.6]],1.6);f.ball.push(["on",1.05,B1],["fly",1.65,2.05,X-s*2.2,z0+1.6,X-s*7,z0,1],["on",2.05,Q]);leg(Q,1.05,[[X-s*7.2,z0]],2)}else leg(Q,T0,[[X-s*7.4,z0]],Math.min(tT-.05,1.6));
+  f.ball.push(["fly",tT,tC,X-s*7.4,z0,cX,cZ,Math.min(9,2+Math.abs(air)*.18)]);f.who.push([0,Q,qnm]);if(tg&&(!ff||tg!==B1)){f.who.push([tT,tg,cname]);leg(tg,.5,air>6?[[tg.x+(cX-tg.x)*.7,tg.z],[cX,cZ]]:[[cX,cZ]],tC)}
+  routes(tg);f.tT=tT;f.tC=tC;f.deep=air>16;
+  /* On a screen the inside linemen let their men go and get out in front */
+  if(scr&&e.k==="pass"){var ou=B.slice(4).sort(function(a,b){return far(a,cX,cZ)-far(b,cX,cZ)});[1,2,3].forEach(function(i,k){OL[i].bk=null;block(OL[i],ou[k+1],1)});[1,2].forEach(function(i){B[i].by=null;B[i].rs=1})}else if(!rush)OL[2].bk=B[r()<.5?1:2],OL[2].st=.5,OL[2].til=99;else block(OL[2],B[5],.5);
+  var pick=function(L){return L.slice().sort(function(a,b){return far(a,cX,cZ)/a.cap-far(b,cX,cZ)/b.cap})[0]},cover=B.filter(function(p){return tg&&p.man===tg})[0];
+  if(e.k==="pass"){var yac=Math.abs(xEnd-cX),ez2=endz(cZ,yac);if(e.td&&air===e.g){xEnd=cX+s*2;ez2=cZ}
+    f.car=[tC,tg];f.mx=cx(xEnd);f.mz=ez2;f.end=f.T=tC+Math.max(.35,Math.hypot(xEnd-cX,ez2-cZ)/(e.td||yac>15?8.6:7.2));leg(tg,tC,yac>6?[[(cX+xEnd)/2,cz((cZ+ez2)/2+(r()-.5)*4)],[xEnd,ez2]]:[[xEnd,ez2]],f.end);f.ball.push(["on",tC,tg]);chase(B.filter(function(p){return p.role!=="DL"||scr}),tT+.15,tq);B.slice(0,4).forEach(function(p,i){if(!p.ch)p.ch={see:tC,d:1+i*.3,ox:0,oz:i-1.5,n:9}})}
+  else if(e.k==="inc"){f.T=tC+.55;f.ball.push(["fly",tC,tC+.5,cX,cZ,cX+s*3,cZ+(r()-.5)*4,.8]);if(tg)leg(tg,tC,[[cX+s*2.5,cZ+.8]],tC+.6);if(e.by&&tg){var db=cover&&cover.role!=="LB"?cover:pick(cb.concat(sf));db.man=null;db.zone=0;leg(db,.7,[[cX+s*.7,cZ-.5]],tC);leg(db,tC,[[cX+s*2.6,cZ-1.2]],tC+.6);f.who.push([tC-.1,db,gdNm(e.by)])}}
+  else{var dv=e.by&&e.by.g==="LB"&&air<16?pick(B.slice(4,7)):pick(cb.concat(sf)),bk=e.r2!=null?gdX(o,e.r2?e.r2:-3):cX;dv.man=null;dv.zone=0;leg(dv,.7,[[cX,cZ]],tC);var bz2=cz(cZ+(cZ>26?-1:1)*Math.min(14,Math.abs(bk-cX)*.4));f.car=[tC,dv];f.mx=cx(bk);f.mz=bz2;f.end=f.T=tC+Math.max(.5,Math.hypot(bk-cX,bz2-cZ)/8.2);leg(dv,tC,[[(cX+bk)/2,cz((cZ+bz2)/2+(cZ>26?3:-3))],[bk,bz2]],f.end);f.ball.push(["on",tC,dv]);f.who.push([tC,dv,e.by?gdNm(e.by):""]);
+    if(tg)leg(tg,tC,[[cX-s*.8,cZ+.4]],tC+.2);/* now the offense has to make the tackle */
+    A.forEach(function(p){var c=p.path?gdOn(p,tC):[p.x,p.z];p.at=c});var keep=A.map(function(p){return [p.x,p.z,p.path]});A.forEach(function(p){p.x=p.at[0];p.z=p.at[1];p.path=null});chase(A,tC+.2,null);A.forEach(function(p,i){p.x=keep[i][0];p.z=keep[i][1];p.path=keep[i][2];p.off=tC+.2});B.forEach(function(p,i){if(p!==dv){p.fo=[tC+.3,dv,3+i];p.by=null}})}
   return gdBlend(f,prev)}
+/* Where a receiver lines up: the starters keep their spots, so the name on a man is the same before and after the snap */
+function gdTg(G,o,q,fm,w,te,i){
+  var k=G.T.cast[o].filter(function(x){return x.g===q.g}).indexOf(q);
+  if(q.g==="TE")return fm==="heavy"&&k>0&&k<3?w[k]:te;if(fm==="spread")return k===3?te:w[k>=0&&k<3?k:i];
+  var n=fm==="heavy"?1:fm==="iform"?2:3;return w[k>=0&&k<n?k:i%n]}
+/* Who is who on the field. The men in the play come first, then the lineup, then backups on special teams. Nobody is out there twice */
+function gdNames(f,G){
+  var e=f.e,used={},sp=/^(kick|punt|fg)$/.test(e.k)||(e.k==="pat"&&f.kn),L=[0,1].map(function(t){var tm=teamBy(G.ab[t]),w=GD.w,l=lineupOf(seaBy(tm,w-1),outIn(tm.abbr,w)).pk,c={};
+    G.T.cast[t].forEach(function(q){(c[q.g]=c[q.g]||[]).push(q)});["LT","LG","C","RG","RT"].forEach(function(g){c[g]=l[g]||[]});
+    rosterFor(tm,FAY).forEach(function(p){if(/^(P|LS|K|FB)$/.test(p.pos)&&!(c.K&&p.pos==="K"))(c[p.pos]=c[p.pos]||[]).push({id:injId(p),n:p.name,g:p.pos})});return c});
+  var set=function(p,q){p.q=q;if(q.id)used[q.id]=1},one=function(p,gs,deep){for(var i=0;i<gs.length&&!p.q;i++){var l=(L[p.t][gs[i]]||[]).filter(function(q){return !used[q.id]});if(l.length)set(p,deep?l[l.length-1]:l[0])}};
+  var men=[e.c,G.T[f.o].qb,e.by,e.q0,e.pn].concat(e.tk||[]).filter(Boolean);f.who.forEach(function(w){var q=!w[1].q&&men.filter(function(q){return gdNm(q)===w[2]&&!(q.id&&used[q.id])})[0];if(q)set(w[1],q)});
+  var by=function(t,role){return f.P.filter(function(p){return p.t===t&&p.role===role})},s=f.o===0?1:-1,o=f.o,u=1-o;
+  var ol=by(o,"OL").sort(function(a,b){return s*(a.sz0-b.sz0)}),x=Math.floor((ol.length-5)/2);if(ol.length>=5)ol.slice(x,x+5).forEach(function(p,i){if(i===2&&sp)one(p,["LS"]);one(p,[["LT","LG","C","RG","RT"][i]])});
+  by(o,"K").forEach(function(p){one(p,e.k==="punt"?["P","K"]:["K","P"])});if(e.k!=="punt")by(o,"H").forEach(function(p){one(p,["P","QB"],1)});
+  by(o,"QB").forEach(function(p){var q=G.T[o].qb;if(!p.q&&q&&!used[q.id])set(p,q);one(p,["QB"])});by(o,"RB").forEach(function(p){one(p,["RB"])});by(o,"FB").forEach(function(p){one(p,["FB","RB","TE"])});
+  var TE=L[o].TE||[];by(o,"TE").forEach(function(p,i){if(!p.q&&TE[i]&&!used[TE[i].id])set(p,TE[i])});by(o,"TE").forEach(function(p){one(p,["TE","WR"])});
+  /* First each starter to his own spot, then whoever is left */
+  var wr=by(o,"WR").sort(function(a,b){return (f.te===a)-(f.te===b)}),W=L[o].WR||[];wr.forEach(function(p,i){if(!p.q&&W[i]&&!used[W[i].id])set(p,W[i])});wr.forEach(function(p){one(p,["WR","TE"])});
+  if(!sp){var dl=by(u,"DL").sort(function(a,b){return a.sz0-b.sz0});dl.forEach(function(p,i){one(p,i===0||i===dl.length-1?["EDGE","IDL"]:["IDL","EDGE"])});by(u,"LB").forEach(function(p){one(p,["LB"])});by(u,"CB").forEach(function(p){one(p,["CB","S"])});by(u,"S").forEach(function(p){one(p,["S","CB"])});by(u,"LB").forEach(function(p){one(p,["CB","S","EDGE"])})}
+  else{by(u,"R").forEach(function(p){one(p,["WR","CB","RB"],1)});f.P.forEach(function(p){if(!p.q)one(p,p.role==="DL"||p.role==="OL"?["IDL","EDGE","TE","LB"]:p.t===o?["LB","S","CB","TE","WR","RB"]:["TE","LB","S","CB","RB","WR"],1)})}
+  /* Real free agents filling in for injured players */
+  f.P.forEach(function(p){(p.q?[]:{RB:["RB"],WR:["WR"],TE:["TE"],DL:["EDGE","IDL"],LB:["LB"],CB:["CB"],S:["S"],OL:[]}[p.role]||[]).forEach(function(g){var q=cuAt(G.T.cast[p.t],g,0);if(!p.q&&q&&!used[q.id])set(p,q)})});
+  f.nm=1}
+var GDRL={QB:"Quarterback",RB:"Running back",FB:"Fullback",WR:"Receiver",TE:"Tight end",OL:"Lineman",DL:"Defensive lineman",LB:"Linebacker",CB:"Cornerback",S:"Safety",K:"Kicker",H:"Holder",R:"Returner"},GDPT=null;
+/* The name of the man under the pointer. It follows him while the play runs */
+function gdTip(){
+  var el=$("gd").querySelector(".gd-nm"),f=GD&&GD.f,C=GD&&GD.C,cv=$("gd").querySelector("canvas"),hit=null,bd=1e9;if(!el)return;var ring=el.nextSibling;
+  if(GDPT&&f&&C&&cv){var b=cv.getBoundingClientRect(),z=b.width/C.W,mx=(GDPT[0]-b.left)/z,my=(GDPT[1]-b.top)/z;
+    f.P.forEach(function(p){var a=gdPt(C,p.x,p.z),k=a[2]*1.12,dx=Math.abs(mx-a[0]),dy=Math.abs(my-(a[1]-k*1.3)),d=dx+dy*.6;if(dx<Math.max(9,k*.95)&&dy<Math.max(13,k*1.6)&&d<bd){bd=d;hit=[p,a,k]}})}
+  el.hidden=ring.hidden=!hit;cv&&(cv.style.cursor=hit?"help":"");if(!hit)return;if(!f.nm)gdNames(f,GD.G);
+  var p=hit[0],q=p.q,a=hit[1],k=hit[2],t=teamBy(GD.G.ab[p.t]),n=q?/-round /.test(q.n||"")||!q.id?cap1(gdNm(q).replace(/^(the|a) /,"")):q.n:GDRL[p.role]||"Special teams",h=t.abbr+(q&&q.g?" "+q.g:"");
+  if(el.getAttribute("data-k")!==n+h){el.setAttribute("data-k",n+h);el.innerHTML="<b>"+esc(n)+"</b> "+esc(h);el.style.borderColor=cr(t.c1,"#06080c")<1.6?t.c2:t.c1}
+  var w=el.offsetWidth/2+4,top=a[1]-k*2.9-el.offsetHeight;el.style.left=Math.max(w,Math.min(C.W-w,a[0]))+"px";el.style.top=(top<2?a[1]+k*.6:top)+"px";
+  ring.style.cssText="left:"+a[0]+"px;top:"+a[1]+"px;width:"+k*2.5+"px;height:"+k+"px"}
 /* Players jog from where the last play ended to where this one starts */
-function gdBlend(f,prev){f.P.forEach(function(p,i){p.px=p.x;p.pz=p.z});if(prev&&prev.P.length===f.P.length){var u=prev.P.slice();f.P.forEach(function(p){var b=-1,bd=1e9;u.forEach(function(q,i){if(!q||q.t!==p.t)return;var d=Math.abs(q.x-p.x)+Math.abs(q.z-p.z);if(d<bd){bd=d;b=i}});if(b>=0&&bd<60){p.px=u[b].x;p.pz=u[b].z;u[b]=null}})}f.lead=prev?.55:.2;f.t=-f.lead;f.sx=f.P.map(function(p){return [p.x,p.z]});return f}
+function gdBlend(f,prev){f.P.forEach(function(p,i){p.px=p.x;p.pz=p.z;p.a0=i*1.7;p.sz=p.z;p.bu=(p.role==="DL"&&(i%2))?.75:1.05});if(prev&&prev.P.length===f.P.length){var u=prev.P.slice();f.P.forEach(function(p){var b=-1,bd=1e9;u.forEach(function(q,i){if(!q||q.t!==p.t)return;var d=Math.abs(q.x-p.x)+Math.abs(q.z-p.z);if(d<bd){bd=d;b=i}});if(b>=0&&bd<60){p.px=u[b].x;p.pz=u[b].z;u[b]=null}})}f.lead=prev?.55:.2;f.t=-f.lead;f.sx=f.P.map(function(p){return [p.x,p.z]});return f}
 function gdOn(p,t){var l=p.path,i;if(!l)return [p.x,p.z];for(i=1;i<l.length;i++)if(t<l[i][0]){var a=l[i-1],b=l[i],u=(t-a[0])/Math.max(.001,b[0]-a[0]);return [a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]}var z=l[l.length-1];return [z[1],z[2]]}
 function gdStep(f,dt){
-  var t=f.t+=dt;if(t<0){var u=1-Math.max(0,-t/f.lead);u=u*u*(3-2*u);f.P.forEach(function(p,i){var nx=p.px+(f.sx[i][0]-p.px)*u;p.mv=Math.abs(nx-p.x)>.01;p.x=nx;p.z=p.pz+(f.sx[i][1]-p.pz)*u});return}
-  var car=f.car&&t>=f.car[0]?f.car[1]:null,ch=f.chase&&t>=f.chase[0]?f.chase:null,done=t>=f.T,cp=car?gdOn(car,t):null,ca=ch?gdOn(f.car[1],Math.max(t+.35,f.car[0])):null;
-  f.P.forEach(function(p){var ox=p.x,oz=p.z;if(done&&t>f.T+.25){p.mv=false;return}
-    if(p===car){p.x=cp[0];p.z=cp[1]}
-    else if(ch&&ch[1].indexOf(p)>=0&&!(p.hold&&t<p.hold)){var gx=ca[0]-p.x,gz=ca[1]-p.z,d=Math.sqrt(gx*gx+gz*gz),v=(ch[2]||7.4)*(.85+p.spd/50),near=f.end&&t>f.end-.5;if(near&&d<9&&!f.e.td&&!f.e.pts)v=Math.max(v,d/.45);if(d>1.1){v=Math.min(v,(d-1)/Math.max(.016,dt));p.x+=gx/d*v*dt;p.z+=gz/d*v*dt}}
-    else if(p.man&&t>.5&&!p.path){var m=p.man,mx=m.x+(f.o===0?1:-1)*1.6-p.x,mz=m.z-p.z,d2=Math.sqrt(mx*mx+mz*mz);if(d2>.4){var v2=Math.min(8.2,d2*3);p.x+=mx/d2*v2*dt;p.z+=mz/d2*v2*dt}}
-    else if(p.path){var q=gdOn(p,t);p.x=q[0];p.z=q[1]}
-    else if(p.role==="DL"&&t>.5&&f.e.k!=="pen"&&f.e.k!=="knee"&&f.e.k!=="end"&&f.e.k!=="pat"){p.x-=(f.o===0?1:-1)*.8*dt}
-    p.mv=Math.abs(p.x-ox)+Math.abs(p.z-oz)>.01;if(p.mv)p.a+=dt*13;if(Math.abs(p.x-ox)>.01)p.fc=p.x>ox?1:-1});
+  var t=f.t+=dt,L=f.P;if(t<0){var u=1-Math.max(0,-t/f.lead);u=u*u*(3-2*u);L.forEach(function(p,i){var nx=p.px+(f.sx[i][0]-p.px)*u;p.mv=Math.abs(nx-p.x)>.01;p.x=nx;p.z=p.pz+(f.sx[i][1]-p.pz)*u});return}
+  if(t>f.T+.25){L.forEach(function(p){p.mv=false});return}
+  var s=f.o===0?1:-1,car=f.car&&t>=f.car[0]?f.car[1]:null,cp=car?gdOn(car,t):null,late=t>f.T,qb=null;
+  L.forEach(function(p){p.ox=p.x;p.oz=p.z;p.en=0;if(p.role==="QB")qb=p});
+  /* Drawn paths first, so everyone else reacts to where those men are */
+  L.forEach(function(p){if(p.path&&!(p.off&&t>=p.off)){var q=gdOn(p,t);p.x=q[0];p.z=q[1]}});
+  var go=function(p,x,z,v,ac){var gx=x-p.x,gz=z-p.z,d=Math.sqrt(gx*gx+gz*gz);v=Math.min(v,d/Math.max(.001,dt));var wx=d>.01?gx/d*v:0,wz=d>.01?gz/d*v:0,ax=wx-p.vx,az=wz-p.vz,a=Math.sqrt(ax*ax+az*az),m=(ac||24)*dt;if(a>m){ax*=m/a;az*=m/a}p.vx+=ax;p.vz+=az;p.x+=p.vx*dt;p.z+=p.vz*dt};
+  /* What a blocker stands in front of: the man with the ball, or where he is headed */
+  var gd=cp||(f.run?[f.los-s*3,f.lane]:qb&&!f.gd?[qb.x,qb.z]:f.gd)||[f.los,26];if(f.sack&&qb)gd=[qb.x,qb.z];
+  L.forEach(function(p){
+    if(p.path&&!(p.off&&t>=p.off))return;if(late){go(p,p.x,p.z,0,30);return}if(t<.5&&!p.ch){return}
+    var c=p.ch,b=p.by,held=b&&b.bk===p&&t<(b.til||99)&&!p.go,d=b?Math.hypot(b.x-p.x,b.z-p.z):99;
+    if(c&&t>=c.see){var mx=f.meet[0]+c.ox,mz=f.meet[1]+c.oz,left=f.end+c.d-t,D=Math.hypot(mx-p.x,mz-p.z),v=D/Math.max(dt,left);
+      /* He sheds the block when he has to leave to be on time */
+      if(held&&(c.n<3&&v>p.cap*.8||(c.n<3&&left<.45)))p.go=1,held=0;
+      if(!(held&&d<2.3)){var w=Math.max(0,Math.min(1,1-(left-.7)/1.6)),fu=f.car?gdOn(f.car[1],Math.min(f.end,Math.max(t+.7,f.car[0]))):f.meet,ax=fu[0]+(mx-fu[0])*w,az=fu[1]+(mz-fu[1])*w;if(c.n===0||left<.7){ax=c.n===0&&left>1.4?ax:mx;az=c.n===0&&left>1.4?az:mz}
+        v=Math.min(p.cap*(c.n===0&&left<1?1.06:1),D>5?Math.max(v,4.5):v);if(held)v=Math.min(v,5.5);go(p,ax,az,v,c.n===0&&left<.5?60:26);
+        if(cp&&c.n&&f.end-t>.3){var hx=p.x-cp[0],hz=p.z-cp[1],h=Math.sqrt(hx*hx+hz*hz);if(h<1.7&&h>.01){p.x+=hx/h*Math.min(4*dt,1.7-h);p.z+=hz/h*Math.min(4*dt,1.7-h)}}
+        return}}
+    if(held&&d<2.3){ /* locked up with a blocker, who drives him or gives ground */
+      p.en=b;var wig=Math.sin(t*7+p.a0)*.5,px,pz;if(f.run){px=s*f.dv;pz=(p.z>=f.lane?1:-1)*(Math.abs(p.z-f.lane)<5?1.25:.3)}else{/* rushers keep to their lanes, the ends work around the outside */var ln=p.sz-gd[1],qx=gd[0]-(Math.abs(ln)>3?s*.5:0)-p.x,qz=gd[1]+ln*(Math.abs(ln)>3?.95:1)-p.z,qd=Math.sqrt(qx*qx+qz*qz)||1,rt=qd<2.6?0:p.bu*(Math.abs(ln)>3?1.5:1);px=qx/qd*rt;pz=qz/qd*rt}go(p,p.x+px,p.z+pz+wig*.4,Math.hypot(px,pz)+.15,18);return}
+    if(p.bk&&t>=p.st&&t<p.til){var m=p.bk,gx=gd[0]-m.x,gz=gd[1]-m.z,g=Math.sqrt(gx*gx+gz*gz)||1,k=p===m.by?1.5:1.6,tx=m.x+gx/g*k,tz=m.z+gz/g*k,dd=Math.hypot(m.x-p.x,m.z-p.z);if(p!==m.by)tz+=p.z>m.z?1.2:-1.2;go(p,tx,tz,m.go?2.5:dd<2.4?4.5:p.cap*.92,30);if(dd<2.4&&!m.go)p.en=m;return}
+    if(p.fo&&t>=p.fo[0]){var y=p.fo[1],an=p.fo[2]*1.7;go(p,y.x+Math.cos(an)*(3+p.fo[2]*.8),y.z+Math.sin(an)*(3+p.fo[2]*.5),p.cap*.75);return}
+    if(p.man&&t>.5&&!p.bk){var y2=p.man,cu=f.deep||y2.path&&Math.abs(y2.x-f.los)>12?-.9:1.5;go(p,y2.x+s*cu,y2.z+(y2.z<26.65?.7:-.7),p.cap*.97);return}
+    if(p.zone&&t>.5){go(p,p.x+s*4,p.z,t<(f.tT||9)?2.2:0);return}
+    if((p.role==="DL"||p.rs)&&!f.gdk&&t>.5&&qb&&!f.run){var rx=qb.x-p.x,rz=qb.z-p.z,rd=Math.sqrt(rx*rx+rz*rz);go(p,qb.x,qb.z,rd<2?0:5.6);return}
+    if(p.role==="LB"&&f.run&&t<1.2){go(p,p.x-s,p.z,1.5);return}
+    go(p,p.x,p.z,0)});
+  L.forEach(function(p){var dx=p.x-p.ox,dz=p.z-p.oz;p.mv=Math.abs(dx)+Math.abs(dz)>.012;if(p.mv)p.a+=dt*(p.en?8:13);if(p.en)p.fc=p.en.x>p.x?1:-1;else if(Math.abs(dx)>.01)p.fc=dx>0?1:-1});
   /* Nobody stands inside anyone else */
-  for(var i=0;i<f.P.length;i++)for(var j=i+1;j<f.P.length;j++){var a=f.P[i],b=f.P[j],x=b.x-a.x,z=b.z-a.z,dd=x*x+z*z;if(dd<1&&dd>.0001){var k=(1-Math.sqrt(dd))*.5/Math.sqrt(dd);if(!a.path){a.x-=x*k;a.z-=z*k}if(!b.path){b.x+=x*k;b.z+=z*k}}}
+  for(var i=0;i<L.length;i++)for(var j=i+1;j<L.length;j++){var a=L[i],q=L[j],x=q.x-a.x,z=q.z-a.z,e2=x*x+z*z;var nr=a.t===q.t?1.45:.9;if(e2<nr*nr&&e2>.0001){var h2=Math.sqrt(e2),k2=Math.min(.12,(nr-h2)*.5)/h2;if(!a.path||a.off&&t>=a.off){a.x-=x*k2;a.z-=z*k2}if(!q.path||q.off&&t>=q.off){q.x+=x*k2;q.z+=z*k2}}}
+  /* The ball moves from hand to hand instead of jumping */
+  var b0=gdBall(f,1);if(b0[3]||!f.bp)f.bp=b0;else{var bx=b0[0]-f.bp[0],bz=b0[1]-f.bp[1],bd=Math.sqrt(bx*bx+bz*bz),bm=16*dt;f.bp=bd>bm?[f.bp[0]+bx/bd*bm,f.bp[1]+bz/bd*bm,b0[2]]:b0}
 }
-function gdBall(f){var t=Math.max(0,f.t),b=f.ball[0];f.ball.forEach(function(q){if(q[1]<=t)b=q});if(b[0]==="at")return [b[2],b[3],.2];if(b[0]==="on"){var p=b[2];return [p.x+(p.fc||1)*.45,p.z+.15,1.1]}
+function gdBall(f,raw){if(!raw&&f.bp&&f.t>0)return f.bp;var t=Math.max(0,f.t),b=f.ball[0];f.ball.forEach(function(q){if(q[1]<=t)b=q});if(b[0]==="at")return [b[2],b[3],.2];if(b[0]==="on"){var p=b[2];return [p.x+(p.fc||1)*.45,p.z+.15,1.1]}
   var u=Math.min(1,(t-b[1])/(b[2]-b[1]));return [b[3]+(b[5]-b[3])*u,b[4]+(b[6]-b[4])*u,1.3+(f.kn&&b[7]>10?2*u:0)+4*b[7]*u*(1-u)+(u===1&&b[7]<1?-1.1:0),1]}
 /* Paint one frame */
 function gdDraw(cv,f,C,G,fx){
@@ -5300,11 +5443,12 @@ function gdDraw(cv,f,C,G,fx){
     var s=gdPt(C,p.x,p.z),k=s[2]*1.12,t=tm[p.t],hmT=p.t===0,j=hmT?t.c1:"#f3f5f8",pn=hmT?(lum(t.c1)>.5?t.c2:"#e6eaf0"):t.c1,he=hmT?t.c2:t.c1;if(s[0]<-20||s[0]>W+20)return;if(hmT&&cr(t.c2,t.c1)<1.4)he="#e6eaf0";
     x.fillStyle="rgba(0,0,0,.35)";x.beginPath();x.ellipse(s[0]+k*.2,s[1],k*.8,k*.28,0,0,7);x.fill();
     if(cur&&cur[1]===p){x.strokeStyle="#fff";x.lineWidth=2;x.beginPath();x.ellipse(s[0],s[1],k*1.15,k*.45,0,0,7);x.stroke()}
-    var dn=f.end&&f.t>f.end&&p===hot&&!e.td&&!e.pts,sw=p.mv?Math.sin(p.a)*k*.42:k*.2;
+    var dn=f.end&&f.t>f.end&&(p===hot||p===f.tk)&&!e.td&&e.pts!==6&&f.tk,sw=p.mv?Math.sin(p.a)*k*.42:k*.2;
     if(dn){x.save();x.translate(s[0],s[1]-k*.3);x.rotate(1.35*(p.fc||1));x.translate(-s[0],-s[1]+k*.9)}
     x.strokeStyle=pn;x.lineWidth=Math.max(1.5,k*.36);x.lineCap="round";x.beginPath();x.moveTo(s[0],s[1]-k*.95);x.lineTo(s[0]-sw,s[1]);x.moveTo(s[0],s[1]-k*.95);x.lineTo(s[0]+sw,s[1]);x.stroke();
     x.fillStyle=j;x.strokeStyle="rgba(0,0,0,.45)";x.lineWidth=.7;x.beginPath();x.ellipse(s[0]+(p.mv?(p.fc||0)*k*.12:0),s[1]-k*1.4,k*.55,k*.68,0,0,7);x.fill();x.stroke();
-    x.fillStyle=he;x.beginPath();x.arc(s[0]+(p.fc||0)*(p.mv?k*.25:0),s[1]-k*2.25,k*.4,0,7);x.fill();x.stroke();if(dn)x.restore()});
+    if(p.en){x.strokeStyle=j;x.lineWidth=Math.max(1.2,k*.26);x.beginPath();x.moveTo(s[0],s[1]-k*1.6);x.lineTo(s[0]+p.fc*k*.85,s[1]-k*1.55);x.moveTo(s[0],s[1]-k*1.25);x.lineTo(s[0]+p.fc*k*.85,s[1]-k*1.3);x.stroke()}
+    x.fillStyle=he;x.beginPath();x.arc(s[0]+(p.en?p.fc*k*.2:0)+(p.fc||0)*(p.mv?k*.25:0),s[1]-k*2.25,k*.4,0,7);x.fill();x.stroke();if(dn)x.restore()});
   if(!(e.k==="end")){var g0=gdPt(C,B[0],B[1]),b0=gdPt(C,B[0],B[1],B[2]);if(B[3]){x.fillStyle="rgba(0,0,0,.4)";x.beginPath();x.ellipse(g0[0],g0[1],3,1.4,0,0,7);x.fill()}x.fillStyle="#a8602c";x.strokeStyle="#fff";x.lineWidth=.9;x.beginPath();x.ellipse(b0[0],b0[1],Math.max(3,b0[2]*.42),Math.max(2,b0[2]*.27),B[3]?f.t*9:-.3,0,7);x.fill();x.stroke()}
   if(f.flag&&f.t>.2){var u=Math.min(1,(f.t-.2)/.7),fl=gdPt(C,f.flag[0],f.flag[1],6*u*(1-u)*2);x.fillStyle="#ffd21f";x.save();x.translate(fl[0],fl[1]);x.rotate(u*8);x.fillRect(-5,-4,10,8);x.restore()}
   if(cur){var c1=gdPt(C,cur[1].x,cur[1].z,4.1),nm=cap1(cur[2].replace(/^(the|a) /,""));x.font='700 '+(W<520?14:16)+'px "Barlow Condensed","Arial Narrow",sans-serif';x.textAlign="center";x.textBaseline="middle";var tw=x.measureText(nm).width+12,lx=Math.max(tw/2+4,Math.min(W-tw/2-4,c1[0]));x.fillStyle="rgba(6,8,12,.82)";x.beginPath();if(x.roundRect)x.roundRect(lx-tw/2,c1[1]-10,tw,19,5);else x.rect(lx-tw/2,c1[1]-10,tw,19);x.fill();x.fillStyle="#fff";x.fillText(nm,lx,c1[1])}
@@ -5318,8 +5462,13 @@ function gdDraw(cv,f,C,G,fx){
    that isn't finished is kept in season.pd, and nothing that depends on its result happens until it ends. */
 var PGR=[["dive","Dive","Straight ahead. Safe, but rarely big."],["sneak","QB sneak","For the last yard or two."],["pitch","Pitch","Tossed wide. A big gain or a loss."],["stretch","Stretch","Runs toward the sideline, then cuts up."],["sweep","Jet sweep","A receiver takes it at full speed."],["draw","Draw","Looks like a pass. Good against a blitz."]],
     PGP=[["screen","Screen","Thrown behind the rush. Good against a blitz."],["short","Short pass","Quick and safe, 3 to 8 yards."],["medium","Medium pass","10 to 18 yards, with more risk."],["long","Long pass","A deep shot. Low odds, big reward."],["trick","Trick play","A flea flicker. Best once, against a stacked box."]],
-    PGC={},PGL={base:"The defense looks balanced.",box:"They\u2019re stacking the box to stop the run.",deep:"Both safeties are deep, guarding against the long pass.",blitz:"The linebackers are creeping up. A blitz is coming."};
-PGR.concat(PGP,[["fg","Field goal"],["punt","Punt"]]).forEach(function(c){PGC[c[0]]=c[1]});
+    PGC={},
+    /* Formations. run, big, cp and sk change the odds of the play; look is how the defense answers: balanced, stacked box, deep, blitz.
+       wr is how many receivers are out there. Shotgun is the even one, and what a play counts as when you leave it to the coach */
+    PGF=[["shot","Shotgun","One back, three receivers. No tell either way.",{run:0,big:0,cp:0,sk:0,look:[1,1,1,1],wr:3}],["spread","Spread","Four receivers. Thins out the box, but less protection.",{run:-.15,big:.006,cp:.01,sk:.018,look:[1,.35,1.5,1.35],wr:4}],["pistol","Pistol","Back behind the quarterback. Runs hit faster.",{run:.15,big:0,cp:-.012,sk:0,look:[1,1.15,.9,1],wr:3}],
+      ["single","Singleback","Under center with one back. Helps the long pass.",{run:.2,big:0,cp:-.015,pa:.025,sk:.004,look:[1,1.3,.8,.9],wr:3}],["iform","I-Form","A fullback leads the way. Fakes set up deep shots.",{run:.45,big:-.004,cp:-.035,pa:.05,sk:-.004,look:[1,2.2,.45,.7],wr:2}],["heavy","Heavy","Three tight ends. Built for a yard or two.",{run:.4,big:-.016,sy:.7,cp:-.06,pa:.03,sk:-.012,look:[1,3.5,.15,.6],wr:1}]],PGFM={},
+    PGL={base:"The defense looks balanced.",box:"They\u2019re stacking the box to stop the run.",deep:"Both safeties are deep, guarding against the long pass.",blitz:"The linebackers are creeping up. A blitz is coming."};
+PGR.concat(PGP,[["fg","Field goal"],["punt","Punt"]]).forEach(function(c){PGC[c[0]]=c[1]});PGF.forEach(function(c){PGFM[c[0]]=c[3]});
 /* mean yards, spread, chance of breaking loose; then completion, sack and interception rates, shortest and longest throw, yards after the catch */
 var PGRV={dive:[3.4,1.9,.02],sneak:[1.7,.9,0],pitch:[3.4,4.5,.08],stretch:[4,3.3,.05],sweep:[3.3,5.4,.08],draw:[4,3.1,.045],keep:[4.6,3.6,.05]},
     PGPV={screen:[.8,.02,.008,-3,0,8.8],short:[.715,.045,.016,3,8,3.1],medium:[.575,.075,.028,10,18,3.6],long:[.36,.095,.046,22,45,5],trick:[.42,.11,.05,20,42,6]},
@@ -5332,7 +5481,7 @@ function pgNew(g,w,key,u,calls){
 function pgDrive(P,o,s,free){var d={o:o,h:P.h,s:Math.max(1,Math.min(98,s)),free:free,p:[],res:"END",i:P.G.D.length};d.e=d.y1=d.s;P.G.D.push(d);P.d=d;P.y=d.s;P.dn=1;P.to=Math.min(100,d.s+10);P.ph=free?"kick":"snap"}
 function pgKick(P,o,free){pgDrive(P,o,free===2?35+Math.floor(P.r()*14):P.r()<.55?35:22+Math.floor(P.r()*19),free)}
 /* What the defense shows before this snap */
-function pgLook(P){var f=P.to-P.y,r=rng(P.G.k+"|look|"+P.G.E.length),w=[4,P.dn>=3&&f<=2||P.y>=95?5:P.dn<3?1.6:.7,f>=8||P.y<40?2.2:.8,P.dn>=3&&f>=4?2.6:1.1];if(P.y>=88)w[2]=.1;return ["base","box","deep","blitz"][pickW(w,r)]}
+function pgLook(P,fm){var f=P.to-P.y,r=rng(P.G.k+"|look|"+P.G.E.length),w=[4,P.dn>=3&&f<=2||P.y>=95?5:P.dn<3?1.6:.7,f>=8||P.y<40?2.2:.8,P.dn>=3&&f>=4?2.6:1.1];if(P.y>=88)w[2]=.1;if(fm)w=w.map(function(v,i){return v*PGFM[fm].look[i]});return ["base","box","deep","blitz"][pickW(w,r)]}
 function pgKnee(P){var o=P.d.o;return P.h===2&&P.sc[o]>P.sc[1-o]&&P.left<(5-P.dn)*40-34}
 /* Is this one of your big moments? */
 function pgAsk(P){
@@ -5340,7 +5489,8 @@ function pgAsk(P){
   if(P.dn===4)return y>=55||(f<=2&&y>=40)||(h===2&&L<300&&m<0)||h===3;
   if(P.dn===3&&(y>=50||f<=2||(h===2&&L<900)))return true;
   return y>=90||(h===3&&y>=50)||(L<120&&(h===1?y>=45:h===2&&m<=0&&m>=-16))}
-function pgCan(P,c){return c==="sneak"?P.to-P.y<=2:c==="long"||c==="trick"?P.y<=80:c==="fg"?P.y>=55:true}
+/* A sneak needs the quarterback under center, and a jet sweep needs a third receiver */
+function pgCan(P,c,fm){return c==="sneak"?P.to-P.y<=2&&!/^(shot|spread|pistol)$/.test(fm||""):c==="sweep"&&fm?PGFM[fm].wr>2:c==="long"||c==="trick"?P.y<=80:c==="fg"?P.y>=55:true}
 /* The coach's own call */
 function pgCoach(P,r){
   var o=P.d.o,f=P.to-P.y,m=P.sc[o]-P.sc[1-o],y=P.y,L=P.left,h=P.h,late=h===2&&L<300;
@@ -5359,9 +5509,10 @@ function pgMark(P,n){
 function pgStep(P){
   var G=P.G,E=G.E,n=E.length,d=P.d,o=d.o,u=1-o,tl=P.tl,A=G.T.cast[o],B=G.T.cast[u],T=G.T[o],sc=P.sc,r=P.r=rng(G.k+"|"+n);
   if(P.ph==="kick"){tl.open(d,G.D[d.i-1]);P.ph="snap";pgMark(P,n);if(!P.left)pgHalf(P);return}
-  var y=P.y,f=P.to-y,m=sc[o]-sc[1-o],cl=P.calls[n],me=!!cl&&cl!=="-",lk=pgLook(P),p={y:y,d:P.dn,to:P.to,y2:y,look:lk,g:0},q=P.q[o],ot=P.h===3,had=ot&&G.D.some(function(x){return x.h===3&&x.o===u}),end=null,s=null,fr=0;
+  var y=P.y,f=P.to-y,m=sc[o]-sc[1-o],cl=P.calls[n],me=!!cl&&cl!=="-",fm=me&&cl.indexOf(":")>0?cl.split(":")[0]:"",F=PGFM[fm],lk=pgLook(P,fm),p={y:y,d:P.dn,to:P.to,y2:y,look:lk,g:0},q=P.q[o],ot=P.h===3,had=ot&&G.D.some(function(x){return x.h===3&&x.o===u}),end=null,s=null,fr=0;
   if(!me&&pgKnee(P)){tl.ev(d,"knee",o,{y:y,y2:Math.max(1,y-1),d:P.dn,to:P.to,sec:20,tx:G.ab[o]+" takes a knee. That will do it."});pgMark(P,n);pgHalf(P);return}
-  if(!me||!pgCan(P,cl)){cl=pgCoach(P,r);me=false}
+  if(F)cl=cl.split(":")[1];if(!me||!pgCan(P,cl,fm)){cl=pgCoach(P,r);me=false;if(F){fm="";F=null;p.look=lk=pgLook(P)}}
+  if(F){p.fm=fm;var nw=0;A=A.filter(function(x){return x.g!=="WR"||nw++<F.wr});A.cu=G.T.cast[o].cu}
   if(P.dn===4&&!me&&cl!=="fg"&&cl!=="punt"&&!pgCan(P,cl))cl="short";
   /* A flag before or during the play. Never on one you called */
   if(!me&&cl!=="fg"&&cl!=="punt"&&r()<.062){p=Object.assign(p,gdFlag(r));p.k="pen";var y2=y+p.g;if(p.g<0&&y2<1||y2<1)y2=Math.max(1,Math.ceil(y/2));if(y2>99)y2=Math.min(99,Math.floor((y+100)/2));p.g=y2-y;p.y2=y2;d.p.push(p);tl.play(d,p,null);P.y=d.e=d.y1=y2;if(p.fd||y2>=P.to){P.dn=1;P.to=Math.min(100,y2+10)}pgMark(P,n);if(!P.left)pgHalf(P);return}
@@ -5372,14 +5523,14 @@ function pgStep(P){
   else{
     p.cl=cl;var rep=me?Math.max(0,(P.n[cl]||0)-(cl==="trick"?0:2))*(cl==="trick"?.16:.03):0;if(me)P.n[cl]=(P.n[cl]||0)+1;
     if(PGRV[cl]){
-      var c=null,V;if(cl==="sneak")c=T.qb;else if(cl==="sweep")c=A.filter(function(x){return x.g==="WR"}).slice(0,3)[Math.floor(r()*3)];else if(!me&&T.qb&&r()<(.045+(T.qb.id?stRun(T.qb):12)*.0052)){c=T.qb;p.cl="keep"}else if(!me&&r()<.02){c=A.filter(function(x){return x.g==="WR"})[0];p.cl="sweep"}
-      if(!c&&cl!=="sneak")c=pgWho(A.filter(function(x){return x.g==="RB"}),"car",.011,.12,r)||{g:"RB",o:50,z:0};if(!c)c=T.qb||{g:"QB",o:45,z:0};V=PGRV[p.cl];p.k="run";p.c=c;
-      var gn=V[0]+V[1]*rgauss(r)+q*.42+.02*(Math.min(95,c.o)-72)-(p.cl!=="sneak"&&(f<=2||y>=94)?.8:0)+({box:-1.2,deep:.9,blitz:p.cl==="draw"?2.6:p.cl==="dive"?-.3:0,base:0})[lk]-rep*12;if(p.cl==="dive"||p.cl==="sneak")gn=Math.max(gn,r()<.8?.6:-1);if(r()<V[2]*(1+q*.15)*(lk==="deep"?.7:1))gn+=8-13*Math.log(1-r()*.98);p.g=Math.max(-6,Math.round(gn))}
+      var c=null,V;if(cl==="sneak")c=T.qb;else if(cl==="sweep")c=A.filter(function(x){return x.g==="WR"}).slice(0,3)[Math.floor(r()*3)];else if(!me&&T.qb&&r()<(.045+(T.qb.id&&!T.qb.cu?stRun(T.qb):12)*.0052)){c=T.qb;p.cl="keep"}else if(!me&&r()<.02){c=A.filter(function(x){return x.g==="WR"})[0];p.cl="sweep"}
+      if(!c&&cl!=="sneak")c=pgWho(A.filter(function(x){return x.g==="RB"}),"car",.011,.12,r)||cuAt(A,"RB",0)||{g:"RB",o:50,z:0};if(!c)c=T.qb||{g:"QB",o:45,z:0};V=PGRV[p.cl];p.k="run";p.c=c;
+      var gn=V[0]+V[1]*rgauss(r)+q*.42+.02*(Math.min(95,c.o)-72)-(p.cl!=="sneak"&&(f<=2||y>=94)?.8:0)+({box:-1.2,deep:.9,blitz:p.cl==="draw"?2.6:p.cl==="dive"?-.3:0,base:0})[lk]-rep*12;if(F)gn+=F.run+(f<=2||y>=94?F.sy||0:0);if(p.cl==="dive"||p.cl==="sneak")gn=Math.max(gn,r()<.8?.6:-1);if(r()<(V[2]+(F&&V[2]?F.big:0))*(1+q*.15)*(lk==="deep"?.7:1))gn+=8-13*Math.log(1-r()*.98);p.g=Math.max(-6,Math.round(gn))}
     else{
       var W=PGPV[cl],zn=100-y,cp=W[0]+q*.028+(zn<12?-.1:zn<20?-.04:0)-rep,sk=W[1]*(1-q*.09),ip=W[2]*(1-q*.09)+rep*.15,yc=W[5]*(1+q*.05);
-      if(T.qb)cp+=.0011*(T.qb.o-72);if(lk==="blitz"){if(cl==="screen"){cp+=.04;yc+=3.5}else{sk+=cl==="short"?.015:.055;cp+=cl==="long"?.05:0}}if(lk==="deep"){if(cl==="long"||cl==="trick"){cp-=.12;ip+=.02}else if(cl==="short")cp+=.05;else if(cl==="screen")yc-=1.5}if(lk==="box"){if(cl==="long")cp+=.07;if(cl==="trick")cp+=.14;if(cl==="screen")yc-=1}
+      if(T.qb)cp+=.0011*(T.qb.o-72);if(F){cp+=F.cp+(cl==="long"||cl==="trick"?F.pa||0:0);sk=Math.max(.01,sk+F.sk*(cl==="screen"?.2:cl==="short"?.6:1))}if(lk==="blitz"){if(cl==="screen"){cp+=.04;yc+=3.5}else{sk+=cl==="short"?.015:.055;cp+=cl==="long"?.05:0}}if(lk==="deep"){if(cl==="long"||cl==="trick"){cp-=.12;ip+=.02}else if(cl==="short")cp+=.05;else if(cl==="screen")yc-=1.5}if(lk==="box"){if(cl==="long")cp+=.07;if(cl==="trick")cp+=.14;if(cl==="screen")yc-=1}
       var z=r();if(z<sk){p.k="sack";p.g=-3-Math.floor(r()*7);p.by=pgWho(B,"sk",.021,.2,r)}
-      else{var tg=pgWho(A,"tgt",.0105,.1,r,function(g){return cl==="screen"?(g==="RB"?5:g==="WR"?.7:.4):cl==="long"||cl==="trick"?(g==="RB"?.05:g==="TE"?.5:1.2):cl==="medium"?(g==="RB"?.35:1):1})||{g:"WR",o:50,z:0},air=Math.min(zn,Math.round(W[3]+r()*(W[4]-W[3])));p.c=tg;p.air=air;z=r();
+      else{var tg=pgWho(A,"tgt",.0105,.1,r,function(g){return (F?g==="TE"?F.wr===1?3:F.wr===2?1.4:F.wr===4?.02:1:1:1)*(cl==="screen"?(g==="RB"?5:g==="WR"?.7:.4):cl==="long"||cl==="trick"?(g==="RB"?.05:g==="TE"?.5:1.2):cl==="medium"?(g==="RB"?.35:1):1)})||cuAt(A,"WR",0)||{g:"WR",o:50,z:0},air=Math.min(zn,Math.round(W[3]+r()*(W[4]-W[3])));p.c=tg;p.air=air;z=r();
         if(z<ip){p.k="int";p.by=pgWho(B,"di",.022,.34,r)}
         else if(r()<cp+.0016*(tg.o-72)){p.k="pass";p.g=Math.max(-4,air+Math.round(-yc*Math.log(1-r()*.985)*(r()<.5?.55:1.45)));if(air>=zn)p.g=zn}
         else{p.k="inc";if(r()<.12){p.c=null}else if(r()<.24)p.by=pgWho(B,"pd",.012,.1,r)}}}
@@ -5406,7 +5557,7 @@ function pgHalf(P,end){
 function pgEnd(P){var d=P.d,n=P.G.E.length;P.over=1;P.tl.ev(d,"end",d.o,{y:d.e,y2:d.e,sec:0,fin:1,tx:""});pgMark(P,n);P.G.g.hs=P.sc[0];P.G.g.as=P.sc[1]}
 /* The finished game as the season keeps it */
 function pgRecord(P){
-  var G=P.G,raw=[],S=[{},{}],tm=[0,1].map(function(){return {td:0,fg:0,off:0,ptd:0,rtd:0,att:0,cmp:0,pyd:0,pk:0,sk:0,car:0}}),i=-1,put=function(i,q,o){if(!q)return;var k=q.id||(q.gk=q.gk||"?"+q.g+Object.keys(S[i]).length),x=S[i][k]=S[i][k]||[q.id||"",q.id?q.n:"",q.g||"QB",{}];Object.keys(o).forEach(function(z){x[3][z]=z==="gp"?1:(x[3][z]||0)+o[z]})};
+  var G=P.G,raw=[],S=[{},{}],tm=[0,1].map(function(){return {td:0,fg:0,off:0,ptd:0,rtd:0,att:0,cmp:0,pyd:0,pk:0,sk:0,car:0}}),i=-1,put=function(i,q,o){if(!q)return;var k=q.id||(q.gk=q.gk||"?"+q.g+Object.keys(S[i]).length),x=S[i][k]=S[i][k]||[q.id||"",q.id?q.n:"",q.g||"QB",q.cu?{gp:1}:{}];Object.keys(o).forEach(function(z){x[3][z]=z==="gp"?1:(x[3][z]||0)+o[z]})};
   stGame(P.b,P.w,P.key,stCast(),raw);raw.forEach(function(e){if(!Array.isArray(e))i++;else if(e[0].id&&e[1].gp)put(i,e[0],{gp:1})});
   G.E.forEach(function(e){var t=tm[e.o];e.st.forEach(function(s){var o={};o[s[1]]=s[2];put(e.o,s[0],o)});if(e.pts===6)tm[e.so].td++;if(e.pts===3)t.fg++;if(e.td&&e.k!=="punt"){t.off++;t[e.k==="run"?"rtd":"ptd"]++}
     if(e.k==="run")t.car++;if(e.k==="sack")t.sk++;if(/^(pass|inc|int)$/.test(e.k))t.att++;if(e.k==="pass"){t.cmp++;t.pyd+=e.g}if(e.k==="int")t.pk++});
@@ -5445,7 +5596,7 @@ function gdPaint(){
   var G=GD.G,g=G.g,E=G.E,e=E[Math.max(0,GD.i)],sc=GD.i<0?[0,0]:e.sc,h='<header class="gd-h"><div class="gd-sb">'+gdTeam(1,GD.v==="pre"?"":sc[1])+'<span class="gd-ck"><b></b><small></small></span>'+gdTeam(0,GD.v==="pre"?"":sc[0])+'</div><button type="button" data-gd="fs" class="gd-x"></button><button type="button" data-gd="close" class="gd-x" aria-label="Close the game"><span aria-hidden="true">\u00d7</span></button></header><h2 id="gd-h" class="vh">'+gdTitle()+', '+g.a+' at '+g.h+'</h2>';
   if(GD.v==="pre"){$("gd").innerHTML=h+gdPreHTML();$("gd").className="gd is-pre"+(GD.fs?" is-fs":"");gdFsBtn();gdBar();return}
   if(GD.v==="done"){$("gd").innerHTML=h+'<div class="gd-m"><div class="gd-l">'+gdDoneHTML()+'<div class="gd-wp"></div></div><div class="gd-r">'+gdTabs()+'</div></div>';$("gd").className="gd is-done"+(GD.fs?" is-fs":"");gdFsBtn();gdBar();gdChart();gdPane();return}
-  $("gd").className="gd is-live"+(GD.fs?" is-fs":"");$("gd").innerHTML=h+'<div class="gd-m"><div class="gd-l"><div class="gd-f"><canvas aria-hidden="true"></canvas><div class="gd-bn" hidden></div></div><p class="gd-tx" id="gd-tx" aria-live="polite"></p><div class="gd-call" hidden></div><div class="gd-c"><button type="button" class="pri" data-gd="play"></button><button type="button" data-gd="back" aria-label="Rewind to the last play">Last play</button><button type="button" data-gd="next">Next play</button><button type="button" data-gd="score">Next score</button><span class="gd-sp" role="group" aria-label="Speed">'+[1,2,4].map(function(v){return '<button type="button" data-gds="'+v+'" aria-pressed="'+(GDSP===v)+'">'+v+'\u00d7</button>'}).join("")+'</span><label class="gd-hl"><input type="checkbox" data-gdh'+(GD.mode==="key"?' checked':'')+'> Big plays only</label><button type="button" class="lnkb" data-gd="end">Skip to the final</button></div><div class="gd-wp"></div></div><div class="gd-r">'+gdTabs()+'</div></div>';
+  $("gd").className="gd is-live"+(GD.fs?" is-fs":"");$("gd").innerHTML=h+'<div class="gd-m"><div class="gd-l"><div class="gd-f"><canvas aria-hidden="true"></canvas><div class="gd-nm" hidden></div><i class="gd-rg" hidden></i><div class="gd-bn" hidden></div></div><p class="gd-tx" id="gd-tx" aria-live="polite"></p><div class="gd-call" hidden></div><div class="gd-c"><button type="button" class="pri" data-gd="play"></button><button type="button" data-gd="back" aria-label="Rewind to the last play">Last play</button><button type="button" data-gd="next">Next play</button><button type="button" data-gd="score">Next score</button><span class="gd-sp" role="group" aria-label="Speed">'+[1,2,4].map(function(v){return '<button type="button" data-gds="'+v+'" aria-pressed="'+(GDSP===v)+'">'+v+'\u00d7</button>'}).join("")+'</span><label class="gd-hl"><input type="checkbox" data-gdh'+(GD.mode==="key"?' checked':'')+'> Big plays only</label><button type="button" class="lnkb" data-gd="end">Skip to the final</button></div><div class="gd-wp"></div></div><div class="gd-r">'+gdTabs()+'</div></div>';
   gdFsBtn();gdSize();gdBtn();gdBar();gdChart();gdPane()}
 function gdPreHTML(){
   var G=GD.G,g=G.g,w=GD.w,sky=GD.fx.sky,card=function(o){var ab=G.ab[o],t=teamBy(ab),h=hcOf(ab),on=G.T.cast[o],b=function(re){return on.filter(function(q){return re.test(q.g)}).sort(function(a,b){return (b.g==="QB"?1:0)-(a.g==="QB"?1:0)||b.o-a.o})[0]},P=[b(/^QB$/),b(/^(RB|WR|TE)$/),b(/^(EDGE|IDL|LB|CB|S)$/)].filter(Boolean),n=injNow(ab,w-1).length;
@@ -5453,7 +5604,7 @@ function gdPreHTML(){
   return '<div class="gd-pre"><p class="gd-k">'+gdTitle()+(sky?' \u00b7 '+(sky==="snow"?"Snow":"Rain")+' in the forecast':'')+'</p><div class="gd-v">'+card(1)+'<i>'+(w===SEND?"vs":"at")+'</i>'+card(0)+'</div><p class="gd-k">'+(p>45&&p<55?"This one is a coin flip.":esc(teamBy(G.ab[fv]).name)+" are favored, with a "+(fv?100-p:p)+"% chance to win.")+'</p>'+(MP.call?mpPreHTML():'<div class="gd-go">'+(!MP.on&&(GD.sm.h===TEAMS[S.t].abbr||GD.sm.a===TEAMS[S.t].abbr)?'<button type="button" class="pri" data-gd="call">Call the big plays</button><button type="button"':'<button type="button" class="pri"')+' data-gd="full">Watch the whole game</button><button type="button" data-gd="key">Watch the big plays</button><button type="button" data-gd="end">Just show me the final</button></div>'+(MP.on?'':'<p class="gd-k gd-n">Call the big plays and you pick the run or pass on key downs. What you call decides the game.</p>'))+'</div>'}
 function gdDoneHTML(){var G=GD.G,b=gdBest(G),U=gdUpTo(G,G.E.length).t,tp=b.tp,w=G.g.hs>=G.g.as?0:1,row=function(l,f){return '<tr><td>'+f(U[1],1)+'</td><th scope="row">'+l+'</th><td>'+f(U[0],0)+'</td></tr>'};
   return '<div class="gd-dn"><h3>'+esc(gdHead(G))+'</h3>'+(b.pl?'<p><b>Player of the game:</b> '+esc(b.pl.q.n)+' <span>('+b.pl.q.g+', '+stLine(b.pl)+')</span></p>':'')+(tp?'<p><b>Turning point:</b> '+esc(tp.tx)+' <span>('+gdQ(tp.q)+' '+gdClk(tp.ck)+')</span> <button type="button" class="lnkb" data-gdj="'+tp.i+'">Watch it</button></p>':'')+'<div class="gd-go"><button type="button" class="pri" data-gd="close">Back to the season</button><button type="button" data-gd="full">Watch from kickoff</button><button type="button" data-gd="key">Watch the big plays</button></div>'+gdLine()
-    +'<table class="gd-ts" aria-label="Team stats"><thead><tr><th scope="col">'+G.ab[1]+'</th><td></td><th scope="col">'+G.ab[0]+'</th></tr></thead><tbody>'+row("Total yards",function(t){return nf(t.py+t.ry)})+row("Passing",function(t){return nf(t.py)})+row("Rushing",function(t){return nf(t.ry)})+row("First downs",function(t){return t.fd})+row("Third downs",function(t){return t.t3[0]+" of "+t.t3[1]})+row("Turnovers",function(t){return t.to})+row("Penalties",function(t){return t.pn+" for "+t.pny})+row("Possession",function(t){return gdClk(t.top)})+'</tbody></table></div>'}
+    +'<table class="gd-ts" aria-label="Team stats"><thead><tr><th scope="col">'+G.ab[1]+'</th><td></td><th scope="col">'+G.ab[0]+'</th></tr></thead><tbody>'+row("Passing yards",function(t){return nf(t.py)})+row("Rushing yards",function(t){return nf(t.ry)})+row("Yards lost to sacks",function(t){return (t.sy?"\u2212"+t.sy:0)+(t.sk?" on "+t.sk:"")})+row("Total yards",function(t){return "<b>"+nf(t.py+t.ry-t.sy)+"</b>"})+row("First downs",function(t){return t.fd})+row("Third downs",function(t){return t.t3[0]+" of "+t.t3[1]})+row("Turnovers",function(t){return t.to})+row("Penalties",function(t){return t.pn+" for "+t.pny})+row("Possession",function(t){return gdClk(t.top)})+'</tbody></table></div>'}
 /* Points by quarter, up to the moment on screen */
 function gdLine(){var G=GD.G,E=G.E,n=GD.v==="done"?E.length:GD.i+1,Q=[[0,0],[0,0],[0,0],[0,0],[0,0]],p=[0,0],top=0;for(var i=0;i<n;i++){var e=E[i];top=Math.max(top,e.q);for(var o=0;o<2;o++){Q[e.q-1][o]+=e.sc[o]-p[o];p[o]=e.sc[o]}}var c=E[E.length-1].q===5&&top===5?5:4;
   return '<table class="gd-ls" aria-label="Score by quarter"><thead><tr><th></th>'+Q.slice(0,c).map(function(x,i){return '<th scope="col">'+(i===4?"OT":i+1)+'</th>'}).join("")+'<th scope="col">T</th></tr></thead><tbody>'+[1,0].map(function(o){return '<tr><th scope="row">'+G.ab[o]+'</th>'+Q.slice(0,c).map(function(x,i){return '<td>'+(i<top?x[o]:"")+'</td>'}).join("")+'<td><b>'+p[o]+'</b></td></tr>'}).join("")+'</tbody></table>'}
@@ -5500,7 +5651,7 @@ function gdBan(e){var b=$("gd").querySelector(".gd-bn");if(!b)return;if(!e||!e.b
 function gdSize(){var cv=$("gd").querySelector("canvas");if(!cv)return;var bx=cv.parentNode,W=Math.max(280,bx.clientWidth),H=GD.fs?Math.max(120,bx.clientHeight):Math.round(Math.min(W*.82,Math.max(220,Math.min(440,innerHeight*(innerWidth<900?.4:.5))))),r=Math.min(2,devicePixelRatio||1);cv.width=W*r;cv.height=H*r;cv.style.height=H+"px";cv.gdr=r;var x=GD.C?GD.C.x:60,l=GD.C&&GD.C.logo;GD.C=gdCam(W,H);GD.C.x=x;GD.C.logo=l;
   if(!l){var im=new Image();im.onload=function(){if(GD&&GD.C){GD.C.logo=im;gdShow()}};im.src=logo(teamBy(GD.G.ab[0]))}
   if(!GD.f){GD.f=gdScene(GD.G.E[Math.max(0,GD.i)],GD.G,null);GD.f.t=0}gdShow()}
-function gdShow(){var cv=GD&&$("gd").querySelector("canvas");if(!cv||!GD.C||!GD.f)return;gdDraw(cv,GD.f,GD.C,GD.G,GD.fx)}
+function gdShow(){var cv=GD&&$("gd").querySelector("canvas");if(!cv||!GD.C||!GD.f)return;gdDraw(cv,GD.f,GD.C,GD.G,GD.fx);if(GDPT)gdTip()}
 function gdAim(f){var b=gdBall(f),x=b[0],vis=GD.C.W/(GD.C.F/145)/2;return Math.max(Math.min(60,vis-5),Math.min(Math.max(60,125-vis),x+(f.o===0?1:-1)*(f.t<.6?5:0)*(f.e.k==="kick"?0:1)))}
 /* Start the next moment. In "big plays only" the ones between are read into the box score unseen */
 function gdStart(j){
@@ -5531,18 +5682,22 @@ function gdTick(ts){
 function gdGo(){var i=GD.i,j=gdNextI();if(j>=0){gdStart(j);return}GD.act=null;if(GD.i!==i){gdBar();gdChart();gdPane()}gdAsk()}
 /* Your call: the teams line up and wait */
 function gdAsk(){
-  var P=GD.G.pg,o=P.d.o,j=P.G.E.length,e={k:"set",o:o,i:j,q:pgSit(P).q,ck:pgSit(P).ck,y:P.y,y2:P.y,d:P.dn,to:P.to,look:pgLook(P),tx:""},pv=GD.sh===j-1?GD.f:null;
-  GD.ask={s:"",e:e};GD.hold=0;GD.one=0;GD.f=gdScene(e,GD.G,pv);if(!pv)GD.C.x=gdAim(GD.f);gdBan(null);gdBar();gdBtn();gdCallBox(1)}
+  var P=GD.G.pg,o=P.d.o,j=P.G.E.length,e={k:"set",o:o,i:j,q:pgSit(P).q,ck:pgSit(P).ck,y:P.y,y2:P.y,d:P.dn,to:P.to,look:"base",tx:""},pv=GD.sh===j-1?GD.f:null;
+  GD.ask={s:"",fm:"",e:e};GD.hold=0;GD.one=0;GD.f=gdScene(e,GD.G,pv);if(!pv)GD.C.x=gdAim(GD.f);gdBan(null);gdBar();gdBtn();gdCallBox(1)}
 function gdCallBox(fo){
   var el=$("gd").querySelector(".gd-call"),A=GD.ask,P=GD.G.pg;if(!el)return;$("gd").classList.toggle("is-ask",!!A);el.hidden=!A;$("gd-tx").hidden=!!A;if(!A){el.innerHTML="";gdFit2();return}
   var e=A.e,o=e.o,u=1-o,m=P.sc[o]-P.sc[u],L=Math.round(P.left),q=P.h===3?"overtime":ord((P.h-1)*2+(L>900?1:2))+" quarter",c=P.h===3?L:L>900?L-900:L,b=function(k,t,d,x){return '<button type="button" data-gdc="'+k+'"'+(x||"")+'><b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+'</button>'},l;
-  if(!A.s){l=b("+run","Run","Dive, pitch, stretch, jet sweep, draw")+b("+pass","Pass","Screen, short, medium, long, trick play");if(P.dn===4)l+=(pgCan(P,"fg")?b("fg","Field goal",(117-P.y)+" yards"):"")+b("punt","Punt","Give the ball away")}
-  else l=(A.s==="run"?PGR:PGP).filter(function(c){return pgCan(P,c[0])}).map(function(c){return b(c[0],c[1],c[2])}).join("");
-  el.innerHTML='<p class="gd-q"><b>'+gdDn(e)+' at '+gdSpot(P.G.ab[o],P.G.ab[u],e.y)+'</b> <span>'+gdClk(c)+' left in '+(P.h===3?q:'the '+q)+', '+(m?(m>0?'up ':'down ')+Math.abs(m):'tied')+'</span></p><p class="gd-lk">'+PGL[e.look]+'</p><div class="gd-cs'+(A.s?'':' two')+'" role="group" aria-label="'+(A.s==="run"?"Pick a run":A.s==="pass"?"Pick a pass":"Your call")+'">'+l+'</div><div class="gd-cx">'+(A.s?'<button type="button" class="lnkb" data-gdc="back">Back to run or pass</button>':'')+'<button type="button" class="lnkb" data-gdc="-">Let the coach call it</button><label class="gd-hl"><input type="checkbox" data-gdev'+(P.every?' checked':'')+'> Ask me on every snap</label></div>';
+  if(!A.fm)l=PGF.map(function(x){return b("f:"+x[0],x[1],x[2])}).join("")+(P.dn===4?(pgCan(P,"fg")?b("fg","Field goal",(117-P.y)+" yards"):"")+b("punt","Punt","Give the ball away"):"");
+  else if(!A.s){l=b("+run","Run",PGR.filter(function(c){return pgCan(P,c[0],A.fm)}).map(function(c){return c[1].replace(/^(?!QB)./,function(m){return m.toLowerCase()})}).join(", ").replace(/^./,function(m){return m.toUpperCase()}))+b("+pass","Pass","Screen, short, medium, long"+(pgCan(P,"trick")?", trick play":""))}
+  else l=(A.s==="run"?PGR:PGP).filter(function(c){return pgCan(P,c[0],A.fm)}).map(function(c){return b(c[0],c[1],c[2])}).join("");
+  el.innerHTML='<p class="gd-q"><b>'+gdDn(e)+' at '+gdSpot(P.G.ab[o],P.G.ab[u],e.y)+'</b> <span>'+gdClk(c)+' left in '+(P.h===3?q:'the '+q)+', '+(m?(m>0?'up ':'down ')+Math.abs(m):'tied')+'</span></p><p class="gd-lk">'+(A.fm?PGF.filter(function(x){return x[0]===A.fm})[0][1]+'. '+PGL[e.look]:'Pick a formation. The defense lines up to match it.')+'</p><div class="gd-cs'+(A.fm&&!A.s?' two':'')+'" role="group" aria-label="'+(A.s==="run"?"Pick a run":A.s==="pass"?"Pick a pass":A.fm?"Run or pass":"Pick a formation")+'">'+l+'</div><div class="gd-cx">'+(A.s?'<button type="button" class="lnkb" data-gdc="back">Back to run or pass</button>':A.fm?'<button type="button" class="lnkb" data-gdc="refm">Change formation</button>':'')+'<button type="button" class="lnkb" data-gdc="-">Let the coach call it</button><label class="gd-hl"><input type="checkbox" data-gdev'+(P.every?' checked':'')+'> Ask me on every snap</label></div>';
   gdFit2();if(fo){var f=el.querySelector("[data-gdc]");if(f)f.focus({preventScroll:true});if(innerWidth<900&&!GD.fs)el.scrollIntoView({block:"nearest"})}}
 /* A call from the panel */
 function gdPick(k){
-  var A=GD.ask,P=GD.G.pg;if(!A)return;if(k==="+run"||k==="+pass"){A.s=k.slice(1);gdCallBox(1);return}if(k==="back"){A.s="";gdCallBox(1);return}if(k!=="-"&&!pgCan(P,k))return;
+  var A=GD.ask,P=GD.G.pg;if(!A)return;if(k==="+run"||k==="+pass"){A.s=k.slice(1);gdCallBox(1);return}if(k==="back"){A.s="";gdCallBox(1);return}
+  /* Both teams line up again when you pick a formation */
+  if(k==="refm"||k.slice(0,2)==="f:"){A.fm=k==="refm"?"":k.slice(2);A.e.fm=A.fm;A.e.look=A.fm?pgLook(P,A.fm):"base";GD.f=gdScene(A.e,GD.G,GD.f);GD.dirty=1;gdCallBox(1);return}
+  if(k!=="-"&&!pgCan(P,k,A.fm))return;if(A.fm&&k!=="-")k=A.fm+":"+k;
   var j=P.G.E.length;P.calls[j]=k;pgStep(P);gdKeep();gdUnask();GD.one=GD.play?0:1;GD.sh=j-1;gdStart(j);GD.f.t=-.1;var b=$("gd").querySelector("[data-gd=play]");if(b)b.focus({preventScroll:true})}
 function gdUnask(){if(GD.ask){GD.ask=null;gdCallBox()}}
 /* Save where the game stands, so closing the tab doesn't lose it */
@@ -5578,6 +5733,8 @@ $("gday").addEventListener("click",function(ev){
   b=ev.target.closest("[data-gdj]");if(b){gdRun(0,+b.getAttribute("data-gdj"));return}
   var k=gdHover(ev);if(k>=0){if(!GD.G.E[k].tx)k--;gdRun(0,k)}});
 $("gday").addEventListener("change",function(ev){if(!GD)return;if(ev.target.hasAttribute("data-gdh"))GD.mode=ev.target.checked?"key":"full";if(ev.target.hasAttribute("data-gdev")&&GD.G.pg){GD.G.pg.every=ev.target.checked?1:0;var x=FA.season.pd;if(x){x.n=-1;gdKeep()}}});
+["pointermove","pointerdown"].forEach(function(n){$("gday").addEventListener(n,function(ev){if(!GD||GD.v!=="live")return;var on=ev.target.tagName==="CANVAS";if(!on&&!GDPT)return;GDPT=on?[ev.clientX,ev.clientY]:null;gdTip()})});
+$("gday").addEventListener("pointerleave",function(ev){if(GDPT&&ev.pointerType!=="touch"){GDPT=null;gdTip()}});
 $("gday").addEventListener("pointermove",function(ev){var k=gdHover(ev),t=$("gd").querySelector(".gd-tt"),l=$("gd").querySelector(".gd-hr");if(!t)return;if(k<0){t.hidden=l.hidden=true;return}
   var e=GD.G.E[k],p=GD.cx[k+1][0]/6,v=e.wp>=.5?0:1;t.hidden=l.hidden=false;l.style.left=p+"%";t.style.left=Math.max(18,Math.min(82,p))+"%";t.textContent=gdQ(e.q)+" "+gdClk(e.ck2)+" \u00b7 "+GD.G.ab[1]+" "+e.sc[1]+", "+GD.G.ab[0]+" "+e.sc[0]+" \u00b7 "+GD.G.ab[v]+" "+Math.round(100*(v?1-e.wp:e.wp))+"%"});
 $("gday").addEventListener("pointerleave",function(){var t=$("gd").querySelector(".gd-tt");if(t){t.hidden=true;$("gd").querySelector(".gd-hr").hidden=true}});
@@ -6079,7 +6236,9 @@ function cleanWorld(w){
       pl:t.pl.slice(0,120).filter(function(r){return Array.isArray(r)&&PS.indexOf(r[1])>=0&&Array.isArray(r[2])&&ID.test(r[4])}).map(function(r){
         var q=[str(r[0]),r[1],[0,1,2,3,4].map(function(j){return num(r[2][j],0,200)}),Math.round(num(r[3],2000,2100)),String(r[4]),STN[r[5]]?r[5]:""],m=r[6],z={};
         if(m&&typeof m==="object"){if(m.n)z.n=Math.round(num(m.n,1,300));if(m.s)z.s=str(m.s);if(m.v)z.v=Math.round(num(m.v,2000,2100));if(Array.isArray(m.a)&&Array.isArray(m.a[4])&&m.a[4].length)z.a=[num(m.a[0],0,200),Math.round(num(m.a[1],1,5)),Math.round(num(m.a[2],2000,2100)),CTYPE[m.a[3]]?m.a[3]:"Other",m.a[4].slice(0,5).map(function(v){return num(v,0,200)}),str(m.a[5])];
-          if(Array.isArray(m.e))z.e=m.e.slice(0,10).filter(Array.isArray).map(function(x){return [Math.round(num(x[0],2000,2100)),Math.round(num(x[1],2000,2110)),num(x[2],.1,80),Math.round(num(x[3],1,5))].concat(x[4]?1:[])});if(Array.isArray(m.x))z.x=m.x.slice(0,10).filter(Array.isArray).map(function(x){return [Math.round(num(x[0],2000,2100)),num(x[1],0,200),Math.round(num(x[2],1,5))]});if(m.t&&typeof m.t==="object"){z.t={};Object.keys(m.t).slice(0,12).forEach(function(y){if(/^20\d\d$/.test(y))z.t[y]=num(m.t[y],0,200)})}if(z.n&&!z.a)delete z.n;q.push(z)}
+          if(Array.isArray(m.e))z.e=m.e.slice(0,10).filter(Array.isArray).map(function(x){return [Math.round(num(x[0],2000,2100)),Math.round(num(x[1],2000,2110)),num(x[2],.1,80),Math.round(num(x[3],1,5))].concat(x[4]?1:[])});if(Array.isArray(m.x))z.x=m.x.slice(0,10).filter(Array.isArray).map(function(x){return [Math.round(num(x[0],2000,2100)),num(x[1],0,200),Math.round(num(x[2],1,5))]});if(m.t&&typeof m.t==="object"){z.t={};Object.keys(m.t).slice(0,12).forEach(function(y){if(/^20\d\d$/.test(y))z.t[y]=num(m.t[y],0,200)})}if(z.n&&!z.a)delete z.n;
+          if(z.a&&m.c)z.c=1;if(z.a&&Array.isArray(m.h)){var ph=m.h.slice(-12).filter(Array.isArray).map(function(x){return [Math.round(num(x[0],2000,2100)),str(x[1]),CTYPE[x[2]]?x[2]:"Other",Math.round(num(x[3],1,5)),num(x[4],0,500),num(x[5],0,500),/^(Extended|Terminated|Picked up)$/.test(x[6])?x[6]:"Expired"]});if(ph.length)z.h=ph}
+          q.push(z)}
         return q})};
     o.log[ab]={up:[],dn:[]};["up","dn"].forEach(function(k){((w.log&&w.log[ab]&&w.log[ab][k])||[]).slice(0,3).forEach(function(x){if(Array.isArray(x))o.log[ab][k].push([str(x[0]),str(x[1]),num(x[2],0,200),num(x[3],0,200),Math.round(num(x[4],0,99)),Math.round(num(x[5],0,99))])})})}
   if(w.RT&&typeof w.RT==="object"){o.RT={};var ps={};if(!w.mv)ok.forEach(function(a){o.D.teams[a].pl.forEach(function(r){ps[r[4]]=r[1]})});Object.keys(w.RT).slice(0,6000).forEach(function(k){var x=w.RT[k],v=function(q){q=Math.round(num(q,40,99));return w.mv?q:oldR(ps[k],q)};if(ID.test(k)&&Array.isArray(x)&&isFinite(x[0]))o.RT[k]=[v(x[0]),x[1]?1:0,x[2]==null?null:v(x[2]),x[3]==null?null:v(x[3]),(w.mv&&Array.isArray(x[4])?x[4]:[]).slice(0,6).map(v)]})}
@@ -6202,7 +6361,7 @@ function posSpend(y,g){
 }
 function spendLine(g,y){var d=posSpend(y,g),me=d.rows[S.t];return {d:d,me:me}}
 function showPosCard(slot){
-  var sl=slotsFor().filter(function(s){return s.id===slot.getAttribute("data-id")})[0];if(!sl)return;
+  var sl=slotsFor().filter(function(s){return s.id===slot.getAttribute("data-id")})[0];if(!sl||sl.id==="RET")return;
   var g=OLG.indexOf(sl.g)>=0?'OL':sl.g,y=S.year,x=spendLine(g,y),d=x.d,me=x.me,c=$("poscard"),mx=Math.max(d.max,.1);
   c.innerHTML='<div class="ph">'+GN[g]+(g==='OL'?' (all five spots)':'')+' \u00b7 '+y+'</div>'
     +'<div class="pb">'+me.pct.toFixed(1)+'% <small>of cap \u00b7 '+money(me.v)+'</small></div>'
@@ -6220,8 +6379,10 @@ function hidePosCard(){$("poscard").hidden=true;var s=document.querySelector('.s
 function renderTracker(){
   var team=TEAMS[S.t],y=S.year,cap=capFor(team,y),est=capEst(y);
   var off=unitTotal(team,OFF,y),def=unitTotal(team,DEF,y),oth=otherTotal(team,y,off,def);
-  var mine=S.side==="off"?off:def,theirs=S.side==="off"?def:off,name=S.side==="off"?"Offense":"Defense",other=S.side==="off"?"Defense":"Offense";
+  var sp=S.side==="st",stt=sp?unitTotal(team,SPT.slice(0,3),y):0,rest=sp?"Injured reserve &amp; dead money":"Special teams, injured reserve &amp; dead money";
+  var mine=sp?stt:S.side==="off"?off:def,theirs=sp?off+def:S.side==="off"?def:off,name=sp?"Special teams":S.side==="off"?"Offense":"Defense",other=sp?"Offense and defense":S.side==="off"?"Defense":"Offense";
   var total=off+def+oth,space=cap-total,over=space<0,capTxt=money(cap)+(est?' est. cap':' cap');
+  oth=Math.max(0,oth-stt);
   /* Bar scale: the cap, or the full commitment when a team is over it, so every segment stays visible */
   var scale=Math.max(cap,total),capPct=cap/scale*100;
   function w(v){return (v/scale*100).toFixed(2)+"%"}
@@ -6231,14 +6392,14 @@ function renderTracker(){
   $("t-pct").textContent=(mine/cap*100).toFixed(1)+"%";
   $("t-stat").innerHTML=(over?'<span class="pill over">Over the cap by '+money(-space)+'</span>':'')
     ;
-  $("t-bar").setAttribute("aria-label",name+" "+money(mine)+", "+other.toLowerCase()+" "+money(theirs)+", special teams, injured reserve and dead money "+money(oth)+", against a "+capTxt+". "
+  $("t-bar").setAttribute("aria-label",name+" "+money(mine)+", "+other.toLowerCase()+" "+money(theirs)+(sp?", ":", special teams, ")+"injured reserve and dead money "+money(oth)+", against a "+capTxt+". "
     +(over?"Over the cap by "+money(-space)+".":"Cap space "+money(space)+"."));
   $("t-bar").innerHTML='<div class="fill"><span style="width:'+w(mine)+';background:var(--accent)"></span><span style="width:'+w(theirs)+';background:#51627a"></span><span style="width:'+w(oth)+';background:#2f3b4d"></span></div>'
     +(over?'<span class="overrun" style="width:'+(100-capPct).toFixed(2)+'%"></span>':'')
     +'<span class="capline'+(est?' est':'')+(capPct>85?' end':'')+'" style="left:'+capPct.toFixed(2)+'%"><b>'+(est?'Est. cap':'Cap')+' '+money(cap)+'</b></span>';
   $("t-leg").innerHTML='<span><i style="background:var(--accent)"></i>'+name+' <b>'+money(mine)+'</b></span>'
     +'<span><i style="background:#51627a"></i>'+other+' <b>'+money(theirs)+'</b></span>'
-    +'<span><i style="background:#2f3b4d"></i>Special teams, injured reserve &amp; dead money <b>'+money(oth)+'</b></span>'
+    +'<span><i style="background:#2f3b4d"></i>'+rest+' <b>'+money(oth)+'</b></span>'
     +(over?'<span class="ov"><i class="stripe"></i>Over the cap <b>'+money(-space)+'</b></span>'
           :'<span><i style="background:#1b2431;border:1px solid #3a475a"></i>Cap space <b>'+money(space)+'</b></span>');
   $("capstat").innerHTML='<span class="y">'+y+'</span><span class="t"><b>'+money(total)+'</b> of '+capTxt+'</span><span class="v'+(over?' over':'')+'">'+(over?'Over by '+money(-space):money(space)+' space')+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -6292,8 +6453,8 @@ $("lg-chart").addEventListener("click",function(e){
 var lastSaid="",booted=false;
 function announce(){
   var team=TEAMS[S.t],y=S.year,cap=capFor(team,y),off=unitTotal(team,OFF,y),def=unitTotal(team,DEF,y),oth=otherTotal(team,y,off,def),space=cap-off-def-oth;
-  var msg=team.name+", "+(S.side==="off"?"offense":"defense")+", "+y+(S.view==="list"?", list view":"")+". "
-    +(S.side==="off"?money(off):money(def))+" committed. "+(space<0?"Over the cap by "+money(-space):"Cap space "+money(space))+(capEst(y)?", estimated cap.":".");
+  var msg=team.name+", "+(S.side==="off"?"offense":S.side==="def"?"defense":"special teams")+", "+y+(S.view==="list"?", list view":"")+". "
+    +money(S.side==="off"?off:S.side==="def"?def:unitTotal(team,SPT.slice(0,3),y))+" committed. "+(space<0?"Over the cap by "+money(-space):"Cap space "+money(space))+(capEst(y)?", estimated cap.":".");
   if(booted&&msg!==lastSaid)$("sr").textContent=msg;
   lastSaid=msg;booted=true;
 }
@@ -6358,7 +6519,7 @@ function renderAll(full){
   theme(team);
   if(full!==false){turf(team);$("team-name").innerHTML='<span class="tn-f">'+esc(team.name)+'</span><span class="tn-s">'+esc(team.name.split(" ").pop())+'</span>';$("team").setAttribute("aria-label",team.name+", choose another team");$("team-logo").hidden=false;$("team-logo").src=logo(team);$("conf").innerHTML='<span class="tn-s">'+esc(team.name.split(" ").slice(0,-1).join(" "))+' \u00b7 </span>'+esc(team.div);$("src").textContent="Over The Cap \u00b7 "+D.asOf}
   $("year").value=String(S.year);
-  $("b-off").setAttribute("aria-pressed",S.side==="off");$("b-def").setAttribute("aria-pressed",S.side==="def");
+  $("b-off").setAttribute("aria-pressed",S.side==="off");$("b-def").setAttribute("aria-pressed",S.side==="def");$("b-st").setAttribute("aria-pressed",S.side==="st");
   $("v-field").setAttribute("aria-pressed",!list);$("v-list").setAttribute("aria-pressed",list);
   $("stage").hidden=list;$("app").classList.toggle("is-list",list);$("ledger").hidden=!list;
   hidePosCard();renderField();if(faOn()){simEnsure();try{localStorage.setItem("gm-team",team.abbr)}catch(e){}if(!S.gmTab||["season","resign","fa","rework","draft","roster","recaps"].indexOf(S.gmTab)<0||(S.gmTab==="season"&&!seaSt()&&!histAll().length)||(locked()&&/^(resign|fa|rework|draft)$/.test(S.gmTab)))S.gmTab=stageTab();renderFA();var tb=S.gmTab;["season","resign","fa","rework","draft","roster","recaps"].forEach(function(t){$("app").classList.toggle("tab-"+t,tb===t);$("tab-"+t).setAttribute("aria-selected",tb===t);$("tab-"+t).tabIndex=tb===t?0:-1});
@@ -6534,7 +6695,7 @@ $("capmenu").addEventListener("keydown",function(e){var rs=[].slice.call(this.qu
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();var n=rs[Math.max(0,Math.min(rs.length-1,i+(e.key==="ArrowDown"?1:-1)))];if(n)n.focus()}
   if(e.key==="Escape"){e.stopPropagation();capMenu(false);$("capstat").focus()}});
 document.addEventListener("click",function(e){if(!$("capmenu").hidden&&!e.target.closest(".capwrap"))capMenu(false)});
-$("b-off").onclick=function(){side("off")};$("b-def").onclick=function(){side("def")};
+$("b-off").onclick=function(){side("off")};$("b-def").onclick=function(){side("def")};$("b-st").onclick=function(){side("st")};
 /* ---------- Depth chart ----------
    In My GM the best rated players line up unless you drag them into your own order. FA.depth holds that order per team and spot,
    only for the positions you changed. The season reads it through seaBy and lineupOf, and the stats through castFor. */
@@ -6545,8 +6706,8 @@ function rateAt(p,g,k){
   var c=POSP[[a,b].sort().reverse().join("|")];return c?cl99(mS(g,eS(a,o))-c):45}
 function chartIds(g){return OFF.concat(DEF).filter(function(s){return s.g===g}).map(function(s){return s.id}).sort()}
 function chartPins(ab){var d=FA.depth[ab]||{},o={};OFF.concat(DEF).forEach(function(s){if(d[s.id])o[s.g]=1});return o}
-/* Teams whose lineup is more than "best rated first" */
-function ownChart(ab){return !!FA.depth[ab]||Object.keys(FA.ros[ab]||{}).length>0}
+/* Teams whose lineup is more than "best rated first". Punters, snappers and returners don't change the lineup or its stats */
+function ownChart(ab){return Object.keys(FA.depth[ab]||{}).some(function(s){return !/^(P|LS|RET)$/.test(s)})||Object.keys(FA.ros[ab]||{}).length>0}
 /* Someone new at a position you ordered: he starts if he is better than the weakest starter there, otherwise he backs up */
 function slotIn(L,ids,x,r){
   var e=ids.filter(function(s){return !L[s].length})[0];if(e){L[e].push(x);return}
@@ -6567,6 +6728,55 @@ function chartBase(team,y){
   return acache[k]=out;
 }
 function seaOn(){return seaSt()&&seaWk()<SEND}
+/* ---------- Special teams ----------
+   One kicker, punter, long snapper and returner, in FA.depth under K, P, LS and RET. Without an order of yours the best rated
+   specialist has the job, and the returner is the fastest good backup, so a starter only does it when you say so. */
+function spdOf(p){var x=rInfo(p),i=x&&RAT?(RAT.skills[RG[p.pos]||p.pos]||[]).indexOf("Speed"):-1;return x&&i>=0&&x.s&&x.s[i]!=null?x.s[i]:null}
+function retVal(o,spd,g){return .6*(spd==null?Math.min(92,o+15):spd)+.4*o+(g==="WR"||g==="RB"?4:0)}
+/* Everyone who can do the job, first choice first, hurt or not */
+function specAll(team,y,s){
+  var fa=faOn(),k="sa"+s+team.abbr+y+(fa?"fa"+(RAT?"r"+seaWk():""):"")+FA.ver;if(acache[k])return acache[k];
+  var pin=fa&&FA.depth[team.abbr]&&FA.depth[team.abbr][s]||[],ix={},val={},st={},l=rosterFor(team,y).filter(function(p){return hitIn(p,y)>0&&(s==="RET"?RETG[p.g]&&p.pos!=="FB":p.g===s)}).map(function(p){return {p:p,hit:hitIn(p,y)}});
+  pin.forEach(function(id,i){ix[id]=i});
+  if(s==="RET"&&RAT){var n={},B=chartBase(team,y);Object.keys(B).forEach(function(x){if(B[x][0])st[B[x][0].p.id]=1});
+    l.slice().sort(function(a,b){return (ovr(b.p)||0)-(ovr(a.p)||0)}).forEach(function(o){n[o.p.g]=(n[o.p.g]||0)+1;if(n[o.p.g]<=STARTN[o.p.g])st[o.p.id]=1})}
+  l.forEach(function(o){var r=fa&&RAT?ovr(o.p)||NOR:0;val[o.p.id]=s==="RET"&&r?retVal(r,spdOf(o.p),o.p.g)-(st[o.p.id]?50:0):r});
+  l.sort(function(a,b){return val[b.p.id]-val[a.p.id]||(b.p.apy||b.hit)-(a.p.apy||a.hit)||(injId(a.p)<injId(b.p)?-1:1)});
+  if(pin.length){var mine=l.filter(function(o){return ix[o.p.id]!=null}).sort(function(a,b){return ix[a.p.id]-ix[b.p.id]}),neu=l.filter(function(o){return ix[o.p.id]==null}),top=mine[0]&&val[mine[0].p.id];
+    /* A specialist who joined after you set the order takes the job if he is better, like at any other position */
+    var up=s==="RET"||!mine[0]?[]:neu.filter(function(o){return val[o.p.id]>top});l=up.concat(mine,neu.filter(function(o){return up.indexOf(o)<0}))}
+  return acache[k]=l}
+/* The same order for the coming week: practice squad and hurt players last, injured reserve off the list */
+function specNow(team,y,s){
+  var L=specAll(team,y,s);if(!faOn()||y!==FAY||!RAT||!seaOn())return L;
+  var k="sn"+s+team.abbr+seaWk()+(DR?"d":"")+FA.ver;if(acache[k])return acache[k];
+  var st=rosterSt(team),out={},v=function(q){return (q.hurt?2:0)+(q.ps?1:0)};
+  injNow(team.abbr,seaWk()).forEach(function(x){out[x[1]]=1});hoOut(team.abbr,seaWk()+1).forEach(function(e){out[e.id]=1});
+  return acache[k]=L.filter(function(o){return !st.ir[injId(o.p)]}).map(function(o,i){var q={p:o.p,hit:o.hit,i:i},id=injId(o.p);if(st.ps[id])q.ps=1;if(out[id])q.hurt=1;return q}).sort(function(a,b){return v(a)-v(b)||a.i-b.i})}
+function specTop(team,s){return specNow(team,FAY,s).filter(function(o){return !o.hurt})[0]||null}
+/* Before each week: note who has the four jobs on your teams, so games already played keep their men */
+function specWeek(s){TEAMS.forEach(function(t){var ab=t.abbr;if(!userTeam(ab)&&!(s.sp&&s.sp[ab]))return;
+  var l=[];SPT.forEach(function(x){var o=specTop(t,x.id);if(o)l.push([injId(o.p),o.p.name,o.p.g,ovr0(o.p)||NOR,x.id])});
+  s.sp=s.sp||{};var D=s.sp[ab]=(s.sp[ab]||[]).filter(function(v){return v[0]<=s.w}),z=D[D.length-1];if(!z||JSON.stringify(z[1])!==JSON.stringify(l))D.push([s.w+1,l])})}
+/* Who had a job in the game of week w: {id, n, g, o}, or null. cast is who could play that week. Other teams use their fastest
+   good backup from it */
+function specAt(ab,s,w,cast){
+  var v=(FA.season.sp&&FA.season.sp[ab]||[]).filter(function(v){return v[0]<=w}).pop(),x=v&&v[1].filter(function(x){return x[4]===s})[0];
+  if(x)return (cast||[]).filter(function(q){return q.id===x[0]})[0]||{id:x[0],n:x[1],g:x[2],o:STARTN[x[2]]?eS(x[2],x[3]):x[3],t:ab,z:0};
+  if(s!=="RET"){var o=specAll(teamBy(ab),FAY,s)[0];return o?{id:injId(o.p),n:o.p.name,g:s,o:ovr0(o.p)||NOR,t:ab,z:0}:null}
+  var n={},b=null,bv=-1e9;(cast||[]).forEach(function(q){if(!RETG[q.g])return;n[q.g]=(n[q.g]||0)+1;var r=RAT.r[q.id],i=(RAT.skills[q.g]||[]).indexOf("Speed"),y=retVal(q.o,r&&r[2]&&r[2][i]!=null?r[2][i]:null,q.g)-(n[q.g]<=STARTN[q.g]?50:0);if(y>bv){bv=y;b=q}});return b}
+function moveSpec(pid,s,at){
+  var team=TEAMS[S.t],ab=team.abbr,A=specAll(team,FAY,s),N=specNow(team,FAY,s),me=N.filter(function(o){return o.p.id===pid})[0],id=me&&injId(me.p);
+  if(!me){toast(s==="RET"?"Only running backs, receivers, cornerbacks and safeties return kicks.":"Only a "+POSN[s].toLowerCase()+" can go there.",true);return}
+  if(me.ps&&at===0){var R=FA.ros[ab]=FA.ros[ab]||{},was=R[id];R[id]="A";RCACHE={};if(rosterSt(team).over){if(was)R[id]=was;else delete R[id];rosDone(ab);toast("The active roster is full. Release someone or move someone down first.",true);return}}
+  /* Hurt players keep the rank they had, as on the rest of the chart */
+  var fit=N.slice(0,at).filter(function(o){return !o.hurt&&o.p.id!==pid}).length,shown={},L=N.filter(function(o){if(!o.hurt)shown[o.p.id]=1;return !o.hurt&&o.p.id!==pid}).map(function(o){return o.p.id});L.splice(fit,0,pid);
+  A.forEach(function(o,i){if(!shown[o.p.id]&&o.p.id!==pid)L.splice(Math.min(i,L.length),0,o.p.id)});
+  var D=FA.depth[ab]=FA.depth[ab]||{},old=(D[s]||[]).filter(function(x){return L.indexOf(x)>=0}).length;
+  /* The returner list holds half the roster: keep only the part you ordered */
+  D[s]=s==="RET"?L.slice(0,Math.max(L.indexOf(pid)+1,old)):L;
+  own(ab);rosDone(ab);faSave();renderAll(false);
+  toast(me.p.name+(me.hurt?" is hurt. He\u2019ll be ":" is now ")+ORD[Math.min(fit,4)]+" at "+POSN[s].toLowerCase()+(me.hurt?" when he\u2019s back.":"."))}
 /* The chart for the coming week: men on injured reserve come off it, anyone else hurt drops to the bottom, and the practice
    squad stays behind the active roster. A spot left with no one gets the best backup from the same position */
 function chartNow(team,y,B){
@@ -6601,6 +6811,8 @@ function rosVal(p){return /^(K|P|LS)$/.test(p.g)?70:eS(p.pos==="FB"?"FB":p.g,ovr
 function rosSplit(team,list){
   var R=FA.ros[team.abbr]||{},ps={},n=0,vets=0,rank={},sorted=list.slice().sort(function(a,b){return rosVal(b)-rosVal(a)});
   sorted.forEach(function(p){var c=rank["_"+p.g]=(rank["_"+p.g]||0)+1;rank[p.id]=c<=(STARTN[p.g]||1)});
+  /* The specialists on the job and the returner you picked stay active too */
+  ["K","P","LS"].forEach(function(s){specAll(team,FAY,s).forEach(function(o,i){rank[o.p.id]=!i})});var rt=((FA.depth[team.abbr]||{}).RET||[])[0];if(rt)rank[rt]=true;
   function can(p){return n<ROS_PS&&(seasonsIn(p,team)<=2||vets<ROS_VET)}
   function add(p){ps[injId(p)]=1;n++;if(seasonsIn(p,team)>2)vets++}
   sorted.forEach(function(p){if(R[injId(p)]==="P"&&can(p))add(p)});
@@ -6640,32 +6852,31 @@ function cutPlan(team){var st=rosterSt(team),l=st.list.slice(),o=[],s=st;while(s
 function cpuCuts(){TEAMS.forEach(function(t){if(!userTeam(t.abbr))cutPlan(t).forEach(function(p){relPlayer(t,p,1)})})}
 function rosWeek(s){
   if(s.w)cpuCuts();
+  specWeek(s);
   TEAMS.forEach(function(t){var ab=t.abbr,cut=Object.keys(FA.cut).some(function(k){return FA.cut[k].wk&&k.split(":")[0]===ab});if(!ownChart(ab)&&!cut&&!(s.dc&&s.dc[ab]))return;
     RCACHE={};acache={};seaWork(ab);
     var by=seaBy(t,s.w),out=outIn(ab,s.w+1),l=[],ids=OFF.concat(DEF).map(function(x){return x.id}).sort();
     Object.keys(STDEP).forEach(function(g){var a=topOf(by,g,out);if(a.some(function(q){return q.sl}))a.sort(function(x,y){return (x.ps||0)-(y.ps||0)||x.tr-y.tr||ids.indexOf(x.sl)-ids.indexOf(y.sl)});a.slice(0,STDEP[g]).forEach(function(q){l.push([q.id,q.n,g,q.b])})});
-    var k=rosterFor(t,FAY).filter(function(p){return p.pos==="K"&&hitIn(p,FAY)>0}).sort(function(a,b){return (ovr(b)||0)-(ovr(a)||0)})[0];if(k)l.push([injId(k),k.name,"K",ovr0(k)||72]);
+    var k=(specTop(t,"K")||specNow(t,FAY,"K")[0]||{}).p;if(k)l.push([injId(k),k.name,"K",ovr0(k)||72]);
     s.dc=s.dc||{};var D=s.dc[ab]=(s.dc[ab]||[]).filter(function(v){return v[0]<=s.w}),z=D[D.length-1];if(!z||JSON.stringify(z[1])!==JSON.stringify(l))D.push([s.w+1,l])})}
 /* The list under the field: every player, his rating and his status, in the order the season uses */
-var DCM=false;
+var DCM=false,RETA=false;
 function renderDepth(){
   var el=$("gm-dc");if(!faOn()||S.gmTab!=="roster"){el.innerHTML="";return}
   var team=TEAMS[S.t],ab=team.abbr,y=S.year,cur=y===FAY,st=rosterSt(team),a=assign(team,y),w=seaWk(),on=seaOn(),mg=DCM&&relOk()&&cur&&myTeam(ab),hu={},R=FA.ros[ab]||{},over=cur&&FA.sim&&FA.sim.stage>=4&&w<SEND?st.over:0;
   injNow(ab,w).forEach(function(x){hu[x[1]]=x});var hd={};if(cur&&w&&w<SEND)hoOut(ab,w+1).forEach(function(e){hd[e.id]=1});
-  function row(o,i,g,mv){var p=o.p,id=injId(p),x=cur&&w<SEND?hu[id]:null,r=rateAt(p,g),off=(p.pos==="FB"?"RB":p.g)!==g,ti=S.t+":"+p.id,ps=cur&&st.ps[id],c=mg&&!st.ir[id]?relCost(team,p):null;
+  function row(o,i,g,mv){var p=o.p,id=injId(p),x=cur&&w<SEND?hu[id]:null,r=rateAt(p,g),off=(p.pos==="FB"?"RB":p.g)!==g&&g!=="RET",sd=g==="RET"?spdOf(p):null,ti=S.t+":"+p.id,ps=cur&&st.ps[id],c=mg&&!st.ir[id]?relCost(team,p):null;
     return '<li class="dc-r'+(mv?' can':'')+'" data-pid="'+esc(p.id)+'">'+(mv?'<button type="button" class="dc-h" aria-label="Move '+esc(p.name)+'. Use the up and down arrow keys">\u2261</button>':'')+(r?'<b class="ov'+(r>=85?' hi':'')+'"><i class="vh">Rated </i>'+r+'</b>':'<b class="ov">\u2013</b>')
-      +'<span class="dc-n">'+(p.fk||p.drafted?plB(p.name,p.pos,ab,p.id):'<button type="button" class="pnm" data-pf="'+esc(ti)+'" aria-label="'+esc(p.name)+', open profile">'+esc(p.name)+'</button>')+'<small>'+[p.pos+(off?' playing '+g:''),ps?'practice squad':'',hd[id]?'<span class="hu">holding out</span>':'',x?'<span class="hu">'+esc(x[6])+', '+injBack(x)+'</span>':''].filter(Boolean).join(' \u00b7 ')+'</small></span><span class="am">'+money(o.hit)+'</span>'
+      +'<span class="dc-n">'+(p.fk||p.drafted?plB(p.name,p.pos,ab,p.id):'<button type="button" class="pnm" data-pf="'+esc(ti)+'" aria-label="'+esc(p.name)+', open profile">'+esc(p.name)+'</button>')+'<small>'+[p.pos+(off?' playing '+g:''),sd?'speed '+sd:'',ps?'practice squad':'',hd[id]?'<span class="hu">holding out</span>':'',x?'<span class="hu">'+esc(x[6])+', '+injBack(x)+'</span>':''].filter(Boolean).join(' \u00b7 ')+'</small></span><span class="am">'+money(o.hit)+'</span>'
       +(mg&&c?'<span class="dc-x"><button type="button" data-dcps="'+esc(p.id)+'">'+(ps?'Make active':'Practice squad')+'</button><button type="button" data-dcrel="'+esc(p.id)+'">Release, '+(hitIn(p,FAY)-c[0]>=.05?'saves '+money(hitIn(p,FAY)-c[0]):'saves nothing')+'</button></span>':'')+'</li>'}
-  function card(sl){var g=sl.g,l=a[sl.id];return '<section class="dc-s" data-id="'+sl.id+'"><h3>'+esc(sl.n)+(g==="CB"&&sl.id==="CB1"?'<small>Three corners play: both starters and the best backup</small>':sl.id==="MLB"?'<small>The best two of your three starting linebackers count most</small>':'')+'</h3>'+(l.length?'<ol>'+l.map(function(o,i){return row(o,i,g,cur)}).join("")+'</ol>':'<p class="none">No one here yet. Drag someone in or sign a player.</p>')+'</section>'}
+  function card(sl){var g=sl.g,l=SPI[g]?under(team,g,y):a[sl.id],all=l.length;if(g==="RET"&&!RETA&&all>7)l=l.slice(0,5);return '<section class="dc-s" data-id="'+sl.id+'"><h3>'+esc(sl.n)+(g==="CB"&&sl.id==="CB1"?'<small>Three corners play: both starters and the best backup</small>':sl.id==="MLB"?'<small>The best two of your three starting linebackers count most</small>':g==="RET"?'<small>Brings back kickoffs and punts. Fast backups come first until you choose</small>':'')+'</h3>'+(l.length?'<ol>'+l.map(function(o,i){return row(o,i,g,cur)}).join("")+'</ol>'+(g==="RET"&&all>7?'<button type="button" class="lnkb" data-dcret>'+(RETA?'Show fewer':'Show all '+all)+'</button>':''):'<p class="none">No one here yet. Drag someone in or sign a player.</p>')+'</section>'}
   var used=(FA.season&&FA.season.inj||[]).filter(function(x){return x[0]===ab&&x[5]<99&&x[4]<=w&&x[4]+x[5]<=w+1&&irOf(x)}).length;
-  var h='<div class="dc-top"><div><h2>'+(S.side==="off"?'Offense':'Defense')+' depth chart</h2>'+(cur?'<p><b>'+rosTxt(team)+(w?', <b>'+st.irp.length+'</b> on injured reserve, '+used+' of '+(w>=SWK?10:8)+' returns used':'')+'.</p><p>'+(w>=SEND?'The season is over, so this is the order it ended with.':'Drag players to set who starts. The season is played in this order'+(w?', and injured players drop to the bottom until they\u2019re back':'')+'.')+'</p>':'<p>Who is under contract in '+y+', best rated first. Choose '+FAY+' to change the order.</p>')
+  var h='<div class="dc-top"><div><h2>'+(S.side==="off"?'Offense':S.side==="def"?'Defense':'Special teams')+' depth chart</h2>'+(cur?'<p><b>'+rosTxt(team)+(w?', <b>'+st.irp.length+'</b> on injured reserve, '+used+' of '+(w>=SWK?10:8)+' returns used':'')+'.</p><p>'+(w>=SEND?'The season is over, so this is the order it ended with.':(S.side==="st"?'Drag players to set who has each job. Games use this order':'Drag players to set who starts. The season is played in this order')+(w?', and injured players drop to the bottom until they\u2019re back':'')+'.')+'</p>':'<p>Who is under contract in '+y+', best rated first. Choose '+FAY+' to change the order.</p>')
     +(over?'<p class="dc-w"><b>'+esc(rosWhy(team))+'</b></p>':cur&&seaSt()&&!w&&st.n?'<p>Practice squad players only play when no one on the active roster is left at their spot.</p>':'')+'</div><div class="dc-b">'
     +(over&&myTeam(ab)?'<button type="button" class="pri" data-dcauto>Release the lowest rated</button>':'')+(cur&&relOk()&&myTeam(ab)?'<button type="button" data-dcm aria-pressed="'+mg+'">'+(mg?'Done':'Manage roster')+'</button>':'')+(cur&&FA.depth[ab]&&w<SEND?'<button type="button" data-dcbest>Use the best lineup</button>':'')+'</div></div>';
   if(S.filter==="hurt")h+='<div class="dc-i"><h3 class="rd" style="margin-top:0">Injuries</h3>'+(seaSt()&&FA.season?injHTML(ab,w):'<p>Injuries start once the season kicks off.</p>')+'</div>';
   var gone=Object.keys(FA.cut).filter(function(k){var c=FA.cut[k];return c.fin&&!c.ai&&c.wk===w&&k.split(":")[0]===ab&&w<SEND}).map(function(k){var id=k.slice(ab.length+1);return {k:k,p:rosterFor(team,FAY).filter(function(p){return p.id===id})[0]}}).filter(function(o){return o.p});
-  h+='<div class="dc-g">'+slotsFor().slice().sort(function(p,q){var o=[].concat(UNITS[0][2],UNITS[1][2]);return o.indexOf(p.g)-o.indexOf(q.g)||(p.id<q.id?-1:1)}).map(card).join("");
-  var sp=rosterFor(team,y).filter(function(p){return hitIn(p,y)>0&&/^(K|P|LS)$/.test(p.g)});
-  h+='<section class="dc-s"><h3>Special teams</h3>'+(sp.length?'<ol>'+sp.map(function(p){return row({p:p,hit:hitIn(p,y)},0,p.g,false)}).join("")+'</ol>':'<p class="none">No kicker, punter or long snapper.</p>')+'</section>';
+  h+='<div class="dc-g">'+slotsFor().slice().sort(function(p,q){var o=[].concat(UNITS[0][2],UNITS[1][2],["K","P","LS","RET"]);return o.indexOf(p.g)-o.indexOf(q.g)||(p.id<q.id?-1:1)}).map(card).join("");
   if(cur&&w&&w<SEND)h+='<section class="dc-s"><h3>Injured reserve<small>Out at least four games. They don\u2019t count toward the 53</small></h3>'+(st.irp.length?'<ol>'+st.irp.map(function(p){return row({p:p,hit:hitIn(p,y)},0,p.g,false)}).join("")+'</ol>':'<p class="none">No one.</p>')+'</section>';
   if(cur&&gone.length)h+='<section class="dc-s"><h3>Released'+(w?' this week':'')+'</h3><ol>'+gone.map(function(o){return '<li class="dc-r"><span class="dc-n"><b>'+esc(o.p.name)+'</b><small>'+o.p.pos+' \u00b7 '+money(FA.cut[o.k].dead[0])+' dead money</small></span><button type="button" class="lnkb" data-dcundo="'+esc(o.k)+'" aria-label="Undo releasing '+esc(o.p.name)+'">Undo</button></li>'}).join("")+'</ol></section>';
   el.innerHTML=h+'</div>';
@@ -6673,6 +6884,7 @@ function renderDepth(){
 $("gm-dc").addEventListener("click",function(e){
   var t=e.target,team=TEAMS[S.t],ab=team.abbr,q=function(a){return t.closest("["+a+"]")},b,find=function(id){return rosterFor(team,FAY).filter(function(p){return p.id===id})[0]};
   if(q("data-dcm")){DCM=!DCM;renderAll(false);goFocus($("gm-dc").querySelector("[data-dcm]"));return}
+  if(q("data-dcret")){RETA=!RETA;renderDepth();goFocus($("gm-dc").querySelector("[data-dcret]"));return}
   if(q("data-dcbest")){delete FA.depth[ab];rosDone(ab);faSave();renderAll(false);toast("The best rated players start again.");goFocus($("gm-dc").querySelector("[data-dcm]")||curTab());return}
   if(q("data-dcauto")){var l=cutPlan(team);if(!l.length||!sure("Release "+l.map(function(p){return p.name+" ("+p.pos+(ovr(p)?", "+ovr(p):"")+")"}).join(", ")+"?","Release them",t.closest("button")))return;
     l.forEach(function(p){relPlayer(team,p)});faSave();renderAll(false);toast("Released "+l.length+" player"+(l.length===1?"":"s")+".");goFocus($("gm-dc").querySelector("[data-dcm]")||curTab());return}
@@ -6698,8 +6910,9 @@ $("app").addEventListener("click",function(e){if(Date.now()-dragJustEnded<350&&e
    puts him first or last. */
 var DRAG=null,dragJustEnded=0;
 function moveDepth(pid,toSlot,at){
-  var team=TEAMS[S.t],ab=team.abbr;if(S.year!==FAY){toast("The depth chart is for "+FAY+". Choose that season to change it.",true);return}
+  var team=TEAMS[S.t],ab=team.abbr;if(!toSlot)return;if(S.year!==FAY){toast("The depth chart is for "+FAY+". Choose that season to change it.",true);return}
   if(!RAT||seaWk()>=SEND){toast(RAT?"The season is over, so the order can\u2019t change any more.":"Ratings are still loading. Try again in a moment.",true);return}
+  if(SPI[toSlot]){moveSpec(pid,toSlot,at);return}
   var a=assign(team,FAY),B=chartBase(team,FAY),slots=OFF.concat(DEF),from=null,me=null,L={},gs={},hold=[],ir=rosterSt(team).ir;
   Object.keys(a).forEach(function(s){a[s].forEach(function(o){if(o.p.id===pid){from=s;me=o}})});if(!from)return;
   var sl=slots.filter(function(s){return s.id===toSlot})[0];gs[sl.g]=1;slots.forEach(function(s){if(s.id===from)gs[s.g]=1});
@@ -6784,7 +6997,7 @@ document.addEventListener("keydown",function(e){
 });
 /* ---------- Player profile ---------- */
 var PROF={},PMETA=null,PF=null;
-var POSN={QB:"Quarterback",RB:"Running back",FB:"Fullback",WR:"Wide receiver",TE:"Tight end",LT:"Left tackle",LG:"Left guard",C:"Center",RG:"Right guard",RT:"Right tackle",EDGE:"Edge rusher",IDL:"Interior defensive line",LB:"Linebacker",CB:"Cornerback",S:"Safety",K:"Kicker",P:"Punter",LS:"Long snapper",T:"Offensive tackle",IOL:"Interior offensive line"};
+var POSN={QB:"Quarterback",RB:"Running back",FB:"Fullback",WR:"Wide receiver",TE:"Tight end",LT:"Left tackle",LG:"Left guard",C:"Center",RG:"Right guard",RT:"Right tackle",EDGE:"Edge rusher",IDL:"Interior defensive line",LB:"Linebacker",CB:"Cornerback",S:"Safety",RET:"Returner",K:"Kicker",P:"Punter",LS:"Long snapper",T:"Offensive tackle",IOL:"Interior offensive line"};
 var RANKG={QB:"QBs",RB:"RBs",FB:"RBs",WR:"WRs",TE:"TEs",EDGE:"edge rushers",IDL:"interior linemen",LB:"linebackers",CB:"cornerbacks",S:"safeties",K:"kickers",P:"punters"};
 function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
 function loadProfiles(abbr){if(!ACTIVE)return realProfiles(abbr);return loadAll().then(function(){if(!PROF_DATA[abbr])throw 0;return Promise.all([PROF_DATA[abbr],PMETA])})}
@@ -6829,7 +7042,7 @@ $("app").addEventListener("click",function(e){
   if(!b)return;var v=b.getAttribute("data-pf"),i=v?v.indexOf(":"):0;
   if(v)openProfile(v.slice(i+1),b,+v.slice(0,i));else openProfile(b.getAttribute("data-pid"),b)});
 function slotFor(team,p,y){
-  var hit=null;[["off",OFF],["def",DEF]].forEach(function(u){u[1].forEach(function(s){if(!hit&&under(team,s.id,y).some(function(o){return o.p.id===p.id}))hit={side:u[0],slot:s.id}})});
+  var hit=null;[["off",OFF],["def",DEF],["st",SPT.slice(0,3)]].forEach(function(u){u[1].forEach(function(s){if(!hit&&under(team,s.id,y).some(function(o){return o.p.id===p.id}))hit={side:u[0],slot:s.id}})});
   return hit;
 }
 /* Player photo, small size: ESPN by player id, or NFL.com by image id. No photo, no gap */
@@ -6922,19 +7135,21 @@ function gmHTML(p,P){
       :'<button data-gm="resign"><b>Re-sign</b><small>'+askYrs(e)+' yr at '+money(dealNow(e))+' a year</small></button><button data-gm="offer"><b>Set the price and years</b><small>See the least he\u2019d take and your cap space</small></button>'+(tk?'<button data-gm="tag"><b>'+(tk==='ufa'?'Tag him':'Tender him')+'</b><small>One year at '+money(tgAmt(e,tk==='ufa'?'f':tk==='er'?'er':'rr'))+(tk==='er'?'':tk==='ufa'?', or less with a transition tag':' or more')+'</small></button>':''))+'</div></section>';
 }
 function depthHTML(p){
+  if(SPI[p.g])return '<div class="rsl"><label>Depth chart <select id="gm-depth"><option value="">Move to\u2026</option><option value="'+p.g+'">'+POSN[p.g]+', top</option></select></label></div>';
   var unit=OFF.some(function(s){return s.g===p.g})||OLG.indexOf(p.g)>=0?OFF:DEF;
   /* His own position and its neighbours first; every other spot stays reachable under "Other spots" */
   var FAM=[OLG,["CB","S"],["EDGE","IDL"],["LB","EDGE"],["WR","TE"],["RB","WR"]];
   function near(g){return g===p.g||FAM.some(function(f){return f.indexOf(g)>=0&&f.indexOf(p.g)>=0})}
   function opt(s){return '<option value="'+s.id+'">'+esc(s.n)+', top</option>'}
   var a=unit.filter(function(s){return near(s.g)}),b=unit.filter(function(s){return !near(s.g)});
-  return '<div class="rsl"><label>Depth chart <select id="gm-depth"><option value="">Move to\u2026</option>'+a.map(opt).join("")+(b.length?'<optgroup label="Other spots">'+b.map(opt).join("")+'</optgroup>':'')+'</select></label></div>';
+  return '<div class="rsl"><label>Depth chart <select id="gm-depth"><option value="">Move to\u2026</option>'+a.map(opt).join("")+(RETG[p.g]&&p.pos!=="FB"?'<option value="RET">Returner, top</option>':'')+(b.length?'<optgroup label="Other spots">'+b.map(opt).join("")+'</optgroup>':'')+'</select></label></div>';
 }
 function renderProfile(){
   if(!PF)return;
   var p=PF.p,team=tmNow(p,PF.team),P=PF.data,html="",tn=team!==PF.team&&trdOf(p.id),xp=faOn()&&FA.ext[PF.team.abbr+":"+p.id];if(xp&&P&&P.d)P=extQ(P,extRec(p,xp),PF.team.name.split(" ").pop());
+  var sg=faOn()&&FA.sign[PF.team.abbr+":"+p.id];if(sg&&(sg.t===PF.team.abbr||goneFrom("fa:"+PF.team.abbr+":"+p.id,sg.t)))sg=null;
   html+='<header class="pf-h"><div class="pf-id">'+(p.prospect?'':'<img src="'+logo(team)+'" alt="" onerror="this.style.visibility=\'hidden\'">')+photoHTML(P)+'</div><div><h2 id="pf-name">'+esc(p.name)+'</h2>'
-    +'<p class="ps">'+(POSN[p.pos]||p.pos)+' \u00b7 '+esc(p.prospect?p.school:team.name)+'</p>'+(tn?'<p>Traded from '+PF.team.abbr+' to '+team.abbr+' after week '+tn.w+'</p>':'')+(P&&P.b?'<p>'+bioLine(P.b,team)+'</p>':'')+(p.prospect?'':pspendHTML(p,team))+'</div>'
+    +'<p class="ps">'+(POSN[p.pos]||p.pos)+' \u00b7 '+esc(p.prospect?p.school:team.name)+'</p>'+(tn?'<p>Traded from '+PF.team.abbr+' to '+team.abbr+' after week '+tn.w+'</p>':'')+(sg?'<p>Signed with the '+esc(teamBy(sg.t).name)+' in '+FAY+'</p>':'')+(P&&P.b?'<p>'+bioLine(P.b,team)+'</p>':'')+(p.prospect?'':pspendHTML(p,team))+'</div>'
     +'<button class="pf-x">Close</button></header><div class="pf-b">';
   if(PF.err){
     html+='<p class="msg">The full contract and stats couldn\u2019t load. Check your connection and try again.</p><button class="pf-retry" style="height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer">Try again</button>';
@@ -6943,7 +7158,7 @@ function renderProfile(){
   }else if(p.drafted||p.prospect){html+=rookHTML(p,team);
   }else{
     /* In My GM the player comes first and the contract last, with a shortcut down to his moves */
-    if(faOn()){var ga=gmHTML(p,P);html+='<p class="pf-jump"><button type="button" class="lnkb" data-jump>'+(ga?'Go to moves and contract':'Go to contract')+'</button></p>'+ratHTML(p)+injCardHTML(p)+careerHTML(p)+statsHTML(p,P)+gamesHTML(p,P)+'<div id="pf-con" tabindex="-1">'+ga+capHTML(P)+contractHTML(p,P)+seasonsHTML(P)+breakdownHTML(P)+nextHTML(p)+historyHTML(P)+'</div>'}
+    if(faOn()){var ga=gmHTML(p,P);html+='<p class="pf-jump"><button type="button" class="lnkb" data-jump>'+(ga?'Go to moves and contract':'Go to contract')+'</button></p>'+ratHTML(p)+injCardHTML(p)+careerHTML(p)+statsHTML(p,P)+gamesHTML(p,P)+'<div id="pf-con" tabindex="-1">'+ga+capHTML(P)+contractHTML(p,P)+seasonsHTML(P)+breakdownHTML(P)+nextHTML(p)+historyHTML({h:planH(P.h,PF.team.abbr+':'+p.id,1)})+'</div>'}
     else html+=capHTML(P)+seasonsHTML(P)+breakdownHTML(P)+contractHTML(p,P)+nextHTML(p)+ratHTML(p)+statsHTML(p,P)+gamesHTML(p,P)+historyHTML(P);
   }
   html+='<p class="pf-src">Contracts: Over The Cap. Stats: nflverse. Ratings: published player ratings, updated weekly. Players they don\u2019t list: our estimate, built on <a href="https://github.com/sumeru-26/NFL-Ratings" target="_blank" rel="noopener">NFL-Ratings</a> (MIT license).</p></div>';
@@ -7017,7 +7232,7 @@ function breakdownHTML(P){
   }
   return h;
 }
-var CTYPE={Drafted:"Rookie deal",UDFA:"Undrafted rookie deal",SFA:"Free-agent signing",UFA:"Free agent",ERFA:"Exclusive-rights tender",RFA:"Restricted free-agent tender",Franchise:"Franchise tag",Transition:"Transition tag",Extension:"Extension",Other:"Other deal"};
+var CTYPE={Drafted:"Rookie deal",UDFA:"Undrafted rookie deal",SFA:"Free-agent signing",UFA:"Free-agent signing",ERFA:"Exclusive-rights tender",RFA:"Restricted free-agent tender",Franchise:"Franchise tag",Transition:"Transition tag",Extension:"Extension",Option:"Fifth-year option",Other:"Other deal"};
 var CSTAT={Active:"Current",Expired:"Played out",Terminated:"Released","June 1 Terminated":"Released",Extended:"Extended",Renegotiated:"Reworked",Traded:"Traded",Claimed:"Claimed",Reserve:"Reserve"};
 /* Every contract signed, newest first. Runs of practice-squad deals collapse into one line. */
 function historyHTML(P){
@@ -7029,12 +7244,14 @@ function historyHTML(P){
     rows.push({prac:prac,y:c[0],y2:c[0],n:1,teams:[c[1]],type:c[2],yrs:c[3],total:c[4]||0,gtd:c[5],st:c[6]});
   });
   var h='<h3>Contract history<small>'+hs.length+' contract'+(hs.length===1?'':'s')+' \u00b7 newest first</small></h3><ol class="chl">';
+  /* A new deal with the same team after the old one ran out */
+  rows.forEach(function(r,i){var q=rows[i-1];if(r.type==="Extension"&&q&&q.st==="Expired"&&!q.prac&&q.teams[0]===r.teams[0])r.re=1});
   rows.reverse().forEach(function(r){
     var yr=r.prac&&r.y2!==r.y?r.y+'\u2013'+String(r.y2).slice(2):r.y,d;
     if(r.prac)d=r.n+' practice-squad deal'+(r.n===1?'':'s')+(r.total?' \u00b7 '+kM(r.total*1000)+' total':'');
     else d=[r.yrs?r.yrs+' yr'+(r.yrs===1?'':'s'):null,r.total?kM(r.total*1000)+' total':null,r.gtd?kM(r.gtd*1000)+' guaranteed':null].filter(Boolean).join(' \u00b7 ');
     var st=r.prac?'':(CSTAT[r.st]||r.st||'');
-    h+='<li><span class="cy">'+yr+'</span><span class="cw">'+esc(r.teams.join(', '))+' <span>'+(r.prac?'Practice squad':esc(CTYPE[r.type]||r.type||'Contract'))+'</span></span><span class="cs'+(r.st==="Active"?' now':'')+'">'+esc(st)+'</span>'
+    h+='<li><span class="cy">'+yr+'</span><span class="cw">'+esc(r.teams.join(', '))+' <span>'+(r.prac?'Practice squad':r.re?'Re-signed':esc(CTYPE[r.type]||r.type||'Contract'))+'</span></span><span class="cs'+(r.st==="Active"?' now':'')+'">'+esc(st)+'</span>'
       +(d?'<span class="cd">'+d+'</span>':'')+'</li>';
   });
   return h+'</ol>';
