@@ -68,12 +68,13 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 
 ## College basketball
 
-`cbb/` is a separate game: run any of the 365 Division I men's programs from today's real rosters, records and schedule. https://ktobttv.github.io/nfl-cap-tool/cbb/
+`cbb/` opens on a school's roster on a court with each player's NIL money (`teams.js`), with a list of every player at `#players`. My GM, at `#gm`, runs any of the 365 Division I men's programs from today's real rosters, records and schedule. https://ktobttv.github.io/nfl-cap-tool/cbb/
 
 - `engine.js` holds every rule and works without a page, `ui.js` draws it, and `data.js` is built by `build_data.py` from the open [hoopR data](https://github.com/sportsdataverse/hoopr-mbb-data) (CC BY 4.0). To refresh it, clone that repository and run `python cbb/build_data.py <folder>`. Games already started keep the data they began with.
 - Player ratings are ours: box score production tied to how strong each team has been, over this season and part of last. A rating of 70 is an average Division I player, and 2.25 rating points are worth one point per 100 possessions.
 - Rules followed: five years of eligibility from enrollment, 15 scholarships, a 15-day portal after the title game, and the 76-team tournament that starts in 2027. Conference moves announced for July 2027 happen after the first season.
-- Budgets and player pay are estimates, since schools don't publish them. High school recruits are made up on purpose: the real ones are minors.
+- Schools don't publish pay. `reported.js` is kept by hand: roster totals and player figures from news reports, and On3 valuations, each with its source. Add a player by ESPN id. Everything else is an estimate from `E.pays` in `engine.js`, and the page always marks which is which.
+- High school recruits are made up on purpose: the real ones are minors.
 - Recruits, transfers and your own players all choose the same way (`util`): winning, money, minutes, distance from home and how well you've recruited them. The chance shown is the chance used.
 - Saves live in the browser's IndexedDB, not localStorage, because a league is about 1.5 MB.
 - `node tests/test_cbb.js` plays 16 seasons and checks the brackets, box scores, rosters and budgets.

@@ -39,7 +39,7 @@ addEventListener("pagehide",function(){if(sv)flush()});
 var saved=null;
 function home(){
   document.documentElement.style.removeProperty("--accent");document.documentElement.style.removeProperty("--ink");bar.hidden=true;
-  app.innerHTML='<header class="hero"><h1>College Basketball GM</h1><p>Take over any Division I men’s program in the middle of this season, with its real roster, record and schedule. Win games, recruit, work the transfer portal and spend your NIL money.</p></header>'
+  app.innerHTML='<a class="btn sm back" href="#">← Teams</a><header class="hero"><h1>My GM</h1><p>Take over any Division I men’s program in the middle of this season, with its real roster, record and schedule. Win games, recruit, work the transfer portal and spend your NIL money.</p></header>'
    +(saved?'<div class="card row sp"><div class="row">'+logo(saved.me,1)+'<div><h3>'+esc(T(saved.me).n)+", "+(saved.y-1)+"–"+String(saved.y).slice(2)+'</h3><small>'+saved.t[saved.me].w+"–"+saved.t[saved.me].l+", season "+(saved.years+1)+' here</small></div></div><button class="btn pri" data-a="cont">Continue</button></div>':"")
    +'<div class="pickbar"><label class="vh" for="q">Search schools</label><input type="search" id="q" placeholder="Search schools" value="'+esc(U.q)+'"><label class="vh" for="cf">Conference</label><select id="cf"><option value="-1">All conferences</option>'
    +D.confs.map(function(c,i){return '<option value="'+i+'"'+(U.sc==i?" selected":"")+">"+c[0]+"</option>"}).join("")+'</select><button class="btn" data-a="up">Open a save file</button></div><div class="schools" id="sch"></div>'
@@ -51,7 +51,7 @@ function schools(){
   $("sch").innerHTML=l.map(function(x){var t=T(x[0]);return '<button data-a="take" data-t="'+x[0]+'" style="'+css(x[0])+'">'+logo(x[0])+'<span><b>'+esc(t.n)+'</b><small>'+esc(t.m)+" · "+D.confs[t.c][0]+'</small></span><em>'+ord(x[1])+'<small>strength</small></em></button>'}).join("")||'<p class="mu">No school matches that.</p>';
 }
 var T0_=null;function T0(){return T0_||(T0_=D.teams.map(function(t,i){return [i,t.o+t.d]}).sort(function(a,b){return b[1]-a[1]}).map(function(x,i){return [x[0],i+1]}))}
-function begin(t){G=E.start(D,t,Math.floor(Math.random()*2e9)+1);U.tab="season";U.last=null;save();draw(1)}
+function begin(t){U.pick=0;G=E.start(D,t,Math.floor(Math.random()*2e9)+1);U.tab="season";U.last=null;save();draw(1)}
 
 // ---- frame ----
 function tabs(){
@@ -65,7 +65,7 @@ function draw(top){
   var me=G.me,c=lift(T(me).c1),r=document.documentElement.style;r.setProperty("--accent",c);r.setProperty("--ink",ink(c));
   var tb=tabs();if(!tb.some(function(x){return x[0]===U.tab}))U.tab=tb[0][0];
   var pl=E.table(G.t[me].c).indexOf(me)+1,y=scrollY,tx=app.querySelector(".tabs"),sx=tx?tx.scrollLeft:0;
-  app.innerHTML='<header class="top">'+logo(me,1)+'<div><h1>'+esc(T(me).n)+'</h1><small>'+wl(me)+" · "+ord(pl)+" in the "+D.confs[G.t[me].c][0]+(G.top.indexOf(me)>=0?" · #"+(G.top.indexOf(me)+1)+" in the country":"")+'</small></div><div class="r"><button class="btn sm" data-a="menu">Menu</button></div></header>'
+  app.innerHTML='<header class="top">'+logo(me,1)+'<div><h1>'+esc(T(me).n)+'</h1><small>'+wl(me)+" · "+ord(pl)+" in the "+D.confs[G.t[me].c][0]+(G.top.indexOf(me)>=0?" · #"+(G.top.indexOf(me)+1)+" in the country":"")+'</small></div><div class="r"><a class="btn sm back" href="#">← Teams</a><button class="btn sm" data-a="menu">Menu</button></div></header>'
    +'<nav class="tabs" role="tablist" aria-label="Sections">'+tb.map(function(x){return '<button role="tab" data-a="tab" data-k="'+x[0]+'" aria-selected="'+(x[0]===U.tab)+'">'+x[1]+"</button>"}).join("")+'</nav><main>'+V[U.tab]()+"</main>";
   app.querySelector(".tabs").scrollLeft=sx;foot();if(top)scrollTo(0,0);else scrollTo(0,y);
 }
@@ -259,7 +259,7 @@ function menu(){show('<h2>Menu</h2><p class="mu" style="margin:8px 0 14px">Your 
 
 // ---- actions ----
 var A={
-  cont:function(){G=E.load(D,saved);U.tab="season";U.last=null;draw(1)},
+  cont:function(){U.pick=0;G=E.load(D,saved);U.tab="season";U.last=null;draw(1)},
   take:function(e){var t=+e.dataset.t;if(!saved)return begin(t);show("<h2>Start over at "+esc(T(t).n)+'?</h2><p style="margin:10px 0 14px">This replaces your '+esc(T(saved.me).n)+' game. Save it to a file first if you want to keep it.</p><div class="row"><button class="btn pri" data-a="over" data-t="'+t+'">Start at '+esc(T(t).n)+'</button><button class="btn" data-a="downold">Save the old game to a file</button></div>')},
   over:function(e){dlg.close();begin(+e.dataset.t)},
   tab:function(e){U.tab=e.dataset.k;U.show=40;U.rk=null;draw(1)},
@@ -275,9 +275,9 @@ var A={
   offer:function(){var p=E.find(U.open)[0],r=E.offer(p,U.pay,U.pr);if(r)return toast(r,1);save();dlg.close();draw();toast("Offer sent to "+p.n)},
   pull:function(){delete E.find(U.open)[0].of;save();player(U.open);est();draw()},
   job:function(e){E.takeJob(+e.dataset.t);U.tab="stay";save();draw(1)},
-  home:function(){dlg.close();flush().then(function(){saved=G;G=null;home();scrollTo(0,0)})},
+  home:function(){dlg.close();flush().then(function(){saved=G;G=null;U.pick=1;home();scrollTo(0,0)})},
   down:function(){file(E.clean())},downold:function(){file(saved)},
-  up:function(){var i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=function(){i.files[0]&&i.files[0].text().then(function(x){var g=JSON.parse(x);if(!g||g.v!==1||!g.t||g.t.length!==D.teams.length||!g.rec)throw 0;if(dlg.open)dlg.close();G=E.load(D,g);U.tab="season";save();draw(1)}).catch(function(){toast("That isn’t a save from this game.",1)})};i.click()},
+  up:function(){var i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=function(){i.files[0]&&i.files[0].text().then(function(x){var g=JSON.parse(x);if(!g||g.v!==1||!g.t||g.t.length!==D.teams.length||!g.rec)throw 0;if(dlg.open)dlg.close();G=E.load(D,g);U.pick=0;U.tab="season";save();draw(1)}).catch(function(){toast("That isn’t a save from this game.",1)})};i.click()},
   go:function(e){
     var k=e.dataset.k,n=G.news.length?G.news[0]:null;U.rk=null;
     if(k==="week")E.week();if(k==="sim")while(G.ph==="season")E.week();if(k==="conf")E.confRound();if(k==="ncaa")E.ncaaRound();if(k==="ncaaAll")while(G.ph==="ncaa")E.ncaaRound();
@@ -296,6 +296,14 @@ document.addEventListener("change",function(e){var i=e.target.id,v=e.target.valu
 dlg.addEventListener("close",function(){U.open=null});
 
 if(!D||!window.E){app.innerHTML='<p class="boot">The team data didn’t load. Reload the page.</p>';return}
-db("readonly",function(s){return s.get("main")}).then(function(g){saved=g&&g.v===1?g:null}).catch(function(){}).then(home);
-window.CBBUI={U:U,draw:draw};
+// The front page (teams.js) shows every school's pay. #gm is the game.
+function route(){
+  if(dlg.open)dlg.close();
+  if(location.hash==="#gm"){document.title="My GM: college basketball";if(G)draw(1);else if(saved&&!U.pick)A.cont();else{home();scrollTo(0,0)}}
+  else{bar.hidden=true;CBBFront.route()}
+}
+window.CBBUI={U:U,A:A,D:D,esc:esc,money:money,lift:lift,ink:ink,css:css,logo:logo,hgt:hgt,per:per,pc:pc,show:show,
+  game:function(){return G||saved},pick:function(){U.pick=1}};
+addEventListener("hashchange",route);
+db("readonly",function(s){return s.get("main")}).then(function(g){saved=g&&g.v===1?g:null}).catch(function(){}).then(function(){if(window.CBBFront)route();else addEventListener("load",route)});
 })();

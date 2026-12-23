@@ -1,8 +1,14 @@
 // The college basketball game's rules: node tests/test_cbb.js
 const fs=require("fs"),path=require("path"),assert=require("assert");
-global.window=global;for(const f of ["data.js","engine.js"])(0,eval)(fs.readFileSync(path.join(__dirname,"../cbb",f),"utf8"));
+global.window=global;for(const f of ["data.js","reported.js","engine.js"])(0,eval)(fs.readFileSync(path.join(__dirname,"../cbb",f),"utf8"));
 const D=window.CBB,at=n=>D.teams.findIndex(t=>t.n===n);
 assert.equal(D.teams.length,365);assert.equal(D.confs.length,32);
+// every reported figure belongs to a real player and school, and shows up unchanged
+const M=E.pays(D),ids=new Set(D.players.flat().map(p=>p[0]));
+CBB_PAY.tiers.forEach(q=>q[3].split("|").forEach(n=>assert(at(n)>=0,n)));
+for(const id in CBB_PAY.players){assert(ids.has(+id),id);assert.equal(M.pay[id],CBB_PAY.players[id].v);assert(CBB_PAY.players[id].s.length)}
+D.players.flat().forEach(p=>{assert(M.pay[p[0]]>=0);if(!CBB_PAY.players[p[0]])assert(M.pay[p[0]]<=3800)});
+D.players.forEach((l,t)=>assert(l.reduce((s,p)=>s+M.pay[p[0]],0)<=M.bud[t]*1.01,D.teams[t].n));
 for(const [school,seed] of [["Duke",1],["Murray St",2],["Yale",3],["Le Moyne",4]]){
   let G=E.start(D,at(school),seed);
   // the season starts from the real records
