@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NHL GM: run a hockey team</title>
+<meta name="description" content="Run any of the 32 NHL teams with real rosters, contracts and the 2026-27 salary cap rules: trades, free agency, the draft and season after season.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script defer src="../sports.js"></script>
+</head>
+<body>
+<div id="app">
+<noscript>This game needs JavaScript.</noscript>
+<header id="head"></header>
+<nav id="tabs" aria-label="Sections"></nav>
+<main id="main" tabindex="-1"><p class="mut">Loading rosters…</p></main>
+<footer><p>Contracts from <a href="https://github.com/ehlersio/nhl-contracts">nhl-contracts</a> (CC0). Stats, player values and schedule from <a href="https://pucknightly.com">Puck Nightly</a> (CC BY 4.0). Ratings are our own. Logos and photos belong to the NHL and its teams. Not affiliated with the NHL.</p></footer>
+</div>
+<div id="bar" hidden></div>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

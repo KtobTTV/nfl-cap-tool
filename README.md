@@ -17,8 +17,9 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - My GM builds can continue into later seasons. The season in between is simulated, player values change at rates measured on real players since 2019, and the 2028 to 2033 drafts use real college players and recruits. Drafts after that use made-up prospects, because nobody that young has been ranked.
 - When a My GM season ends, the build keeps every team's final roster and every score. All 32 teams are kept for the last five seasons, and the teams you ran before that. The Roster tab shows them, and the saved image can cover one season or several.
 - `classes.json` holds those later classes, best first, built by `build_classes.py` from early draft boards, freshman All-America teams and recruiting rankings read by hand (only names, positions, schools and our own combined order are kept). My GM trusts that order less each year (`CLW` in `index.html`): 2030 and later are pure luck, different in every run. When a new season starts, the first class moves into `draft.json`.
-- Extensions in My GM add new years to a deal with three seasons or fewer left. 40% of the new money is a signing bonus spread over up to five seasons, and the rest is salary in the new years. Drafted players have to finish their third season first (undrafted ones their second). The asking price is the same market estimate used for free agents.
+- Extensions in My GM add new years to a deal with three seasons or fewer left. 40% of the new money is a signing bonus spread over up to five seasons, and the rest is salary in the new years. Drafted players have to finish their third season first (undrafted ones their second). The asking price is the same market estimate used for free agents. In later seasons it follows the player's rating, his age and the salary cap. The best players at a position (about the top five) start from the richest deal there and ask for about 4% more, up to a ceiling for the position, and a young player asks to be paid for part of the potential he hasn't reached.
 - During a My GM season, players and future picks can be traded until the deadline after week 9. Player values come from price, rating, age, contract and health, on the draft-chart scale. The old team keeps the bonus money already paid, and it lands on its next cap; the new team pays the salary that is left.
+- My GM trades are also open while teams re-sign and cut, on the Trades tab, and can include this year's picks. The old team is charged for all its remaining bonus money that season, as in a real trade before June 1, and the new team pays the full salary. Trades close when free agency opens.
 - In the draft room, star prospects to list them first (saved with the plan). A prospect's potential stays hidden until you draft him, and rookies taken by computer teams keep theirs hidden until the season starts. Up to three teams can call about your pick: accept, counter or decline each. A caller has a hidden limit, higher when a rival is also calling, and hangs up if you ask for far too much.
 - Watching a game in My GM: the final score and every player's line are drawn first, then the plays are built to match them, so the watched game, the box score and the season stats always agree. Nothing extra is saved.
 - When injuries leave a team short at a spot, a real unsigned free agent is called up to play it. `cuDraw` picks a few per team once a season and saves them as `season.cu`, `{team: {position: [[id, name]]}}`; they keep the same middling rating the stats always used for that spot, so scores don't change.
@@ -46,6 +47,18 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - Every save goes through only if it follows the last one, so two players can't overwrite each other. The later one's moves are put on top of the new plan, or taken back if they clash.
 - Draft stars stay in each player's own browser. A drafted prospect's potential shows only to the player who took him until the season starts. Only a team's own player can tag, tender or call plays for it, and when two players meet, nobody calls plays.
 - `node tests/test_shared_league.js` checks how two players' moves are combined.
+
+## College basketball
+
+`cbb/` is a separate game: run any of the 365 Division I men's programs from today's real rosters, records and schedule. https://ktobttv.github.io/nfl-cap-tool/cbb/
+
+- `engine.js` holds every rule and works without a page, `ui.js` draws it, and `data.js` is built by `build_data.py` from the open [hoopR data](https://github.com/sportsdataverse/hoopr-mbb-data) (CC BY 4.0). To refresh it, clone that repository and run `python cbb/build_data.py <folder>`. Games already started keep the data they began with.
+- Player ratings are ours: box score production tied to how strong each team has been, over this season and part of last. A rating of 70 is an average Division I player, and 2.25 rating points are worth one point per 100 possessions.
+- Rules followed: five years of eligibility from enrollment, 15 scholarships, a 15-day portal after the title game, and the 76-team tournament that starts in 2027. Conference moves announced for July 2027 happen after the first season.
+- Budgets and player pay are estimates, since schools don't publish them. High school recruits are made up on purpose: the real ones are minors.
+- Recruits, transfers and your own players all choose the same way (`util`): winning, money, minutes, distance from home and how well you've recruited them. The chance shown is the chance used.
+- Saves live in the browser's IndexedDB, not localStorage, because a league is about 1.5 MB.
+- `node tests/test_cbb.js` plays 16 seasons and checks the brackets, box scores, rosters and budgets.
 
 ## College football
 
