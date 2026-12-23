@@ -385,7 +385,7 @@ function endSeason(){
   G.t.forEach(function(X,t){X.fin=finishOf(t);var e=rate(t).em;X.pr=Math.round(10*(.8*X.pr+.2*e+(X.fin>=0?.2+X.fin*.25:0)))/10});
   var av=D.confs.map(function(){return [0,0]});G.t.forEach(function(X){av[X.c][0]+=X.pr;av[X.c][1]++});
   G.gr*=1.05;
-  G.t.forEach(function(X,t){var tg=D.confs[X.c][1]*1000*G.gr*Math.exp((X.c<5?.026:.045)*(X.pr-av[X.c][0]/av[X.c][1]));
+  G.t.forEach(function(X,t){var tg=(X.bf||1)*D.confs[X.c][1]*1000*G.gr*Math.exp((X.c<5?.026:.045)*(X.pr-av[X.c][0]/av[X.c][1]));
     X.lb=X.bud;X.bud=Math.round(.62*X.bud*1.05+.38*tg+Math.max(0,X.fin)*(X.c<5?170:45))});
   if(G.trust>=80)T.bud=Math.round(T.bud*1.04);
   draft();
@@ -531,6 +531,29 @@ function awards(){
   l.slice(0,5).forEach(function(x){(x[0].hon=x[0].hon||[]).push(G.y+" All-American")});
 }
 
+// ---- who makes what: the reported figures where there are any, our estimate for everyone else ----
+var PM=null;
+function pays(data){
+  if(PM&&PM.d===data)return PM;
+  var R=(typeof CBB_PAY!=="undefined"&&CBB_PAY)||{tiers:[],players:{}},m={d:data,bud:[],usual:[],tier:[],pay:{}},n=data.teams.length,at={},t,av=data.confs.map(function(){return [0,0]});
+  data.teams.forEach(function(x,i){at[x.n]=i;av[x.c][0]+=x.pr;av[x.c][1]++});
+  R.tiers.forEach(function(q){q[3].split("|").forEach(function(x){m.tier[at[x]]=q})});
+  for(t=0;t<n;t++){
+    var x=data.teams[t],q=m.tier[t],u=data.confs[x.c][1]*1000*Math.exp((x.c<5?.026:.045)*(x.pr-av[x.c][0]/av[x.c][1]));
+    m.usual[t]=Math.round(u);m.bud[t]=q?Math.round((q[0]+q[1])*500):m.usual[t];
+    // Known pay comes off the top. The rest is split by what players this good go for, and nobody without a
+    // report is put at $3.9M or more, because The Athletic named everyone it found there.
+    var l=[],left=m.bud[t]*.96,gp=Math.max.apply(0,data.players[t].map(function(a){return a[10]?a[10][0]:0}).concat(1)),top,
+      eighth=(data.players[t][7]||data.players[t][0])[8];
+    data.players[t].forEach(function(a){var k=R.players[a[0]];if(k){m.pay[a[0]]=k.v;left-=k.v}else l.push([a[0],Math.exp((a[8]+(a[6]===1?1.2:a[6]===2?.6:0)-62)/5.7)*Math.max(a[8]>=eighth?.4:.08,Math.min(1,(a[10]?a[10][1]*a[10][0]/gp:0)/16))])});
+    top=Math.min(3800,m.bud[t]*.3);          // bench players and walk-ons get little, and no one man gets it all
+    for(var i=0;i<4;i++){var s=sum(l.map(function(z){return z[1]})),f=s?Math.max(0,left)/s:0,cap=false;
+      l=l.filter(function(z){if(z[1]*f>top){m.pay[z[0]]=Math.round(top/5)*5;left-=top;cap=true;return false}return true});if(!cap)break}
+    l.forEach(function(z){m.pay[z[0]]=Math.round(z[1]*f/5)*5});
+  }
+  return PM=m;
+}
+
 // ---- start and save ----
 function start(data,me,seed){
   D=data;
@@ -542,10 +565,8 @@ function start(data,me,seed){
   G.nid=1;
   // A starting team is as good as its results say. What its players don't explain is coaching, and it fades.
   G.t.forEach(function(T,t){var d=D.teams[t],r=rate(t),k=r.k;T.cq=Math.round(100*(d.o+d.d-r.em))/100;T.od=(d.o-d.d)/2-((k[0]+k[1]+k[2])/3-(k[3]+k[4])/2)*.35});dirty();
-  // Budgets: by league, more for stronger names. Pay is a guess that splits each budget by rating.
-  var av=D.confs.map(function(){return [0,0]});G.t.forEach(function(X){av[X.c][0]+=X.pr;av[X.c][1]++});
-  G.t.forEach(function(X){X.bud=Math.round(D.confs[X.c][1]*1000*Math.exp((X.c<5?.026:.045)*(X.pr-av[X.c][0]/av[X.c][1])+nrm(0,.09)));
-    var s=sum(X.ros.map(worth))||1,f=X.bud*.96/s;X.ros.forEach(function(p){p.pay=Math.round(worth(p)*f/5)*5})});
+  var M=pays(D);
+  G.t.forEach(function(X,t){X.bud=Math.round(M.bud[t]*Math.exp(M.tier[t]?0:nrm(0,.06)));X.bf=M.bud[t]/M.usual[t];X.ros.forEach(function(p){p.pay=M.pay[p.id]})});
   D.done.forEach(function(g){var x=[g[0],g[1],g[2],g[5],g[6],g[3],g[4],0];G.gs.push(x);record(x)});
   D.left.forEach(function(g){G.gs.push([g[0],g[1],g[2],g[3],g[4]])});
   // pick up at the next full week of games
@@ -557,7 +578,7 @@ function clean(){G.t.forEach(function(T){delete T.c_});return G}
 function find(id){for(var t=0;t<G.t.length;t++){var r=G.t[t].ros;for(var i=0;i<r.length;i++)if(r[i].id===id)return [r[i],t];r=G.t[t].cm;for(i=0;i<r.length;i++)if(r[i].id===id)return [r[i],t]}
   var l=G.rec.concat(G.por||[]);for(i=0;i<l.length;i++)if(l[i].id===id)return [l[i],l[i].to==null?-1:l[i].to];return null}
 
-root.E={SK:SK,ST:ST,YR:YR,TYPES:TYPES,OFF:OFF,DEF:DEF,REG:REG,RN:RN,CAP:CAP,LASTWK:LASTWK,ROUNDS:ROUNDS,HOURS:HOURS,SLOT:SLOT,
+root.E={pays:pays,SK:SK,ST:ST,YR:YR,TYPES:TYPES,OFF:OFF,DEF:DEF,REG:REG,RN:RN,CAP:CAP,LASTWK:LASTWK,ROUNDS:ROUNDS,HOURS:HOURS,SLOT:SLOT,
   start:start,load:load,clean:clean,week:week,confRound:confRound,ncaaRound:ncaaRound,openPortal:openPortal,portalRound:portalRound,newYear:newYear,takeJob:takeJob,
   rate:rate,dirty:dirty,ranks:ranks,winp:winp,edge:edge,auto:auto,minutes:minutes,table:table,myWeek:myWeek,wkOf:wkOf,poll:poll,nextOpp:nextOpp,alive:alive,finishOf:finishOf,finishText:finishText,goalMet:goalMet,
   worth:worth,market:market,level:level,odds:odds,wouldBe:wouldBe,stayP:stayP,stayErr:stayErr,askStay:askStay,spring:spring,room:room,cash:cash,owed:owed,nextBud:nextBud,offersOut:offersOut,offer:offer,act:act,seen:seen,role:role,back:back,gone:gone,find:find,val:val,near:near,

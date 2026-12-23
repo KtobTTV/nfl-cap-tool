@@ -91,3 +91,38 @@ dialog .x{float:right;width:44px;height:44px;margin:-8px -8px 0 0;border:0;backg
   .gm{grid-template-columns:1fr auto}.gm>small:first-child{grid-column:1/-1}.tabs button{padding:0 10px;font-size:16px}
 }
 @media (prefers-reduced-motion:no-preference){.pop{animation:pop .35s cubic-bezier(.2,.8,.2,1)}@keyframes pop{from{opacity:0;transform:translateY(8px)}}.meter i,.cb i{transition:width .3s}}
+/* the front page: a school's money on a court (teams.js) */
+.back{display:inline-flex;align-items:center;text-decoration:none;color:var(--text)}
+.fr{display:flex;flex-direction:column;gap:8px;max-width:640px;margin:0 auto}
+.ft{display:flex;align-items:center;gap:8px;padding:6px 0 2px}.ft>div{flex:1;min-width:0;text-align:center}
+.arr{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--panel);cursor:pointer;display:grid;place-items:center}.arr:hover{border-color:var(--accent)}
+.arr svg{width:18px;height:18px;fill:none;stroke:var(--text);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tm{display:flex;justify-content:center;align-items:center;gap:9px;width:100%;min-height:46px;padding:0;border:0;background:none;cursor:pointer}.tm h1{min-width:0;font-size:clamp(21px,5.4vw,30px);line-height:1}.tm .logo{width:42px;height:42px}
+.tm i{flex:none;width:9px;height:9px;margin-top:-5px;border:solid var(--muted);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hub a{display:grid;grid-template-columns:1fr auto;align-content:start;gap:2px 8px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--text);text-decoration:none}
+.hub a:hover{border-color:var(--accent)}.hub b{font:700 20px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase}.hub i{font-style:normal}.hub span{grid-column:1/-1;font-size:13px;line-height:1.35;color:#b7c2d1}
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.seg button{height:40px;border:0;border-radius:7px;background:none;color:var(--muted);font:600 18px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}.seg button[aria-pressed=true]{background:var(--accent);color:var(--ink)}
+.bud{border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px}.bud summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;cursor:pointer;list-style:none}.bud summary::-webkit-details-marker{display:none}
+.bud summary>b{font:700 16px/1 var(--display)}.bud summary span{flex:1;color:var(--muted)}.bud summary span b{color:var(--text)}.bud em{font-style:normal}.bud p{padding:0 10px 10px;color:var(--muted)}.bud a,.lg a,.offer a{color:var(--text)}
+.hls{display:flex;align-items:center;gap:6px;padding:2px 0;overflow-x:auto;scrollbar-width:none}.hls::-webkit-scrollbar{display:none}.hls>span{flex:none;color:var(--muted);font-size:13px}
+.hls button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel);font-size:13px;font-weight:500;cursor:pointer}.hls button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--hl)}.hls button[aria-pressed=true]{border-color:var(--hl);background:color-mix(in srgb,var(--hl) 20%,var(--panel))}
+.stage{display:grid;place-items:center;margin:10px 0 0;padding:14px 0;border-radius:16px;background:radial-gradient(ellipse 72% 60% at 50% 45%,rgba(255,190,120,.16),transparent 72%)}
+.court{position:relative;width:min(100%,860px);aspect-ratio:100/84;container-type:inline-size;border-radius:6px;background:radial-gradient(ellipse 85% 75% at 50% 45%,transparent 45%,rgba(0,0,0,.5)),repeating-linear-gradient(90deg,#6d4524 0 3.1%,#643e20 3.1% 6.2%,#724927 6.2% 9.3%);box-shadow:0 0 60px 6px rgba(255,180,110,.16)}
+.floor{position:absolute;inset:0;width:100%;height:100%}
+.spot{position:absolute;width:15cqw;min-width:64px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.tank{width:50%}.tank svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.shirt{fill:var(--t1);stroke:rgba(255,255,255,.75);stroke-width:2;stroke-linejoin:round}.trim{fill:var(--t2)}.tank text{fill:var(--t3);font:700 19px var(--display);text-anchor:middle}
+.chip{width:100%;margin-top:2px;padding:3px 3px 2px;border:0;border-top:2px solid var(--accent);border-radius:5px;background:rgba(5,8,12,.9);font:600 clamp(12.5px,1.95cqw,16px)/1.08 var(--display);text-align:center;cursor:pointer}
+.chip b,.chip em{display:block;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chip b{font-weight:600}.chip em{font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.chip.bk{width:92%;margin-top:1px;background:rgba(18,25,35,.93);border-top-color:#3a475a;font-size:clamp(12px,1.75cqw,14.5px)}.chip.bk b{color:#b9c6d6}.chip.bk em{color:#9aa8ba}
+.chip.rep{border-top-color:var(--good)}.chip.rep em{color:var(--good)}.chip:hover b{text-decoration:underline}.dim{opacity:.34}
+.lg{max-width:640px;margin:12px auto 0;font-size:13px;color:var(--muted)}
+.amt{margin:8px 0 4px;font:700 40px/1 var(--display)}.offer>p+p{margin-top:8px}
+.pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin:8px 0 18px}.pk button{display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);text-align:left;cursor:pointer}.pk button:hover,.pk button[aria-current]{border-color:var(--accent)}
+.plf{display:flex;flex-wrap:wrap;gap:8px}.plf label{flex:1 1 120px;font-size:13px;color:var(--muted)}.plf .qq{flex:2 1 240px}.plf input,.plf select{display:block;width:100%;margin-top:3px;color:var(--text);font-size:15px}
+@media (max-width:640px){
+  .stage{margin:8px -16px 0;padding:8px 0}.court{aspect-ratio:auto;height:760px;border-radius:0}.spot{width:21vw}.tank{width:46%}.lg{padding:0}.hub a{padding:9px 11px}.hub b{font-size:17px}
+}
+.chip.val{border-top-color:var(--warn)}.chip.val em{color:var(--warn)}.cg{color:var(--good)}.cw{color:var(--warn)}
