@@ -5921,8 +5921,8 @@ function fxDiff(a,b){
 function fxPut(h,ms){var f=$("fx"),n=++FXN;f.innerHTML=h;setTimeout(function(){if(n===FXN){f.innerHTML="";document.body.classList.remove("fx-c")}},ms);return f.firstChild}
 function fxCard(ev){
   if(!faOn()||!$("gday").hidden)return;var e=ev[0],t=$("toast"),msg=t.hidden||t.className?"":t.textContent,o=e.p&&!e.pk?ovr(e.p):null,many=ev.length>1&&ev.every(function(x){return x.s===e.s})?e.s:"Done";
-  document.body.classList.add("fx-c");
-  if(ev.length>1)fxPut('<div class="fx-k"><b>'+ev.length+'</b><p>moves made<small>'+esc(ev.slice(0,3).map(function(x){return x.p?last(x.p.name):x.nm}).join(", "))+(ev.length>3?" and more":"")+'</small></p><em>'+many+'</em></div>',2300);
+  document.body.classList.add("fx-c");if(!t.className)t.hidden=true; /* the ticket carries the message, so it doesn't come back afterwards */
+  if(ev.length>1)fxPut('<div class="fx-k"><b>'+ev.length+'</b><p>moves made<small>'+esc(ev.slice(0,3).map(function(x){return x.p?last(x.p.name):x.nm}).join(", "))+(ev.length>3?" and more":"")+'</small></p><em>'+many+'</em>'+(msg?'<span>'+esc(msg)+'</span>':'')+'</div>',2300);
   else fxPut('<div class="fx-k '+(e.c||"")+'">'+(e.pk?'<b>#'+e.pk+'</b>':o?'<b>'+o+'</b>':'<b>\u2713</b>')+'<p>'+esc(e.p?e.p.name:e.nm)+'<small>'+esc([e.p&&e.p.pos,e.t].filter(Boolean).join(" \u00b7 "))+'</small></p><em>'+e.s+'</em>'+(msg&&!(e.t&&/^(Re-s|S)igned|^Offered/.test(msg)&&!/\. ./.test(msg))?'<span>'+esc(msg)+'</span>':'')+'</div>',2300);
   ev.slice(0,4).forEach(function(x){if(!x.k)return;var q=CSS.escape(x.k),n=document.querySelector('#app :is([data-rs="'+q+'"],[data-unrs="'+q+'"],[data-ofr="'+q+'"],[data-wd="'+q+'"],[data-pid="'+q+'"])'),li=n&&n.closest("li,tr,.fa-row,.chip");if(li){li.classList.add("fx-hit");setTimeout(function(){li.classList.remove("fx-hit")},1300)}});
 }
