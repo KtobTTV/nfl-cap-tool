@@ -7144,8 +7144,11 @@ function hideProfile(){
   var un=!$("offer").hidden?$("offer"):!$("pool").hidden?$("pool"):null;if(un)setInert(true,un);
   if(op&&op.isConnected&&op.offsetParent)op.focus({preventScroll:true});else if(key)refocus(key);
 }
-function bioLine(b,team){
-  if(!b)return "";var out=[];
+/* His age in the season on screen, the same one his price and ratings go by. It goes up a year each time the league does.
+   Rookies count as 22, and a player with no known age is guessed from his draft year */
+function ageNow(p,b){if(p.prospect)return "";if(p.drafted)return "Age 22";var x=EST[injId(p)],d=b&&b[3]&&b[3][0];return x&&x[2]?"Age "+x[2]:d&&FAY>=d&&Object.keys(EST).length?"About "+(22+FAY-d):""}
+function bioLine(b,p){
+  var out=[],a=ageNow(p,b);if(a)out.push(a);if(!b)return out.join("");
   if(b[0])out.push(esc(b[0]));if(b[1])out.push(esc(b[1])+" lb");if(b[2])out.push(esc(b[2]));
   var d=b[3];out.push(d&&!d[1]?"Undrafted in "+d[0]+(d[3]?", signed by the "+esc(d[3]):""):d?("Drafted "+d[0]+(d[1]?", round "+d[1]+(d[2]?" (#"+d[2]+" overall)":""):"")+(d[3]?" by the "+esc(d[3]):"")):"Undrafted");
   return out.join(" \u00b7 ");
@@ -7214,7 +7217,7 @@ function renderProfile(){
   var p=PF.p,team=tmNow(p,PF.team),P=PF.data,html="",tn=team!==PF.team&&trdOf(p.id),xp=faOn()&&FA.ext[PF.team.abbr+":"+p.id];if(xp&&P&&P.d)P=extQ(P,extRec(p,xp),PF.team.name.split(" ").pop());
   var sg=faOn()&&FA.sign[PF.team.abbr+":"+p.id];if(sg&&(sg.t===PF.team.abbr||goneFrom("fa:"+PF.team.abbr+":"+p.id,sg.t)))sg=null;
   html+='<header class="pf-h"><div class="pf-id">'+(p.prospect?'':'<img src="'+logo(team)+'" alt="" onerror="this.style.visibility=\'hidden\'">')+photoHTML(P)+'</div><div><h2 id="pf-name">'+esc(p.name)+'</h2>'
-    +'<p class="ps">'+(POSN[p.pos]||p.pos)+' \u00b7 '+esc(p.prospect?p.school:team.name)+'</p>'+(tn?'<p>Traded from '+PF.team.abbr+' to '+team.abbr+' after week '+tn.w+'</p>':'')+(sg?'<p>Signed with the '+esc(teamBy(sg.t).name)+' in '+FAY+'</p>':'')+(P&&P.b?'<p>'+bioLine(P.b,team)+'</p>':'')+(p.prospect?'':pspendHTML(p,team))+'</div>'
+    +'<p class="ps">'+(POSN[p.pos]||p.pos)+' \u00b7 '+esc(p.prospect?p.school:team.name)+'</p>'+(tn?'<p>Traded from '+PF.team.abbr+' to '+team.abbr+' after week '+tn.w+'</p>':'')+(sg?'<p>Signed with the '+esc(teamBy(sg.t).name)+' in '+FAY+'</p>':'')+(bioLine(P&&P.b,p)?'<p>'+bioLine(P&&P.b,p)+'</p>':'')+(p.prospect?'':pspendHTML(p,team))+'</div>'
     +'<button class="pf-x">Close</button></header><div class="pf-b">';
   if(PF.err){
     html+='<p class="msg">The full contract and stats couldn\u2019t load. Check your connection and try again.</p><button class="pf-retry" style="height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer">Try again</button>';
