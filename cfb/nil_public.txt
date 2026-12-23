@@ -1,0 +1,193 @@
+# Public money figures for current players, checked December 23, 2026. build_nil.py reads this; everyone not here gets an estimate.
+# deal: a news outlet reported the contract.   name|school|$M a year|what was reported|outlet|link
+deal|Jordan Seaton|LSU|4|more than $4 million, 2026|CBS Sports|https://www.cbssports.com/college-football/news/jordan-seaton-transfer-portal-payday-lsu/
+deal|Demond Williams Jr.|Washington|4|more than $4 million|ESPN|https://www.espn.com/college-football/story/_/id/47834276/washington-qb-demond-williams-says-departure-mistake
+deal|Drew Mestemaker|Oklahoma State|3.5|$3.5 million in 2026, then $4 million in 2027|Tulsa World, via Denton Record-Chronicle|https://dentonrc.com/sports/colleges/mean_green/report-former-unt-qb-drew-mestemaker-lands-two-year-7-5-million-deal-with-oklahoma/article_a5ccfc85-b714-47a2-9703-85dd778fc199.html
+deal|Kamario Taylor|Mississippi State|7.5|$7.5 million for the 2027 season, up to $9 million with bonuses. No 2026 figure was reported|On3|https://www.on3.com/news/kamario-taylor-finalizing-7-5-million-deal-to-return-to-mississippi-state-for-2027-season/
+deal|Lincoln Kienholz|Louisville|2.5|$2.5 million to $3 million, 2026|ESPN|https://africa.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal
+deal|Kenny Minchey|Kentucky|2.5|$2.5 million to $3 million, 2026|ESPN|https://africa.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal
+deal|Jackson Cantwell|Miami|2|close to $2 million a year|ESPN|https://africa.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal
+deal|David Gabriel Georges|Tennessee|2|about $2 million a year|ESPN|https://africa.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal
+deal|Bryce Underwood|Michigan|2.5|$10 million to $12 million over four years, so at least $2.5 million a year|Fortune|https://fortune.com/2025/08/28/larry-ellison-bryce-underwood-michigan-recruiting-jolin-tom-brady-dave-portnoy
+deal|Kewan Lacy|Ole Miss|2|$2 million a year|OMSpirit, via HottyToddy|https://www.hottytoddy.com/2026/01/12/ole-miss-pays-up-keeps-lacy-home-and-flips-script-in-sec/
+deal|Cam Coleman|Texas|2|more than $2 million, 2026|On3, via Athlon Sports|https://athlonsports.com/college-football/cam-coleman-texas-nil-deal-arch-manning-transfer
+deal|Felix Ojo|Texas Tech|1.7|$5.1 million over three years|ESPN|https://africa.espn.com/college-football/story/_/id/45669339/five-star-ot-felix-ojo-commits-texas-tech-lands-5m+-deal
+deal|Princewill Umanmielen|LSU|1|$1 million, 2026|WWL New Orleans|https://www.audacy.com/wwl/local-sports/lsu/lsu-gets-a-proven-pass-rusher-out-of-the-portal
+deal|KJ Duff|Rutgers|1|seven figures, so at least $1 million|NJ.com, via On the Banks|https://www.onthebanks.com/rutgers-football/51146/rutgers-wide-receiver-kj-duff-opens-up-about-decision-to-return-to-the-scarlet-knights
+# on3: On3's NIL valuation, top 100. On3's own projection of a year's value, not a contract.   name|school|$M
+# https://www.on3.com/nil/rankings/player/college/football/
+on3|Kamario Taylor|Mississippi State|7.5
+on3|Lincoln Kienholz|Louisville|7
+on3|Keelon Russell|Alabama|7
+on3|Darian Mensah|Miami|6.5
+on3|Dante Moore|Oregon|5
+on3|Devon Dampier|Utah|5
+on3|Jeremiah Smith|Ohio State|5
+on3|Jared Curtis|Vanderbilt|5
+on3|Trinidad Chambliss|Ole Miss|5
+on3|Sam Leavitt|LSU|4.5
+on3|Demond Williams Jr.|Washington|4
+on3|Drake Lindsey|Minnesota|4
+on3|Zion Elee|Maryland|4
+on3|Marcus Stokes|Memphis|4
+on3|Josh Hoover|Indiana|4
+on3|Jordan Seaton|LSU|4
+on3|Drew Mestemaker|Oklahoma State|3.5
+on3|Marcel Reed|Texas A&M|3
+on3|Jaron-Keawe Sagapolutele|California|3
+on3|Cam Coleman|Texas|3
+on3|Kevin Jennings|SMU|3
+on3|CJ Carr|Notre Dame|3
+on3|Byrum Brown|Auburn|3
+on3|Bryce Underwood|Michigan|3
+on3|Mason Heintschel|Pittsburgh|3
+on3|Kenny Minchey|Kentucky|2.7
+on3|Arch Manning|Texas|2.5
+on3|Colin Simmons|Texas|2.5
+on3|Julian Sayin|Ohio State|2.5
+on3|Jackson Cantwell|Miami|2.5
+on3|Braden Atkinson|Oregon State|2.5
+on3|LaNorris Sellers|South Carolina|2
+on3|CJ Bailey|NC State|2
+on3|Lance Heard|Kentucky|2
+on3|Howard Sampson|Texas Tech|2
+on3|Bear Bachmeier|BYU|2
+on3|Kewan Lacy|Ole Miss|2
+on3|Mario Craver|Texas A&M|2
+on3|Austin Simmons|Missouri|2
+on3|Wendell Gregory|Kansas State|2
+on3|Ethan Grunkemeyer|Virginia Tech|2
+on3|Koi Perich|Oregon|2
+on3|Avery Johnson|Kansas State|2
+on3|Dylan Stewart|South Carolina|2
+on3|Malachi Toney|Miami|2
+on3|Chaz Coleman|Tennessee|2
+on3|Anthony Colandrea|Nebraska|2
+on3|Gunner Stockton|Georgia|2
+on3|Damon Wilson II|Miami|2
+on3|DJ Lagway|Baylor|2
+on3|John Henry Daley|Michigan|2
+on3|Noah Fifita|Arizona|2
+on3|Matayo Uiagalelei|Oregon|2
+on3|Nico Iamaleava|UCLA|2
+on3|Ryan Coleman-Williams|Alabama|1.8
+on3|David Sanders Jr.|Tennessee|1.7
+on3|George MacIntyre|Tennessee|1.6
+on3|Evan Stewart|Oregon|1.5
+on3|Jayden Maiava|USC|1.5
+on3|Bear Alexander|Oregon|1.5
+on3|A.J. Holmes|Texas Tech|1.5
+on3|Jaden Craig|TCU|1.5
+on3|Ahmad Moten|Miami|1.5
+on3|Boubacar Traore|Notre Dame|1.5
+on3|Teitum Tuioti|Oregon|1.5
+on3|Princewill Umanmielen|LSU|1.5
+on3|Trevor Goosby|Texas|1.5
+on3|Cutter Boley|Arizona State|1.5
+on3|John Meredith|Texas|1.5
+on3|Jesse Legree|Oregon State|1.5
+on3|Beau Pribula|Virginia|1.5
+on3|John Mateer|Oklahoma|1.5
+on3|George Fitzpatrick|Kansas State|1.2
+on3|Leonard Moore|Notre Dame|1.2
+on3|Aidan Chiles|Northwestern|1.2
+on3|Ty Benefield|LSU|1.2
+on3|Deuce Knight|Ole Miss|1.1
+on3|Andrew Sprague|Michigan|1
+on3|Braelin Moore|LSU|1
+on3|CJ Baxter|Kentucky|1
+on3|Cayden Green|Missouri|1
+on3|Cayden Lee|Missouri|1
+on3|Guerby Lambert|Notre Dame|1
+on3|Jacarrius Peak|South Carolina|1
+on3|Anto Saka|Texas A&M|1
+on3|Brice Pollock|Texas Tech|1
+on3|Brandon Baker|Texas|1
+on3|Qua Russaw|Ohio State|1
+on3|Ashton Daniels|Florida State|1
+on3|Christopher Vizzina|Clemson|1
+on3|Andrew Marsh|Michigan|1
+on3|Tyler Atkinson|Texas|1
+on3|Joe Cotton|Cincinnati|1
+on3|Will Heldt|Clemson|1
+on3|Mike Matthews|Tennessee|1
+on3|Isaac Brown|Louisville|1
+on3|Husan Longstreet|LSU|1
+on3|Dia Bell|Texas|1
+on3|Whit Weeks|LSU|1
+on3|Williams Nwaneri|Nebraska|1
+# add: on the lists above but not in EA's roster file.   name|school|position|year
+add|Chaz Coleman|Tennessee|EDGE|Sophomore
+add|Husan Longstreet|LSU|QB|Sophomore
+add|John Meredith|Texas|CB|Freshman
+add|David Gabriel Georges|Tennessee|RB|Freshman
+# survey: what people in the sport think a whole roster costs, $M low and high (The Athletic, September 2026)
+# model: NIL-NCAA.com's estimate, for the schools the survey list we used didn't cover
+survey|Ohio State|49|54
+survey|Oregon|48|54
+survey|Texas|45|55
+survey|LSU|47|50
+survey|Texas A&M|45|50
+survey|Miami|44|50
+survey|Notre Dame|41|48
+survey|Ole Miss|39|45
+survey|Tennessee|41|43
+survey|Alabama|38|42
+survey|Texas Tech|38|42
+survey|USC|37|40
+survey|Indiana|36|40
+survey|Michigan|36|40
+survey|UCLA|35|40
+survey|Florida|31|41
+survey|South Carolina|32|35
+survey|Auburn|31|35
+survey|Nebraska|31|35
+survey|Georgia|31|34
+survey|Oklahoma|28|34
+survey|Clemson|29|32
+survey|Penn State|29|32
+survey|Wisconsin|27|31
+survey|Missouri|27|30
+survey|Mississippi State|25|30
+survey|Florida State|23|30
+survey|Vanderbilt|25|28
+survey|Kentucky|23|26
+survey|Arkansas|22|25
+survey|TCU|22|25
+survey|Maryland|21|25
+survey|Michigan State|21|25
+survey|Northwestern|21|25
+survey|Washington|21|25
+survey|BYU|20|25
+survey|Baylor|20|23
+survey|Rutgers|20|23
+survey|Arizona State|19|23
+survey|Illinois|19|23
+survey|Kansas State|19|22
+survey|Minnesota|18|22
+survey|Utah|18|22
+survey|West Virginia|18|22
+survey|Colorado|18|21
+survey|Iowa|17|21
+survey|Purdue|16|20
+survey|UCF|15|20
+survey|Houston|15|19
+survey|Oklahoma State|15|19
+survey|Kansas|15|17
+survey|Arizona|13|18
+survey|Cincinnati|14|16
+survey|Iowa State|13|17
+survey|Boston College|8|13
+model|SMU|22.0
+model|Louisville|21.9
+model|North Carolina|21.9
+model|Virginia Tech|21.9
+model|Georgia Tech|21.8
+model|Pittsburgh|21.2
+model|Virginia|21.1
+model|Duke|20.5
+model|NC State|20.5
+model|California|20.4
+model|Stanford|20.3
+model|Syracuse|20.1
+model|Wake Forest|20.0
