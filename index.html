@@ -1849,7 +1849,7 @@ function faCard(){
    signed since 2015, using only what was known before each one (snap share, availability, production, age, draft slot,
    honors, tracking data, earlier pay and the position's going rate). Top free agents are also weighed against published
    projections (market_check.json). Each price is a share of the cap. */
-var VMIN=1.3,MKT=null,EST={},MKTT={UFA:1,Extension:1,Franchise:1,RFA:1,SFA:1,Other:1};
+var PMAX=150,VMIN=1.3,MKT=null,EST={},MKTT={UFA:1,Extension:1,Franchise:1,RFA:1,SFA:1,Other:1};
 /* League salary cap by year, so old deals are compared as a share of the cap they were signed under.
    Through 2025: the official caps. Later years: the median team cap in the data (close to the base cap). */
 var LCAP0={2019:188.2,2020:198.2,2021:182.5,2022:208.2,2023:224.8,2024:255.4,2025:279.2},LCAPM={};
@@ -1867,15 +1867,44 @@ function buildMarket(){
   OLG.forEach(function(g){if(!MKT[g]||MKT[g].length<15)MKT[g]=ol});
 }
 function quant(a,q){if(!a||!a.length)return 0;var x=Math.max(0,Math.min(1,q))*(a.length-1),i=Math.floor(x),f=x-i;return i+1>=a.length?a[i]:a[i]*(1-f)+a[i+1]*f}
+/* ---------- What a rating is worth ----------
+   The estimates above are for this offseason. In later seasons a player's price follows his rating: what players rated like
+   him earn, as a share of that season's cap, less for his age. Part of what the estimates knew beyond the rating (production,
+   draft slot, honors) carries over and fades by half each year.
+   Superstars, in any season, start from the richest deal at their position and ask for a little more. How much of a superstar a
+   player is runs from 0 to 1 and fades once he's past his position's peak. */
+var AGEF=[[29,1],[30,.82],[31,.74],[32,.7],[33,.62],[99,.48]],TOPX={d:null},TOPUP=1.04;
+function ageF(g,a){if(!a)return 1;if(g==="QB")return a<=33?1:a<=37?.87:.7;return AGEF[band(AGEF.map(function(x){return x[0]}),Math.round(a-((PEAK[g]||29)-29)*.7))][1]}
+function mktShare(p,o){
+  var x=EST[p.id],g=p.g;if(!x)return null;if(!ACTIVE||!RAT||!STARTN[g]||p.pos==="FB")return x[0];
+  if(o==null)o=ovr0(p);var v=o==null?null:trdPrice(g,o);if(v==null)return x[0];
+  var b=RW.EST[p.id],r=RAT.r[p.id],c=1;if(b&&r){var v0=trdPrice(g,r[0])*ageF(g,b[2]);if(v0>0)c=Math.pow(Math.min(1.5,Math.max(.6,b[0]/v0)),Math.pow(.5,ACTIVE.n))}
+  return Math.min(TOPS[g]||.1,Math.max(.0036,v*ageF(g,x[2])*c))}
+function starW(p,o){var g=p.g,x=EST[p.id],a=(x&&x[2])||27;if(!RAT||!STARTN[g]||p.pos==="FB")return 0;if(o==null)o=ovr0(p);if(o==null)return 0;
+  return Math.min(1,Math.max(0,(eS(g,o)-86)/6))*Math.min(1,Math.max(0,1-.34*(a-(PEAK[g]||29))))}
+/* The richest yearly average at a position: contracts on the books plus the deals in this plan. no = his own new deal, left out */
+function topDeal(g,no){
+  g=RG[g]||g;if(TOPX.d!==D||TOPX.p!==PROF_DATA){TOPX={d:D,p:PROF_DATA,t:{}};TEAMS.forEach(function(t){var P=PROF_DATA[t.abbr]||{};players(t).forEach(function(p){var k=(P[p.id]||{}).k,h=RG[p.g]||p.g;
+    if(k&&MKTT[k[5]]&&(p.c[0]>0||p.c[1]>0)&&!(TOPX.t[h]&&TOPX.t[h].v>=k[2]))TOPX.t[h]={v:k[2],n:p.name}})})}
+  var o=TOPX.t[g]||{v:0,n:""},add=function(k,v,h,n){if(k!==no&&v>o.v&&(RG[h]||h)===g)o={v:v,n:n}};
+  Object.keys(FA.sign).forEach(function(k){var x=FA.sign[k];if(!x.tag&&!x.wk&&x.cost>o.v&&POOLK[k])add(k,x.cost,x.g||POOLK[k].p.g,POOLK[k].p.name)});
+  Object.keys(FA.ext).forEach(function(k){var x=FA.ext[k];if(x.opt||x.cost<=o.v)return;var i=k.indexOf(":"),t=teamBy(k.slice(0,i)),p=t&&players(t).filter(function(q){return q.id===k.slice(i+1)})[0];if(p)add(k,x.cost,p.g,p.name)});
+  return o}
+/* "top receiver deal": who he's measuring himself against, for the offer sheets */
+function topTxt(e){if(!e.top||!e.top.v)return "";var ps=POSW[{OT:"T"}[RG[e.p.g]]||RG[e.p.g]||e.p.g]||e.p.pos;
+  return e.top.n===e.p.name?' He already has the richest '+ps+' deal at '+money(e.top.v)+' a year, and he expects a raise.':' The richest '+ps+' deal pays '+esc(e.top.n)+' '+money(e.top.v)+' a year, and a player this good '+(e.w>=.6?'expects to beat it.':'expects to get close.')}
 function estCost(e){
   buildMarket();var x=EST[e.p.id],g=e.p.g,a=MKT&&MKT[g];
   if(!MKT||!x){e.why="";e.q=0;e.yrs=0;return e.est=Math.round(Math.max(MKT?0:e.p.c[0],VMIN)*10)/10}
-  var sh=x[0]*(ACTIVE?ACTIVE.mk:1),below=0;(a||[]).forEach(function(v){if(v<sh)below++});
+  var pr=mktShare(e.p,e.o),so=e.o!=null?e.o:RAT?ovr0(e.p):null,keep=so==null||!STARTN[g]?0:Math.min(1,Math.max(0,(eS(g,so)-76)/12)),w=e.w=starW(e.p,e.o),
+    sh=pr*(ACTIVE?1-(1-ACTIVE.mk)*(1-keep):1),below=0;e.top=null;
+  if(w>0&&Object.keys(PROF_DATA).length===TEAMS.length){var td=topDeal(g,e.k),tv=Math.min(td.v*TOPUP/LC(FAY),(TOPS[g]||.1)*1.05);if(w>=.3)e.top=td;if(tv>sh)sh+=w*(tv-sh)}
+  (a||[]).forEach(function(v){if(v<sh)below++});
   e.q=a&&a.length?below/a.length:0;e.age=x[2];e.yrs=x[1];e.est=Math.round(Math.max(VMIN,sh*LC(FAY))*10)/10;
   var pc=function(v){return Math.round(v*100)+"%"},gn=(GN[g]||g).toLowerCase(),sn=[];
   if(x[3])sn.push(pc(x[3])+" of snaps in "+(FAY-2));if(x[4])sn.push(pc(x[4])+(sn.length?"":" of snaps")+" in "+(FAY-1));
   e.why=[x[2]?x[2]+" when free agency opens":"",sn.length?"played "+sn.join(" and ")+" in the games he appeared in":"",
-    ACTIVE?"projected from his "+BASEY[0]+" form and how players his age change":"",x[5]!=null?"production better than "+pc(x[5])+" of regular "+gn:""].filter(Boolean).join("; ");
+    ACTIVE?"set by his rating, his age and what players like him earn":"",e.top?"among the best at his position, so he measures himself against its richest deal":"",x[5]!=null?"production better than "+pc(x[5])+" of regular "+gn:""].filter(Boolean).join("; ");
   return e.est;
 }
 /* ---------- Ratings ----------
@@ -2026,12 +2055,14 @@ function rosterCount(team){return rosterFor(team,FAY).filter(function(p){return 
 function projYears(e){var a=e.age;if(e.est!=null&&e.est<2)return 1;if(e.yrs)return e.yrs;if(!a)return 2;return a<=26?4:a<=28?3:a<=30?2:1}
 function profD0(team,p){var P=PROF_DATA[team.abbr],r=P&&P[p.id];return r&&r.d}
 function profD(team,p){var P=PROF_DATA[team.abbr],r=P&&P[p.id];if(!r&&PF&&PF.p&&PF.p.id===p.id)r=PF.data;return r&&r.d&&r.d[FAY]}
+/* How far below his asking price he goes: 5%, or 3% for a superstar, who won't end up under the top deal */
+function estLow(e){return .95+.02*(e.w||0)}
 /* The least a player takes on a direct deal. Re-signing: 95% of his estimate (practice squad: the league minimum).
    A deal already agreed can be raised, but not cut below what he agreed to. */
 function dealFloor(k){
   var e=POOLK[k],s=FA.sign[k];if(!e)return VMIN;if(s&&s.min!=null)return s.min;if(s&&s.tag)s=null;
   if(e.p.st==="PS"&&TEAMS[e.ti].abbr===(s?s.t:TEAMS[S.t].abbr)&&estCost(e)<PS_TOP)return PS_MIN;
-  var f=Math.max(VMIN,Math.round(estCost(e)*9.5)/10);return s?Math.min(s.cost,f):f}
+  var f=Math.max(VMIN,Math.round(estCost(e)*estLow(e)*10)/10);return s?Math.min(s.cost,f):f}
 function gmSign(k,g,cost,yrs){
   if(locked())return LOCKT;
   simEnsure();gmSign.offer=false;
@@ -2081,7 +2112,7 @@ function gmRestructure(p){
 var EXT_LEFT=3;
 function extP(p,x){var q=Object.create(p);q.full=p.full.map(function(v,i){return r3(v+x.dl[i])});q.c=p.c.map(function(v,i){return !i?v:YEARS[i]<=x.thru?q.full[i]:0});q.thru=x.thru;q.end=Math.max(p.end,x.thru);q.extPlan=true;q.opt=!!x.opt;return q}
 function cleanExt(o){var r={};Object.keys(o).forEach(function(k){var x=o[k],y=Math.round(+x.yrs),t=Math.round(+x.t0);if(!(y>=1&&y<=5&&t>=2000&&t<2200&&+x.cost>0)||!Array.isArray(x.dl))return;
-  r[k]={cost:Math.min(80,Math.max(.8,+x.cost)),yrs:y,t0:t,thru:t+y,dl:[0,1,2,3,4].map(function(i){var v=+x.dl[i];return i&&isFinite(v)?Math.min(200,Math.max(-200,v)):0})};if(x.opt)r[k].opt=1;if(x.ai)r[k].ai=1});return r}
+  r[k]={cost:Math.min(PMAX,Math.max(.8,+x.cost)),yrs:y,t0:t,thru:t+y,dl:[0,1,2,3,4].map(function(i){var v=+x.dl[i];return i&&isFinite(v)?Math.min(200,Math.max(-200,v)):0})};if(x.opt)r[k].opt=1;if(x.ai)r[k].ai=1});return r}
 /* Adds an extension to yearly contract details ($K, the 16 columns dealD explains). x=[season signed, old last season, new money a year, years added] */
 function addExt(d,x){
   /* A fifth-year option: one guaranteed season, owed from now on if he's released */
@@ -2129,12 +2160,13 @@ function extWhy(team,p){
   if(ok>FAY)return "Rookie deals can\u2019t be extended until after a player\u2019s "+(c[5]==="UDFA"?"second":"third")+" season. He\u2019s eligible in "+ok+".";
   if(left>EXT_LEFT)return "He\u2019s signed through "+p.thru+". Players talk about an extension once "+EXT_LEFT+" seasons or fewer are left.";
   return ""}
-/* What he wants: his market price, a little more from a young player whose price is still rising, and a length that fits his age when the new years start */
+/* What he wants: his market price (a young player asks to be paid for part of what he's becoming), and a length that fits his age when the new years start */
 function extAsk(team,p){
-  var e={k:team.abbr+":"+p.id,p:p,ti:TEAMS.indexOf(team)};e.est=estCost(e);
+  var e={k:team.abbr+":"+p.id,p:p,ti:TEAMS.indexOf(team)},pt=RAT&&STARTN[p.g]?potShow(p):null,o0=pt?ovr0(p):null;e.est=estCost(e);
+  if(pt&&(pt[0]+pt[1])/2>o0+1){var was=e.est;e.o=Math.round(o0+.4*((pt[0]+pt[1])/2-o0));var up=ACTIVE?estCost(e):Math.max(was,was*Math.min(1.25,(trdPrice(p.g,e.o)||1)/(trdPrice(p.g,o0)||1)));e.o=null;e.est=Math.max(was,up)}
   var s=(e.age||27)+p.thru-FAY+1,y=projYears(e);if(!/^(QB|K|P|LS)$/.test(p.pos))y=Math.min(y,s>=35?1:s>=32?2:s>=30?3:5);
-  e.yrs=e.py=y;e.ask=Math.max(VMIN,Math.round(e.est*(e.age&&e.age<=25?1.05:1)*10)/10);return e}
-/* The price he needs for a given number of new years: f=1 his asking price, .95 the least he'd take */
+  e.yrs=e.py=y;e.ask=Math.max(VMIN,Math.round(e.est*10)/10);return e}
+/* The price he needs for a given number of new years: f=1 his asking price, estLow the least he'd take */
 function extPrice(e,yrs,f){return priceFor(e,offerVal(e,{cost:Math.max(VMIN,e.ask*f),yrs:e.py},null),yrs,null)}
 function extPlanD(team,p,cost,yrs,opt){
   var d0=profD0(team,p),d={};Object.keys(d0).forEach(function(y){d[y]=d0[y]});addExt(d,[FAY,p.thru,cost,yrs].concat(opt?1:[]));
@@ -2142,7 +2174,7 @@ function extPlanD(team,p,cost,yrs,opt){
 function extSpace(team,p){var x=FA.ext[team.abbr+":"+p.id];return teamSpace(team,FAY)+(x?x.dl[1]:0)}
 function gmExtend(p,cost,yrs){
   var team=TEAMS[S.t],k=team.abbr+":"+p.id,w=extWhy(team,p);if(w)return w;
-  var e=extAsk(team,p),lo=extPrice(e,yrs,.95);if(cost<lo-.001)return p.name+" won\u2019t take "+money(cost)+". For "+yrs+" new year"+(yrs>1?"s":"")+" he wants at least "+money(lo)+" a year.";
+  var e=extAsk(team,p),lo=extPrice(e,yrs,estLow(e));if(cost<lo-.001)return p.name+" won\u2019t take "+money(cost)+". For "+yrs+" new year"+(yrs>1?"s":"")+" he wants at least "+money(lo)+" a year.";
   var o=extPlanD(team,p,cost,yrs),sp=extSpace(team,p);
   if(o.dl[1]>sp+.001)return "Not enough "+FAY+" cap space: this adds "+money(o.dl[1])+" in "+FAY+", and you have "+(sp<0?"none":money(sp))+". Restructure or cut someone first.";
   simEnsure();FA.ext[k]={cost:cost,yrs:yrs,t0:p.thru,thru:p.thru+yrs,dl:o.dl};own(team.abbr);faSave();return ""}
@@ -2169,14 +2201,14 @@ function drawExt(){
   if(w){$("of").innerHTML=head+'</p></div><button data-of="close">Close</button></header><div class="pf-b"><p class="of-ask">'+esc(w)+'</p></div>';return}
   var e=OF.e=extAsk(c.team,p);if(OF.cost==null){OF.cost=x?x.cost:e.ask;OF.yrs=x?x.yrs:e.py}
   $("of").innerHTML=head+(e.age?' \u00b7 about '+e.age:'')+' \u00b7 signed through '+p.thru+'</p></div><button data-of="close">Close</button></header>'
-    +'<div class="pf-b"><p class="of-ask">'+(x?'Extended in this plan: <b>'+x.yrs+' new year'+(x.yrs>1?'s':'')+' at '+money(x.cost)+'</b>. ':'')+'He wants <b>'+e.py+' new year'+(e.py>1?'s':'')+' at '+money(e.ask)+' a year</b>, starting in '+(p.thru+1)+'.'+(e.py>1?' A shorter deal has to pay more.':'')+(c.op?' This replaces his fifth-year option.':'')+'</p>'
-    +'<div class="of-f"><label for="of-c">New money a year</label><div class="of-step"><button data-of="down" aria-label="Lower the price">\u2212</button><span>$<input id="of-c" type="number" inputmode="decimal" step="0.1" min="0.8" max="80">M</span><button data-of="up" aria-label="Raise the price">+</button></div></div><div class="of-pre" id="of-pre"></div>'
+    +'<div class="pf-b"><p class="of-ask">'+(x?'Extended in this plan: <b>'+x.yrs+' new year'+(x.yrs>1?'s':'')+' at '+money(x.cost)+'</b>. ':'')+'He wants <b>'+e.py+' new year'+(e.py>1?'s':'')+' at '+money(e.ask)+' a year</b>, starting in '+(p.thru+1)+'.'+(e.py>1?' A shorter deal has to pay more.':'')+topTxt(e)+(c.op?' This replaces his fifth-year option.':'')+'</p>'
+    +'<div class="of-f"><label for="of-c">New money a year</label><div class="of-step"><button data-of="down" aria-label="Lower the price">\u2212</button><span>$<input id="of-c" type="number" inputmode="decimal" step="0.1" min="0.8" max="150">M</span><button data-of="up" aria-label="Raise the price">+</button></div></div><div class="of-pre" id="of-pre"></div>'
     +'<div class="of-f"><span id="of-yl">Years added</span><div class="of-yrs" role="group" aria-labelledby="of-yl">'+[1,2,3,4,5].map(function(n){return '<button data-ofy="'+n+'">'+n+'</button>'}).join("")+'</div></div>'
     +'<div class="of-odds" id="of-odds" role="status"></div><div id="xt-t"></div><p class="of-tot" id="of-tot"></p><p class="of-err" id="of-err" role="alert"></p>'
     +'<div class="of-go">'+(x?'<button data-of="unext">Undo extension</button>':'')+'<button class="pri" data-of="send">'+(x?'Update extension':'Extend him')+'</button></div></div>';
   syncExt(true)}
 function syncExt(setInput){
-  var c=extCur(),p=c.p,e=OF.e,lo=extPrice(e,OF.yrs,.95),ask=extPrice(e,OF.yrs,1),yes=OF.cost>=lo-.001,o=extPlanD(c.team,p,OF.cost,OF.yrs),d0=profD0(c.team,p),sp=extSpace(c.team,p),left=sp-o.dl[1],ys=[],y;
+  var c=extCur(),p=c.p,e=OF.e,lo=extPrice(e,OF.yrs,estLow(e)),ask=extPrice(e,OF.yrs,1),yes=OF.cost>=lo-.001,o=extPlanD(c.team,p,OF.cost,OF.yrs),d0=profD0(c.team,p),sp=extSpace(c.team,p),left=sp-o.dl[1],ys=[],y;
   if(setInput)$("of-c").value=OF.cost;
   Array.prototype.forEach.call($("of").querySelectorAll("[data-ofy]"),function(b){b.setAttribute("aria-pressed",+b.getAttribute("data-ofy")===OF.yrs)});
   $("of-pre").innerHTML=[["Lowest he\u2019d take",lo],["Asking price",ask]].filter(function(v,i){return !i||v[1]>lo+.05}).map(function(v){return '<button data-ofp="'+v[1]+'" aria-pressed="'+(Math.abs(v[1]-OF.cost)<.05)+'">'+v[0]+'<b>'+money(v[1])+'</b></button>'}).join("");
@@ -2233,7 +2265,7 @@ function renderFA(){
   $("fa-sign").innerHTML=mf.length?mf.map(function(m){var p=m.p;
     if(m.kind==="sign"&&(p.tag||p.tp))return '<li><div class="fa-row"><img src="'+logo(p.from)+'" alt="'+p.from.abbr+'"><span><span class="nm">'+plB(p.name,p.pos,ab,p.id)+' <i class="mv '+(p.tag?'mv-re">'+(/^[ft]$/.test(p.tag)?'Tagged':'Tendered'):'mv-fa">Offer sheet')+'</i></span><span class="mt">'+ovB(p)+p.pos+' \u00b7 '+(p.tag?TGN[p.tag]+' \u00b7 '+money(p.apy)+' in '+y:p.yrs+' yr at '+money(p.apy)+' a year \u00b7 cost '+tgPicks(p.tp.k).replace(/their/g,"your"))+'</span></span>'+(p.tag&&!locked()?'<span class="ctl"><button class="x" data-tg="'+esc(p.fk)+'" aria-label="Change '+esc(p.name)+'\u2019s '+TGN[p.tag].toLowerCase()+'">Change</button></span><button class="x" data-rel="'+esc(p.fk)+'" aria-label="Take back '+esc(p.name)+'\u2019s '+TGN[p.tag].toLowerCase()+'">Undo</button>':'<span></span><span></span>')+'</div></li>';
     if(m.kind==="sign")return '<li><div class="fa-row"><img src="'+logo(p.from)+'" alt="'+p.from.abbr+'"><span><span class="nm">'+plB(p.name,p.pos,ab,p.id)+' <i class="mv '+(p.from===team?'mv-re">Re-signed':'mv-fa">Signed')+'</i></span><span class="mt">'+ovB(p)+p.pos+(p.from===team?'':' \u00b7 from '+p.from.abbr)+' \u00b7 through '+p.thru+'</span></span>'
-      +'<span class="ctl"><label>$<input type="number" inputmode="decimal" min="'+dealFloor(p.fk)+'" max="80" step="0.1" value="'+p.apy+'" data-fk="'+esc(p.fk)+'" aria-label="'+esc(p.name)+' average per year, in millions">M</label>'
+      +'<span class="ctl"><label>$<input type="number" inputmode="decimal" min="'+dealFloor(p.fk)+'" max="'+PMAX+'" step="0.1" value="'+p.apy+'" data-fk="'+esc(p.fk)+'" aria-label="'+esc(p.name)+' average per year, in millions">M</label>'
       +'<select data-yrs="'+esc(p.fk)+'" aria-label="'+esc(p.name)+' contract length">'+[1,2,3,4,5].map(function(n){return '<option value="'+n+'"'+(n===p.yrs?' selected':'')+'>'+n+' yr</option>'}).join("")+'</select></span>'
       +'<button class="x" data-rel="'+esc(p.fk)+'" aria-label="Undo signing '+esc(p.name)+'">Undo</button></div></li>';
     var c=FA.cut[m.k],r=FA.rs[m.k];
@@ -2363,10 +2395,10 @@ $("gm-save").addEventListener("click",function(){
 function planLoad(d){
   var ok=TEAMS.map(function(t){return t.abbr});
   function clean(o,keyTeam){var out={};Object.keys(o||{}).forEach(function(k){var v=o[k];if(!v||typeof v!=="object")return;if(ok.indexOf(keyTeam?k.split(":")[0]:k)<0)return;out[k]=v});return out}
-  FA.sign={};Object.keys(d.sign||{}).forEach(function(k){var s=d.sign[k];if(s&&ok.indexOf(s.t)>=0&&ok.indexOf(k.split(":")[0])>=0&&isFinite(s.cost)){FA.sign[k]={t:s.t,cost:Math.min(80,Math.max(s.wk?.07:.8,+s.cost)),g:String(s.g||""),yrs:s.wk?1:Math.min(5,Math.max(1,+s.yrs||1))};if(s.wk>=1&&s.wk<22)FA.sign[k].wk=Math.floor(+s.wk);if(s.ai)FA.sign[k].ai=1;if(s.bk)FA.sign[k].bk=1;if(TGN[s.tag]&&s.t===k.split(":")[0]){FA.sign[k].tag=s.tag;FA.sign[k].yrs=1;var q=s.sh;if(q&&ok.indexOf(q.t)>=0&&q.t!==s.t&&isFinite(q.cost)){FA.sign[k].sh={t:q.t,cost:Math.min(80,Math.max(.8,+q.cost)),yrs:Math.min(5,Math.max(1,Math.round(+q.yrs)||1))};if(q.u)FA.sign[k].sh.u=1}}if(s.tp&&ok.indexOf(s.tp.b)>=0&&Array.isArray(s.tp.k))FA.sign[k].tp={b:s.tp.b,k:s.tp.k.slice(0,2).filter(function(x){return /^\d{4}-1-[A-Z]{2,3}$/.test(x)||x>=1&&x<=224}).map(function(x){return x>0?Math.floor(+x):x})};if(Array.isArray(s.vx))FA.sign[k].vx=[0,1,2,3,4].map(function(j){var v=+s.vx[j];return isFinite(v)?Math.min(200,Math.max(-200,v)):0});if(s.min!=null&&isFinite(s.min))FA.sign[k].min=Math.min(FA.sign[k].cost,Math.max(s.wk?.07:.8,+s.min))}});
+  FA.sign={};Object.keys(d.sign||{}).forEach(function(k){var s=d.sign[k];if(s&&ok.indexOf(s.t)>=0&&ok.indexOf(k.split(":")[0])>=0&&isFinite(s.cost)){FA.sign[k]={t:s.t,cost:Math.min(PMAX,Math.max(s.wk?.07:.8,+s.cost)),g:String(s.g||""),yrs:s.wk?1:Math.min(5,Math.max(1,+s.yrs||1))};if(s.wk>=1&&s.wk<22)FA.sign[k].wk=Math.floor(+s.wk);if(s.ai)FA.sign[k].ai=1;if(s.bk)FA.sign[k].bk=1;if(TGN[s.tag]&&s.t===k.split(":")[0]){FA.sign[k].tag=s.tag;FA.sign[k].yrs=1;var q=s.sh;if(q&&ok.indexOf(q.t)>=0&&q.t!==s.t&&isFinite(q.cost)){FA.sign[k].sh={t:q.t,cost:Math.min(PMAX,Math.max(.8,+q.cost)),yrs:Math.min(5,Math.max(1,Math.round(+q.yrs)||1))};if(q.u)FA.sign[k].sh.u=1}}if(s.tp&&ok.indexOf(s.tp.b)>=0&&Array.isArray(s.tp.k))FA.sign[k].tp={b:s.tp.b,k:s.tp.k.slice(0,2).filter(function(x){return /^\d{4}-1-[A-Z]{2,3}$/.test(x)||x>=1&&x<=224}).map(function(x){return x>0?Math.floor(+x):x})};if(Array.isArray(s.vx))FA.sign[k].vx=[0,1,2,3,4].map(function(j){var v=+s.vx[j];return isFinite(v)?Math.min(200,Math.max(-200,v)):0});if(s.min!=null&&isFinite(s.min))FA.sign[k].min=Math.min(FA.sign[k].cost,Math.max(s.wk?.07:.8,+s.min))}});
   FA.sim=(d.sim&&d.sim.stage>=0&&d.sim.stage<=5)?{stage:Math.floor(+d.sim.stage),recaps:Array.isArray(d.sim.recaps)?d.sim.recaps.filter(function(r){return r&&Array.isArray(r.items)}).map(function(r){return {st:+r.st||0,title:String(r.title||""),items:r.items.filter(function(i){return i&&ok.indexOf(i.t)>=0}).map(function(i){return {kd:String(i.kd),t:i.t,nm:String(i.nm||""),pos:String(i.pos||""),fr:String(i.fr||""),c:+i.c||0,y:+i.y||0,sv:+i.sv||0,n:+i.n||0,f:i.f?1:0}}),mine:(r.mine||[]).map(function(m){return {ok:m.ok?1:0,t:String(m.t||""),k:String(m.k||""),tm:String(m.tm||"")}})}}):[]}:null;
   FA.walk={};Object.keys(d.walk||{}).forEach(function(k){if(ok.indexOf(k.split(":")[0])>=0)FA.walk[k]=1});
-  FA.offers={};Object.keys(d.offers||{}).forEach(function(k){var o=d.offers[k];if(!o||ok.indexOf(k.split(":")[0])<0)return;Object.keys(o).forEach(function(t){var x=o[t];if(ok.indexOf(t)>=0&&x&&isFinite(x.cost)){(FA.offers[k]=FA.offers[k]||{})[t]={cost:Math.min(80,Math.max(.8,+x.cost)),yrs:Math.min(5,Math.max(1,+x.yrs||1)),g:String(x.g||"")}}})});
+  FA.offers={};Object.keys(d.offers||{}).forEach(function(k){var o=d.offers[k];if(!o||ok.indexOf(k.split(":")[0])<0)return;Object.keys(o).forEach(function(t){var x=o[t];if(ok.indexOf(t)>=0&&x&&isFinite(x.cost)){(FA.offers[k]=FA.offers[k]||{})[t]={cost:Math.min(PMAX,Math.max(.8,+x.cost)),yrs:Math.min(5,Math.max(1,+x.yrs||1)),g:String(x.g||"")}}})});
   FA.seed=d.seed>0&&d.seed<1e10?Math.round(+d.seed):newSeed();FA.own=cleanOwn(d.own);FA.gms=cleanGms(d.gms);FA.hc=cleanHc(d.hc);FA.fo=cleanFo(d.fo);FA.season=cleanSea(d.season);FA.star=cleanStar(d.star);Object.keys(FA.sign).forEach(function(k){if(FA.sign[k].wk&&!(FA.season&&FA.season.w>=FA.sign[k].wk))delete FA.sign[k]});LOCK={k:""};SEAC={k:""};
   FA.ctl={};ok.forEach(function(a){var c=(d.ctl||{})[a];if(c==="user"||c==="cpu")FA.ctl[a]=c});if(!d.ctl&&FA.sim&&FA.sim.stage>0&&ok.indexOf(d.team)>=0)FA.ctl[d.team]="user";
   FA.cut=clean(d.cut,true);FA.rs=clean(d.rs,true);FA.ext=cleanExt(clean(d.ext,true));FA.depth=clean(d.depth,false);FA.ros=cleanRos(d.ros);
@@ -3459,8 +3491,8 @@ function drawOffer(){
   var likes=[];if(!OF.direct){likes.push("He\u2019d like "+py+" year"+(py>1?"s":"")+(py>1?"; a shorter deal has to pay more.":"; longer deals help only a little."));
     if(rec&&Math.abs(w)>=.02)likes.push("Your "+rec[0]+"\u2013"+rec[1]+(rec[2]?"\u2013"+rec[2]:"")+" record "+(w>0?"helps":up>ask+.05?"hurts, so he wants "+money(up)+" from you":"hurts")+(e.age>=28?", and at "+e.age+" winning matters more to him.":"."))}
   $("of").innerHTML='<header class="pf-h"><img src="'+logo(TEAMS[e.ti])+'" alt=""><div><h2 id="of-h">'+plE(e)+'</h2><p>'+e.p.pos+(e.age?' \u00b7 about '+e.age:'')+' \u00b7 '+(e.ti===S.t?'your own free agent':'from '+TEAMS[e.ti].abbr)+(sl?' \u00b7 '+sl:'')+'</p></div><button data-of="close">Close</button></header>'
-    +'<div class="pf-b"><p class="of-ask">'+(s?''+(s.tag?TGN[s.tag]:'Signed')+' at <b>'+money(s.cost)+' a year for '+s.yrs+' year'+(s.yrs>1?'s':'')+'</b>. '+(s.tag?'For a new deal he':'He')+' won\u2019t go below '+money(dealFloor(k))+' a year.':'Asks <b>'+money(ask)+' a year for '+py+' year'+(py>1?'s':'')+'</b>'+(day?' today.':'.'))+(os?' '+os.t+' gave him a <b>'+TGN[os.tag].toLowerCase()+'</b>, so this is an offer sheet: '+os.t+' can match it and keep him.'+(tgComp(k,ab)?tgComp(k,ab).length?' If they don\u2019t, you give up '+tgPicks(tgComp(k,ab)).replace(/their/g,"your")+'.':'':' You\u2019ve traded the picks you would owe, so you can\u2019t sign him.'):s&&s.tag?' A new deal replaces his '+TGN[s.tag].toLowerCase()+'.':'')+(likes.length?' '+likes.join(" "):'')+'</p>'
-    +'<div class="of-f"><label for="of-c">Price a year</label><div class="of-step"><button data-of="down" aria-label="Lower the price">\u2212</button><span>$<input id="of-c" type="number" inputmode="decimal" step="0.1" min="0.8" max="80">M</span><button data-of="up" aria-label="Raise the price">+</button></div></div><div class="of-pre" id="of-pre"></div>'
+    +'<div class="pf-b"><p class="of-ask">'+(s?''+(s.tag?TGN[s.tag]:'Signed')+' at <b>'+money(s.cost)+' a year for '+s.yrs+' year'+(s.yrs>1?'s':'')+'</b>. '+(s.tag?'For a new deal he':'He')+' won\u2019t go below '+money(dealFloor(k))+' a year.':'Asks <b>'+money(ask)+' a year for '+py+' year'+(py>1?'s':'')+'</b>'+(day?' today.':'.'))+(os?' '+os.t+' gave him a <b>'+TGN[os.tag].toLowerCase()+'</b>, so this is an offer sheet: '+os.t+' can match it and keep him.'+(tgComp(k,ab)?tgComp(k,ab).length?' If they don\u2019t, you give up '+tgPicks(tgComp(k,ab)).replace(/their/g,"your")+'.':'':' You\u2019ve traded the picks you would owe, so you can\u2019t sign him.'):s&&s.tag?' A new deal replaces his '+TGN[s.tag].toLowerCase()+'.':'')+(likes.length?' '+likes.join(" "):'')+(s?'':topTxt(e))+'</p>'
+    +'<div class="of-f"><label for="of-c">Price a year</label><div class="of-step"><button data-of="down" aria-label="Lower the price">\u2212</button><span>$<input id="of-c" type="number" inputmode="decimal" step="0.1" min="0.8" max="150">M</span><button data-of="up" aria-label="Raise the price">+</button></div></div><div class="of-pre" id="of-pre"></div>'
     +'<div class="of-f"><span id="of-yl">Years</span><div class="of-yrs" role="group" aria-labelledby="of-yl">'+[1,2,3,4,5].map(function(n){return '<button data-ofy="'+n+'">'+n+'</button>'}).join("")+'</div></div>'
     +'<div class="of-odds" id="of-odds" role="status"></div><p class="of-tot" id="of-tot"></p><p class="of-err" id="of-err" role="alert"></p>'
     +'<div class="of-go">'+(mine?'<button data-of="wd">Withdraw</button>':'')+'<button class="pri" data-of="send" data-l="'+(s?'Update deal':mine?'Update offer':day?'Send offer':e.ti===S.t&&FA.sim.stage===0?'Re-sign him':'Sign him')+'">'+(s?'Update deal':mine?'Update offer':day?'Send offer':'Sign him')+'</button></div></div>';
@@ -3474,7 +3506,7 @@ function syncOffer(setInput){
   if(OF.direct){var fl=s||FA.sim.stage===0?dealFloor(k):Math.round(askPrice(e,3)*ACC[3]*10)/10;r=OF.cost<fl-.001?{p:0,w:"He\u2019ll say no",why:"He wants at least "+money(fl)+" a year."}:{p:1,w:"He\u2019ll sign",why:s?"":"The market has gone quiet, so he signs right away."};
     if(!s&&fl<OF.ask-.05)pre=[["Lowest he\u2019d take",fl],["Asking price",OF.ask]]}
   else{r=offerRead(k,{cost:OF.cost,yrs:OF.yrs},ab);pre=[["Lowest he\u2019d take",r.low]];if(OF.ask>r.low+.05)pre.push(["Asking price",OF.ask]);
-    if(r.strong==null)r.strong=offerRead(k,{cost:80,yrs:OF.yrs},ab).strong;
+    if(r.strong==null)r.strong=offerRead(k,{cost:PMAX,yrs:OF.yrs},ab).strong;
     if(r.strong>Math.max(OF.ask,r.low)+.05)pre.push(["Strong bid",r.strong]);pre=pre.filter(function(x,i){return !i||Math.abs(x[1]-pre[0][1])>.05}).sort(function(a,b){return a[1]-b[1]})}
   if(r.strong&&OF.cost>Math.max(r.strong,OF.ask)*1.15)r.why="More than you need: "+money(Math.max(r.strong,r.low))+" is already a strong bid.";
   $("of-pre").innerHTML=pre.map(function(x){return '<button data-ofp="'+x[1]+'" aria-pressed="'+(Math.abs(x[1]-OF.cost)<.05)+'">'+x[0]+'<b>'+money(x[1])+'</b></button>'}).join("");
@@ -3506,12 +3538,12 @@ $("offer").addEventListener("click",function(e){
   if(p){var pi=[].indexOf.call(p.parentNode.children,p);OF.cost=+p.getAttribute("data-ofp");syncOffer(true);var np=$("of-pre").children[pi];if(np)np.focus();return}
   if(!b)return;var a=b.getAttribute("data-of");
   if(a==="close"){closeOffer();return}
-  if(a==="up"||a==="down"){var st=OF.cost>=10?.5:OF.cost>=4?.2:.1;OF.cost=Math.min(80,Math.max(.8,Math.round((OF.cost+(a==="up"?st:-st))*10)/10));syncOffer(true);return}
+  if(a==="up"||a==="down"){var st=OF.cost>=10?.5:OF.cost>=4?.2:.1;OF.cost=Math.min(PMAX,Math.max(.8,Math.round((OF.cost+(a==="up"?st:-st))*10)/10));syncOffer(true);return}
   if(a==="unext"){var xc=extCur();undoExt(xc.k);renderAll(false);closeOffer();toast("Undid "+xc.p.name+"\u2019s extension.");return}
   if(a==="wd"){var nm=POOLK[OF.k].p.name;withdrawOffer(OF.k);renderAll(false);closeOffer();toast("Offer to "+nm+" withdrawn.");return}
   if(a==="send")sendOffer();
 });
-$("offer").addEventListener("input",function(e){if(e.target.id!=="of-c"||!OF)return;var v=parseFloat(e.target.value);if(!isFinite(v))return;OF.cost=Math.min(80,Math.max(.8,Math.round(v*10)/10));syncOffer();if(v>80)$("of-err").textContent="The most you can offer is $80M a year, so that\u2019s what this counts.";else if(v<.75)$("of-err").textContent="The least you can offer is $0.8M a year, so that\u2019s what this counts."});
+$("offer").addEventListener("input",function(e){if(e.target.id!=="of-c"||!OF)return;var v=parseFloat(e.target.value);if(!isFinite(v))return;OF.cost=Math.min(PMAX,Math.max(.8,Math.round(v*10)/10));syncOffer();if(v>PMAX)$("of-err").textContent="The most you can offer is $150M a year, so that\u2019s what this counts.";else if(v<.75)$("of-err").textContent="The least you can offer is $0.8M a year, so that\u2019s what this counts."});
 $("offer").addEventListener("change",function(e){if(e.target.id==="of-c"&&OF)e.target.value=OF.cost});
 $("offer").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="of-c"){e.preventDefault();sendOffer()}});
 /* Every offer button in My GM opens the sheet */
@@ -3550,8 +3582,8 @@ function tgRun(e){var h=tgRec(TEAMS[e.ti].abbr,e.p.id).h||[],n=0;for(var y=FAY-1
 /* A tag is the position's price or 120% of last year's pay, whichever is more. A third franchise tag in a row costs a quarterback's tag or 144% */
 function tgAmt(e,t){
   var c=e.p.c[0]||0,V=tgRow(e.p.g),x=tgScale();
-  if(t==="f")return tgR(Math.min(80,tgRun(e)>=2?Math.max(TGV.QB[0]*x,c*1.44):Math.max(V[0]*x,c*1.2)));
-  if(t==="t")return tgR(Math.min(80,Math.max(V[1]*x,c*1.2)));
+  if(t==="f")return tgR(Math.min(PMAX,tgRun(e)>=2?Math.max(TGV.QB[0]*x,c*1.44):Math.max(V[0]*x,c*1.2)));
+  if(t==="t")return tgR(Math.min(PMAX,Math.max(V[1]*x,c*1.2)));
   return tgR(t==="er"?TGR.er*x:Math.max(TGR[t]*x,c*1.1))}
 function tgOpts(e){var k=tgKind(e);return k==="er"?["er"]:k==="rfa"?["r1","r2","rr"]:k==="ufa"?["f","t"]:[]}
 /* The player this team has tagged this year. Tenders have no limit */
@@ -3902,7 +3934,7 @@ function signDefault(k,g){var e=POOLK[k];return gmSign(k,g,dealNow(e),askYrs(e))
 $("fa-sign").addEventListener("change",function(e){
   var i=e.target.closest("input[data-fk]"),sel=e.target.closest("select[data-yrs]");
   if(sel){var s0=FA.sign[sel.getAttribute("data-yrs")];if(s0){s0.yrs=+sel.value;own(s0.t);faSave();renderAll(false)}return}
-  if(!i)return;var key=i.getAttribute("data-fk"),v=Math.round(parseFloat(i.value)*10)/10,s=FA.sign[key];if(!s)return;if(!(v>=0.8))v=VMIN;v=Math.min(v,80);
+  if(!i)return;var key=i.getAttribute("data-fk"),v=Math.round(parseFloat(i.value)*10)/10,s=FA.sign[key];if(!s)return;if(!(v>=0.8))v=VMIN;v=Math.min(v,PMAX);
   var err=gmSign(key,s.g,v,s.yrs);if(err)toast(err,true);renderAll(false);var n=document.querySelector('#fa-sign input[data-fk="'+CSS.escape(key)+'"]');if(n)n.focus()});
 $("fa-sign").addEventListener("click",function(e){var b=e.target.closest("[data-rel],[data-undo-cut],[data-undo-rs],[data-undo-ext]");if(!b)return;
   if(b.hasAttribute("data-rel"))delete FA.sign[b.getAttribute("data-rel")];
@@ -4126,8 +4158,9 @@ function rollover0(){
   var OC=ownCommit();MP.mv=OC.mv;Object.keys(OC.mv).forEach(function(a){ctl[a]="cpu";ctl[OC.mv[a]]="user"});if(OC.to)S.t=TEAMS.indexOf(teamBy(OC.to));
   foCommit(A,OC.mv);gmCommit(A,ctl);hcCommit(A,ctl);WORLD=w;FA.sign={};FA.cut={};FA.rs={};FA.ext={};FA.offers={};FA.walk={};FA.draft=null;FA.season=null;FA.ctl=ctl;FA.depth=depth;FA.ros={};FA.sim={stage:0,recaps:[]};FA.star={};applyWorld(true);
   /* Asking prices settle to what teams can pay: when a class wants more than the league has room for, everyone asks for less */
-  var ask=sum(pool().map(function(e){var v=estCost(e);return v>=4?hit1(v,projYears(e)):0})),room=sum(TEAMS.map(function(t){return Math.max(0,teamSpace(t,FAY)-rookRes(t.abbr))}));
-  w.mk=Math.round(Math.min(1,Math.max(.6,room/Math.max(1,ask)))*100)/100;newYear();
+  var room=sum(TEAMS.map(function(t){return Math.max(0,teamSpace(t,FAY)-rookRes(t.abbr))}));
+  /* Stars keep their price, so the rest are solved for in a few steps */
+  w.mk=1;for(var mi=0;mi<5;mi++){var ask=sum(pool().map(function(e){var v=estCost(e);return v>=4?hit1(v,projYears(e)):0}));w.mk=Math.min(1,Math.max(.6,w.mk*room/Math.max(1,ask)))}w.mk=Math.round(w.mk*100)/100;newYear();
 }
 /* Clear what belongs to the offseason on screen, then redraw from the world the plan is now in */
 function newYear(){prevClear();RB.undo={};RCO={};RCF={};ACT.warn=false;FA.fl="";FA.fs="";TR={a:"",b:"",ga:{},gb:{}};DRF.pos="";S.gmTab="resign";applyWorld(true);S.year=FAY;saveWorld();faSave();renderAll(true)}
@@ -4547,7 +4580,7 @@ function trdPrice(g,o){g=RG[g]||g;if(priceOvr(g,0)==null)return null;var c=RCUR[
    the pick he was taken with. */
 function trdVal(p,ab){
   var w=seaWk(),k=FA.ver+"|"+FAY+"|"+w+"|"+FA.seed+"|"+trdList().length+"|"+(Object.keys(PROF_DATA).length);if(TRV.k!==k)TRV={k:k,v:{}};var ck=ab+p.id;if(TRV.v[ck])return TRV.v[ck];
-  buildMarket();var g=p.g,q=p.fk&&POOLK[p.fk]?POOLK[p.fk].p:p,x=EST[q.id],o=ovr(p)||NOR,a=p.drafted?rkVal(g,p.rk||p.pick):x?x[0]:null,b=/^(K|P|LS)$/.test(g)?null:trdPrice(g,o),m=a==null?b:b==null?a:(a+b)/2,age=p.drafted?22:(x&&x[2])||27;
+  buildMarket();var g=p.g,q=p.fk&&POOLK[p.fk]?POOLK[p.fk].p:p,x=EST[q.id],o=ovr(p)||NOR,a=p.drafted?rkVal(g,p.rk||p.pick):x?mktShare(q):null,b=/^(K|P|LS)$/.test(g)?null:trdPrice(g,o),m=a==null?b:b==null?a:(a+b)/2,age=p.drafted?22:(x&&x[2])||27;
   if(m==null)m=.004;var d=trdDeal(p,ab),mv=trdMove(p,ab,ab,w),pr=potShow(p),top=pr?trdPrice(g,(pr[0]+pr[1])/2):null,left=Math.max(1,SWK-w),hu=(FA.season.inj||[]).filter(function(z){return z[1]===injId(p)&&z[4]<=w+1&&z[4]+z[5]>w+1})[0],out=hu?hu[5]===99?left:Math.min(left,hu[4]+hu[5]-w-1):0;
   var tal=function(W){return 1.19*Math.pow(Math.max(0,W-1.3),1.7)},sv=function(W,s){return s*(s>0?20*Math.min(1,W/8):10)},DS=[1,.88,.77,.66,.56],cur=[m,0,age],W=m*330,fr=(left-out)/SWK,c0=mv.tk[1]/LC(FAY)*330;
   var now=Math.max(-10*c0,tal(W)*fr+sv(W,W*fr-c0)),fut=0,n=1;if(hu&&hu[5]===99)W*=.94;var hurt=W/(m*330);
@@ -6019,7 +6052,7 @@ function foRoom(ab){
   var w=seaWk(),A=seaAll(),R=A.wk?seaRec(A.wk,w):null,r=R&&R[ab],n=r?r.w+r.l+r.x:0,wp=n?((r.w+.5*r.x)/n-.5)*Math.min(1,n/5):0,M=((FA.fo||{})[ab]||{m:{}}).m,by={},o=[];
   rosterFor(teamBy(ab),FAY).forEach(function(p){if(hitIn(p,FAY)>0&&STARTN[p.g]&&p.pos!=="FB"&&wkOf(p)<=w)(by[p.g]=by[p.g]||[]).push({p:p,o:ovr(p)||NOR})});
   Object.keys(by).forEach(function(g){by[g].sort(function(a,b){return b.o-a.o}).slice(0,STARTN[g]+1).forEach(function(q,i){
-    var p=q.p,id=injId(p),ty=foType(id),st=i<STARTN[g],e=EST[id],ys=p.c.filter(function(v){return v>0}),pay=sum(ys)/Math.max(1,ys.length),val=e?e[0]*LC(FAY):0,why=[];
+    var p=q.p,id=injId(p),ty=foType(id),st=i<STARTN[g],e=EST[id],ys=p.c.filter(function(v){return v>0}),pay=sum(ys)/Math.max(1,ys.length),val=e?mktShare(p.fk&&POOLK[p.fk]?POOLK[p.fk].p:p)*LC(FAY):0,why=[];
     if(!st&&q.o<by[g][STARTN[g]-1].o-3)return;
     var a=wp*(ty==="win"?44:ty==="calm"?14:26),b=hoPaid(ab,id)?2:val>=4&&!p.drafted?Math.max(-16,Math.min(8,(pay/val-1)*(ty==="pay"?30:16)))*(e[2]<=24?.3:1) /* rookie deals are what they are */:0,c=st?ty==="star"?2:5:ty==="star"?-16:-9,d=M[id]||0,tg=p.tag==="f"||p.tag==="t";if(tg)c-=8;
     if(a>5)why.push("likes winning");if(a<-5)why.push("tired of losing");if(b<-5)why.push("feels underpaid");if(b>5)why.push("happy with his deal");if(tg)why.push("wants a long-term deal");if(!st)why.push("wants to start");if(d>5)why.push("trusts you");if(d<-5)why.push("upset with you");
