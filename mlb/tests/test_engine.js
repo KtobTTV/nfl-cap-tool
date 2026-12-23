@@ -35,6 +35,16 @@ function check(S){
   for(const r of S.sched){const s=new Set(r.flat());assert.equal(s.size,30);for(const[a,b]of r){n[a]=(n[a]||0)+3;n[b]=(n[b]||0)+3;h[b]=(h[b]||0)+3}}
   for(const t of ids){assert.equal(n[t],162);assert(Math.abs(h[t]-81)<=6,t+" home "+h[t])}
 }
+{ // a game played with calls comes out the same from its calls, its runs add up, and it counts once
+  const S=M.newLeague(D,{seed:4,team:"NYY"});while(S.week<M.R.faWeeks)M.faWeek(S);M.cpuRoster(S,"NYY");M.startSeason(S);
+  for(let k=0;k<12;k++){
+    const m=M.nextGame(S),was=JSON.stringify(S),rec={seed:k+1,calls:{},n:0},L=M.liveGame(S,m,rec),all=["power","take","bunt","steal","around","walk","","",""];let i=0;
+    while(!L.over)L.step((c=>c||(L.sit.pen.length?"pen:"+L.sit.pen[0]:""))(all[(i++*7+k)%9]));
+    const runs=[0,0];L.log.forEach(e=>{if(e.rs)runs[e.o]+=e.rs.length});assert.deepEqual(runs,L.over.score);
+    const S2=JSON.parse(was),L2=M.liveGame(S2,M.nextGame(S2),{seed:k+1,calls:{},n:0});while(!L2.over)L2.step(rec.calls[L2.n]);assert.deepEqual(L2.over.box,L.over.box);
+    M.playDay(S,L.over);assert.equal(S.teams.NYY.w+S.teams.NYY.l,k+1);assert.deepEqual(S.lastGame.score,L.over.score);
+  }
+}
 { // trades: a fair one goes through, a lopsided one doesn't
   const S=M.newLeague(D,{seed:5,team:"NYY"}),v=x=>M.value(S,x),A=M.roster(S,"NYY").sort((a,b)=>v(b)-v(a)),B=M.roster(S,"PIT").sort((a,b)=>v(b)-v(a));
   assert(!M.tradeView(S,"PIT",[A[A.length>>1]],[B[0]]).ok);assert(M.tradeView(S,"PIT",[A[0]],[B[12]]).ok);assert(!M.tradeView(S,"PIT",[],[B[5]]).ok);

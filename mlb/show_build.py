@@ -3,7 +3,7 @@ current rating. The numbers come from the game's own public data (https://mlb26.
 Sony Interactive Entertainment and MLB. Anything unexpected stops the script and leaves the file as it was.
 
 Usage: python mlb/show_build.py && python mlb/build_data.py
-the_show.json: {"src", "skills": {"H": [names], "P": [names]}, "r": [[name, team, [positions], overall, age, [skills]]]}
+the_show.json: {"src", "skills": {"H": [names], "P": [names]}, "r": [[name, team, [positions], overall, age, [skills], "bats throws"]]}
 """
 import json, pathlib, sys, time, urllib.request
 
@@ -45,7 +45,7 @@ def main():
             pos = [c["display_position"]] + [x.strip() for x in (c.get("display_secondary_positions") or "").split(",") if x.strip()]
             pos = ["RP" if x == "CP" else x for x in pos]
             k = "P" if pos[0] in ("SP", "RP") else "H"
-            out.append([c["name"], c["team_short_name"], pos, int(c["ovr"]), int(c["age"]), [f(c) for _, f in SKILLS[k]]])
+            out.append([c["name"], c["team_short_name"], pos, int(c["ovr"]), int(c["age"]), [f(c) for _, f in SKILLS[k]], c["bat_hand"] + c["throw_hand"]])
         page += 1
         time.sleep(0.15)
     if len(out) < 1000 or not any(r[0] == "Aaron Judge" for r in out):
