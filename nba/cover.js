@@ -30,11 +30,7 @@ function plural(n,w){return n+" "+w+(n===1?"":"s")}
 function logo(t,s){return'<span class="lg" style="--s:'+s+"px;--t1:"+TI[t].c1+'" aria-hidden="true">'+t+'<img src="https://a.espncdn.com/i/teamlogos/nba/500/'+(LOGO[t]||t.toLowerCase())+'.png" alt="" loading="lazy" onerror="this.remove()"></span>'}
 
 /* team colors that stay readable on the dark page */
-function rgb(c){return[1,3,5].map(function(i){return parseInt(c.substr(i,2),16)})}
-function lum(c){var a=rgb(c).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*a[0]+.7152*a[1]+.0722*a[2]}
-function ink(c){return lum(c)>.3?"#06080c":"#ffffff"}
-function lift(c,min){var a=rgb(c);for(var i=0;i<24&&(lum(c)+.05)/.055<min;i++){a=a.map(function(v){return Math.round(v+(255-v)*.12)});c="#"+a.map(function(v){return(v<16?"0":"")+v.toString(16)}).join("")}return c}
-function colors(t){var a=lift(TI[t].c1,2.6),s=root.style;s.setProperty("--ac",a);s.setProperty("--acink",ink(a));s.setProperty("--act",lift(TI[t].c1,8))}
+function colors(t){var x=NBAUI.tone(TI[t].c1),s=root.style;s.setProperty("--ac",x.c);s.setProperty("--acink",x.ink);s.setProperty("--act",x.text)}
 
 var HL=[["exp","Expiring","#ff8f8f",function(p,k){return !tw(p)&&p.c.length===k+1}],
   ["top","Top 10 salaries","#ffd166",function(p,k){return top10(k).indexOf(p)>=0}],
@@ -53,7 +49,7 @@ function depth(t,k){
   return out;
 }
 var XY=[[50,52],[85,31],[15,31],[68,4],[32,4]],LINES='<g stroke="#8f5b28" stroke-width=".1" opacity=".55">'+[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95].map(function(x){return'<path d="M'+x+' 0V66"/>'}).join("")+"</g>";
-function jersey(s){return'<svg viewBox="0 0 64 62" aria-hidden="true"><path d="M20 3C20 14 16 20 8 24V58H56V24C48 20 44 14 44 3L38 3C37 12 27 12 26 3Z" fill="'+TI[S.t].c1+'" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-linejoin="round"/><path d="M8 51H56" stroke="'+TI[S.t].c2+'" stroke-width="5"/><text x="32" y="41" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="20" fill="'+ink(TI[S.t].c1)+'">'+s+"</text></svg>"}
+function jersey(s){return'<svg viewBox="0 0 64 62" aria-hidden="true"><path d="M20 3C20 14 16 20 8 24V58H56V24C48 20 44 14 44 3L38 3C37 12 27 12 26 3Z" fill="'+TI[S.t].c1+'" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-linejoin="round"/><path d="M8 51H56" stroke="'+TI[S.t].c2+'" stroke-width="5"/><text x="32" y="41" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="20" fill="'+NBAUI.tone(TI[S.t].c1).ink+'">'+s+"</text></svg>"}
 function chip(p,k,H){return'<button class="chip'+(H&&H[3](p,k)?" hl":"")+'" data-c="who" data-i="'+p.i+'"'+(H?' style="--h:'+H[2]+'"':"")+' aria-label="'+h(p.n)+", "+pos(p)+", "+(tw(p)?"two-way contract":m(pay(p,k)))+'"><b>'+h(short(p.n))+"</b><em>"+amt(p,k)+"</em></button>"}
 function court(k){
   var H=hl(),d=depth(S.t,k),c1=TI[S.t].c1,low=Math.max(d[3].length,d[4].length),side=Math.max(d[1].length,d[2].length),n=d.reduce(function(s,x){return s+x.length},0);
