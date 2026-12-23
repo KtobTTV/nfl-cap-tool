@@ -2,7 +2,7 @@
    The game (data.js, sim.js, league.js, game.js, ui.js) loads the first time someone opens #gm */
 (function(){
 "use strict";
-var D=window.CFB_NIL,$=function(i){return document.getElementById(i)};
+var D=window.CFB_NIL,NOW=window.CFB_NOW,$=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var T=D.teams.map(function(t,i){return {i:i,ab:t[0],name:t[1],nick:t[2],espn:t[3],conf:t[4],c1:t[5],c2:t[6]}}),AT={};T.forEach(function(t){AT[t.ab]=t});
 /* k: 2 a reported deal, 1 On3's valuation, 0 our estimate */
@@ -48,7 +48,11 @@ function at(t,pos){
 function inSlot(t,s){return at(t,s[1]).filter(function(p,i){return i%s[3]===s[2]})}
 
 /* ---------- Highlights ---------- */
-var FL={deal:["Reported deals","#7ee0a1",function(p){return p.k===2}],on3:["On3 valuations","#6fd3ff",function(p){return p.k===1}],top:["Top 10 paid","#ffd166",function(p){return p.rk<=10&&!p.t.none}],fr:["Freshmen","#c9a7ff",function(p){return p.y===1}],sr:["Seniors","#ffb26b",function(p){return p.y===4}]};
+/* Said to be entering the portal, from now.js */
+var OUT={};Object.keys(NOW.out).forEach(function(a){NOW.out[a].forEach(function(n){OUT[a+"|"+n]=1})});
+function out(p){return !!OUT[p.t.ab+"|"+p.n]}
+function no(t){var i=NOW.rank.indexOf(t.ab);return i<0?"":'<span class="no">'+(i+1)+"</span> "}
+var FL={port:["Entering the portal","#ff9d9d",out],deal:["Reported deals","#7ee0a1",function(p){return p.k===2}],on3:["On3 valuations","#6fd3ff",function(p){return p.k===1}],top:["Top 10 paid","#ffd166",function(p){return p.rk<=10&&!p.t.none}],fr:["Freshmen","#c9a7ff",function(p){return p.y===1}],sr:["Seniors","#ffb26b",function(p){return p.y===4}]};
 function hl(p){return S.fl&&FL[S.fl][2](p)?" hl":""}
 
 /* ---------- The field ---------- */
@@ -69,8 +73,11 @@ function slot(t,s){
     l.map(function(p,i){var n=ln.indexOf(ln[i])!==ln.lastIndexOf(ln[i])?p.n.charAt(0)+". "+ln[i]:ln[i],g=tagOf(p);return '<button type="button" class="chip k'+p.k+(i?" bk b"+i:"")+hl(p)+'" data-p="'+p.id+'" style="z-index:'+(9-i)+'" aria-label="'+esc(p.n)+", "+PN[p.p].toLowerCase()+", "+fig(p).replace("~","about ")+", "+KIND[p.k].toLowerCase()+'"><b>'+esc(n)+"</b><em>"+(g?"<i>"+g+"</i>":"")+fig(p)+"</em></button>"}).join("")+(l.length?"":'<span class="chip"><b>None listed</b></span>')+"</div>"}
 function field(t){return '<div class="stage"><div class="field">'+turf(t)+SIDES[S.side].slice().sort(function(a,b){return a[5]-b[5]||a[4]-b[4]}).map(function(s){return slot(t,s)}).join("")+"</div></div>"}
 
+/* The game draws its depth chart on the same field */
+window.CFBField={turf:turf,last:last,SIDES:SIDES,SHIRT:SHIRT};
+
 /* ---------- Lists ---------- */
-function row(p,i,school){return '<li><button type="button" class="prow'+hl(p)+'" data-p="'+p.id+'"><span class="rk">'+(i==null?p.p:i)+"</span>"+(school?logo(p.t,"xs"):"")+'<span class="who"><b>'+esc(p.n)+"</b><small>"+(i==null?"":p.p+", ")+(school?esc(p.t.name)+", ":"")+yr(p).toLowerCase()+(p.o?", rated "+p.o:"")+'</small></span><span class="amt k'+p.k+'"><b>'+fig(p)+"</b><small>"+(p.t.none?"Can\u2019t take NIL":KIND[p.k])+"</small></span></button></li>"}
+function row(p,i,school){return '<li><button type="button" class="prow'+hl(p)+'" data-p="'+p.id+'"><span class="rk">'+(i==null?p.p:i)+"</span>"+(school?logo(p.t,"xs"):"")+'<span class="who"><b>'+esc(p.n)+"</b><small>"+(i==null?"":p.p+", ")+(school?no(p.t)+esc(p.t.name)+", ":"")+yr(p).toLowerCase()+(p.o?", rated "+p.o:"")+(out(p)?', <span class="go1">entering the portal</span>':"")+'</small></span><span class="amt k'+p.k+'"><b>'+fig(p)+"</b><small>"+(p.t.none?"Can\u2019t take NIL":KIND[p.k])+"</small></span></button></li>"}
 function list(t){
   var side={off:["QB","RB","WR","TE","OL"],def:["EDGE","DT","LB","CB","S"],st:["ST"]}[S.side];
   return '<div class="lists">'+GROUPS.filter(function(g){return side.indexOf(g[0])>=0}).map(function(g){var l=t.pl.filter(function(p){return g[2].indexOf(p.p)>=0}).sort(function(a,b){return b.m-a.m||worth(b)-worth(a)}),m=l.reduce(function(a,p){return a+p.m},0);
@@ -88,7 +95,7 @@ function draw(){
   var t=S.t,h,f=document.activeElement&&document.activeElement.id;theme(t);document.title=(S.page==="players"?"Every player\u2019s NIL money":t.name+" "+t.nick+" NIL money")+" | College Football";
   if(S.page==="players"){$("front").innerHTML=players();fill();return}
   var n=t.pl.filter(function(p){return p.k}).length;
-  h='<header class="top"><button type="button" class="arrow" id="prev" aria-label="Previous school"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="tw"><h1><button type="button" id="team" aria-haspopup="dialog">'+logo(t,"big")+"<span>"+esc(t.name)+'</span><i aria-hidden="true"></i></button></h1><p>'+conf(t)+' <span class="pill">2026 rosters</span></p></div><button type="button" class="arrow" id="next" aria-label="Next school"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></header>'+hub();
+  h='<header class="top"><button type="button" class="arrow" id="prev" aria-label="Previous school"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="tw"><h1><button type="button" id="team" aria-haspopup="dialog">'+logo(t,"big")+"<span>"+no(t)+esc(t.name)+'</span><i aria-hidden="true"></i></button></h1><p>'+conf(t)+' <span class="pill">2026 rosters</span></p></div><button type="button" class="arrow" id="next" aria-label="Next school"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></header>'+hub();
   h+='<div class="ctl"><div class="seg" role="group" aria-label="Side of the ball">'+["off","def","st"].map(function(k){return '<button type="button" id="s-'+k+'" data-side="'+k+'" aria-pressed="'+(S.side===k)+'">'+(k==="st"?'Special<span class="w"> teams</span>':SIDEN[k])+"</button>"}).join("")+'</div><div class="vs"><button type="button" id="v-f" data-view="0" aria-pressed="'+!S.list+'" aria-label="Field view" title="Field view">'+IC.f+'</button><button type="button" id="v-l" data-view="1" aria-pressed="'+S.list+'" aria-label="List view" title="List view">'+IC.l+"</button></div></div>";
   h+='<button type="button" class="cost" id="how" aria-haspopup="dialog">'+(t.none?"<span><b>No NIL money.</b> Cadets and midshipmen aren\u2019t allowed to take it</span>":"<span><b>About "+mil(t.sum)+"</b> for "+t.pl.length+" players</span>")+"<em>"+(t.none?"Why":n?n+" public, the rest estimated":"All estimated")+"</em></button>";
   h+='<div class="hls" role="group" aria-label="Highlight players"><span>Highlight</span>'+Object.keys(FL).map(function(k){return '<button type="button" id="h-'+k+'" data-fl="'+k+'" aria-pressed="'+(S.fl===k)+'" style="--hl:'+FL[k][1]+'">'+FL[k][0]+"</button>"}).join("")+"</div>";
@@ -119,7 +126,7 @@ function card(p){
   else if(p.k===2)x="<p><b>What was reported:</b> "+esc(p.said)+'. <a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(p.who)+"</a></p>"+(p.on3?"<p><b>On3\u2019s valuation:</b> "+money(p.on3)+". On3 updates it through the year, so it can already reflect next season.</p>":"");
   else if(p.k===1)x='<p>This is <a href="https://www.on3.com/nil/rankings/player/college/football/" target="_blank" rel="noopener">On3\u2019s NIL valuation</a>: what On3 projects a year of his pay and endorsements is worth. It isn\u2019t a contract, and On3 updates it through the year, so it can already reflect next season.</p>';
   else x="<p>Nobody has published a figure for "+esc(p.n)+". This is our estimate from official pay data for his position, his EA rating and what "+esc(t.name)+"\u2019s "+(D.cost[t.ab]?"roster is thought to cost":"level of football pays")+". The real number could be far off.</p>";
-  open('<div class="ch">'+logo(t,"big")+"<div><h2>"+esc(p.n)+"</h2><p>"+PN[p.p]+", "+yr(p).toLowerCase()+", "+esc(t.name)+'</p></div></div><div class="big k'+p.k+'"><b>'+fig(p)+"</b><span>"+(t.none?"":KIND[p.k])+"</span></div>"+x+'<dl><div><dt>EA rating</dt><dd>'+(p.o||"Not listed")+"</dd></div>"+(t.none?"":"<div><dt>On the team</dt><dd>No. "+p.rk+" of "+t.pl.length+"</dd></div>"+(tagOf(p)==="2027 deal"?"":"<div><dt>Share of roster</dt><dd>"+(p.m/t.sum*100).toFixed(1)+"%</dd></div>"))+"</dl>"+(S.page==="players"?'<a class="go" href="#'+t.ab+'">See '+esc(t.name)+"</a>":""),p.n)}
+  open('<div class="ch">'+logo(t,"big")+"<div><h2>"+esc(p.n)+"</h2><p>"+PN[p.p]+", "+yr(p).toLowerCase()+", "+no(t)+esc(t.name)+'</p></div></div>'+(out(p)?'<p class="go1">He has said he\u2019s entering the transfer portal. It opens January 4.</p>':"")+'<div class="big k'+p.k+'"><b>'+fig(p)+"</b><span>"+(t.none?"":KIND[p.k])+"</span></div>"+x+'<dl><div><dt>EA rating</dt><dd>'+(p.o||"Not listed")+"</dd></div>"+(t.none?"":"<div><dt>On the team</dt><dd>No. "+p.rk+" of "+t.pl.length+"</dd></div>"+(tagOf(p)==="2027 deal"?"":"<div><dt>Share of roster</dt><dd>"+(p.m/t.sum*100).toFixed(1)+"%</dd></div>"))+"</dl>"+(S.page==="players"?'<a class="go" href="#'+t.ab+'">See '+esc(t.name)+"</a>":""),p.n)}
 function how(){var t=S.t,c=cost(t);
   open("<h2>Where these numbers come from</h2><p>Schools don\u2019t publish what they pay players, and most deals never come out. Every figure here is one of three kinds.</p>"+
     '<h3 class="k2">Reported deals</h3><p>A news outlet reported the contract. The player\u2019s card has what it said and a link. '+P.filter(function(p){return p.k===2}).length+" players.</p>"+
@@ -131,7 +138,7 @@ function pick(){
   var c=$("k-l").querySelector("[aria-current]");if(c)c.scrollIntoView({block:"center"});$("k-q").focus({preventScroll:true})}
 function plist(q){
   q=plain(q).trim();var P4={ACC:1,"Big 12":1,"Big Ten":1,SEC:1},by={};T.forEach(function(t){if(!q||plain(t.name+" "+t.nick+" "+t.ab).indexOf(q)>=0)(by[t.conf]=by[t.conf]||[]).push(t)});
-  $("k-l").innerHTML=Object.keys(by).sort(function(a,b){return (P4[b]||0)-(P4[a]||0)||(a<b?-1:1)}).map(function(c){return "<h3>"+(c==="Ind"?"Independents":c)+'</h3><div class="pk">'+by[c].sort(function(a,b){return a.name<b.name?-1:1}).map(function(t){return '<a href="#'+t.ab+SLUG[S.side]+'"'+(t===S.t?' aria-current="true"':"")+">"+logo(t)+"<span><b>"+esc(t.name)+"</b><small>"+(t.none?"No NIL money":"About "+mil(t.sum))+"</small></span></a>"}).join("")+"</div>"}).join("")||"<p>No school by that name.</p>"}
+  $("k-l").innerHTML=Object.keys(by).sort(function(a,b){return (P4[b]||0)-(P4[a]||0)||(a<b?-1:1)}).map(function(c){return "<h3>"+(c==="Ind"?"Independents":c)+'</h3><div class="pk">'+by[c].sort(function(a,b){return a.name<b.name?-1:1}).map(function(t){return '<a href="#'+t.ab+SLUG[S.side]+'"'+(t===S.t?' aria-current="true"':"")+">"+logo(t)+"<span><b>"+no(t)+esc(t.name)+"</b><small>"+(t.none?"No NIL money":"About "+mil(t.sum))+"</small></span></a>"}).join("")+"</div>"}).join("")||"<p>No school by that name.</p>"}
 
 /* ---------- Addresses: #IOWA, #IOWA/defense, #players, #gm ---------- */
 var LD=false,GAME=["data.js","sim.js","league.js","game.js","ui.js"];

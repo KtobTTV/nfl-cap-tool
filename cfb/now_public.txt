@@ -1,0 +1,97 @@
+# College football right now, checked December 23, 2026. build_now.py turns this into now.js.
+# The portal opens January 4, 2027. These players have said they're going into it. Nobody can sign anywhere until it opens.
+# Sources: https://www.espn.com/college-football/story/_/id/50820621/transfer-portal-best-available-players
+#          https://247sports.com/season/2027-football/transferportaltop/
+#          https://www.on3.com/transfer-portal/wire/football/2027/
+#          https://commitodds.com/portal/qb/
+#          https://sports.yahoo.com/college-football/articles/bryce-underwood-makes-transfer-portal-012913429.html
+# out|school|names
+out|MICH|Bryce Underwood; Andrew Marsh; Cam Brandt
+out|ORST|Braden Atkinson
+out|MEM|Marcus Stokes; Stonka Burnside
+out|NCST|CJ Bailey; Josiah Victor
+out|MINN|Drake Lindsey; Michael Merdinger
+out|BAY|DJ Lagway; Garrick Ponder
+out|TLSA|Baylor Hayes
+out|KSU|Avery Johnson; Jaron Tibbs; JoJo Scott; Wendell Gregory; Darien Whitaker Jr.; Blake Barnett
+out|ALA|Austin Mack; Chuck McDonald III; Dre Kirkpatrick Jr.
+out|TA&M|Marcel Reed; Mario Craver; Rueben Owens II; Dezz Ricks; Rickey Gibson III
+out|PUR|Fame Ijeboi
+out|GAST|Qwantavius Wiggins; Tyson McCrary
+out|UTSA|Will Henderson III; A'Marion Peterson
+out|SMU|Kendrick Raphael; Joshua Bates; Yannick Smith; Marcellus Barnes
+out|CSU|Tommy Maher; Hauss Hejny
+out|UNT|Justin Stevenson; Ziondre Williams
+out|CAL|Taimane Purcell; Jaron-Keawe Sagapolutele; Dorian Thomas
+out|UL|Caden Jensen; Brent Gordon Jr.
+out|TCU|Ka'Morreun Pimpton; Jamel Johnson; Paul Oyewale
+out|SYR|David Clement; Nissi Ogbebor; Chris D'Appolonia; Steve Angeli
+out|VAN|Jayvontay Conner; Mason Lewis; Martel Hight; Blaze Berlowitz
+out|LOU|Eryx Daugherty
+out|ISU|Braden Smith; Zaimir Hawk
+out|MISS|Connor Howes; Traylon Ray
+out|MIA|Jackson Cantwell; Cam Vaughn
+out|USC|Kameryn Crawford; Braylan Shelby; Floyd Boucard; Zacharyus Williams; Jamaal Jarrett; Marcelles Williams
+out|MD|Zahir Mathis; Zion Elee
+out|NEV|Dylan LaBarbera; EJ Smith
+out|OSU|John Walker; Legend Bey; Anthony Rogers; Justyn Martin
+out|M-OH|Roosevelt Andrews III; David McComb; Malcolm McCain
+out|AUB|Xavier Atkins; Bryson Washington; Locklan Hewlett
+out|LT|Alonzo Jackson Jr.; Blake Baker; Trey Kukuk; Jalen Mickens
+out|TEX|Ty'Anthony Smith
+out|UCF|Antione Jackson
+out|UAB|Jo'Tavion Pierce; Rod Robinson II
+out|GT|Tae Harris; Alberto Mendoza; Noah Carter; Malachi Hosley
+out|PITT|Cruce Brookins; Isaiah Neal; Ryan Carretta; Jaeden Moore
+out|MSST|Isaac Smith; Brodie McWhorter; Dre Riley
+out|BGSU|Kal-El Pascal
+out|FSU|Mandrell Desir; Darryll Desir; Teriq Mallory; Quintrevion Wisner; Nehemiah Chandler; Rylan Kennedy; Jayvan Boggs; Malachi Marshall; Kevin Sperry
+out|ASU|Omarion Miller; AJ Ia
+out|TOL|John Alan Richter
+out|OKST|Jaleel Johnson
+out|NEB|Jacory Barney Jr.; TJ Lateef; Riley Van Poppel
+out|TENN|Chaz Coleman; Tim Merritt; Travis Smith Jr.; Jadon Perlotte; Daevin Hobbs; Jeremiah Telander
+out|FLA|Caden Jones
+out|NAVY|Malcolm Johnson
+out|USA|Ethan Hubbard
+out|LSU|Jayce Brown; Harlem Berry; Coen Echols
+out|CCU|Deuce Bailey
+out|BC|Kristian Phillips; Anthony Coellner
+out|RUTG|Chris Vigna; Sebastian Jusma; Elijah King; Terrell Mitchell
+out|MOST|Joel Boamah
+out|SJSU|Carson Clark
+out|OU|Tory Blaylock; Jett Niu
+out|ILL|Brandon Hansen; Michael Clayton II
+out|NIU|Telly Johnson Jr.
+out|KU|Keaton Kubecka; Chase Jenkins
+out|NMSU|AJ Williams III; Adam Damante
+out|ARK|Shelton Lewis; AJ Hill; Wyatt Simmons
+out|BALL|Cole Mosier; Tyler Mizzell
+out|TTU|Charles Anderson; Marcus Ramon-Edwards; Tarrion Grant; Lloyd Jones II; Will Hammond
+out|PSU|Cooper Cousins
+out|UGA|Bo Hughley
+out|MSU|Andrew Dennis; Leo Hannan
+out|IND|Seaonta Stewart
+out|WVU|KJ Henson; Armoni Weaver-Bomar; John Johnson III; Scotty Fox Jr.
+out|WIS|Carter Smith; Deuce Adams; Danny O'Neil
+out|CLEM|Christopher Vizzina
+out|CIN|Samaj Jones
+out|UCLA|Colton Gumino
+out|TULN|Jay Beamon; Cade Scott
+out|EMU|Jace Stuckey
+out|OHIO|Matt Vezza
+out|CMU|Angel Flores
+out|FRES|Khristian Martin
+out|SHSU|Landyn Locke
+out|RICE|PJ Crayton
+out|KENN|Rickie Collins
+out|WKU|Brock Glenn; Rodney Tisdale
+out|WSU|Caden Pinnick
+out|AKR|Cibastian Broughton
+out|JVST|Caden Creel
+out|USU|Kaleb Maryland; Grady Brosterhous
+out|ODU|Ryan Huff
+out|ULM|Aidan Armenta
+# The College Football Playoff committee's last ranking, December 6, 2026, best first, by ESPN team number
+# https://site.api.espn.com/apis/site/v2/sports/football/college-football/rankings
+rank|61 254 87 154 251 2633 2390 252 84 2641 2294 30 333 201 26 12 2483 248 57 194 145 264 2 96 275
