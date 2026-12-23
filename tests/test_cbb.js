@@ -1,0 +1,36 @@
+// The college basketball game's rules: node tests/test_cbb.js
+const fs=require("fs"),path=require("path"),assert=require("assert");
+global.window=global;for(const f of ["data.js","engine.js"])(0,eval)(fs.readFileSync(path.join(__dirname,"../cbb",f),"utf8"));
+const D=window.CBB,at=n=>D.teams.findIndex(t=>t.n===n);
+assert.equal(D.teams.length,365);assert.equal(D.confs.length,32);
+for(const [school,seed] of [["Duke",1],["Murray St",2],["Yale",3],["Le Moyne",4]]){
+  let G=E.start(D,at(school),seed);
+  // the season starts from the real records
+  G.t.forEach((T,t)=>assert.equal(T.w+T.l,D.nd[t][0]+D.nd[t][1]+D.done.filter(g=>g[1]===t||g[2]===t).length));
+  for(let y=0;y<4;y++){
+    while(G.ph==="season")E.week();
+    while(G.ph==="conf")E.confRound();
+    // 76 teams: 32 champions, 44 others, four regions of 16 lines, twelve Opening Round games
+    const S=G.br.seed,f=Object.keys(S);assert.equal(f.length,76);G.ct.forEach(c=>assert(S[c.w]));assert.equal(G.br.open.length,12);
+    const aq=new Set(G.ct.map(c=>c.w));assert.equal(G.br.open.filter(o=>aq.has(o[1])&&aq.has(o[2])).length,6);assert.equal(G.br.open.filter(o=>!aq.has(o[1])&&!aq.has(o[2])).length,6);
+    for(let r=0;r<4;r++)assert.equal(new Set(f.filter(t=>S[t][1]===r).map(t=>S[t][0])).size,16);
+    while(G.ph==="ncaa")E.ncaaRound();
+    assert.equal(G.br.rs.map(r=>r.length).join(),"12,32,16,8,4,2,1");
+    G.gs.forEach(g=>assert(g[5]!==g[6]&&g[5]>20));
+    for(const k in G.bx){const g=G.gs.find(g=>g[0]+"-"+g[1]+"-"+g[2]===k),b=G.bx[k];
+      for(const [s,l] of [[g[5],b.h],[g[6],b.a]]){assert.equal(l.reduce((n,x)=>n+x[3],0),s,"box score adds up");assert.equal(l.reduce((n,x)=>n+x[2],0),200+25*g[7],"minutes add up");
+        l.forEach(x=>assert(x[9]<=x[10]&&x[11]<=x[12]&&x[13]<=x[14]&&x[11]<=x[9]))}}
+    if(G.fired)E.takeJob(G.jobs[0]);
+    // settle the budget, then the portal
+    const mine=()=>E.back(G.me).sort((a,b)=>a.r-b.r);let i=0;while(E.stayErr()&&mine().length)mine()[0].cut=1;
+    assert.notEqual(E.openPortal(),false);
+    while(G.ph==="portal"){for(const p of G.por.concat(G.rec)){if(p.to==null&&!p.of&&E.room(G.me)>0&&E.wouldBe(p)>.3)E.offer(p,E.worth(p),"start")}E.portalRound();
+      assert(E.room(G.me)>=0,"never over 15");assert(E.cash(G.me)>=0,"never over budget")}
+    const ids=new Set();G.t.forEach(T=>T.ros.concat(T.cm).forEach(p=>{assert(!ids.has(p.id),"on two teams");ids.add(p.id)}));
+    E.newYear();
+    G.t.forEach((T,t)=>{assert(T.ros.length>=13&&T.ros.length<=15,D.teams[t].n+" has "+T.ros.length);T.ros.forEach(p=>assert(p.y>=1&&p.y<=5&&p.r>=40&&p.r<=98))});
+    const n=G.t.map(()=>0);G.gs.forEach(g=>{n[g[1]]++;n[g[2]]++;assert(g[1]!==g[2])});assert(Math.min(...n)>=22&&Math.max(...n)<=32,"games "+Math.min(...n)+" to "+Math.max(...n));
+    G=E.load(D,JSON.parse(JSON.stringify(E.clean())));
+  }
+  console.log("ok",school);
+}
