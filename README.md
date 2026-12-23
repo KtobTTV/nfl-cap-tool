@@ -79,6 +79,13 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 
 ## College football
 
+The page opens like the NFL one: every school's current players on the field with their NIL money, a list of every player, and the game behind the My GM card (`#gm`). `front.js` and `front.css` draw it, and the game's own scripts load only when someone opens it.
+
+- `build_nil.py` writes `cfb/nil.js`. Each figure is a reported deal, On3's published valuation, or our estimate, and the page marks which. Estimates come from the College Sports Commission's official pay by position, EA ratings and published roster costs; the script explains the method.
+- `nil_public.txt` holds the public figures by hand, with links. Add a deal or refresh the On3 list there, change `AS_OF` in the script, and run `python cfb/build_nil.py`.
+
+The game:
+
 `cfb/` is a separate game with its own page: https://ktobttv.github.io/nfl-cap-tool/cfb/. It shares nothing with the NFL page but its look, and it saves in the browser (IndexedDB, one school at a time).
 
 - `sim.js` plays one game snap by snap. Every game in the country goes through it, so scores, box scores and season stats always agree. `league.js` holds the rest of the world (rosters, money, schedule, polls, playoff, recruiting, portal) with no screen code, and `ui.js` draws it.
