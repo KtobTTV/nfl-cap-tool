@@ -239,6 +239,8 @@ function awards(S){
     o[lg]={mvp:best(p=>!isP(p),p=>w(p)+(pct(S.teams[p.t])-.5)*3),cy:best(isP,w),roy:best(p=>p.svc<.76&&(isP(p)?p.st.o>150:p.st.pa>200),w)}}
   return o;
 }
+/* the hitters closest to a league's MVP, best first */
+function mvpRace(S,lg){return Object.values(S.players).filter(p=>p.st&&p.t&&S.meta[p.t].lg===lg&&!isP(p)).map(p=>[p,line(p).war+(pct(S.teams[p.t])-.5)*3]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0])}
 function endSeason(S){
   S.awards=awards(S);
   for(const p of Object.values(S.players))if(p.st){const l=line(p);(p.log=p.log||[]).push({y:S.year,t:p.t,s:p.st,war:r1(l.war),ovr:p.ovr})}
@@ -409,6 +411,6 @@ function fitCap(S,id){ // hard cap: a computer team over it gives its worst cont
     if(!to)break;p.t=to;S.teams[id].lineup=S.teams[to].lineup=null;
   }
 }
-Object.assign(M,{schedule,game,startSeason,mustFix,playDay,standings,seeds,setModes,startPlayoffs,playRound,RN,line,leagueLine,awards,openDraft,draftPick,cpuPick,cpuTrade,shopPlayer,nextYear,develop,settle,pool,minAsk,worth,faWeek,cpuRoster,inSeasonFix,pct});
+Object.assign(M,{schedule,game,startSeason,mustFix,playDay,standings,seeds,setModes,startPlayoffs,playRound,RN,line,leagueLine,awards,mvpRace,openDraft,draftPick,cpuPick,cpuTrade,shopPlayer,nextYear,develop,settle,pool,minAsk,worth,faWeek,cpuRoster,inSeasonFix,pct});
 if(typeof module!=="undefined")module.exports=M;
 })(typeof globalThis!=="undefined"?globalThis:this);

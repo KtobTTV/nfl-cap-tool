@@ -84,6 +84,7 @@ function draw(){
   const nr=$(".rail"),sel=$('.rail [aria-selected="true"]');nr.scrollLeft=rx;if(sel&&nr.scrollWidth>nr.clientWidth&&draw.tab!==ui.tab)nr.scrollLeft=sel.offsetLeft-nr.clientWidth/2+sel.offsetWidth/2;draw.tab=ui.tab;
   for(const[k,y]of keep){const e=$(`[data-keep="${k}"]`);if(e)e.scrollTop=y}
   window.scrollTo(0,scroll);
+  if(window.AwardShow)AwardShow.watch(S,S.phase==="end"&&S.awards&&S.awards.AL.mvp&&S.awards.NL.mvp?S.year:0,mvpShow,()=>!!S&&location.hash==="#gm");
 }
 /* the year as a row of stages, and what this one is for */
 function stages(){
@@ -200,10 +201,17 @@ VIEW.season=()=>{
     const c=S.ps.champ,H=S.hist[S.hist.length-1];
     h=`<h2>${S.phase==="end"?(c===id?"World Series champions":`${T(c).name} win it all`):"The playoffs"}</h2>`;
     if(S.phase==="end")h+=`<p class="lede">You went ${H.w}–${H.l}. The owner wanted: ${esc(H.goal.toLowerCase())}. ${H.ok?"You did it.":"You fell short."} The owner's trust in you is ${Math.round(H.trust)} of 100.</p>`;
-    h+=`<div style="margin-top:18px">${bracket()}</div><div class="cols">${lastGame()}${S.phase==="end"?`<section><h3>Awards</h3>${awardsBox(S.awards)}</section>`:""}<section><h3>News</h3><div style="margin-top:8px">${newsList(8)}</div></section></div>`;
+    h+=`<div style="margin-top:18px">${bracket()}</div><div class="cols">${lastGame()}${S.phase==="end"?`<section><h3>Awards</h3>${awardsBox(S.awards)}${S.awards.AL.mvp&&S.awards.NL.mvp?`<button class="btn sm" data-award-show style="margin-top:10px">Watch the MVP ceremony</button>`:""}</section>`:""}<section><h3>News</h3><div style="margin-top:8px">${newsList(8)}</div></section></div>`;
   }
   return`<div class="split"><div>${h}</div>${side()}</div>`;
 };
+/* the MVP ceremony (awards.js): one award for each league */
+function mvpShow(){
+  M.leagueLine(S);const one=lg=>{const A=S.awards[lg],top=M.mvpRace(S,lg).filter(p=>p.id!==A.mvp.id).map(p=>({id:p.id,n:p.n,t:p.t}));
+    return{award:lg+" Most Valuable Player",intro:lg==="AL"?"We start with the American League.":"Now, the National League.",people:[A.mvp,...top].slice(0,4).map(a=>{const p=PL(a.id),t=T(a.t),l=p&&p.st&&M.line(p);
+      return{n:a.n,team:full(a.t),pos:p?p.pos[0]:"",line:l?`${f3(l.avg)}, ${p.st.hr} HR, ${l.war.toFixed(1)} WAR`:"",c1:t.c1,c2:t.c2,logo:`https://a.espncdn.com/i/teamlogos/mlb/500/${ESPN[a.t]||a.t.toLowerCase()}.png`,mine:a.t===me()}})}};
+  return{sport:"mlb",year:S.year,rounds:[one("AL"),one("NL")]};
+}
 function awardsBox(a){return`<div class="box" style="margin-top:8px">${["AL","NL"].map(l=>[["MVP","mvp"],["Cy Young","cy"],["Rookie of the Year","roy"]].map(([n,k])=>a[l][k]?`<div class="row"><span class="g">${PL(a[l][k].id)?`<button class="lnk" data-p="${a[l][k].id}">${esc(a[l][k].n)}</button>`:esc(a[l][k].n)} <span class="mut">${T(a[l][k].t).name}</span></span><small>${l} ${n}</small></div>`:"").join("")).join("")}</div>`}
 function holesOf(id,n){
   const all={};for(const t in S.teams){const s=M.side(S,t),L={};for(const x of s.bat)L[x.q]=[M.war(x.p),x.p];

@@ -6,6 +6,7 @@
 <title>NFL Cap Field: team contracts by season</title>
 <meta name="claude:search" content="An interactive NFL roster and salary cap explorer on a dark stadium-style screen. Cycle through all 32 teams, switch between offense and defense, pick a season, and tap any jersey on a lit football field to see who is under contract at that position. A tracker at the bottom shows committed salary against the cap. Uses real contract data from Over The Cap. Similar to a depth chart or Over The Cap style tool.">
 <script src="sports.js" defer></script>
+<script src="awards.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -5931,7 +5932,8 @@ function devLine(me,w){
    Given out when the season ends. A player's year is his rating, some luck from the seed, his team's record and the games
    he missed. As in real life the MVP is nearly always a quarterback on a winning team, and pass rushers lead for the
    defensive award. Each winner is [id, name, position, team, rating]. */
-function seaAwards(){
+/* race: the five men closest to MVP, for the ceremony */
+function seaAwards(race){
   var s=FA.season,A=seaAll(),all=[],aw={},ap=[],inj=s.inj||[];
   TEAMS.forEach(function(t){var ab=t.abbr,r=A.rec[ab],win=r.w+r.x/2,by={};
     rosterFor(t,FAY).forEach(function(p){if(!(hitIn(p,FAY)>0)||!STARTN[p.g]||p.pos==="FB")return;var o=ovr(p)||NOR,rk=!!(p.drafted&&p.school&&p.pk);
@@ -5945,7 +5947,7 @@ function seaAwards(){
   var ST=seaStats(),SZ=ST?stScoreAll(ST.rs):{};all.forEach(function(q){if(SZ[q.id]!=null)q.v=q.v-q.lk*1.5+SZ[q.id]*3;q.ln=ST&&ST.rs[q.id]?stLine(ST.rs[q.id]):""});
   function top(f,n){return all.map(function(q){return {q:q,s:f(q)}}).filter(function(x){return x.s!=null}).sort(function(a,b){return b.s-a.s}).slice(0,n||1).map(function(x){return [x.q.id,x.q.n,x.q.g,x.q.t,x.q.o].concat(x.q.ln?[x.q.ln]:[])})}
   var off=function(q){return SOFF[q.g]!=null};
-  aw.mvp=top(function(q){return q.gp<13?null:q.g==="QB"?(q.v-60)+(q.win-8.5)*2.2:/^(RB|WR|EDGE)$/.test(q.g)?(q.v-80)+(q.win-8.5)*1.2:null})[0];
+  var mv=function(q){return q.gp<13?null:q.g==="QB"?(q.v-60)+(q.win-8.5)*2.2:/^(RB|WR|EDGE)$/.test(q.g)?(q.v-80)+(q.win-8.5)*1.2:null};aw.mvp=top(mv)[0];
   aw.opoy=top(function(q){return q.gp<12||!/^(QB|RB|WR|TE)$/.test(q.g)||(aw.mvp&&q.id===aw.mvp[0])?null:q.v-(q.g==="QB"?4:q.g==="TE"?13:0)})[0];
   aw.dpoy=top(function(q){return q.gp<12||off(q)?null:q.v+({EDGE:8,IDL:0,CB:1,S:-1}[q.g]||0)})[0];
   aw.oroy=top(function(q){return !q.rk||q.gp<9||!off(q)?null:q.v+({QB:12,RB:4,WR:4,TE:0}[q.g]||(RG[q.g]?-10:0))-q.pick/20})[0];
@@ -5954,9 +5956,15 @@ function seaAwards(){
   aw.sb=top(function(q){var x=SB[q.id];if(q.t!==A.ch||!q.sb||!x)return null;return q.g==="QB"?11+sv(x,"pyd")/30+sv(x,"ptd")*4-sv(x,"int")*4+sv(x,"rtd")*4:off(q)?(sv(x,"ryd")+sv(x,"cyd"))/9+(sv(x,"rtd")+sv(x,"ctd"))*4:sv(x,"sk")*5+sv(x,"di")*8+sv(x,"tkl")*.5+sv(x,"pd")*1.5})[0];
   if(aw.sb)aw.sb[5]=stLine(SB[aw.sb[0]]);
   Object.keys(APN).forEach(function(g){ap=ap.concat(top(function(q){return q.g===g&&q.gp>=11?q.v:null},APN[g]))});
+  if(race)return top(mv,5);
   AWN.forEach(function(a){if(!aw[a[0]])delete aw[a[0]]});
   return {aw:aw,ap:ap};
 }
+/* The MVP ceremony (awards.js) once the season is over */
+function mvpShow(){
+  var m=FA.season.aw.aw.mvp;return {sport:"nfl",year:FAY,rounds:[{award:"Most Valuable Player",people:[m].concat(seaAwards(true).filter(function(q){return q[0]!==m[0]})).slice(0,5).map(function(q){var t=teamBy(q[3]);
+    return {n:q[1],team:t.name,pos:q[2],line:q[5]||"",c1:t.c1,c2:t.c2,logo:logo(t),mine:myTeam(q[3])}})}]}}
+function mvpSee(){if(!window.AwardShow||seaWk()>=SEND&&!(drReady()&&RAT))return;AwardShow.watch(FA.seed,seaWk()>=SEND&&FA.season.aw&&FA.season.aw.aw.mvp?FAY:0,mvpShow,faOn)}
 /* One finished season, small enough to keep every one of them */
 function seaHist(){
   var s=FA.season,A=seaAll(),f=A.po[3][0],tm={};if(!s.aw)s.aw=seaAwards();
@@ -6057,7 +6065,7 @@ function histHTML(me){
 }
 /* The awards strip under the champion */
 function awStrip(me){var e=seaHist(),m=e.aw.mvp,mine=AWN.filter(function(a){return a[0]!=="mvp"&&e.aw[a[0]]&&e.aw[a[0]][3]===me}).map(function(a){var q=e.aw[a[0]];return plB(q[1],q[2],q[3],q[0])+' ('+a[1]+')'}),ap=e.ap.filter(function(q){return q[3]===me});
-  return '<p class="sea-i">'+(m?'<b>MVP:</b> '+plB(m[1],m[2],m[3],m[0])+' <span>('+m[2]+', '+m[3]+')</span>. ':'')+(mine.length?'<b>'+me+' winners:</b> '+mine.join(", ")+'. ':'')+'<b>'+me+' All-Pros:</b> '+(ap.length?ap.map(function(q){return plB(q[1],q[2],q[3],q[0])}).join(", "):'none')+'. <button class="lnkb" data-seat="hist">All awards</button></p>'}
+  return '<p class="sea-i">'+(m?'<b>MVP:</b> '+plB(m[1],m[2],m[3],m[0])+' <span>('+m[2]+', '+m[3]+')</span>. ':'')+(mine.length?'<b>'+me+' winners:</b> '+mine.join(", ")+'. ':'')+'<b>'+me+' All-Pros:</b> '+(ap.length?ap.map(function(q){return plB(q[1],q[2],q[3],q[0])}).join(", "):'none')+'. <button class="lnkb" data-seat="hist">All awards</button>'+(m?' \u00b7 <button type="button" class="lnkb" data-award-show>Watch the MVP ceremony</button>':'')+'</p>'}
 /* What a player has won in this run */
 function honorsOf(id){var o={},ks=["mvp","opoy","dpoy","oroy","droy","sb"];histAll().forEach(function(e){ks.forEach(function(k){if(e.aw[k]&&e.aw[k][0]===id)(o[AWS[k]]=o[AWS[k]]||[]).push(e.y)});if(e.ap.some(function(q){return q[0]===id}))(o["All-Pro"]=o["All-Pro"]||[]).push(e.y)});
   return Object.keys(o).map(function(k){return k+" ("+o[k].join(", ")+")"}).join(", ")}
@@ -6752,6 +6760,7 @@ function fxSnap(){
 }
 function fxSee(){
   if(!faOn()||!FA.sim){FXP=null;return}
+  mvpSee();
   /* Reopened mid-season: scores need the draft file, so the readouts wait for it */
   if(seaWk()&&!DR){loadDraft().then(function(){if(faOn())fxSee()},function(){});return}
   var a=FXP,b=FXP=fxSnap(),same=a&&a.ab===b.ab&&a.y===b.y&&a.run===b.run;renderHud(same);renderWeeks();

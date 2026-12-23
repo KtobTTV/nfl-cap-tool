@@ -122,6 +122,12 @@ function draw(top){
    +stages()+'<div class="gl'+(wide?" one":"")+'"><main>'+V[k]()+"</main>"+(wide?"":side(k))+"</div>";
   foot();if(top)scrollTo(0,0);else scrollTo(0,y);
   if(fk){a=app.querySelector(fk);if(a)a.focus({preventScroll:true})}
+  if(window.AwardShow)AwardShow.watch(G,G.ph==="stay"&&G.aw?G.y:0,woodenShow,function(){return !!G&&location.hash==="#gm"});
+}
+// the Wooden Award ceremony (awards.js), when the season ends
+function woodenShow(){
+  var a=G.aw;return {sport:"cbb",year:G.y,rounds:[{award:"Wooden Award",people:[a.poy].concat(a.aa.filter(function(x){return x[2]!==a.poy[2]})).slice(0,5).map(function(x){var t=T(x[1]);
+    return {n:x[0],team:t.n,pos:x[3],line:x[4]+" points, "+x[5]+" rebounds, "+x[6]+" assists",c1:t.c1,c2:t.c2,logo:"https://a.espncdn.com/i/teamlogos/ncaa/500/"+t.id+".png",mine:x[1]===G.me}})}]};
 }
 function foot(){
   var p="",b="",x=G.ph;
@@ -173,7 +179,7 @@ season:function(){
     var B=G.br,a=G.aw,f=G.hist[0];
     h+='<div class="champ" style="'+css(B.champ)+'">'+logo(B.champ,1)+"<div><b>"+esc(T(B.champ).n)+" wins the title</b><small>Over "+esc(T(B.ru).n)+"</small></div></div>";
     if(G.jobs.length&&G.ph==="stay")h+='<div class="card"><h3>'+(G.fired?"You’ve been let go. These schools will have you":"Other schools are calling")+'</h3><div class="schools">'+G.jobs.map(function(t){return '<button data-a="job" data-t="'+t+'" style="'+css(t)+'">'+logo(t)+"<span><b>"+esc(T(t).n)+"</b><small>"+D.confs[G.t[t].c][0]+" · "+wl(t)+"</small></span><em>"+money(G.t[t].bud)+"<small>budget</small></em></button>"}).join("")+"</div></div>";
-    h+='<div class="two"><div class="card"><h3>Your season</h3><p>'+f.w+"–"+f.l+", "+f.cw+"–"+f.cl+" in the league. "+E.finishText(f.f)+".</p><p>Next season’s budget: <b>"+money(G.t[G.me].bud)+"</b> (was "+money(G.t[G.me].lb)+')</p></div><div class="card"><h3>Awards</h3><p>Player of the year: <b>'+esc(a.poy[0])+"</b>, "+esc(T(a.poy[1]).n)+" <small>"+a.poy[4]+" pts, "+a.poy[5]+" reb, "+a.poy[6]+" ast</small></p><p>Freshman of the year: <b>"+esc(a.fr[0])+"</b>, "+esc(T(a.fr[1]).n)+"</p><p>"+D.confs[G.t[G.me].c][0]+" player of the year: <b>"+esc(a.conf[0])+"</b>, "+esc(T(a.conf[1]).n)+"</p></div></div>";
+    h+='<div class="two"><div class="card"><h3>Your season</h3><p>'+f.w+"–"+f.l+", "+f.cw+"–"+f.cl+" in the league. "+E.finishText(f.f)+".</p><p>Next season’s budget: <b>"+money(G.t[G.me].bud)+"</b> (was "+money(G.t[G.me].lb)+')</p></div><div class="card"><h3>Awards</h3><p>Player of the year: <b>'+esc(a.poy[0])+"</b>, "+esc(T(a.poy[1]).n)+" <small>"+a.poy[4]+" pts, "+a.poy[5]+" reb, "+a.poy[6]+" ast</small></p><p>Freshman of the year: <b>"+esc(a.fr[0])+"</b>, "+esc(T(a.fr[1]).n)+"</p><p>"+D.confs[G.t[G.me].c][0]+" player of the year: <b>"+esc(a.conf[0])+"</b>, "+esc(T(a.conf[1]).n)+'</p><button class="btn sm" data-award-show>Watch the Wooden Award ceremony</button></div></div>';
     h+=ncaa();
   }
   return h;
