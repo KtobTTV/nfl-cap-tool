@@ -214,13 +214,13 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 .dr-box .needs i{font-style:normal}.n-only{display:none}
 .dr-box .flt{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px}
 .dr-box .flt button{height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.dr-box .flt button[aria-pressed=true]{border-color:#ffd166;color:#ffd166;background:rgba(255,209,102,.1)}
+.dr-box .flt [data-dpos][aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--ink-a)}
+.dr-box .flt #dr-st[aria-pressed=true]{border-color:#ffd166;color:#ffd166;background:rgba(255,209,102,.1)}
 .dr-pool td.rk{width:34px}.dr-box td.stc{width:44px;padding:0}.dr-box td button.star{width:44px;height:44px;padding:0;border:0;background:none;color:var(--muted);font-size:22px;line-height:1}
 .dr-box td button.star[aria-pressed=true],.st-m{color:#ffd166}.st-m,.st-m i{font-style:normal}
 .dr-box td button.star:hover{color:#ffd166}.dr-box tr.st-on td{background:rgba(255,209,102,.05)}
 .rev{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 10px;padding:10px 14px;border:1px solid #7ee0a1;border-radius:12px;background:rgba(126,224,161,.08)}.rev p{margin:0;min-width:0}.rev p span{display:block;font-size:13px;color:var(--muted)}.rev .rev-p{text-align:right;flex:none}.rev .rev-p b{font-family:var(--display);font-size:24px;line-height:1.1;color:#a8f0c6}
 .calls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px;margin:10px 0}.calls .call{margin:0;align-content:start}.calls-h{margin:10px 0 0;font-size:14px;color:var(--muted)}.calls-h b{color:var(--text)}.call .call-m{grid-column:1/-1;font-style:italic}
-.dr-box .flt select{height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;padding:0 8px}
 .dr-box td{padding:7px 6px;border-bottom:1px solid #1b2431;font-size:14px}
 .dr-box td small{display:block;color:var(--muted);font-size:12px}
 .dr-box td.r{text-align:right}
@@ -696,7 +696,7 @@ b.ov.ov.ov{display:inline-block;width:auto;font-size:12px;color:var(--text)}b.ov
 @media (max-width:560px){
   .w-only{display:none}.n-only{display:inline}
   .dr-box .needs{gap:4px;align-items:center;font-size:13px;color:var(--muted)}
-  .dr-box td button,.dr-box .dr-act button,.dr-box .flt select,.dr-box .flt button{min-height:44px}.dr-box .dr-act button{flex:1 1 calc(50% - 4px);padding:6px 10px}.dr-box .dr-act button.pri{flex-basis:100%}
+  .dr-box td button,.dr-box .dr-act button,.dr-box .flt button{min-height:44px}.dr-box .flt [data-dpos]{flex:1 0 calc(25% - 8px);padding:0 4px}.dr-box .dr-act button{flex:1 1 calc(50% - 4px);padding:6px 10px}.dr-box .dr-act button.pri{flex-basis:100%}
   .dr-box summary{min-height:44px;display:flex;align-items:center}
   #toast{width:max-content}
   #fl-box .bx-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center}#fl-box .bx-top .fl-c{grid-column:1/-1;margin:6px 0 2px}#fl-box .fl-c .bx-f{flex:1;min-width:0}
@@ -2406,8 +2406,8 @@ function tradeHTML(nx,clock){
 }
 /* The board: star a prospect to find him again, and draft from it when one of your teams is on the clock */
 function drPoolHTML(){
-  var ps=[];DR.pr.forEach(function(p){if(ps.indexOf(p[1])<0)ps.push(p[1])});ps.sort();
-  return '<div class="flt"><select id="dr-pos" aria-label="Position"><option value="">All positions</option>'+ps.map(function(x){return '<option'+(x===DRF.pos?' selected':'')+'>'+x+'</option>'}).join("")+'</select><button type="button" id="dr-st" data-stf aria-pressed="'+!!DRF.star+'"></button></div>'
+  var ps=[];DR.pr.forEach(function(p){if(ps.indexOf(p[1])<0)ps.push(p[1])});var od=Object.keys(DRG);ps.sort(function(a,b){return od.indexOf(a)-od.indexOf(b)});
+  return '<div class="flt" role="group" aria-label="Position">'+[""].concat(ps).map(function(x){return '<button type="button" data-dpos="'+x+'" aria-pressed="'+(x===DRF.pos)+'">'+(x||"All")+'</button>'}).join("")+'</div><div class="flt"><button type="button" id="dr-st" data-stf aria-pressed="'+!!DRF.star+'"></button></div>'
     +'<div class="dr-pool"><table aria-label="Available prospects"><tbody>'+drRows()+'</tbody></table></div>'}
 function drRows(){
   var nx=drNext(),ct=pickTeam(nx),clock=userTeam(ct),me=clock?ct:TEAMS[S.t].abbr,mt=teamBy(me),nd=needs(mt),taken=drTaken(),ns=needSplit(nd,starterCount(mt,rosterFor(mt,FAY))),N=rosterNeeds(mt);
@@ -2416,7 +2416,7 @@ function drRows(){
   return l.slice(0,Math.max(40,DRF.star?l.filter(function(o){return o.s}).length:0)).map(function(o){var nn=prNeed(nd,o.p[1]),x=needAt(N,nn.g),nm=esc(o.p[0]);
     return '<tr'+(o.s?' class="st-on"':'')+'><td class="r rk">'+(o.i+1)+'</td><td class="stc"><button type="button" class="star" data-star="'+o.i+'" aria-pressed="'+o.s+'" aria-label="Star '+nm+'">'+(o.s?'\u2605':'\u2606')+'</button></td><td><b>'+plB(o.p[0],'','','pr:'+o.i)+'</b><small>'+prRange(o.i,o.p[1])+o.p[1]+' \u00b7 '+esc(o.p[2])
       +(x&&x.st?' \u00b7 <i class="nt">could start</i>':x&&x.need?' \u00b7 <i class="nt">fills a need</i>':nn.v>=.5&&ns.up.indexOf(nn.g)>=0?' \u00b7 could upgrade '+nn.g:'')+'</small></td>'+(clock?'<td class="r"><button data-pick="'+o.i+'" aria-label="Draft '+nm+' for '+me+'">Draft</button></td>':'')+'</tr>'}).join("")||'<tr><td class="empty">No prospects left at this position.</td></tr>'}
-/* The rows and the star button only. The position menu stays as it is: replacing it while it's in use makes phones open it twice */
+/* Only the rows and the star count change, so the buttons keep their focus */
 function starSync(){var b=$("dr-st");if(!b)return;var tk=drTaken(),n=DR.pr.filter(function(p,i){return starred(i)&&!tk[i]}).length;b.setAttribute("aria-pressed",!!DRF.star);b.textContent="\u2605 Starred first ("+n+")"}
 function drPoolSync(){var t=$("dr-box").querySelector(".dr-pool tbody");if(!t)return;t.innerHTML=drRows();starSync()}
 /* Your latest pick, with the potential that was hidden until now */
@@ -2464,7 +2464,6 @@ function tradeSync(){
   d.querySelector('[data-dr="propose"]').disabled=!on||!v.ok;d.querySelector('[data-dr="force"]').hidden=!on||v.ok||!!TR.ct;var ak=d.querySelector('[data-dr="ask"]');if(ak)ak.hidden=!on||v.ok;
 }
 $("dr-box").addEventListener("change",function(e){
-  if(e.target.id==="dr-pos"){DRF.pos=e.target.value;drPoolSync();$("dr-box").querySelector(".dr-pool").scrollTop=0;return}
   if(e.target.id==="tr-a"){TR.ct=null;TR.a=e.target.value;TR.ga={};TR.open=true;if(TR.b===TR.a){TR.b="";TR.gb={}}renderDraft();goFocus($("tr-a"));return}
   if(e.target.id==="tr-b"){TR.ct=null;TR.b=e.target.value;TR.gb={};TR.open=true;renderDraft();goFocus($("tr-b"));return}
   var c=e.target.closest("[data-tp]");if(c){var o=c.getAttribute("data-tp")==="a"?TR.ga:TR.gb;if(c.checked)o[c.value]=1;else delete o[c.value];TR.open=true;tradeSync()}
@@ -2474,6 +2473,7 @@ $("dr-box").addEventListener("click",function(e){
   var ob=e.target.closest("[data-open-rb]");if(ob){var ot=teamBy(ob.getAttribute("data-open-rb"));S.t=TEAMS.indexOf(ot);renderAll(true);openRb();return}
   var sb=e.target.closest("[data-star]");if(sb&&drReady()){var si=+sb.getAttribute("data-star"),k0=starKey(si);FA.star=FA.star||{};if(FA.star[k0])delete FA.star[k0];else FA.star[k0]=1;planStore();
     drPoolSync();goFocus($("dr-box").querySelector('[data-star="'+si+'"]'));return}
+  var pb=e.target.closest("[data-dpos]");if(pb&&drReady()){DRF.pos=pb.getAttribute("data-dpos");[].forEach.call(pb.parentNode.children,function(x){x.setAttribute("aria-pressed",x===pb)});drPoolSync();$("dr-box").querySelector(".dr-pool").scrollTop=0;return}
   if(e.target.closest("[data-stf]")&&drReady()){DRF.star=!DRF.star;drPoolSync();$("dr-box").querySelector(".dr-pool").scrollTop=0;return}
   var b=e.target.closest("[data-dr],[data-pick]");if(!b||!drReady()||!FA.draft)return;var a=b.getAttribute("data-dr"),nx=drNext(),ct=nx<=224?pickTeam(nx):"";
   if(a==="undo"){var du=DRU.pop();if(!du)return;FA.draft=JSON.parse(du.s);RCACHE={};TR.ga={};TR.gb={};faSave();toast("Undid "+du.l+".")}
