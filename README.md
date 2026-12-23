@@ -47,6 +47,15 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - Draft stars stay in each player's own browser. A drafted prospect's potential shows only to the player who took him until the season starts. Only a team's own player can tag, tender or call plays for it, and when two players meet, nobody calls plays.
 - `node tests/test_shared_league.js` checks how two players' moves are combined.
 
+## College football
+
+`cfb/` is a separate game with its own page: https://ktobttv.github.io/nfl-cap-tool/cfb/. It shares nothing with the NFL page but its look, and it saves in the browser (IndexedDB, one school at a time).
+
+- `sim.js` plays one game snap by snap. Every game in the country goes through it, so scores, box scores and season stats always agree. `league.js` holds the rest of the world (rosters, money, schedule, polls, playoff, recruiting, portal) with no screen code, and `ui.js` draws it.
+- The rules follow December 2026: 105-man rosters, five seasons in five years with no redshirts, a $21.3M revenue-sharing cap per school, one portal window in January, and the 24-team playoff that starts in 2027. They sit in `L.RULES` at the top of `league.js`. From 2028 a second transfer sits out a season, as in the Protect College Sports Act, which Congress had passed but which wasn't signed yet when this was written. The Group of Six title games were undecided too; the game keeps them.
+- `data.js` is built by `python cfb/build_data.py` from `teams.txt` (kept by hand: conference, colors, ESPN logo id, SP+ of December 20, 2026, and our own prestige number) and the NFL game's `classes.json`, whose 2028 to 2030 drafts are this year's juniors, sophomores and freshmen. Everyone else is made up. Position prices come from ESPN's 2026 survey of general managers; budgets are our estimates.
+- `node tests/test_cfb.js` plays two seasons and checks the rules along the way.
+
 ## Refreshing the data
 
 A GitHub Action (`.github/workflows/refresh-data.yml`) pulls fresh contracts and stats every Tuesday (after Monday night's game) and republishes the site when anything changed. To refresh right away, open the **Actions** tab, pick **Refresh contracts and stats**, and click **Run workflow**.
