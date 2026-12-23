@@ -1,6 +1,6 @@
 // The college basketball game's rules: node tests/test_cbb.js
 const fs=require("fs"),path=require("path"),assert=require("assert");
-global.window=global;for(const f of ["data.js","reported.js","engine.js"])(0,eval)(fs.readFileSync(path.join(__dirname,"../cbb",f),"utf8"));
+global.window=global;global.matchMedia=()=>({matches:false});const C=require("../courtside.js");for(const f of ["data.js","reported.js","engine.js"])(0,eval)(fs.readFileSync(path.join(__dirname,"../cbb",f),"utf8"));
 const D=window.CBB,at=n=>D.teams.findIndex(t=>t.n===n);
 assert.equal(D.teams.length,365);assert.equal(D.confs.length,32);
 // every reported figure belongs to a real player and school, and shows up unchanged
@@ -20,14 +20,23 @@ for(const [school,seed] of [["Duke",1],["Murray St",2],["Yale",3],["Le Moyne",4]
     const h=E.depth(me).SG[0],was=h.inj;h.inj=h.inj||{w:3,x:"test"};assert(!E.minutes(me)[h.id],"hurt players sit");assert(Math.abs(sum()-200)<1);h.inj=was;
     G.t[me].ros.forEach(p=>E.setDepth(p.id,"PG",0));assert(Math.abs(sum()-200)<1,"everyone at one spot: "+sum());
     if(seed%2)G.dep=null}   // two of the four schools play their season on the odd one
+  // watching a game: it counts once, as watched, and the viewer's play-by-play adds up to the same box score
+  let seen=0;
+  const watch=()=>{const g=E.upNext();if(!g)return 0;const r=E.tip(g),k=r.k,me=G.me,w=G.t[me].w,l=G.t[me].l;
+    assert(r.hs!==r.as);assert.equal(G.t[me].w+G.t[me].l,w+l);
+    const tm=(t,b)=>({ab:"A",name:"A",c1:"#112233",c2:"#ffffff",pl:Object.fromEntries(b.map(x=>[x[0],{n:x[1],g:"SF",o:70,k:[65,65,65,65,65]}])),box:b.map(x=>[x[0]].concat(x.slice(2)))});
+    const v=C.build({teams:[tm(g[1],r.box.h),tm(g[2],r.box.a)],per:2,len:20,arc:22.146,ot:r.ot,neutral:!!g[3],wp0:.5,seed:k});assert.deepEqual([v.sc[0],v.sc[1],v.ot],[r.hs,r.as,r.ot]);v.E.forEach(e=>assert(!/quarter|undefined|NaN/.test(e.tx+(e.bn||"")),e.tx+(e.bn||"")));
+    if(seen%3===0){for(let j=0;j<v.Q.length;j+=9)C.redo(v,j,"three",v.Q[j].fl[v.Q[j].o][0]);const L=C.lines(v);r.hs=v.sc[0];r.as=v.sc[1];r.ot=v.ot;["h","a"].forEach((s,i)=>{const n=Object.fromEntries(r.box[s].map(x=>[x[0],x[1]]));r.box[s]=L[i].map(x=>[x[0],n[x[0]]].concat(x.slice(1)))})}
+    E.hold(g,r);seen++;return {k,s:[r.hs,r.as],n:w+l,ph:G.ph}};
+  const kept=x=>{const g=G.gs.filter(g=>g[0]+"-"+g[1]+"-"+g[2]===x.k);assert.equal(g.length,1);assert.deepEqual([g[0][5],g[0][6]],x.s,"the watched result stands");assert.equal(G.held,undefined)};
   for(let y=0;y<4;y++){
-    while(G.ph==="season")E.week();
-    while(G.ph==="conf")E.confRound();
+    while(G.ph==="season"){let x,wk=G.wk;while(y<2&&(x=watch())){kept(x);assert.equal(G.t[G.me].w+G.t[G.me].l,x.n+1)}E.week()}
+    while(G.ph==="conf"){const x=watch();E.confRound();if(x)kept(x)}
     // 76 teams: 32 champions, 44 others, four regions of 16 lines, twelve Opening Round games
     const S=G.br.seed,f=Object.keys(S);assert.equal(f.length,76);G.ct.forEach(c=>assert(S[c.w]));assert.equal(G.br.open.length,12);
     const aq=new Set(G.ct.map(c=>c.w));assert.equal(G.br.open.filter(o=>aq.has(o[1])&&aq.has(o[2])).length,6);assert.equal(G.br.open.filter(o=>!aq.has(o[1])&&!aq.has(o[2])).length,6);
     for(let r=0;r<4;r++)assert.equal(new Set(f.filter(t=>S[t][1]===r).map(t=>S[t][0])).size,16);
-    while(G.ph==="ncaa")E.ncaaRound();
+    while(G.ph==="ncaa"){const x=watch();E.ncaaRound();if(x)kept(x)}
     assert.equal(G.br.rs.map(r=>r.length).join(),"12,32,16,8,4,2,1");
     G.gs.forEach(g=>assert(g[5]!==g[6]&&g[5]>20));
     for(const k in G.bx){const g=G.gs.find(g=>g[0]+"-"+g[1]+"-"+g[2]===k),b=G.bx[k];
@@ -45,5 +54,5 @@ for(const [school,seed] of [["Duke",1],["Murray St",2],["Yale",3],["Le Moyne",4]
     const n=G.t.map(()=>0);G.gs.forEach(g=>{n[g[1]]++;n[g[2]]++;assert(g[1]!==g[2])});assert(Math.min(...n)>=22&&Math.max(...n)<=32,"games "+Math.min(...n)+" to "+Math.max(...n));
     G=E.load(D,JSON.parse(JSON.stringify(E.clean())));
   }
-  console.log("ok",school);
+  console.log("ok",school,seen+" games watched");
 }

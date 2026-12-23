@@ -82,6 +82,7 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - The Roster tab's depth chart is saved in `G.dep` (`E.depth`, `E.setDepth`) and sets the minutes in games. Drag works with a mouse, a long press or the arrow keys.
 - Playing a week shows the calendar turning, then a summary built in `recap()` from the news and games since the last one.
 - `build_data.py` also stores the current AP poll, which is the ranking next to school names until the game's own poll takes over.
+- Watch game opens the shared viewer, `courtside.js`. `E.tip` works out the result first, and `E.hold` keeps what you watched until its round is played, so the game never counts twice.
 - `node tests/test_cbb.js` plays 16 seasons and checks the brackets, box scores, rosters and budgets.
 
 ## College football

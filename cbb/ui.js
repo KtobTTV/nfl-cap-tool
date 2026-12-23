@@ -16,7 +16,8 @@ function lift(h){   // the school's color, lighter when it's too dark to read on
   while(lum(o)<.2&&l<.95){l+=.02;o=hex()}return o;
 }
 function css(t){return "--t:"+T(t).c1+";--ti:"+ink(T(t).c1)}
-function logo(t,big){return '<span class="logo'+(big?" big":"")+'" style="'+css(t)+'"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/'+T(t).id+'.png" alt="" loading="lazy" data-ab="'+esc(T(t).ab)+'"></span>'}
+function LOGO(t){return "https://a.espncdn.com/i/teamlogos/ncaa/500/"+T(t).id+".png"}
+function logo(t,big){return '<span class="logo'+(big?" big":"")+'" style="'+css(t)+'"><img src="'+LOGO(t)+'" alt="" loading="lazy" data-ab="'+esc(T(t).ab)+'"></span>'}
 document.addEventListener("error",function(e){var i=e.target;if(i.tagName!=="IMG")return;if(i.dataset.ab)i.parentNode.textContent=i.dataset.ab;else i.remove()},true);
 function day(d){return new Date(Date.UTC(G.y-1,10,1+d)).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})}
 function hgt(h){return Math.floor(h/12)+"'"+h%12+'"'}
@@ -134,12 +135,12 @@ function draw(top){
 function foot(){
   var p="",b="",x=G.ph;
   function go(k,t,c){return '<button class="btn '+(c==null?"pri":c)+'" data-a="go" data-k="'+k+'">'+t+"</button>"}
-  if(x==="season"){var l=E.myWeek(G.wk).filter(function(g){return g[5]==null});
-    p="<b>Week "+G.wk+" of "+E.LASTWK+"</b><br><small>"+(l.length?l.map(function(g){var o=g[1]===G.me?g[2]:g[1];return (g[3]?"vs ":g[1]===G.me?"vs ":"at ")+nm(o)}).join(", "):"No games this week")+"</small>";
-    b=go("sim","Sim regular season","")+go("week","Play the week")}
-  else if(x==="conf"){var a=E.alive();p="<b>Conference tournaments</b><br><small>"+(a?opp("Waiting for an opponent"):"You’re out. The rest play on.")+"</small>";b=go("conf","Play the next round")}
+  if(x==="season"){var al=E.myWeek(G.wk),l=al.filter(function(g){return g[5]==null});
+    p="<b>Week "+G.wk+" of "+E.LASTWK+"</b><br><small>"+(l.length?l.map(function(g){var o=g[1]===G.me?g[2]:g[1];return (g[3]?"vs ":g[1]===G.me?"vs ":"at ")+nm(o)}).join(", "):al.length?"Your games are done. Play the rest of the country":"No games this week")+"</small>";
+    b=go("sim","Sim season","")+watchB()+go("week",al.length&&!l.length?"Finish the week":"Sim the week")}
+  else if(x==="conf"){var a=E.alive();p="<b>Conference tournaments</b><br><small>"+(a?opp("Waiting for an opponent"):"You’re out. The rest play on.")+"</small>";b=watchB()+go("conf",G.held?"Finish the round":"Sim the round")}
   else if(x==="ncaa"){a=E.alive();var k=G.br.rs.length;p="<b>"+E.RN[k]+"</b><br><small>"+(a?E.nextOpp()==null?"You wait for the winner of an Opening Round game":(k===0&&G.br.cur.indexOf(G.me)>=0?"You start in the round of 64. ":"")+opp(""):G.br.seed[G.me]?"You’re out. The rest play on.":"You didn’t make the field")+"</small>";
-    b=(a?"":go("ncaaAll","Finish the tournament",""))+go("ncaa",k===6?"Play the title game":"Play the "+(k===0?"Opening Round":"round"))}
+    b=(a?"":go("ncaaAll","Finish the tournament",""))+watchB()+go("ncaa",G.held?"Finish the round":k===6?"Sim the title game":"Sim the "+(k===0?"Opening Round":"round"))}
   else if(x==="stay"){if(G.fired){p="<b>You’ve been let go</b><br><small>Pick your next school on the Season tab</small>";b='<button class="btn pri" data-a="tab" data-k="season">See your options</button>'}
     else{var e=E.stayErr();p="<b>"+money(E.cash(G.me))+(e==="over"?" over":" left")+"</b> of "+money(G.t[G.me].bud)+"<br><small>"+(e==="over"?"Lower some offers or let players go":e==="full"?"Too many players: let "+(E.back(G.me).length+G.t[G.me].cm.length-E.CAP)+" go":E.back(G.me).length+" returning, "+G.t[G.me].cm.length+" signed, 15 scholarships")+"</small>";
       if(e==="over")p=p.replace("−","");b='<button class="btn pri" data-a="go" data-k="open"'+(e?" disabled":"")+">Open the portal</button>"}}
@@ -147,6 +148,7 @@ function foot(){
   else{p="<b>Your roster is set</b><br><small>"+(G.t[G.me].ros.length+G.t[G.me].cm.length)+" players, "+money(E.owed(G.me))+" of "+money(G.t[G.me].bud)+"</small>";b=go("year","Start the "+G.y+"–"+String(G.y+1).slice(2)+" season")}
   bar.innerHTML='<p>'+p+'</p><div class="bt">'+b+"</div>";bar.hidden=false;document.documentElement.style.setProperty("--acth",bar.offsetHeight+"px");
 }
+function watchB(){return E.upNext()?'<button class="btn pri" data-a="watch">Watch game</button>':""}
 function opp(z){var o=E.nextOpp();return o==null?z:"Next: "+nm(o)+", "+pct(E.winp(G.me,o,1))+" to win"}
 
 // ---- views ----
@@ -382,7 +384,7 @@ function others(q){   // your own conference first, then everyone
   $("ol").innerHTML=D.teams.map(function(_,t){return t}).filter(function(t){var x=T(t);return q?(x.n+" "+x.m+" "+x.ab+" "+D.confs[G.t[t].c][0]).toLowerCase().indexOf(q)>=0:G.t[t].c===c&&t!==G.me}).slice(0,60).map(function(t){return '<button data-a="team" data-t="'+t+'">'+logo(t)+"<span>"+nm(t)+"</span></button>"}).join("")||'<p class="mu">No school matches that.</p>';
 }
 // ---- when time passes: the calendar turns, then a summary of what happened ----
-function snap(){return {y:G.y,ph:G.ph,wk:G.wk,rd:G.rd,r:G.br&&G.ph==="ncaa"?G.br.rs.length:0,n:G.news[0]||null,top:G.top.slice(),pl:G.gs.filter(function(g){return g[5]!=null}).length,seen:new Set(G.gs.filter(function(g){return g[5]!=null})),to:new Set(G.rec.concat(G.por||[]).filter(function(p){return p.to!=null}).map(function(p){return p.id}))}}
+function snap(){return {y:G.y,ph:G.ph,wk:G.wk,rd:G.rd,r:G.br&&G.ph==="ncaa"?G.br.rs.length:0,n:G.ph==="season"?G.news.filter(function(x){return x[0]!==G.y||x[1]!==G.wk})[0]||null:G.news[0]||null,top:G.top.slice(),pl:G.gs.filter(function(g){return g[5]!=null}).length,seen:new Set(G.gs.filter(function(g){return g[5]!=null&&!(G.ph==="season"&&E.wkOf(g[0])===G.wk)})),to:new Set(G.rec.concat(G.por||[]).filter(function(p){return p.to!=null}).map(function(p){return p.id}))}}
 function span(w){return day(7*w-6)+" to "+day(7*w)}
 function label(z){return z.ph==="season"?["Week "+z.wk,span(z.wk)]:z.ph==="conf"?["Conference tournaments","March"]:z.ph==="ncaa"?["NCAA tournament",E.RN[z.r]||"March"]:z.ph==="stay"?["The offseason","Decide who to keep"]:z.ph==="portal"?["Transfer portal","Days "+["","1 to 3","4 to 6","7 to 9","10 to 12","13 to 15"][z.rd]]:["Roster set","Ready for "+yr(G.y+1)]}
 function turn(was,k){
@@ -427,10 +429,37 @@ function recap(was,k,now){
   if(G.ph==="season"){var nx=E.myWeek(G.wk).filter(function(g){return g[5]==null});h+=sec("Coming up",nx.map(function(g){var H=g[1]===me,o=H?g[2]:g[1];return day(g[0])+", "+(g[3]||H?"vs ":"at ")+nm(o)+" <small>("+pct(H?E.winp(me,o,g[3]):1-E.winp(o,me,g[3]))+" to win)</small>"}),"mu")}
   return h+'<p style="margin-top:18px"><button class="btn pri go" data-a="close">'+(now.ph==="season"?"On to week "+now.wk:now.ph==="conf"?was.ph==="season"?"On to the conference tournament":"Keep going":now.ph==="ncaa"?was.ph==="ncaa"?"On to the "+E.RN[now.r]:"See the bracket":now.ph==="stay"?"On to the offseason":now.ph==="portal"?k==="open"?"See the portal":"Next few days":"See your roster")+"</button></p></div>";
 }
+// ---- the game viewer (../courtside.js, shared with the NBA page) ----
+function courtside(g,r,v,live){
+  function tm(t,l){
+    var pl={},S=E.rate(t).l,d={},hu=live?G.t[t].ros.filter(function(p){return p.inj}).sort(function(a,b){return b.r-a.r}).slice(0,3):[];
+    if(t===G.me){var q=E.depth(t);E.SPOTS.forEach(function(s){q[s].forEach(function(p){d[p.id]=s})})}
+    l.forEach(function(x){var f=E.find(x[0]),p=f&&f[0];pl[x[0]]=p?{n:x[1],g:d[x[0]]||E.spot(p),o:Math.round(p.r),k:p.k}:{n:x[1],g:"SF",o:65,k:[65,65,65,65,65]}});
+    var i=G.top.indexOf(t);
+    return {ab:T(t).ab,name:T(t).n+" "+T(t).m,c1:T(t).c1,c2:T(t).c2,img:LOGO(t),rk:i<0||!live?"":"#"+(i+1),rec:live?wl(t):"",note:live?hu.length?"Out: "+hu.map(function(p){return p.n}).join(", "):"Nobody hurt":"",pl:pl,box:l.map(function(x){return [x[0]].concat(x.slice(2))})};
+  }
+  var me=g[1]===G.me?0:g[2]===G.me?1:-1;
+  return {teams:[tm(g[1],r.box.h),tm(g[2],r.box.a)],per:2,len:20,arc:22.146,ot:r.ot,neutral:!!g[3],title:day(g[0])+(g[8]==="ct"||G.ph==="conf"&&live?", "+D.confs[G.t[G.me].c][0]+" tournament":g[8]==="nc"||G.ph==="ncaa"&&live?", NCAA tournament":""),
+    wp0:E.winp(g[1],g[2],g[3]),seed:[G.y,g[0],g[1],g[2],r.box.h[0][3],r.box.a[0][3]].join("|"),v:v,mine:live?me:-1,me:me};
+}
+function watch(){
+  var g=E.upNext();if(!g)return;if(dlg.open)dlg.close();
+  var r=E.tip(g),c=courtside(g,r,"pre",true),ph=G.ph,over=0;
+  c.done=function(x){
+    if(x){r.hs=x.sc[0];r.as=x.sc[1];r.ot=x.ot;["h","a"].forEach(function(s,i){r.box[s]=x.box[i].map(function(l){return [l[0],c.teams[i].pl[l[0]].n].concat(l.slice(1))})})}
+    over=1;E.hold(g,r);save();
+  };
+  c.close=function(){if(!over)return;if(ph==="season"){U.tab="season";draw(1)}else A.go({dataset:{k:ph}})};
+  COURTSIDE.open(c);
+}
+function replay(k){
+  var g=G.gs.filter(function(g){return g[0]+"-"+g[1]+"-"+g[2]===k})[0],b=G.bx[k];if(dlg.open)dlg.close();
+  COURTSIDE.open(courtside(g,{ot:g[7],box:b},"pre",false));
+}
 function box(k,back){
   var g=G.gs.filter(function(g){return g[0]+"-"+g[1]+"-"+g[2]===k})[0],b=G.bx[k];
   function s(t,l){return '<h3 style="margin-top:16px">'+logo(t)+" "+nm(t)+'</h3><div class="tw"><table><thead><tr><th class="l">Player</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>FG</th><th>3P</th><th>FT</th><th>Stl</th><th>Blk</th><th>TO</th></tr></thead><tbody>'+l.map(function(x){return '<tr><td class="l">'+esc(x[1])+"</td><td>"+x[2]+"</td><td><b>"+x[3]+"</b></td><td>"+x[4]+"</td><td>"+x[5]+"</td><td>"+x[9]+"–"+x[10]+"</td><td>"+x[11]+"–"+x[12]+"</td><td>"+x[13]+"–"+x[14]+"</td><td>"+x[6]+"</td><td>"+x[7]+"</td><td>"+x[8]+"</td></tr>"}).join("")+"</tbody></table></div>"}
-  show((back?'<p style="margin-bottom:10px"><button class="btn sm" data-a="recap">← Back to the summary</button></p>':"")+"<h2>"+nm(g[2])+" "+g[6]+", "+nm(g[1])+" "+g[5]+(g[7]?" ("+(g[7]>1?g[7]:"")+"OT)":"")+"</h2><small>"+day(g[0])+(g[3]?", neutral court":"")+"</small>"+s(g[2],b.a)+s(g[1],b.h));
+  show((back?'<p style="margin-bottom:10px"><button class="btn sm" data-a="recap">← Back to the summary</button></p>':"")+"<h2>"+nm(g[2])+" "+g[6]+", "+nm(g[1])+" "+g[5]+(g[7]?" ("+(g[7]>1?g[7]:"")+"OT)":"")+"</h2><small>"+day(g[0])+(g[3]?", neutral court":"")+'</small><p style="margin-top:10px"><button class="btn sm" data-a="replay" data-k="'+k+'">Watch the replay</button></p>'+s(g[2],b.a)+s(g[1],b.h));
 }
 function menu(){show('<h2>Save file</h2><p class="mu" style="margin:8px 0 14px">Your game saves by itself in this browser.</p><div class="row"><button class="btn" data-a="down">Save file</button><button class="btn" data-a="up">Open a save file</button><button class="btn" data-a="home">Pick a new school</button></div>')}
 
@@ -450,7 +479,7 @@ var A={
   auto:function(){G.min=G.dep=null;E.dirty(G.me);save();draw()},
   np:function(e){var p=E.find(+e.dataset.i)[0],s=Math.max(10,Math.round(E.askStay(p)*.1/5)*5);p.np=Math.max(0,(p.np||0)+s*e.dataset.d);save();draw()},
   cut:function(e){var p=E.find(+e.dataset.i)[0];if(p.cut)delete p.cut;else p.cut=1;save();draw()},
-  pl:function(e){U.pr="";player(+e.dataset.i);est()},team:function(e){team(+e.dataset.t)},box:function(e){box(e.dataset.k,e.dataset.r)},recap:function(){show(U.recap)},menu:menu,other:function(){show('<h2>Look at another school</h2><label class="vh" for="oq">Search schools</label><input type="search" id="oq" placeholder="School, nickname or conference" autocomplete="off" style="width:100%;margin:12px 0"><div class="pk" id="ol"></div>');others("");$("oq").focus()},
+  pl:function(e){U.pr="";player(+e.dataset.i);est()},team:function(e){team(+e.dataset.t)},box:function(e){box(e.dataset.k,e.dataset.r)},recap:function(){show(U.recap)},watch:function(){watch()},replay:function(e){replay(e.dataset.k)},menu:menu,other:function(){show('<h2>Look at another school</h2><label class="vh" for="oq">Search schools</label><input type="search" id="oq" placeholder="School, nickname or conference" autocomplete="off" style="width:100%;margin:12px 0"><div class="pk" id="ol"></div>');others("");$("oq").focus()},
   moretabs:function(){var n=near4();show('<h2>More</h2><div class="pk">'+tabs().filter(function(x){return n.indexOf(x[0])<0}).map(function(x){return '<button data-a="tab" data-k="'+x[0]+'"'+(x[0]===U.tab?' aria-current="page"':"")+">"+icon(x[0])+"<span>"+x[1]+"</span></button>"}).join("")+"</div>")},
   close:function(){dlg.close()},
   act:function(e){var p=E.find(U.open)[0];if(E.act(p,e.dataset.k)){save();player(U.open);est();draw()}},

@@ -188,3 +188,4 @@ small.rk{display:inline!important;margin:0!important;padding:0!important;font-si
 @media (max-width:760px){.rst{grid-template-columns:1fr 1fr}.rf input{flex:1 1 100%}.rf select{flex:1 1 0}.rl li{grid-template-columns:32px minmax(0,1fr) 72px 58px;gap:6px 8px}.rl .ri{grid-column:2/-1}.rl .rr{grid-column:2}.rb{grid-column:1/-1}.rb .btn{flex:1}.fv{width:32px}
   .nd>div{grid-template-columns:repeat(5,1fr);gap:4px}.nd button>span{display:none}.nd button>.ab{display:block}.kh>span{flex:1 1 auto;min-width:0}.nd button small:last-child{display:none}.nd{padding:10px 8px}
   .chips.sp5{flex-wrap:nowrap}.chips.sp5 button{flex:1 1 auto;padding:0 8px}.mg>div{grid-template-columns:28px 1fr auto}.mg .btn{grid-column:2/-1;justify-self:start}}
+#courtside .cs-rk{color:inherit}
