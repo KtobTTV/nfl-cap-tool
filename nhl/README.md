@@ -1,13 +1,14 @@
-# My GM: NHL
+# NHL: contracts and My GM
 
-Run an NHL team: rosters, contracts, the cap, trades, the draft, free agency and full seasons. It is a page of its own at `/nhl/`. Nothing here is shared with the NFL game.
+Every NHL contract, team by team on the ice, plus My GM: run an NHL team through trades, the draft, free agency and full seasons. It is a page of its own at `/nhl/`. Nothing here is shared with the NFL game.
 
 ## Files
 
 | File | What it does |
 |---|---|
 | `engine.js` | The rules and the league. No drawing. Runs in the page and in Node. The whole save is one plain JSON object. |
-| `ui.js`, `style.css`, `index.html` | The page. Saves go to the browser (IndexedDB) or to a file. |
+| `teams.js`, `teams.css` | The front page: each team's contracts on the ice or in a list, and the list of every player. It only reads `data.js`. |
+| `ui.js`, `style.css`, `index.html` | My GM, at `#gm`. Saves go to the browser (IndexedDB) or to a file. |
 | `data.js` | Every team, player, contract, pick and game. Made by `build_data.py`; don't edit it by hand. |
 | `ea.json` | EA's ratings, made by `ea_ratings.py`. |
 | `draft_history.json`, `draft_2027.json`, `picks.json`, `teams.json` | Kept by hand. |
@@ -32,6 +33,9 @@ Test: `node nhl/tests/engine.test.js`
 
 ## Estimates and shortcuts
 
+- On the front page, players are placed by listed position and ice time. Extra centers fill in on the wing.
+- The contract source is thin on AHL deals for some teams, so the AHL view can be short or empty.
+- Front page cap totals don't subtract long-term injury relief, so a team can show as over the cap. In later seasons they count signed deals only.
 - EA publishes overall ratings for 300 NHL players, 84 and up, and those are used as they are. Everyone below 84 is ours: ranked by recent production, age and draft position, then placed on EA's scale. So is every "could reach" number.
 - Inside the engine ratings are spread out more than EA's (its 300th best player is an 84). `SCALE` in `build_data.py` turns one into the other.
 - About 250 contract seasons had no public figure. They are filled in from what similar players earn.
