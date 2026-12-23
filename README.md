@@ -37,6 +37,10 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - Team logos load from ESPN's image server. They are the property of their teams and the NFL.
 - My GM's effects (stamps, the calendar sweep, final scores, rolling numbers) come from one place, `fxSee` in `index.html`. It runs after every redraw, compares the plan with how it looked before, and plays the effect for whatever changed, so new kinds of moves only need a line in `fxDiff`. They never block a click, and they stay off when the device asks for less motion.
 
+## Other sports
+
+`sports.js` draws the row of sports at the top of every game. Each sport lives in its own folder (`nba`, `mlb`, `nhl`, `cfb`, `cbb`) and its page loads `../sports.js`. A sport appears in the row once its folder is on the site.
+
 ## Playing with friends
 
 **Play with friends** in My GM starts a shared league: each player runs one team from their own computer. Free agency days, the draft, every week and the next year wait until everyone has advanced, and trades between players need the other one's yes.
