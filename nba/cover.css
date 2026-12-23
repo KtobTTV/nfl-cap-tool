@@ -82,12 +82,6 @@
 #cover .stk i{display:block}
 #cover .key{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--muted)}#cover .key b{color:var(--text)}
 #cover .key i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
-#cover .lgb{position:relative;display:flex;align-items:flex-end;gap:2px;height:180px;margin-top:14px}
-#cover .lgb button{flex:1;min-width:0;padding:0;border:0;border-radius:3px 3px 0 0;background:#4a5d75}
-#cover .lgb button:hover{background:#6f88a6}
-#cover .lgb button[aria-current]{background:var(--act)}
-#cover .lgb u{position:absolute;left:0;right:0;border-top:1px dashed #9aa8ba99;pointer-events:none;text-decoration:none;font-size:12px;color:var(--text);line-height:1}
-#cover .lgb u span{position:absolute;right:0;bottom:3px;background:#0f141bd9;padding:1px 4px;border-radius:3px}
 #cover .foot{color:var(--muted);font-size:13px}#cover .foot a{color:inherit}
 
 /* lists */
@@ -116,3 +110,6 @@
   #cover .team{font-size:26px}#cover .city{display:none}
   #cover .yrsw button{font-size:16px}#cover .capb summary{font-size:14px}
 }
+#cover .pills button[aria-pressed=true]{background:var(--panel2);border-color:#5b708a}
+#cover .cch{margin-top:14px}
+#cover .two2>.wide{grid-column:1/-1}
