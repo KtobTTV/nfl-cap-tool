@@ -128,6 +128,8 @@ function powerRank() { const k = S.year + S.phase + S.day; if (prCache && prCach
 function qualify(p) { const y = lastYearRow(p); if (!y) return minPay(planYear()); const s = y[1]; return Math.max(minPay(planYear()), round(s * (s <= 1.25e6 ? 1.1 : s <= 1.75e6 ? 1.05 : 1), 1e3)); }
 const lastYearRow = p => p.ct ? p.ct.y[p.ct.y.length - 1] : p.old || null;
 /* scouts' view of where a young player tops out: off by less every year */
+/* the number shown for a rating: EA's scale */
+const show = v => Math.round(interp(v, D.scale));
 function seen(p) { return Math.round(Math.max(p.ov, p.pot + (p.sc || 0) * clamp((23.5 - age(p)) / 5.5, 0, 1))); }
 
 /* ---------- aging ---------- */
@@ -972,7 +974,7 @@ function start(data, team, o) {
 function fitStart(t) { setRoster(t); const c = capInfo(t); if (c.space < 0) S.teams[t].grace = -c.space; }
 function load(data, save) { D = data; S = save; TI = null; dirty(); strengthCache = {}; prCache = null; return S; }
 
-return {start, load, get S() { return S; }, get D() { return D; }, R, cap, floor, minPay, seasonName, P, all, org, nhl, ahl, rights, active, contracts, age, hit, row, yearsLeft, lastYear, expiry, isELC, capInfo, room, planYear, price, ask, seen,
+return {start, load, get S() { return S; }, get D() { return D; }, R, cap, floor, minPay, seasonName, P, all, org, nhl, ahl, rights, active, contracts, age, show, hit, row, yearsLeft, lastYear, expiry, isELC, capInfo, room, planYear, price, ask, seen,
   playerValue, pickValue, pickName, picksOf, pickSlot, clauseOf, blocks, tradeCheck, tradeView, doTrade, balance, lines, autoLines, strength, slotOv, needsWaivers, rosterIssues, setRoster, signELC, elcPay, elcYears, news, rec, pts, gpOf, table, winProb,
   simDay, blocked, nextGame, dayDate, T, TEAMS, tn, powerRank, standing01, poDay, ROUNDS, DIVS, conf, div, alive, poWins, scorers, pointsOf, svp, goalMet, takeTeam, board, onClock, draftPlayer, draftTo, expiring, buyoutPlan, buyout,
   freeAgents, openRFAs, faCut, likes, signYear, maxYears, dealIssue, negotiate, arbitrate, canArb, makeDeal, qualify, offerSheet, answerSheet, sheetPicks, ownFor, advance, sendDown, callUp, release, grp, offseason, draftYear, $m, dirty, hash, stage, hitFor, join, leave,
