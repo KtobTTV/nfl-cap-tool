@@ -32,6 +32,7 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - Jerseys on the field are filled by cap hit, not the team's actual depth chart. In My GM the best rated players start until you drag them into your own order, and the season is played with that order.
 - My GM follows the NFL's 2026 roster limits: 90 in the offseason, then 53 active and 16 on the practice squad (six with more than two seasons). An injury that costs at least four games puts a player on injured reserve, and a team can bring back eight a season, ten with the playoffs. Shorter injuries drop him to the bottom of the depth chart.
 - Team logos load from ESPN's image server. They are the property of their teams and the NFL.
+- My GM's effects (stamps, the calendar sweep, final scores, rolling numbers) come from one place, `fxSee` in `index.html`. It runs after every redraw, compares the plan with how it looked before, and plays the effect for whatever changed, so new kinds of moves only need a line in `fxDiff`. They never block a click, and they stay off when the device asks for less motion.
 
 ## Refreshing the data
 
