@@ -82,9 +82,9 @@ function draw(){
     <main>${ui.look?lookAt(id):stages()+VIEW[ui.tab]()}</main></div>${dock()}`;
   const st=$('.steps'),now=$('.steps .now');if(now&&st.scrollWidth>st.clientWidth)st.scrollLeft=now.offsetLeft-st.offsetLeft-30;
   const nr=$(".rail"),sel=$('.rail [aria-selected="true"]');nr.scrollLeft=rx;if(sel&&nr.scrollWidth>nr.clientWidth&&draw.tab!==ui.tab)nr.scrollLeft=sel.offsetLeft-nr.clientWidth/2+sel.offsetWidth/2;draw.tab=ui.tab;
+  if(window.AwardShow)AwardShow.watch(S,S.phase==="end"&&S.awards&&S.awards.AL.mvp&&S.awards.NL.mvp?S.year:0,mvpShow,()=>!!S&&location.hash==="#gm");
   for(const[k,y]of keep){const e=$(`[data-keep="${k}"]`);if(e)e.scrollTop=y}
   window.scrollTo(0,scroll);
-  if(window.AwardShow)AwardShow.watch(S,S.phase==="end"&&S.awards&&S.awards.AL.mvp&&S.awards.NL.mvp?S.year:0,mvpShow,()=>!!S&&location.hash==="#gm");
 }
 /* the year as a row of stages, and what this one is for */
 function stages(){
