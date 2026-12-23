@@ -175,6 +175,8 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 .gd button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font:inherit;font-weight:600;cursor:pointer}.gd button.pri{background:var(--accent);border-color:var(--accent);color:var(--ink-a)}.gd .lnkb{min-height:0;padding:0;border:0;background:none;text-decoration:underline;font-weight:500}.gd button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:var(--bg)}
 .gd-h{flex:none;display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}.gd-sb{flex:1;display:flex;justify-content:center;align-items:stretch;gap:2px;min-width:0}
 .gd-tm{display:flex;align-items:center;gap:8px;min-width:0;padding:4px 12px;background:var(--t);color:var(--ti);border-radius:10px 0 0 10px;font-family:var(--display)}.gd-tm.hm{border-radius:0 10px 10px 0;flex-direction:row-reverse}.gd-tm img{width:34px;height:34px;object-fit:contain;padding:3px;border-radius:50%;background:#fff}.gd-tm b{font-size:22px}.gd-tm em{min-width:1.2em;font-style:normal;font-weight:700;font-size:34px;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+.gd-tm{position:relative}.gd-to{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);display:flex;gap:3px}.gd-to[hidden]{display:none}.gd-to u{width:12px;height:3px;border-radius:2px;background:currentColor}.gd-to u.x{opacity:.28}
+.gd-cm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.gd-pre .gd-cm{justify-content:center;font-size:17px}.gd .gd-cm button{min-height:44px;border-radius:0;margin-left:-1px;padding:0 12px}.gd .gd-cm button:first-child{border-radius:10px 0 0 10px}.gd .gd-cm button:last-child{border-radius:0 10px 10px 0}
 .gd-po{width:8px;height:12px;border-radius:50%;background:currentColor}.gd-po[hidden]{display:block;visibility:hidden}.is-pre .gd-po{display:none}
 .gd-ck{display:flex;flex-direction:column;justify-content:center;width:172px;padding:0 8px;background:var(--panel2);text-align:center}.gd-ck b{font-family:var(--display);font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}.gd-ck small{min-height:17px;font-size:13px;color:#b4c0cf;white-space:nowrap}
 .gd .gd-x{flex:none;width:44px;padding:0;font-size:24px;line-height:1}
@@ -4422,11 +4424,11 @@ function cleanSea(s){if(!s||typeof s!=="object")return null;var o={y:Math.round(
   }else o.w=0;if(s.gm)o.gm=cleanGm(s.gm);if(o.s||s.pl)cleanPl(s,o);if(Array.isArray(s.ho))o.ho=cleanHo(s.ho,o.w);return o}
 /* Games you called yourself, and one that isn't finished. Runs while the page loads, so it can't use the lists further down */
 function cleanPl(s,o){
-  var cc=function(c){var x={};Object.keys(c&&typeof c==="object"?c:{}).slice(0,300).forEach(function(k){if(/^\d{1,3}$/.test(k)&&/^(-|((shot|spread|pistol|single|iform|heavy):)?(dive|sneak|pitch|stretch|sweep|draw|screen|short|medium|long|trick)|fg|punt)$/.test(c[k]))x[k]=c[k]});return x},n=function(v,a,b){v=Math.round(+v);return isFinite(v)?Math.max(a,Math.min(b,v)):0};
+  var cc=function(c){var x={};Object.keys(c&&typeof c==="object"?c:{}).slice(0,300).forEach(function(k){if(/^\d{1,3}$/.test(k)&&/^(to\+)?(-|((shot|spread|pistol|single|iform|heavy):)?(dive|sneak|pitch|stretch|sweep|draw|screen|short|medium|long|trick)|fg|punt)$/.test(c[k]))x[k]=c[k]});return x},n=function(v,a,b){v=Math.round(+v);return isFinite(v)?Math.max(a,Math.min(b,v)):0};
   if(s.pl&&typeof s.pl==="object")Object.keys(s.pl).forEach(function(k){var x=s.pl[k];if(!/^([1-9]|1[0-8]|po[0-3])(:[A-Z]{2,3})?$/.test(k)||!x||!teamBy(x.h)||!teamBy(x.a)||!Array.isArray(x.t)||!Array.isArray(x.l)||x.t.length!==2||x.l.length!==2||!x.l.every(Array.isArray)||(k.charAt(0)==="p"&&+x.hs===+x.as))return;
-    (o.pl=o.pl||{})[k]={h:x.h,a:x.a,hs:n(x.hs,0,120),as:n(x.as,0,120),ot:x.ot?1:0,u:x.u?1:0,c:cc(x.c),t:x.t.map(function(t){var z={};["td","fg","off","ptd","rtd","att","cmp","pyd","pk","sk","car"].forEach(function(f){z[f]=n(t&&t[f],-99,999)});return z}),
+    (o.pl=o.pl||{})[k]={h:x.h,a:x.a,hs:n(x.hs,0,120),as:n(x.as,0,120),ot:x.ot?1:0,u:x.u?1:0,v:+x.v===2?2:1,c:cc(x.c),t:x.t.map(function(t){var z={};["td","fg","off","ptd","rtd","att","cmp","pyd","pk","sk","car"].forEach(function(f){z[f]=n(t&&t[f],-99,999)});return z}),
       l:x.l.map(function(L){return L.slice(0,90).filter(function(e){return Array.isArray(e)&&/^[\w-]{0,24}$/.test(e[0])&&STDEP[e[2]]&&e[3]}).map(function(e){var z={};"gp cmp att pyd ptd int skd car ryd rtd tgt rec cyd ctd tkl sk di pd fgm fga".split(" ").forEach(function(f){if(e[3][f])z[f]=n(e[3][f],-99,999)});return [String(e[0]),String(e[1]==null?"":e[1]).slice(0,60),e[2],z]})})}});
-  if(s.pd&&teamBy(s.pd.t)&&s.pd.w===o.w&&o.w>0){o.pd={w:o.w,t:s.pd.t};if(s.pd.on){o.pd.on=1;o.pd.c=cc(s.pd.c);if(s.pd.ev)o.pd.ev=1}}}
+  if(s.pd&&teamBy(s.pd.t)&&s.pd.w===o.w&&o.w>0){o.pd={w:o.w,t:s.pd.t};if(s.pd.on){o.pd.on=1;o.pd.v=+s.pd.v===2?2:1;o.pd.c=cc(s.pd.c)}}}
 function wlt(r){return r.w+"\u2013"+r.l+(r.x?"\u2013"+r.x:"")}
 var OUTT=["lost in the wild card round","lost in the divisional round","lost the conference championship","lost the Super Bowl","won the Super Bowl"];
 /* What the next step is called */
@@ -5057,6 +5059,7 @@ function gdCost(d,st,keep){
   if(R==="P"||R==="PR"||R==="PRX"){if(dn!==4)c+=7*(dn>4?1:Math.max(1,Math.min(2,4-dn)));if(y>62)c+=3+(y-62)*.5}
   else if(R==="FG"||R==="MFG"){if(dn!==4&&!(d.hf||d.wk||d.fin))c+=dn>4?9:5;if(y<62)c+=2+(62-y)*.8;if(y<66&&R==="FG")c+=(66-y)*.15}
   else if(R==="DN"){if(dn!==5)c+=8}
+  if(d.nofg&&y>=62)c+=5+(y-62)*.4;
   else if(R==="SAF"){if(y>11)c+=6+(y-11)*.5;if(dn>4)c+=8}
   else if(dn>4&&R!=="TD")c+=9;
   if((R==="P"||R==="PR")&&n>13)c+=(n-13);if(n>17)c+=n-17;if(!n&&R!=="END"&&R!=="HALF")c+=7;
@@ -5075,6 +5078,9 @@ function gdBuild(g,w,key){
   var G=GDC=gdTell(g,T,best.D,rng(id+"|tell"),w);G.k=k;G.cost=best.c;G.w=w;G.key=key;return G}
 function gdFit(g,T,r){
   var PL=[gdPlays(T[0],r),gdPlays(T[1],r)],D=gdDrives(g,T,PL,r),i,j,N=D.length;
+  /* Drives where a kick would have been the obvious choice can't stop in field goal range */
+  var rs=[0,0];D.forEach(function(d,i){var m=rs[d.o]-rs[1-d.o],w=/^(PR|INTR)$/.test(d.res)?1-d.o:d.o;d.nofg=d.res==="HALF"||d.res==="END"&&m<=0&&m>=-3||d.res==="DN"&&d.h===2&&i>=N-3&&m<=0&&m>=-3?1:0;
+    if(/^(TD|PR|INTR)$/.test(d.res))rs[w]+=6+Math.max(0,d.pat||0);else if(d.res==="FG")rs[w]+=3;else if(d.res==="SAF")rs[1-w]+=2});
   D[N-1].fin=1;D.forEach(function(d,i){if(i<N-1&&D[i+1].h===3&&d.h<3)d.fin=1;d.i=i});
   var isP=function(R){return R==="INT"||R==="INTR"||R==="INTX"};
   /* Deal the plays out: picks and touchdowns to the drives they end, the rest by how long such drives last */
@@ -5166,7 +5172,7 @@ function gdTeller(g,T,r,E,sc){
         e.to1=1;e.tx=pick([(by||"The defense")+" picks it off!","Intercepted by "+(by||"the defense")+"!",(by||"The defense")+" jumps the route and takes it away!"])+(d.res==="INT"?end==null?"":" "+B+" ball at "+gdSpot(B,A,100-L)+".":" He\u2019s got nothing but grass ahead. Touchdown, "+B+"!");
         if(d.res!=="INT"){sc[u]+=6;e.sc=sc.slice();e.pts=6;e.so=u}}
       else if(p.k==="pen"){if(p.sf){sc[u]+=2;e.sc=sc.slice();e.pts=2;e.so=u;e.tx="Holding in the end zone. That\u2019s a safety, two points for "+B+"."}
-        else{e.g=p.y2-p.y;var pq=T[o].tgt.length?gdNm(T[o].tgt[Math.floor(r()*T[o].tgt.length)].q):"";e.tx="Flag: "+(p.g<0?p.nm+" on "+A+", "+yd(-e.g)+" back.":p.nm+(p.nm==="pass interference"&&pq?" against "+pq:" on "+B)+", "+(e.g?yd(e.g):"half the distance")+(p.fd?" and a first down.":"."))}}
+        else{e.g=p.y2-p.y;var pq=T[o].tgt.length?gdNm(T[o].tgt[Math.floor(r()*T[o].tgt.length)].q):"";if(T[o].tgt.length&&pq)e.fq=T[o].tgt.filter(function(z){return gdNm(z.q)===pq})[0].q;e.tx="Flag: "+(p.g<0?p.nm+" on "+A+", "+yd(-e.g)+" back.":p.nm+(p.nm==="pass interference"&&pq?" against "+pq:" on "+B)+", "+(e.g?yd(e.g):"half the distance")+(p.fd?" and a first down.":"."))}}
       if(p.cl==="trick")e.tx="Flea flicker! "+e.tx;if(p.td){sc[o]+=6;e.sc=sc.slice();e.pts=6;e.so=o}
       e.sec=p.k==="run"?p.y2===100?6:39:p.k==="pass"?p.td?7:p.tk?38:26:p.k==="sack"?38:p.k==="pen"?12:7;
       if(p.k==="pass"||p.k==="run")if(p.tk)p.tk.forEach(function(q){e.st.push([q,"tkl",1])});
@@ -5205,8 +5211,14 @@ function gdTell(g,T,D,r,w){
     T[o].pdl.forEach(function(q){var l=E.filter(function(e){return e.o===o&&(e.k==="inc"&&!e.c||e.k==="run")});if(l.length)l[Math.floor(r()*l.length)].st.push([q,"pd",1])})});
   /* The clock: real play lengths, stretched so each half comes to thirty minutes. The trailing side hurries late */
   [1,2,3].forEach(function(h){var L=E.filter(function(e){return e.h===h});if(!L.length)return;var ld=L[L.length-1].di;L.forEach(function(e){if(h<3&&e.di===ld&&e.sec>15&&!(h===2&&(e.sc[e.o]>e.sc[1-e.o])))e.sec*=.5});
-    var t=sum(L.map(function(e){return e.sec})),cap=h===3?600:1800,f=h===3?Math.min(1.05,cap/t):cap/t,left=cap;
-    L.forEach(function(e){e.t=Math.round(left);left-=e.sec*f;e.t2=Math.max(0,Math.round(left))});
+    var cap=h===3?600:1800,run=function(){var t=sum(L.map(function(e){return e.sec})),f=h===3?Math.min(1.05,cap/t):cap/t,left=cap;L.forEach(function(e){e.t=Math.round(left);left-=e.sec*f;e.t2=Math.max(0,Math.round(left))})};
+    /* Timeouts, spent the way teams do: by the side that needs the clock to stop */
+    var tl=h===3?[2,2]:[3,3],nx,n1=L.length;L.forEach(function(e,i){if(/^(run|pass|sack|inc)$/.test(e.k)&&(nx=L[i+1])&&nx.k==="end"&&(h===1||e.sc[e.o]<=e.sc[1-e.o]))e.sec=Math.min(e.sec,7)});run();
+    L.forEach(function(e,i){var o=e.o,u=1-o,m=e.sc[o]-e.sc[u],t=-1;nx=L[i+1];
+      if(h<3&&nx&&e.t<=150&&/^(run|pass|sack)$/.test(e.k)&&e.sec>15&&nx.di===e.di&&!/^(end|knee)$/.test(nx.k)){
+        if(nx.k==="fg"&&L[i+2]&&L[i+2].k==="end"&&m<=0&&m>=-2&&h===2&&tl[o]&&nx.t<=12){tl[o]--;e.tx+=" "+ab[o]+" lets the clock run down and calls timeout with "+gdClk(nx.t)+" left."}
+        else{if(h===2&&m>0){if(m<=8)t=u}else if(e.t<=100&&(h===2||e.y2>=40))t=o;if(t>=0&&tl[t]){tl[t]--;e.sec=7;e.tx+=toTx(ab[t],tl[t]);run()}}}
+      e.tl=nx?tl.slice():[h===2?2:3,h===2?2:3]});
     L.forEach(gdClock);});
   var wp0=gdWp(0,3600,edge,0),prev=wp0;E.forEach(function(e,i){prev=gdMark(e,i,prev,edge,D[e.di].wk)});
   return {g:g,E:E,D:D,T:T,ab:ab,edge:edge,wp0:wp0};
@@ -5290,6 +5302,15 @@ function gdScene(e,G,prev){
       f.ball.push(["on",tc2,RR]);chase([g1,g2],.5,null);var t9=f.tk,mm=f.meet;[pp].concat(A).forEach(function(p,i){p.ch={see:tk+.1,d:(td?.9:.35)+i*.18,ox:-s*(1.4+i*.3),oz:(i%2?1:-1)*(1+i*.4),n:4+i}})}
     block(j1,g1,.45);block(j2,g2,.45);B.forEach(function(p,i){p.fo=[tk+.4,RR,4+i]});
     return gdBlend(f,prev)}
+  /* Fouls that happen once the ball is snapped: the play goes on, and the flag comes out where and when it happened */
+  if(e.k==="pen"&&!e.live&&!/^(false start|defensive offside)$/.test(e.nm)){
+    var pi=e.nm==="pass interference",hr=/^(offensive )?holding$/.test(e.nm),rn=e.nm==="offensive holding"&&r()<.55,bk=G.T.cast[o].filter(function(q){return q.g==="RB"})[0]||cuAt(G.T.cast[o],"RB",0)||{g:"RB",o:50},wq=G.T.cast[o].filter(function(q){return q.g==="WR"})[0]||null;
+    var gn=Math.min(98-e.y,3+Math.floor(r()*7)),fe=Object.assign({},e,{live:1,td:0,tk:null,by:null},rn?{k:"run",c:bk,g:gn,y2:e.y+gn}:{k:"inc",c:pi&&e.fq||wq,g:0,y2:e.y,air:pi?Math.max(6,Math.min(104-e.y,e.y2-e.y)):Math.min(100-e.y,7+Math.floor(r()*8))}),q=gdScene(fe,G,prev),
+      of=q.P.filter(function(p){return p.t===o}),df=q.P.filter(function(p){return p.t!==o}),of5=of.filter(function(p){return p.role==="OL"}),qb=of.filter(function(p){return p.role==="QB"})[0];
+    q.fe=fe;q.e=e;var ft=1.35,man=of5[r()<.5?1:3];
+    if(pi){ft=q.tC-.3;man=q.who.length>1?q.who[1][1]:df[0]}else if(e.nm==="defensive holding"){ft=1.2;man=df.filter(function(p){return p.role==="CB"})[0]}
+    else if(e.nm==="roughing the passer"){ft=q.tT+.5;man=qb;var hit=df.filter(function(p){return p.role==="DL"})[r()<.5?1:2];hit.by=null;hit.path=[[0,hit.x,hit.z],[.5,hit.x,hit.z],[ft-.1,X-s*6.6,z0]]}
+    q.foul=[ft,man];q.T=Math.max(q.T,ft+1);return q}
   /* Scrimmage. The defense shows its look first */
   var run=e.k==="run",cl=e.cl||(run?(e.c.g==="WR"?"sweep":dz?"off":"dive"):""),qbr=run&&e.c===G.T[o].qb&&G.T[o].qb;if(qbr)cl=cl==="sneak"?cl:"keep";
   var fm=e.fm||"",deepB=/^(single|iform|heavy)$/.test(fm),under=deepB||cl==="sneak"||(run&&!e.cl&&e.g<=3&&e.y>94),Q=add(o,under?-1.4:fm==="pistol"?-4:-5,z0,"QB"),B1=add(o,deepB||fm==="pistol"?-7.2:under?-6:-5.3,z0+(under||fm==="pistol"?0:2.6),"RB"),te=add(o,-.8,z0+(r()<.5?-6.9:6.9),"TE"),w=[add(o,-.6,5.5,"WR"),add(o,-.6,47.8,"WR"),add(o,-1.4,z0+(te.z>z0?-11:11),"WR")],OL=A.slice(),tz=te.z>z0?1:-1;
@@ -5301,6 +5322,8 @@ function gdScene(e,G,prev){
   var cb=[add(1-o,Math.min(6,108-e.y),5.8,"CB"),add(1-o,Math.min(6,108-e.y),47.4,"CB")],sf=[add(1-o,Math.min(13,107-e.y),17,"S"),add(1-o,Math.min(13,107-e.y),36,"S")];B=B.concat(cb,sf);if(fm==="heavy"){cb[1].x=cx(X+s*Math.min(3.5,108-e.y));cb[1].z=cz(z0-tz*10.5)}else if(fm==="spread"&&e.look!=="blitz"){B[tz>0?6:4].z=cz(z0+tz*9.5)}
   if(e.look==="box"){B[4].x=B[5].x=B[6].x=cx(X+s*3);sf[0].x=cx(X+s*5.5);sf[0].z=cz(z0-8)}else if(e.look==="blitz"){[4,5,6].forEach(function(i,k){B[i].x=cx(X+s*1.7);B[i].z=cz(z0+(k-1)*3.2)})}else if(e.look==="deep"){sf.forEach(function(p){p.x=cx(X+s*Math.min(18,107-e.y))})}
   f.ball=[["at",0,X,z0],["fly",.5,.72,X,z0,Q.x,Q.z,.4],["on",.72,Q]];var T0=.72,cname=e.c?gdNm(e.c):"",qnm=G.T[o].qb?gdNm(G.T[o].qb):"";
+  if(e.k==="pen"){/* Somebody moves before the snap, and the play never starts */
+    var ju=e.nm==="false start"?OL[[0,1,3,4][Math.floor(r()*4)]]:B[Math.floor(r()*4)];leg(ju,.3,[[ju.x+s*(ju.t===o?1:-1.8),ju.z]],.6);f.foul=[.45,ju];f.T=1.5;f.ball=[["at",0,X,z0]];return gdBlend(f,prev)}
   if(e.k==="set"||e.k==="pen"||e.k==="knee"||e.k==="pat"||e.k==="end"){f.T=e.k==="pen"?1.1:.7;f.flag=e.k==="pen"?[X-s*3,z0+8]:null;f.ball=[["at",0,X,z0]];if(e.k==="knee"){f.ball.push(["fly",.3,.45,X,z0,Q.x,Q.z,.4],["on",.45,Q])}return gdBlend(f,prev)}
   var xEnd=e.td?gdX(o,103):E2,endz=function(z,n){return cz(z+(r()-.5)*Math.min(18,3+Math.abs(n)*.6))},tq=e.tk&&e.tk[0]||null;
   f.run=run;f.gd=[X-s*7.4,z0];
@@ -5354,7 +5377,7 @@ function gdTg(G,o,q,fm,w,te,i){
   var n=fm==="heavy"?1:fm==="iform"?2:3;return w[k>=0&&k<n?k:i%n]}
 /* Who is who on the field. The men in the play come first, then the lineup, then backups on special teams. Nobody is out there twice */
 function gdNames(f,G){
-  var e=f.e,used={},sp=/^(kick|punt|fg)$/.test(e.k)||(e.k==="pat"&&f.kn),L=[0,1].map(function(t){var tm=teamBy(G.ab[t]),w=GD.w,l=lineupOf(seaBy(tm,w-1),outIn(tm.abbr,w)).pk,c={};
+  var e=f.fe||f.e,used={},sp=/^(kick|punt|fg)$/.test(e.k)||(e.k==="pat"&&f.kn),L=[0,1].map(function(t){var tm=teamBy(G.ab[t]),w=GD.w,l=lineupOf(seaBy(tm,w-1),outIn(tm.abbr,w)).pk,c={};
     G.T.cast[t].forEach(function(q){(c[q.g]=c[q.g]||[]).push(q)});["LT","LG","C","RG","RT"].forEach(function(g){c[g]=l[g]||[]});
     rosterFor(tm,FAY).forEach(function(p){if(/^(P|LS|K|FB)$/.test(p.pos)&&!(c.K&&p.pos==="K"))(c[p.pos]=c[p.pos]||[]).push({id:injId(p),n:p.name,g:p.pos})});return c});
   var set=function(p,q){p.q=q;if(q.id)used[q.id]=1},one=function(p,gs,deep){for(var i=0;i<gs.length&&!p.q;i++){var l=(L[p.t][gs[i]]||[]).filter(function(q){return !used[q.id]});if(l.length)set(p,deep?l[l.length-1]:l[0])}};
@@ -5386,7 +5409,7 @@ function gdTip(){
 function gdBlend(f,prev){f.P.forEach(function(p,i){p.px=p.x;p.pz=p.z;p.a0=i*1.7;p.sz=p.z;p.bu=(p.role==="DL"&&(i%2))?.75:1.05});if(prev&&prev.P.length===f.P.length){var u=prev.P.slice();f.P.forEach(function(p){var b=-1,bd=1e9;u.forEach(function(q,i){if(!q||q.t!==p.t)return;var d=Math.abs(q.x-p.x)+Math.abs(q.z-p.z);if(d<bd){bd=d;b=i}});if(b>=0&&bd<60){p.px=u[b].x;p.pz=u[b].z;u[b]=null}})}f.lead=prev?.55:.2;f.t=-f.lead;f.sx=f.P.map(function(p){return [p.x,p.z]});return f}
 function gdOn(p,t){var l=p.path,i;if(!l)return [p.x,p.z];for(i=1;i<l.length;i++)if(t<l[i][0]){var a=l[i-1],b=l[i],u=(t-a[0])/Math.max(.001,b[0]-a[0]);return [a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]}var z=l[l.length-1];return [z[1],z[2]]}
 function gdStep(f,dt){
-  var t=f.t+=dt,L=f.P;if(t<0){var u=1-Math.max(0,-t/f.lead);u=u*u*(3-2*u);L.forEach(function(p,i){var nx=p.px+(f.sx[i][0]-p.px)*u;p.mv=Math.abs(nx-p.x)>.01;p.x=nx;p.z=p.pz+(f.sx[i][1]-p.pz)*u});return}
+  var t=f.t+=dt,L=f.P;if(f.foul&&!f.flag&&t>=f.foul[0]){var fm=f.foul[1];f.flag=[fm.x-(f.o===0?1:-1)*1.2,Math.min(52,fm.z+1.4),f.foul[0]]}if(t<0){var u=1-Math.max(0,-t/f.lead);u=u*u*(3-2*u);L.forEach(function(p,i){var nx=p.px+(f.sx[i][0]-p.px)*u;p.mv=Math.abs(nx-p.x)>.01;p.x=nx;p.z=p.pz+(f.sx[i][1]-p.pz)*u});return}
   if(t>f.T+.25){L.forEach(function(p){p.mv=false});return}
   var s=f.o===0?1:-1,car=f.car&&t>=f.car[0]?f.car[1]:null,cp=car?gdOn(car,t):null,late=t>f.T,qb=null;
   L.forEach(function(p){p.ox=p.x;p.oz=p.z;p.en=0;if(p.role==="QB")qb=p});
@@ -5453,7 +5476,7 @@ function gdDraw(cv,f,C,G,fx){
     if(p.en){x.strokeStyle=j;x.lineWidth=Math.max(1.2,k*.26);x.beginPath();x.moveTo(s[0],s[1]-k*1.6);x.lineTo(s[0]+p.fc*k*.85,s[1]-k*1.55);x.moveTo(s[0],s[1]-k*1.25);x.lineTo(s[0]+p.fc*k*.85,s[1]-k*1.3);x.stroke()}
     x.fillStyle=he;x.beginPath();x.arc(s[0]+(p.en?p.fc*k*.2:0)+(p.fc||0)*(p.mv?k*.25:0),s[1]-k*2.25,k*.4,0,7);x.fill();x.stroke();if(dn)x.restore()});
   if(!(e.k==="end")){var g0=gdPt(C,B[0],B[1]),b0=gdPt(C,B[0],B[1],B[2]);if(B[3]){x.fillStyle="rgba(0,0,0,.4)";x.beginPath();x.ellipse(g0[0],g0[1],3,1.4,0,0,7);x.fill()}x.fillStyle="#a8602c";x.strokeStyle="#fff";x.lineWidth=.9;x.beginPath();x.ellipse(b0[0],b0[1],Math.max(3,b0[2]*.42),Math.max(2,b0[2]*.27),B[3]?f.t*9:-.3,0,7);x.fill();x.stroke()}
-  if(f.flag&&f.t>.2){var u=Math.min(1,(f.t-.2)/.7),fl=gdPt(C,f.flag[0],f.flag[1],6*u*(1-u)*2);x.fillStyle="#ffd21f";x.save();x.translate(fl[0],fl[1]);x.rotate(u*8);x.fillRect(-5,-4,10,8);x.restore()}
+  if(f.flag&&f.t>f.flag[2]){var u=Math.min(1,(f.t-f.flag[2])/.7),fl=gdPt(C,f.flag[0],f.flag[1]+(1-u)*7,6*u*(1-u)*2);x.fillStyle="#ffd21f";x.save();x.translate(fl[0],fl[1]);x.rotate(u*8);x.fillRect(-5,-4,10,8);x.restore()}
   if(cur){var c1=gdPt(C,cur[1].x,cur[1].z,4.1),nm=cap1(cur[2].replace(/^(the|a) /,""));x.font='700 '+(W<520?14:16)+'px "Barlow Condensed","Arial Narrow",sans-serif';x.textAlign="center";x.textBaseline="middle";var tw=x.measureText(nm).width+12,lx=Math.max(tw/2+4,Math.min(W-tw/2-4,c1[0]));x.fillStyle="rgba(6,8,12,.82)";x.beginPath();if(x.roundRect)x.roundRect(lx-tw/2,c1[1]-10,tw,19,5);else x.rect(lx-tw/2,c1[1]-10,tw,19);x.fill();x.fillStyle="#fff";x.fillText(nm,lx,c1[1])}
   if(fx.sky){x.strokeStyle=fx.sky==="rain"?"rgba(190,215,240,.35)":"";x.fillStyle="rgba(255,255,255,.8)";x.lineWidth=1;var T=fx.t;for(i=0;i<(fx.sky==="rain"?90:80);i++){var h1=hash32("p"+i),vx=h1%1000/1000,vy=(h1>>>10)%1000/1000;if(fx.sky==="rain"){var py=((vy+T*1.9)%1)*H,px=((vx+T*.2)%1)*W;x.beginPath();x.moveTo(px,py);x.lineTo(px-3,py-11);x.stroke()}else{x.globalAlpha=.35+vx*.5;x.beginPath();x.arc(((vx+Math.sin(T+i)*.02+T*.03)%1)*W,((vy+T*(.12+vx*.1))%1)*H,1+vy*1.5,0,7);x.fill()}}x.globalAlpha=1}
   if(fx.conf>0){var ct=teamBy(G.ab[fx.cs]),k2=1.8-fx.conf;for(i=0;i<110;i++){var h2=hash32("c"+i),a1=h2%1000/1000,b1=(h2>>>10)%1000/1000;x.fillStyle=[ct.c1,ct.c2,"#fff"][i%3];x.save();x.translate(a1*W+Math.sin(k2*4+i)*8,-20+k2*(H*.45+b1*H*.5)-b1*60);x.rotate(k2*6+i);x.fillRect(-3,-2,6,4);x.restore()}}
@@ -5476,19 +5499,20 @@ PGR.concat(PGP,[["fg","Field goal"],["punt","Punt"]]).forEach(function(c){PGC[c[
 var PGRV={dive:[3.4,1.9,.02],sneak:[1.7,.9,0],pitch:[3.4,4.5,.08],stretch:[4,3.3,.05],sweep:[3.3,5.4,.08],draw:[4,3.1,.045],keep:[4.6,3.6,.05]},
     PGPV={screen:[.8,.02,.008,-3,0,8.8],short:[.715,.045,.016,3,8,3.1],medium:[.575,.075,.028,10,18,3.6],long:[.36,.095,.046,22,45,5],trick:[.42,.11,.05,20,42,6]},
     PGK=5.2,PGT=.93;
-function pgNew(g,w,key,u,calls){
+/* v 1 is a game saved before timeouts, which has to come out the way it did */
+function pgNew(g,w,key,u,calls,v){
   var s=FA.season,T=gdSides(g,w,key),ss=seaAt(s,seaStr(false),w),e=w===SEND?0:.95,G={g:{h:g.h,a:g.a,hs:0,as:0,ot:false},E:[],D:[],T:T,ab:[g.h,g.a],w:w,key:key,k:s.seed+"|"+FAY+"|pg|"+key+"|"+g.h+g.a},sc=[0,0],
-    P={G:G,b:g,w:w,key:key,u:u,calls:calls||{},sc:sc,h:1,left:1800,n:{},ko:w>SWK,q:[(ss[g.h][0]-ss[g.a][1]+e)/PGK,(ss[g.a][0]-ss[g.h][1]-e)/PGK]};
+    P={G:G,v:v||2,tm:[3,3],idle:0,b:g,w:w,key:key,u:u,calls:calls||{},sc:sc,h:1,left:1800,n:{},ko:w>SWK,q:[(ss[g.h][0]-ss[g.a][1]+e)/PGK,(ss[g.a][0]-ss[g.h][1]-e)/PGK]};
   G.edge=ss[g.h][0]+ss[g.h][1]-ss[g.a][0]-ss[g.a][1]+2*e;G.wp0=P.wp=gdWp(0,3600,G.edge,0);G.pg=P;
   P.r=rng(G.k+"|toss");P.tl=gdTeller(g,T,function(){return P.r()},G.E,sc);P.first=P.r()<.5?0:1;pgKick(P,P.first,1);return P}
 function pgDrive(P,o,s,free){var d={o:o,h:P.h,s:Math.max(1,Math.min(98,s)),free:free,p:[],res:"END",i:P.G.D.length};d.e=d.y1=d.s;P.G.D.push(d);P.d=d;P.y=d.s;P.dn=1;P.to=Math.min(100,d.s+10);P.ph=free?"kick":"snap"}
 function pgKick(P,o,free){pgDrive(P,o,free===2?35+Math.floor(P.r()*14):P.r()<.55?35:22+Math.floor(P.r()*19),free)}
 /* What the defense shows before this snap */
 function pgLook(P,fm){var f=P.to-P.y,r=rng(P.G.k+"|look|"+P.G.E.length),w=[4,P.dn>=3&&f<=2||P.y>=95?5:P.dn<3?1.6:.7,f>=8||P.y<40?2.2:.8,P.dn>=3&&f>=4?2.6:1.1];if(P.y>=88)w[2]=.1;if(fm)w=w.map(function(v,i){return v*PGFM[fm].look[i]});return ["base","box","deep","blitz"][pickW(w,r)]}
-function pgKnee(P){var o=P.d.o;return P.h===2&&P.sc[o]>P.sc[1-o]&&P.left<(5-P.dn)*40-34}
+function pgKnee(P){var o=P.d.o;return P.h===2&&P.sc[o]>P.sc[1-o]&&P.left<(5-P.dn)*40-34-(P.v>1?34*P.tm[1-o]:0)}
 /* Is this one of your big moments? */
 function pgAsk(P){
-  var o=P.d.o,f=P.to-P.y,m=P.sc[o]-P.sc[1-o],y=P.y,L=P.left,h=P.h;if(P.over||P.auto||P.ph!=="snap"||o!==P.u||pgKnee(P)||P.calls[P.G.E.length])return false;if(P.every)return true;
+  var o=P.d.o,f=P.to-P.y,m=P.sc[o]-P.sc[1-o],y=P.y,L=P.left,h=P.h;if(P.over||P.auto||P.ask==="none"||P.ph!=="snap"||o!==P.u||pgKnee(P)||P.calls[P.G.E.length]&&P.toAt!==P.G.E.length)return false;if(P.ask==="all")return true;
   if(P.dn===4)return y>=55||(f<=2&&y>=40)||(h===2&&L<300&&m<0)||h===3;
   if(P.dn===3&&(y>=50||f<=2||(h===2&&L<900)))return true;
   return y>=90||(h===3&&y>=50)||(L<120&&(h===1?y>=45:h===2&&m<=0&&m>=-16))}
@@ -5497,7 +5521,9 @@ function pgCan(P,c,fm){return c==="sneak"?P.to-P.y<=2&&!/^(shot|spread|pistol)$/
 /* The coach's own call */
 function pgCoach(P,r){
   var o=P.d.o,f=P.to-P.y,m=P.sc[o]-P.sc[1-o],y=P.y,L=P.left,h=P.h,late=h===2&&L<300;
-  if(L<=14&&y>=58&&(h===1||(h===2&&m<=0&&m>=-3)))return "fg";
+  /* Kick while there is still time to, and run it into the middle of the field when a kick is all that's needed */
+  if(P.v>1){if(y>=58&&(h===1||m<=0&&m>=-3)&&L<=(P.tm[o]?9:20)&&(y>=62||L<=9)||h>1&&m<=0&&m>=-2&&y>=70&&L<=12)return "fg";if(h===2&&m<=0&&m>=-2&&y>=75&&L<=45&&P.dn<4)return "dive"}
+  else if(L<=14&&y>=58&&(h===1||(h===2&&m<=0&&m>=-3)))return "fg";
   if(P.dn===4){var go=late&&m<0&&!(y>=60&&m>=-3)&&!(L>200&&y<40)||h===3&&m<0&&!(m>=-3&&y>=60)||f<=1&&y>=45&&r()<.5||f<=3&&y>=50&&y<61&&r()<.45||y>=97&&f<=2&&r()<.35;if(!go)return y>=61?"fg":"punt"}
   var p=P.dn>=3?(f<=2?.42:.88):P.dn===2&&f>=8?.64:P.dn===2&&f<=3?.42:.5;if(late||h===1&&L<120)p=m<0||h===1?.88:.28;if(y>=95)p=.48;
   if(r()<p){var l=f>12?[2,4,4,2]:f<=4&&P.dn>=3?[1,6,2,.6]:[1.7,4.4,2.7,1.2],c=["screen","short","medium","long"][pickW(l,r)];return r()<.008&&P.dn<3&&pgCan(P,"trick")?"trick":pgCan(P,c)?c:"medium"}
@@ -5506,13 +5532,30 @@ function pgCoach(P,r){
 function pgWho(L,k,a,z,r,xg){var c=[],w=[];Object.keys(STW[k]).forEach(function(g){L.filter(function(q){return q.g===g}).slice(0,STW[k][g].length).forEach(function(q,i){c.push(q);w.push(STW[k][g][i]*Math.exp(a*(q.o-70)+z*(q.z||0))*(xg?xg(g):1))})});return c.length?c[pickW(w,r)]:null}
 /* Add the clock and the win chance to what was just told */
 function pgMark(P,n){
-  var E=P.G.E,o=P.d.o,m=P.sc[o]-P.sc[1-o];for(var i=n;i<E.length;i++){var e=E[i],c=e.sec*PGT;if(e.sec>15&&e.k!=="knee"&&P.h<3&&P.left<120&&(P.h===1||m<0))c*=.45;if(e.k==="knee")c=P.left;
-    e.t=Math.round(P.left);P.left=Math.max(0,P.left-c);if(P.left<1)P.left=0;e.t2=Math.round(P.left);gdClock(e);P.wp=gdMark(e,i,P.wp,P.G.edge,P.d.wk)}}
+  var E=P.G.E,o=P.d.o,m=P.sc[o]-P.sc[1-o];P.idle=0;for(var i=n;i<E.length;i++){var e=E[i],c=e.sec*PGT;if(P.v>1)c=pgRun(P,e);else if(e.sec>15&&e.k!=="knee"&&P.h<3&&P.left<120&&(P.h===1||m<0))c*=.45;if(e.k==="knee")c=P.left;
+    e.t=Math.round(P.left);P.left=Math.max(0,P.left-c);if(P.left<1)P.left=0;e.t2=Math.round(P.left);gdClock(e);P.wp=gdMark(e,i,P.wp,P.G.edge,P.d.wk);if(P.v>1)e.tl=P.tm.slice()}}
+function toTx(ab,n){return " "+ab+" calls timeout"+(n?", with "+n+" left.":", the last one.")}
+/* How much clock a play uses: the play itself, then the wait for the next snap. Late in a half a team that needs time hurries and
+   spends its timeouts, one that only needs a field goal lets the clock run down first, and a defense that is behind stops it */
+function pgRun(P,e){
+  var L=P.left,c=e.sec*PGT,o=P.d.o,u=1-o,m=P.sc[o]-P.sc[u],h=P.h,ab=P.G.ab;if(e.k==="knee")return L;if(!(e.sec>15))return c;
+  var pl=Math.min(6,c),idle=c-pl,left=L-pl;if(e.dn)return L<150?pl:c;if(left<1)return L;if(L>=(h===1?120:150)){P.idle=idle;return c}
+  var use=function(t){P.tm[t]--;e.tx+=toTx(ab[t],P.tm[t]);return 0};
+  if(h>1&&m>0){if(m<=8&&P.tm[u])idle=use(u)}
+  else if(h===1&&P.y<30){}
+  else if(h>1&&m>=-2&&P.y>=70&&left<=45){if(left-idle<4){if(left>4&&P.tm[o]){idle=left-4;P.tm[o]--;e.tx+=" "+ab[o]+" lets the clock run down and calls timeout with 0:04 left."}else idle=Math.max(0,Math.min(11,left-3))}}
+  else if(P.tm[o]&&left<=40)idle=use(o);
+  else{idle=Math.min(idle,L<120||m<0?11:20);if(left-idle<3&&left>=9)idle=left-3}
+  P.idle=idle;return pl+idle}
+/* A timeout of your own, taken before the snap: the clock goes back to when the last play ended */
+function pgCanTO(P){return P.v>1&&P.ph==="snap"&&P.tm[P.d.o]>0&&P.idle>3&&(P.h===3||P.left+P.idle<=300)}
+function pgTO(P){var n=P.G.E.length,e=P.G.E[n-1],o=P.d.o;P.toAt=n;if(!pgCanTO(P))return;P.left+=P.idle;P.idle=0;P.tm[o]--;e.t2=Math.round(P.left);gdClock(e);e.tl=P.tm.slice();e.tx+=toTx(P.G.ab[o],P.tm[o])}
 /* One snap or kick, with the call when it was yours */
 function pgStep(P){
   var G=P.G,E=G.E,n=E.length,d=P.d,o=d.o,u=1-o,tl=P.tl,A=G.T.cast[o],B=G.T.cast[u],T=G.T[o],sc=P.sc,r=P.r=rng(G.k+"|"+n);
   if(P.ph==="kick"){tl.open(d,G.D[d.i-1]);P.ph="snap";pgMark(P,n);if(!P.left)pgHalf(P);return}
-  var y=P.y,f=P.to-y,m=sc[o]-sc[1-o],cl=P.calls[n],me=!!cl&&cl!=="-",fm=me&&cl.indexOf(":")>0?cl.split(":")[0]:"",F=PGFM[fm],lk=pgLook(P,fm),p={y:y,d:P.dn,to:P.to,y2:y,look:lk,g:0},q=P.q[o],ot=P.h===3,had=ot&&G.D.some(function(x){return x.h===3&&x.o===u}),end=null,s=null,fr=0;
+  var cw=P.calls[n]||"";if(cw.slice(0,3)==="to+"){cw=cw.slice(3);if(P.toAt!==n)pgTO(P)}
+  var y=P.y,f=P.to-y,m=sc[o]-sc[1-o],cl=cw,me=!!cl&&cl!=="-",fm=me&&cl.indexOf(":")>0?cl.split(":")[0]:"",F=PGFM[fm],lk=pgLook(P,fm),p={y:y,d:P.dn,to:P.to,y2:y,look:lk,g:0},q=P.q[o],ot=P.h===3,had=ot&&G.D.some(function(x){return x.h===3&&x.o===u}),end=null,s=null,fr=0;
   if(!me&&pgKnee(P)){tl.ev(d,"knee",o,{y:y,y2:Math.max(1,y-1),d:P.dn,to:P.to,sec:20,tx:G.ab[o]+" takes a knee. That will do it."});pgMark(P,n);pgHalf(P);return}
   if(F)cl=cl.split(":")[1];if(!me||!pgCan(P,cl,fm)){cl=pgCoach(P,r);me=false;if(F){fm="";F=null;p.look=lk=pgLook(P)}}
   if(F){p.fm=fm;var nw=0;A=A.filter(function(x){return x.g!=="WR"||nw++<F.wr});A.cu=G.T.cast[o].cu}
@@ -5556,7 +5599,7 @@ function pgPat(P,o,r){var m=P.sc[o]+6-P.sc[1-o];return P.h===2&&P.left<720&&[-10
 function pgHalf(P,end){
   var d=P.d,n=P.G.E.length;if(!end)d.res=P.h===1?"HALF":"END";if(P.h>1&&(P.h===3||P.sc[0]!==P.sc[1])){pgEnd(P);return}
   P.left=0;d.hf=1;P.tl.ev(d,"end",d.o,{y:d.e,y2:d.e,sec:0,tx:P.h===1?"That\u2019s halftime.":"End of regulation. We\u2019re going to overtime."});pgMark(P,n);P.r=rng(P.G.k+"|half|"+P.h);
-  if(P.h===1){P.h=2;P.left=1800;pgKick(P,1-P.first,1)}else{P.h=3;P.left=600;P.G.g.ot=true;pgKick(P,P.r()<.5?0:1,1)}}
+  P.tm=P.h===1?[3,3]:[2,2];P.G.E[n].tl=P.tm.slice();if(P.h===1){P.h=2;P.left=1800;pgKick(P,1-P.first,1)}else{P.h=3;P.left=600;P.G.g.ot=true;pgKick(P,P.r()<.5?0:1,1)}}
 function pgEnd(P){var d=P.d,n=P.G.E.length;P.over=1;P.tl.ev(d,"end",d.o,{y:d.e,y2:d.e,sec:0,fin:1,tx:""});pgMark(P,n);P.G.g.hs=P.sc[0];P.G.g.as=P.sc[1]}
 /* The finished game as the season keeps it */
 function pgRecord(P){
@@ -5564,9 +5607,9 @@ function pgRecord(P){
   stGame(P.b,P.w,P.key,stCast(),raw);raw.forEach(function(e){if(!Array.isArray(e))i++;else if(e[0].id&&e[1].gp)put(i,e[0],{gp:1})});
   G.E.forEach(function(e){var t=tm[e.o];e.st.forEach(function(s){var o={};o[s[1]]=s[2];put(e.o,s[0],o)});if(e.pts===6)tm[e.so].td++;if(e.pts===3)t.fg++;if(e.td&&e.k!=="punt"){t.off++;t[e.k==="run"?"rtd":"ptd"]++}
     if(e.k==="run")t.car++;if(e.k==="sack")t.sk++;if(/^(pass|inc|int)$/.test(e.k))t.att++;if(e.k==="pass"){t.cmp++;t.pyd+=e.g}if(e.k==="int")t.pk++});
-  return {h:G.g.h,a:G.g.a,hs:P.sc[0],as:P.sc[1],ot:G.g.ot?1:0,u:P.u,c:P.calls,t:tm,l:S.map(function(x){return Object.keys(x).map(function(k){return x[k]})})}}
+  return {h:G.g.h,a:G.g.a,hs:P.sc[0],as:P.sc[1],ot:G.g.ot?1:0,u:P.u,v:P.v,c:P.calls,t:tm,l:S.map(function(x){return Object.keys(x).map(function(k){return x[k]})})}}
 /* The same game again from its calls, or null if something under it changed */
-function pgAgain(g,w,key){var P=pgNew(g.b0,w,key,g.pl.u,g.pl.c),i=0;P.auto=1;while(!P.over&&i++<400)pgStep(P);return P.over&&P.sc[0]===g.hs&&P.sc[1]===g.as&&JSON.stringify(pgRecord(P).t)===JSON.stringify(g.pl.t)?P.G:null}
+function pgAgain(g,w,key){var P=pgNew(g.b0,w,key,g.pl.u,g.pl.c,g.pl.v||1),i=0;P.auto=1;while(!P.over&&i++<400)pgStep(P);return P.over&&P.sc[0]===g.hs&&P.sc[1]===g.as&&JSON.stringify(pgRecord(P).t)===JSON.stringify(g.pl.t)?P.G:null}
 /* A saved result in place of the simulated one */
 function pgOver(g,key){var l=FA.season.pl,x=l&&(l[key]||l[key+":"+g.h]||l[key+":"+g.a]);return x&&x.h===g.h&&x.a===g.a?{h:g.h,a:g.a,hs:x.hs,as:x.as,ot:!!x.ot,pl:x,b0:g}:g}
 function pgStats(g,l,raw,add){var at={};l.forEach(function(q){at[q.id]=q});g.pl.l.forEach(function(L,i){if(raw)raw.push(g.pl.t[i]);L.forEach(function(x){add(x[0]?at[x[0]]||{id:x[0],n:x[1],g:x[2],o:70,z:0,t:i?g.a:g.h}:{g:x[2],o:50,z:0},x[3])})})}
@@ -5580,10 +5623,13 @@ function pgSettle(rec){
   seaAfter(s,x.w);LOCK={k:""};if(s.w===SEND&&!s.aw&&RAT)s.aw=seaAwards();faSave()}
 function pgFinish(P){P.auto=1;var i=0;while(!P.over&&i++<400)pgStep(P);return P}
 /* A game left open, by a closed tab for example: played on by the coach when the season moves, or picked up again */
-function pgPend(){var s=FA.season,x=s&&s.pd;if(!x)return;if(x.on){var g=gdMine(x.t,x.w);if(g){pgSettle(pgRecord(pgFinish(pgNew(g,x.w,x.w<=SWK?x.w:"po"+(x.w-SWK-1),g.h===x.t?0:1,x.c||{}))));return}}pgSettle()}
+function pgPend(){var s=FA.season,x=s&&s.pd;if(!x)return;if(x.on){var g=gdMine(x.t,x.w);if(g){pgSettle(pgRecord(pgFinish(pgNew(g,x.w,x.w<=SWK?x.w:"po"+(x.w-SWK-1),g.h===x.t?0:1,x.c||{},x.v||1))));return}}pgSettle()}
 function pgResume(){var s=FA.season,x=s&&s.pd;if(!x||GD||!seaSt()||!RAT||!drReady())return;gdOpen(x.w,x.t,"pre");if(!GD)return;if(x.on)gdCall(x)}
 /* ---------- The game screen ---------- */
-var GD=null,GDSP=1;try{GDSP=+localStorage.getItem("gm-gds")||1}catch(e){}
+/* GDCM is what you call yourself: nothing, the big plays, or every snap. It can change at any point of a game */
+var GD=null,GDSP=1,GDCM="big";try{GDCM=/^(none|all)$/.exec(localStorage.getItem("gm-call"))?localStorage.getItem("gm-call"):"big"}catch(e){}
+var GDCL=[["none","Nothing"],["big","Big plays"],["all","Every snap"]];
+try{GDSP=+localStorage.getItem("gm-gds")||1}catch(e){}
 function gdMine(me,w){var A=seaAll(),L=w<=SWK?A.wk&&A.wk[w-1]:A.po&&A.po[w-SWK-1];return (L||[]).filter(function(g){return g.h===me||g.a===me})[0]||null}
 /* Does this team play next? Known before the week is played: the schedule, or the bracket */
 function gdNext(me,w){if(w>=SEND||!RAT||!drReady())return false;if(w<SWK)return seaSch()[w].some(function(g){return g[0]===me||g[1]===me});return !!gdMine(me,w+1)}
@@ -5596,25 +5642,33 @@ function gdOpen(w,h,v,from){
 /* Leaving a game you're calling: ask first, the coach finishes it */
 function gdLeave(on){var el=$("gd").querySelector(".gd-lv");if(on&&!el){el=document.createElement("div");el.className="gd-lv";el.setAttribute("role","alertdialog");el.setAttribute("aria-label","Leave the game?");el.innerHTML='<p><b>Leave the game?</b> Your coach will call the rest and the final score will count.</p><button type="button" class="pri" data-gd="stay">Keep playing</button><button type="button" data-gd="leave">Let the coach finish</button>';$("gd").querySelector(".gd-h").after(el);el.querySelector(".pri").focus()}else if(!on&&el){el.remove();var b=$("gd").querySelector(GD.ask?"[data-gdc]":"[data-gd=play]");if(b)b.focus({preventScroll:true})}gdFit2()}
 function gdClose(){if(!GD)return;if(SEAB)seaBack();else gdDone();var go=GD.mpgo;if(document.fullscreenElement)document.exitFullscreen().catch(function(){});var f=GD.from;cancelAnimationFrame(GD.raf);GD=null;$("gday").hidden=true;$("gd").innerHTML="";setInert(false,$("gday"));goFocus((f&&document.querySelector(f))||$("sea-h")||curTab());if(go){MP.watch=go===2;mpReady(mpNow()+1)}}
-function gdTeam(o,sc){var G=GD.G,t=teamBy(G.ab[o]);return '<span class="gd-tm'+(o?'':' hm')+'" style="--t:'+t.c1+';--ti:'+ink(t.c1)+'"><img src="'+logo(t)+'" alt=""><b>'+t.abbr+'</b><i class="gd-po" hidden><span class="vh">has the ball</span></i><em>'+sc+'</em></span>'}
+function gdTeam(o,sc){var G=GD.G,t=teamBy(G.ab[o]);return '<span class="gd-tm'+(o?'':' hm')+'" style="--t:'+t.c1+';--ti:'+ink(t.c1)+'"><img src="'+logo(t)+'" alt=""><b>'+t.abbr+'</b><i class="gd-po" hidden><span class="vh">has the ball</span></i><i class="gd-to" hidden></i><em>'+sc+'</em></span>'}
 function gdRec(ab,w){var A=seaAll(),r=seaRec(A.wk,Math.min(SWK,w-1))[ab];return wlt(r)}
 function gdTitle(){return GD.w<=SWK?"Week "+GD.w:PRND[GD.w-SWK-1]}
 function gdPaint(){
   var G=GD.G,g=G.g,E=G.E,e=E[Math.max(0,GD.i)],sc=GD.i<0?[0,0]:e.sc,h='<header class="gd-h"><div class="gd-sb">'+gdTeam(1,GD.v==="pre"?"":sc[1])+'<span class="gd-ck"><b></b><small></small></span>'+gdTeam(0,GD.v==="pre"?"":sc[0])+'</div><button type="button" data-gd="fs" class="gd-x"></button><button type="button" data-gd="close" class="gd-x" aria-label="Close the game"><span aria-hidden="true">\u00d7</span></button></header><h2 id="gd-h" class="vh">'+gdTitle()+', '+g.a+' at '+g.h+'</h2>';
   if(GD.v==="pre"){$("gd").innerHTML=h+gdPreHTML();$("gd").className="gd is-pre"+(GD.fs?" is-fs":"");gdFsBtn();gdBar();return}
   if(GD.v==="done"){$("gd").innerHTML=h+'<div class="gd-m"><div class="gd-l">'+gdDoneHTML()+'<div class="gd-wp"></div></div><div class="gd-r">'+gdTabs()+'</div></div>';$("gd").className="gd is-done"+(GD.fs?" is-fs":"");gdFsBtn();gdBar();gdChart();gdPane();return}
-  $("gd").className="gd is-live"+(GD.fs?" is-fs":"");$("gd").innerHTML=h+'<div class="gd-m"><div class="gd-l"><div class="gd-f"><canvas aria-hidden="true"></canvas><div class="gd-nm" hidden></div><i class="gd-rg" hidden></i><div class="gd-bn" hidden></div></div><p class="gd-tx" id="gd-tx" aria-live="polite"></p><div class="gd-call" hidden></div><div class="gd-c"><button type="button" class="pri" data-gd="play"></button><button type="button" data-gd="back" aria-label="Rewind to the last play">Last play</button><button type="button" data-gd="next">Next play</button><button type="button" data-gd="score">Next score</button><span class="gd-sp" role="group" aria-label="Speed">'+[1,2,4].map(function(v){return '<button type="button" data-gds="'+v+'" aria-pressed="'+(GDSP===v)+'">'+v+'\u00d7</button>'}).join("")+'</span><label class="gd-hl"><input type="checkbox" data-gdh'+(GD.mode==="key"?' checked':'')+'> Big plays only</label><button type="button" class="lnkb" data-gd="end">Skip to the final</button></div><div class="gd-wp"></div></div><div class="gd-r">'+gdTabs()+'</div></div>';
+  $("gd").className="gd is-live"+(GD.fs?" is-fs":"");$("gd").innerHTML=h+'<div class="gd-m"><div class="gd-l"><div class="gd-f"><canvas aria-hidden="true"></canvas><div class="gd-nm" hidden></div><i class="gd-rg" hidden></i><div class="gd-bn" hidden></div></div><p class="gd-tx" id="gd-tx" aria-live="polite"></p><div class="gd-call" hidden></div><div class="gd-c"><button type="button" class="pri" data-gd="play"></button><button type="button" data-gd="back" aria-label="Rewind to the last play">Last play</button><button type="button" data-gd="next">Next play</button><button type="button" data-gd="score">Next score</button><span class="gd-sp" role="group" aria-label="Speed">'+[1,2,4].map(function(v){return '<button type="button" data-gds="'+v+'" aria-pressed="'+(GDSP===v)+'">'+v+'\u00d7</button>'}).join("")+'</span><label class="gd-hl"><input type="checkbox" data-gdh'+(GD.mode==="key"?' checked':'')+'> Skip the small plays</label><button type="button" class="lnkb" data-gd="end">Skip to the final</button>'+(G.pg?gdCmHTML():'')+'</div><div class="gd-wp"></div></div><div class="gd-r">'+gdTabs()+'</div></div>';
   gdFsBtn();gdSize();gdBtn();gdBar();gdChart();gdPane()}
 function gdPreHTML(){
   var G=GD.G,g=G.g,w=GD.w,sky=GD.fx.sky,card=function(o){var ab=G.ab[o],t=teamBy(ab),h=hcOf(ab),on=G.T.cast[o],b=function(re){return on.filter(function(q){return re.test(q.g)}).sort(function(a,b){return (b.g==="QB"?1:0)-(a.g==="QB"?1:0)||b.o-a.o})[0]},P=[b(/^QB$/),b(/^(RB|WR|TE)$/),b(/^(EDGE|IDL|LB|CB|S)$/)].filter(Boolean),n=injNow(ab,w-1).length;
       return '<section style="--t:'+t.c1+';--t2:'+t.c2+';--ti:'+ink(t.c1)+'"><header><img src="'+logo(t)+'" alt=""><h3>'+esc(t.name)+'</h3><p>'+(w>1?gdRec(ab,w)+' \u00b7 ':'')+(w===SEND?t.div.slice(0,3)+' champions':o?'Away':'Home')+'</p></header><p>Coach '+esc(h.name)+'<br><small>'+HOF[h.o].n+', '+hcDef(h,1)+'</small></p><ul>'+P.map(function(q){return '<li><b>'+esc(q.n)+'</b> <small>'+q.g+'</small></li>'}).join("")+'</ul><p><small>'+(n?pl2(n,"starter")+' out hurt':'No starters hurt')+hoOut(ab,w).map(function(e){return '<br>'+esc(e.n)+' ('+e.g+') is holding out'}).join("")+'</small></p></section>'},p=Math.round(100*G.wp0),fv=p>=50?0:1;
-  return '<div class="gd-pre"><p class="gd-k">'+gdTitle()+(sky?' \u00b7 '+(sky==="snow"?"Snow":"Rain")+' in the forecast':'')+'</p><div class="gd-v">'+card(1)+'<i>'+(w===SEND?"vs":"at")+'</i>'+card(0)+'</div><p class="gd-k">'+(p>45&&p<55?"This one is a coin flip.":esc(teamBy(G.ab[fv]).name)+" are favored, with a "+(fv?100-p:p)+"% chance to win.")+'</p>'+(MP.call?mpPreHTML():'<div class="gd-go">'+(!MP.on&&(GD.sm.h===TEAMS[S.t].abbr||GD.sm.a===TEAMS[S.t].abbr)?'<button type="button" class="pri" data-gd="call">Call the big plays</button><button type="button"':'<button type="button" class="pri"')+' data-gd="full">Watch the whole game</button><button type="button" data-gd="key">Watch the big plays</button><button type="button" data-gd="end">Just show me the final</button></div>'+(MP.on?'':'<p class="gd-k gd-n">Call the big plays and you pick the run or pass on key downs. What you call decides the game.</p>'))+(MP.call||SEAB?'<button type="button" class="lnkb" data-gd="close">Go back without playing</button>':'')+'</div>'}
+  return '<div class="gd-pre"><p class="gd-k">'+gdTitle()+(sky?' \u00b7 '+(sky==="snow"?"Snow":"Rain")+' in the forecast':'')+'</p><div class="gd-v">'+card(1)+'<i>'+(w===SEND?"vs":"at")+'</i>'+card(0)+'</div><p class="gd-k">'+(p>45&&p<55?"This one is a coin flip.":esc(teamBy(G.ab[fv]).name)+" are favored, with a "+(fv?100-p:p)+"% chance to win.")+'</p>'+(MP.call?mpPreHTML():!MP.on&&(GD.sm.h===TEAMS[S.t].abbr||GD.sm.a===TEAMS[S.t].abbr)?gdCmHTML()+'<div class="gd-go"><button type="button" class="pri" data-gd="call">Start the game</button><button type="button" data-gd="end">Just show me the final</button></div><p class="gd-k gd-n">'+gdCmTx()+'</p>':'<div class="gd-go"><button type="button" class="pri" data-gd="full">Watch the whole game</button><button type="button" data-gd="key">Watch the big plays</button><button type="button" data-gd="end">Just show me the final</button></div>')+(MP.call||SEAB?'<button type="button" class="lnkb" data-gd="close">Go back without playing</button>':'')+'</div>'}
 function gdDoneHTML(){var G=GD.G,b=gdBest(G),U=gdUpTo(G,G.E.length).t,tp=b.tp,w=G.g.hs>=G.g.as?0:1,row=function(l,f){return '<tr><td>'+f(U[1],1)+'</td><th scope="row">'+l+'</th><td>'+f(U[0],0)+'</td></tr>'};
   return '<div class="gd-dn"><h3>'+esc(gdHead(G))+'</h3>'+(b.pl?'<p><b>Player of the game:</b> '+esc(b.pl.q.n)+' <span>('+b.pl.q.g+', '+stLine(b.pl)+')</span></p>':'')+(tp?'<p><b>Turning point:</b> '+esc(tp.tx)+' <span>('+gdQ(tp.q)+' '+gdClk(tp.ck)+')</span> <button type="button" class="lnkb" data-gdj="'+tp.i+'">Watch it</button></p>':'')+'<div class="gd-go"><button type="button" class="pri" data-gd="close">Back to the season</button><button type="button" data-gd="full">Watch from kickoff</button><button type="button" data-gd="key">Watch the big plays</button></div>'+gdLine()
     +'<table class="gd-ts" aria-label="Team stats"><thead><tr><th scope="col">'+G.ab[1]+'</th><td></td><th scope="col">'+G.ab[0]+'</th></tr></thead><tbody>'+row("Passing yards",function(t){return nf(t.py)})+row("Rushing yards",function(t){return nf(t.ry)})+row("Yards lost to sacks",function(t){return (t.sy?"\u2212"+t.sy:0)+(t.sk?" on "+t.sk:"")})+row("Total yards",function(t){return "<b>"+nf(t.py+t.ry-t.sy)+"</b>"})+row("First downs",function(t){return t.fd})+row("Third downs",function(t){return t.t3[0]+" of "+t.t3[1]})+row("Turnovers",function(t){return t.to})+row("Penalties",function(t){return t.pn+" for "+t.pny})+row("Possession",function(t){return gdClk(t.top)})+'</tbody></table></div>'}
 /* Points by quarter, up to the moment on screen */
 function gdLine(){var G=GD.G,E=G.E,n=GD.v==="done"?E.length:GD.i+1,Q=[[0,0],[0,0],[0,0],[0,0],[0,0]],p=[0,0],top=0;for(var i=0;i<n;i++){var e=E[i];top=Math.max(top,e.q);for(var o=0;o<2;o++){Q[e.q-1][o]+=e.sc[o]-p[o];p[o]=e.sc[o]}}var c=E[E.length-1].q===5&&top===5?5:4;
   return '<table class="gd-ls" aria-label="Score by quarter"><thead><tr><th></th>'+Q.slice(0,c).map(function(x,i){return '<th scope="col">'+(i===4?"OT":i+1)+'</th>'}).join("")+'<th scope="col">T</th></tr></thead><tbody>'+[1,0].map(function(o){return '<tr><th scope="row">'+G.ab[o]+'</th>'+Q.slice(0,c).map(function(x,i){return '<td>'+(i<top?x[o]:"")+'</td>'}).join("")+'<td><b>'+p[o]+'</b></td></tr>'}).join("")+'</tbody></table>'}
+function gdCmHTML(){return '<div class="gd-cm"><span id="gd-cml">You call</span><span class="gd-sp" role="group" aria-labelledby="gd-cml">'+GDCL.map(function(c){return '<button type="button" data-gdcm="'+c[0]+'" aria-pressed="'+(GDCM===c[0])+'">'+c[1]+'</button>'}).join("")+'</span></div>'}
+/* Switch between watching and calling, before the game or in the middle of it */
+function gdCalls(v){
+  GDCM=v;try{localStorage.setItem("gm-call",v)}catch(e){}[].forEach.call($("gd").querySelectorAll("[data-gdcm]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-gdcm")===v)});
+  var P=GD.G.pg;if(P)P.ask=v;var n=$("gd").querySelector(".gd-n");if(n)n.textContent=gdCmTx();
+  /* Nothing left for you to call: the coach takes the snap that was waiting. The teams stay lined up if the game is paused */
+  if(P&&GD.ask&&!pgAsk(P)){if(P.toAt===P.G.E.length)gdPick("-");else{gdUnask();gdBtn();if(GD.play)gdGo()}}}
+function gdCmTx(){return GDCM==="none"?"Sit back and watch. Your coach calls the game, and you can take over at any point.":GDCM==="all"?"You call every snap your offense plays. What you call decides the game.":"You pick the play on key downs, and your coach calls the rest. What you call decides the game."}
 function gdTabs(){return '<div class="gd-tb" role="group" aria-label="Game details">'+[["box","Box score"],["plays","Plays"],["drives","Drives"]].map(function(t){return '<button type="button" data-gdt="'+t[0]+'" aria-pressed="'+(GD.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div><div class="gd-p" tabindex="0" role="region" aria-label="Details"></div>'}
 function gdPane(){var el=$("gd").querySelector(".gd-p");if(!el)return;var y=el.scrollTop;el.innerHTML=GD.tab==="box"?gdBox():GD.tab==="plays"?gdFeed():gdDrv();el.scrollTop=GD.v==="live"&&GD.tab!=="box"?0:y}
 function gdBox(){
@@ -5647,6 +5701,8 @@ function gdHover(ev){var b=ev.target.closest&&ev.target.closest(".gd-wc");if(!b|
 /* Score bug, buttons, words */
 function gdBar(){
   var G=GD.G,E=G.E,i=GD.i,e=i<0?null:E[i],nx=E[i+1],ck=$("gd").querySelector(".gd-ck"),em=$("gd").querySelectorAll(".gd-tm em"),po=$("gd").querySelectorAll(".gd-po"),pre=GD.v==="pre",dn=GD.v==="done";
+  /* Timeouts left, under each team */
+  var tl=e&&e.tl||i<0&&!(G.pg&&G.pg.v<2)&&[3,3];[].forEach.call($("gd").querySelectorAll(".gd-to"),function(b,j){b.hidden=pre||dn||!tl;if(tl){var n=tl[1-j];b.innerHTML=[0,1,2].map(function(q){return "<u"+(q<n?"":' class="x"')+"></u>"}).join("")+'<span class="vh">'+pl2(n,"timeout")+" left</span>"}});
   if(pre){ck.innerHTML='<b>'+gdTitle()+'</b>';return}em[0].textContent=e?e.sc[1]:0;em[1].textContent=e?e.sc[0]:0;
   if(dn){ck.innerHTML='<b>Final'+(G.g.ot?', OT':'')+'</b><small>'+gdTitle()+'</small>';return}
   var c=GD.act?E[GD.act.e.i]:GD.ask?GD.ask.e:nx||(G.pg&&!G.pg.over&&e&&e.k!=="end"?pgSit(G.pg):e),half=e&&e.k==="end"&&!GD.act;ck.innerHTML=half?'<b>'+(e.fin?"Final":e.h===1?"Halftime":"Overtime")+'</b>':'<b>'+gdQ(c.q)+' '+gdClk(c.ck)+'</b><small>'+(c.d?gdDn(c)+' \u00b7 '+gdPos(G.ab[c.o],G.ab[1-c.o],c.y):c.k==="kick"?"Kickoff":c.k==="pat"?"After the touchdown":"")+'</small>';
@@ -5681,7 +5737,7 @@ function gdTick(ts){
   if(!go&&!fx.conf&&!fx.cheer&&!GD.dirty)return;GD.dirty=0;
   if(go){var d=dt*GDSP*1.25;
     if(GD.ask){if(GD.f.t<GD.f.T)gdStep(GD.f,d)}
-    else if(GD.act){var n=Math.max(1,Math.ceil(d/.034));for(var k=0;k<n;k++)gdStep(GD.f,d/n);if(GD.f.t>=GD.f.T)gdLand()}
+    else if(GD.act){var n=Math.max(1,Math.ceil(d/.034));for(var k=0;k<n;k++)gdStep(GD.f,d/n);if(GD.f.flag&&!GD.f.bn){GD.f.bn=1;gdBan({bn:"Flag",k:"pen",o:GD.f.o})}if(GD.f.t>=GD.f.T)gdLand()}
     else if(GD.hold>0){GD.hold-=d;if(GD.f.t<GD.f.T+.4)gdStep(GD.f,d);if(GD.hold<=0&&GD.one){GD.one=0;gdBtn()}}
     else if(GD.play)gdGo()
     if(!GD||GD.v!=="live")return}
@@ -5694,24 +5750,25 @@ function gdAsk(){
 function gdCallBox(fo){
   var el=$("gd").querySelector(".gd-call"),A=GD.ask,P=GD.G.pg;if(!el)return;$("gd").classList.toggle("is-ask",!!A);el.hidden=!A;$("gd-tx").hidden=!!A;if(!A){el.innerHTML="";gdFit2();return}
   var e=A.e,o=e.o,u=1-o,m=P.sc[o]-P.sc[u],L=Math.round(P.left),q=P.h===3?"overtime":ord((P.h-1)*2+(L>900?1:2))+" quarter",c=P.h===3?L:L>900?L-900:L,b=function(k,t,d,x){return '<button type="button" data-gdc="'+k+'"'+(x||"")+'><b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+'</button>'},l;
-  if(!A.fm)l=PGF.map(function(x){return b("f:"+x[0],x[1],x[2])}).join("")+(P.dn===4?(pgCan(P,"fg")?b("fg","Field goal",(117-P.y)+" yards"):"")+b("punt","Punt","Give the ball away"):"");
+  if(!A.fm)l=PGF.map(function(x){return b("f:"+x[0],x[1],x[2])}).join("")+(pgCan(P,"fg")&&(P.dn===4||L<=60&&(P.h!==2||m<=0))?b("fg","Field goal",(117-P.y)+" yards"):"")+(P.dn===4?b("punt","Punt","Give the ball away"):"");
   else if(!A.s){l=b("+run","Run",PGR.filter(function(c){return pgCan(P,c[0],A.fm)}).map(function(c){return c[1].replace(/^(?!QB)./,function(m){return m.toLowerCase()})}).join(", ").replace(/^./,function(m){return m.toUpperCase()}))+b("+pass","Pass","Screen, short, medium, long"+(pgCan(P,"trick")?", trick play":""))}
   else l=(A.s==="run"?PGR:PGP).filter(function(c){return pgCan(P,c[0],A.fm)}).map(function(c){return b(c[0],c[1],c[2])}).join("");
-  el.innerHTML='<p class="gd-q"><b>'+gdDn(e)+' at '+gdSpot(P.G.ab[o],P.G.ab[u],e.y)+'</b> <span>'+gdClk(c)+' left in '+(P.h===3?q:'the '+q)+', '+(m?(m>0?'up ':'down ')+Math.abs(m):'tied')+'</span></p><p class="gd-lk">'+(A.fm?PGF.filter(function(x){return x[0]===A.fm})[0][1]+'. '+PGL[e.look]:'Pick a formation. The defense lines up to match it.')+'</p><div class="gd-cs'+(A.fm&&!A.s?' two':'')+'" role="group" aria-label="'+(A.s==="run"?"Pick a run":A.s==="pass"?"Pick a pass":A.fm?"Run or pass":"Pick a formation")+'">'+l+'</div><div class="gd-cx">'+(A.s?'<button type="button" class="lnkb" data-gdc="back">Back to run or pass</button>':A.fm?'<button type="button" class="lnkb" data-gdc="refm">Change formation</button>':'')+'<button type="button" class="lnkb" data-gdc="-">Let the coach call it</button><label class="gd-hl"><input type="checkbox" data-gdev'+(P.every?' checked':'')+'> Ask me on every snap</label></div>';
+  el.innerHTML='<p class="gd-q"><b>'+gdDn(e)+' at '+gdSpot(P.G.ab[o],P.G.ab[u],e.y)+'</b> <span>'+gdClk(c)+' left in '+(P.h===3?q:'the '+q)+', '+(m?(m>0?'up ':'down ')+Math.abs(m):'tied')+'</span></p><p class="gd-lk">'+(A.fm?PGF.filter(function(x){return x[0]===A.fm})[0][1]+'. '+PGL[e.look]:'Pick a formation. The defense lines up to match it.')+'</p><div class="gd-cs'+(A.fm&&!A.s?' two':'')+'" role="group" aria-label="'+(A.s==="run"?"Pick a run":A.s==="pass"?"Pick a pass":A.fm?"Run or pass":"Pick a formation")+'">'+l+'</div><div class="gd-cx">'+(A.s?'<button type="button" class="lnkb" data-gdc="back">Back to run or pass</button>':A.fm?'<button type="button" class="lnkb" data-gdc="refm">Change formation</button>':'')+'<button type="button" class="lnkb" data-gdc="-">Let the coach call it</button>'+(pgCanTO(P)?'<button type="button" class="lnkb" data-gdc="to">Call timeout ('+P.tm[o]+' left)</button>':'')+'</div>';
   gdFit2();if(fo){var f=el.querySelector("[data-gdc]");if(f)f.focus({preventScroll:true});if(innerWidth<900&&!GD.fs)el.scrollIntoView({block:"nearest"})}}
 /* A call from the panel */
 function gdPick(k){
   var A=GD.ask,P=GD.G.pg;if(!A)return;if(k==="+run"||k==="+pass"){A.s=k.slice(1);gdCallBox(1);return}if(k==="back"){A.s="";gdCallBox(1);return}
+  if(k==="to"){if(pgCanTO(P)){pgTO(P);P.calls[P.toAt]="to+-";gdKeep();A.e.ck=pgSit(P).ck;A.e.q=pgSit(P).q;gdBar();gdPane();gdCallBox(1)}return}
   /* Both teams line up again when you pick a formation */
   if(k==="refm"||k.slice(0,2)==="f:"){A.fm=k==="refm"?"":k.slice(2);A.e.fm=A.fm;A.e.look=A.fm?pgLook(P,A.fm):"base";GD.f=gdScene(A.e,GD.G,GD.f);GD.dirty=1;gdCallBox(1);return}
   if(k!=="-"&&!pgCan(P,k,A.fm))return;if(A.fm&&k!=="-")k=A.fm+":"+k;
-  var j=P.G.E.length;P.calls[j]=k;pgStep(P);gdKeep();gdUnask();GD.one=GD.play?0:1;GD.sh=j-1;gdStart(j);GD.f.t=-.1;var b=$("gd").querySelector("[data-gd=play]");if(b)b.focus({preventScroll:true})}
+  var j=P.G.E.length;P.calls[j]=(P.toAt===j?"to+":"")+k;pgStep(P);if(P.toAt===j&&FA.season.pd)FA.season.pd.n=-1;gdKeep();gdUnask();GD.one=GD.play?0:1;GD.sh=j-1;gdStart(j);GD.f.t=-.1;var b=$("gd").querySelector("[data-gd=play]");if(b)b.focus({preventScroll:true})}
 function gdUnask(){if(GD.ask){GD.ask=null;gdCallBox()}}
 /* Save where the game stands, so closing the tab doesn't lose it */
-function gdKeep(){var x=FA.season.pd,P=GD.G.pg,n=Object.keys(P.calls).length;if(x&&P&&(!x.on||x.n!==n)){x.on=1;x.n=n;x.c=P.calls;if(P.every)x.ev=1;else delete x.ev;faSave()}}
+function gdKeep(){var x=FA.season.pd,P=GD.G.pg,n=Object.keys(P.calls).length;if(x&&P&&(!x.on||x.n!==n)){x.on=1;x.n=n;x.v=P.v;x.c=P.calls;faSave()}}
 /* Play it yourself. x is a saved game to pick up again */
 function gdCall(x){
-  var w=GD.w,g=GD.sm,P=pgNew(g,w,w<=SWK?w:"po"+(w-SWK-1),g.h===TEAMS[S.t].abbr?0:1,x&&x.c?x.c:{}),E=P.G.E;if(x&&x.ev)P.every=1;GD.G=P.G;pgStep(P);
+  var w=GD.w,g=GD.sm,P=pgNew(g,w,w<=SWK?w:"po"+(w-SWK-1),g.h===TEAMS[S.t].abbr?0:1,x&&x.c?x.c:{},x&&x.on?x.v||1:2),E=P.G.E;P.ask=GDCM;GD.G=P.G;gdKeep();pgStep(P);
   if(x){var top=Math.max.apply(0,[-1].concat(Object.keys(P.calls).map(Number))),n=0;while(!P.over&&E.length<=top&&n++<400)pgStep(P);GD.v="live";GD.mode="full";GD.i=E.length-1;GD.act=null;GD.f=null;GD.sh=-9;GD.play=false;GD.one=0;GD.last=0;gdPaint();gdSay("Welcome back. Your game is where you left it.");GD.raf=requestAnimationFrame(gdTick);var b=$("gd").querySelector("[data-gd=play]");if(b)b.focus({preventScroll:true});return}
   gdRun("full")}
 /* Once the game is over its result goes into the season */
@@ -5724,7 +5781,7 @@ function gdFit2(){if(GD&&GD.v==="live"&&GD.C)gdSize()}
 document.addEventListener("fullscreenchange",function(){if(GD&&!document.fullscreenElement&&GD.fs)gdFull(false);else gdFit2()});
 function gdRun(mode,at){GD.v="live";if(mode)GD.mode=mode;GD.i=at==null?-1:at-1;GD.act=null;GD.f=null;GD.sh=-9;GD.hold=0;GD.fx.conf=GD.fx.cheer=0;GD.play=at==null;GD.one=at==null?0:1;GD.last=0;cancelAnimationFrame(GD.raf);GD.ask=null;gdPaint();if(at==null)gdGo();else gdStart(at);gdBtn();GD.raf=requestAnimationFrame(gdTick);var b=$("gd").querySelector("[data-gd=play]");if(b)b.focus({preventScroll:true})}
 function gdAct(a){
-  if(a==="close"){if(GD.v==="live"&&GD.G.pg){GD.play=false;gdBtn();gdLeave(1);return}gdClose();return}if(a==="stay"){gdLeave(0);return}if(a==="leave"){gdClose();return}if(/^(call|full|key|end)$/.test(a))seaKeep();
+  if(a==="close"){if(GD.v==="live"&&GD.G.pg&&GDCM!=="none"){GD.play=false;gdBtn();gdLeave(1);return}gdClose();return}if(a==="stay"){gdLeave(0);return}if(a==="leave"){gdClose();return}if(/^(call|full|key|end)$/.test(a))seaKeep();
   if(a==="fs"){gdFull(!GD.fs);return}if(a==="mpw"){GD.mpgo=2;gdClose();return}if(a==="call"){gdCall();return}if(a==="full"||a==="key"){if(!GD.G.pg)gdDone();gdRun(a);return}
   if(a==="end"){gdLeave(0);gdDone();GD.ask=null;cancelAnimationFrame(GD.raf);GD.v="done";GD.act=null;GD.play=false;GD.i=GD.G.E.length-1;gdPaint();$("gd").querySelector(".gd-dn .pri").focus({preventScroll:true});return}
   if(a==="play"){GD.play=!GD.play;GD.one=0;gdBtn();return}
@@ -5735,11 +5792,12 @@ function gdAct(a){
 $("gday").addEventListener("click",function(ev){
   if(!GD)return;var b=ev.target.closest("[data-gd]");if(b){gdAct(b.getAttribute("data-gd"));return}
   b=ev.target.closest("[data-gdc]");if(b){gdPick(b.getAttribute("data-gdc"));return}
+  b=ev.target.closest("[data-gdcm]");if(b){gdCalls(b.getAttribute("data-gdcm"));return}
   b=ev.target.closest("[data-gds]");if(b){GDSP=+b.getAttribute("data-gds");try{localStorage.setItem("gm-gds",GDSP)}catch(e){}[].forEach.call(this.querySelectorAll("[data-gds]"),function(q){q.setAttribute("aria-pressed",q===b)});return}
   b=ev.target.closest("[data-gdt]");if(b){GD.tab=b.getAttribute("data-gdt");[].forEach.call(this.querySelectorAll("[data-gdt]"),function(q){q.setAttribute("aria-pressed",q===b)});gdPane();$("gd").querySelector(".gd-p").scrollTop=0;return}
   b=ev.target.closest("[data-gdj]");if(b){gdRun(0,+b.getAttribute("data-gdj"));return}
   var k=gdHover(ev);if(k>=0){if(!GD.G.E[k].tx)k--;gdRun(0,k)}});
-$("gday").addEventListener("change",function(ev){if(!GD)return;if(ev.target.hasAttribute("data-gdh"))GD.mode=ev.target.checked?"key":"full";if(ev.target.hasAttribute("data-gdev")&&GD.G.pg){GD.G.pg.every=ev.target.checked?1:0;var x=FA.season.pd;if(x){x.n=-1;gdKeep()}}});
+$("gday").addEventListener("change",function(ev){if(!GD)return;if(ev.target.hasAttribute("data-gdh"))GD.mode=ev.target.checked?"key":"full";});
 ["pointermove","pointerdown"].forEach(function(n){$("gday").addEventListener(n,function(ev){if(!GD||GD.v!=="live")return;var on=ev.target.tagName==="CANVAS";if(!on&&!GDPT)return;GDPT=on?[ev.clientX,ev.clientY]:null;gdTip()})});
 $("gday").addEventListener("pointerleave",function(ev){if(GDPT&&ev.pointerType!=="touch"){GDPT=null;gdTip()}});
 $("gday").addEventListener("pointermove",function(ev){var k=gdHover(ev),t=$("gd").querySelector(".gd-tt"),l=$("gd").querySelector(".gd-hr");if(!t)return;if(k<0){t.hidden=l.hidden=true;return}
@@ -7555,7 +7613,7 @@ function mpGame(){
   var w=seaWk()+1,c={p:mpPlan(),k:mpKey(w)};MP.hold=true;MP.call=c;S.t=TEAMS.indexOf(teamBy(MP.me));
   try{seaPlay(w,MP.me);SEAC={k:""};if(!FA.season.pd)throw new Error("not played");gdOpen(w,MP.me,"pre");if(!GD)throw new Error("no game")}
   catch(e){console.error(e);mpCalled(null);toast("The game couldn\u2019t start. Try again.",true)}}
-function mpPreHTML(){return '<div class="gd-go"><button type="button" class="pri" data-gd="call">Call the big plays</button><button type="button" data-gd="mpw">Advance and watch it</button></div><p class="gd-k gd-n">Call the big plays and you play it now: what you call decides the game. Or advance, and watch it once everyone is ready.</p>'}
+function mpPreHTML(){return gdCmHTML()+'<div class="gd-go"><button type="button" class="pri" data-gd="call">Start the game</button><button type="button" data-gd="mpw">Advance and watch it later</button></div><p class="gd-k gd-n">'+gdCmTx()+'</p>'}
 /* The game is over, or was never started: back to the league as everyone sees it, with the result if there is one */
 function mpCalled(P){
   var c=MP.call,rec=null;if(P){pgFinish(P);GD.G.pg=null;P.G.pg=null;rec=pgRecord(P)}
