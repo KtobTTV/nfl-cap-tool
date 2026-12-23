@@ -21,7 +21,8 @@ addEventListener('visibilitychange', () => { if (document.hidden && S && !busy) 
 function lum(c) { const n = parseInt(c.slice(1), 16), f = x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); }
 function mix(c, k) { const n = parseInt(c.slice(1), 16), f = x => Math.round(x + (255 - x) * k).toString(16).padStart(2, '0'); return '#' + f(n >> 16) + f(n >> 8 & 255) + f(n & 255); }
 const inkOn = c => lum(c) > .19 ? '#06080c' : '#fff';
-function theme(t) { const [, , , , c1, c2] = T(t), r = document.documentElement.style; let a = lum(c1) > .1 ? c1 : lum(c2) > .1 && lum(c2) < .9 ? c2 : c1, k = 0; while (lum(k ? mix(a, k) : a) < .17) k += .05; a = k ? mix(a, k) : a; r.setProperty('--accent', a); r.setProperty('--ink', inkOn(a)); r.setProperty('--c1', c1); r.setProperty('--c2', c2); r.setProperty('--i1', inkOn(c1)); }
+const here = () => /^#gm\b/.test(location.hash);   // the front page and team pages are in teams.js
+function theme(t) { if (!here()) return; const [, , , , c1, c2] = T(t), r = document.documentElement.style; let a = lum(c1) > .1 ? c1 : lum(c2) > .1 && lum(c2) < .9 ? c2 : c1, k = 0; while (lum(k ? mix(a, k) : a) < .17) k += .05; a = k ? mix(a, k) : a; r.setProperty('--accent', a); r.setProperty('--ink', inkOn(a)); r.setProperty('--c1', c1); r.setProperty('--c2', c2); r.setProperty('--i1', inkOn(c1)); }
 const logo = (t, s) => `<span class="logo" style="--s:${s || 24}px;background:${T(t)[4]};color:${inkOn(T(t)[4])}" aria-hidden="true">${t}<img src="https://assets.nhle.com/logos/nhl/svg/${t}_dark.svg" alt="" loading="lazy" onload="this.parentNode.style.background='none';this.parentNode.style.color='transparent'" onerror="this.remove()"></span>`;
 const ov = v => { return `<span class="ov num ${v >= 88 ? 'a' : v >= 80 ? 'b2' : v >= 73 ? 'c' : ''}">${G.show(v)}</span>`; };
 const pn = (p, short) => `<button class="lnk" data-act="player" data-id="${p.id}">${h(short ? p.n.replace(/^(\S)\S* /, '$1. ') : p.n)}</button>`;
@@ -43,6 +44,7 @@ let toastT; function toast(x, bad) { const t = $('#toast'); t.textContent = x; t
 const PHASE = {season: 'Regular season', playoffs: 'Playoffs', draft: 'NHL Draft', resign: 'Re-sign players', fa: 'Free agency', camp: 'Training camp'};
 function render(keep) {
   if (!S) return start();
+  if (window.NHLPAGES) NHLPAGES.game();
   G.S.user && theme(U());
   const c = G.capInfo(U(), G.planYear()), off = S.phase !== 'season' && S.phase !== 'playoffs';
   $('#head').innerHTML = `${logo(U(), 52)}<div class="t"><h1><span class="hide">${h(T(U())[0])} </span>${h(T(U())[1])}</h1><p>${G.gpOf(U()) ? recStr(U()) + ', ' + plural(G.pts(U()), 'point') + ' · ' : ''}${PHASE[S.phase]} ${S.phase === 'draft' ? S.dr.y : off ? S.year + (S.phase === 'resign' ? 1 : 0) : G.seasonName(S.year)}${S.phase === 'season' ? ' · ' + dstr(S.day) : ''}</p></div>
@@ -78,7 +80,7 @@ function fired() { return `<section class="card"><h2>You were let go</h2><p>The 
 
 /* ---------- start ---------- */
 function start() {
-  document.documentElement.style.cssText = ''; $('#tabs').hidden = true; $('#bar').hidden = true;
+  if (here()) document.documentElement.style.cssText = ''; $('#tabs').hidden = true; $('#bar').hidden = true;
   $('#head').innerHTML = '<div class="t"><h1>NHL GM</h1></div>';
   const rec = {}; for (const g of DATA.sched) if (g.length > 3) { const [d, a, b, x, y, o] = g, t = Object.keys(DATA.teams), w = x > y ? a : b, l = x > y ? b : a; for (const i of [a, b]) rec[t[i]] = rec[t[i]] || [0, 0, 0]; rec[t[w]][0]++; rec[t[l]][o ? 2 : 1]++; }
   const last = DATA.sched.filter(g => g.length > 3).pop(), d0 = DATA.day0.split('-').map(Number), when = new Date(Date.UTC(d0[0], d0[1] - 1, d0[2] + last[0])).toLocaleDateString('en-US', {month: 'long', day: 'numeric', timeZone: 'UTC'});
@@ -362,6 +364,7 @@ document.addEventListener('change', e => {
 });
 window.addEventListener('error', () => { busy = false; });
 
-(async () => { let s = null; try { s = await tx('readonly', o => o.get('save')); } catch (e) { /* private window: play without saving */ } if (s) { try { S = G.load(DATA, JSON.parse(s)); } catch (e) { S = null; } } render(1); })();
-window.NHLUI = {get S() { return S; }};
+(async () => { let s = null; try { s = await tx('readonly', o => o.get('save')); } catch (e) { /* private window: play without saving */ } if (s) { try { S = G.load(DATA, JSON.parse(s)); } catch (e) { S = null; } } ready = true; if (here()) render(1); if (window.NHLPAGES) NHLPAGES.game(); })();
+let ready = false;
+window.NHLUI = {get S() { return S; }, show() { if (ready && !busy) render(1); }, where: () => S ? `${U()}: ${PHASE[S.phase].toLowerCase()} ${S.phase === 'season' ? `${G.seasonName(S.year)}, ${dstr(S.day)}` : S.phase === 'draft' ? S.dr.y : S.year + (S.phase === 'resign' ? 1 : 0)}` : ''};
 })();

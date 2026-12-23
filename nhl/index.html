@@ -3,27 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NHL GM: run a hockey team</title>
-<meta name="description" content="Run any of the 32 NHL teams with real rosters, contracts and the 2026-27 salary cap rules: trades, free agency, the draft and season after season.">
+<title>NHL salary cap: every team and contract</title>
+<meta name="description" content="Every NHL contract on the ice: cap hits by team, position and season for all 32 teams. Search every player, or run a team yourself in My GM.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="teams.css">
 <script defer src="../sports.js"></script>
 </head>
 <body>
+<noscript>This page needs JavaScript.</noscript>
+<div id="cover"></div>
 <div id="app">
-<noscript>This game needs JavaScript.</noscript>
+<a class="back" id="back" href="#">← Teams</a>
 <header id="head"></header>
 <nav id="tabs" aria-label="Sections"></nav>
 <main id="main" tabindex="-1"><p class="mut">Loading rosters…</p></main>
-<footer><p>Contracts from <a href="https://github.com/ehlersio/nhl-contracts">nhl-contracts</a> (CC0). Stats, player values and schedule from <a href="https://pucknightly.com">Puck Nightly</a> (CC BY 4.0). Ratings of 84 and up are from <a href="https://www.ea.com/games/nhl/ratings">EA SPORTS NHL 27</a>; the rest are our own. Logos and photos belong to the NHL and its teams. Not affiliated with the NHL.</p></footer>
 </div>
+<footer><p>Contracts from <a href="https://github.com/ehlersio/nhl-contracts">nhl-contracts</a> (CC0). Stats, player values and schedule from <a href="https://pucknightly.com">Puck Nightly</a> (CC BY 4.0). Ratings of 84 and up are from <a href="https://www.ea.com/games/nhl/ratings">EA SPORTS NHL 27</a>; the rest are our own. Logos and photos belong to the NHL and its teams. Not affiliated with the NHL.</p></footer>
 <div id="bar" hidden></div>
 <dialog id="dlg" aria-labelledby="dlg-t"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="data.js"></script>
 <script src="engine.js"></script>
+<script src="teams.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

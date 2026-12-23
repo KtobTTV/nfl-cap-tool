@@ -359,6 +359,7 @@ def main():
         s, g, c = sk.get(p["id"]), gl.get(p["id"]), career.get(p["id"])
         if s and p["pos"] != "G":
             o["st"] = [int(num(s[k])) for k in ("gp", "goals", "assists", "plus_minus", "pp_goals", "shots")]
+            o["toi"] = round(num(s["toi_per_game_sec"]))   # seconds a game: who plays on which line
         if g:
             gp, w = int(num(g["gp"])), int(num(g["wins"]))
             o["st"] = [gp, w, int(num(g["shots_against"])), int(num(g["goals_against"]))]
