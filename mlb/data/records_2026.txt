@@ -1,0 +1,32 @@
+# 2026 records, for the 2027 draft order and as each team's starting reputation. Final from Wikipedia, except
+# TB, HOU, TEX, ATL and LAD: the pages we could read stopped earlier, so those are close estimates (none is near the top of the draft)
+NYY|93-68
+BOS|87-75
+TB|99-63
+TOR|79-83
+BAL|79-82
+CLE|85-77
+CWS|84-78
+MIN|77-85
+DET|76-86
+KC|69-93
+TEX|80-82
+HOU|80-82
+SEA|76-86
+ATH|64-98
+LAA|62-100
+MIL|103-59
+CHC|89-73
+PIT|82-80
+STL|77-85
+CIN|75-87
+SD|91-71
+PHI|88-74
+ARI|86-76
+MIA|80-82
+WSH|77-85
+NYM|74-88
+SF|65-97
+COL|58-104
+ATL|95-67
+LAD|97-65

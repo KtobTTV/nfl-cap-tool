@@ -1,0 +1,13 @@
+# Positions of players on the contract pages who have no 2027 projection (hurt, or stuck behind others): name|positions
+Kristian Campbell|2B,LF,CF
+Romy Gonzalez|1B,2B
+Triston Casas|1B
+Mickey Gasper|C,1B
+Blake Perkins|CF,LF
+Parker Meadows|CF
+Kris Bryant|DH,LF
+Mark Vientos|3B,1B
+Freddy Fermin|C
+Sung-Mun Song|3B,2B
+Hyeseong Kim|2B,SS
+Jose Trevino|C

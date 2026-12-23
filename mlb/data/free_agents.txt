@@ -1,0 +1,25 @@
+# Unsigned when the lockout began, from Baseball America's tracker and ESPN's list. name|position|age|asking years|asking total $M (ESPN projection, blank = our estimate)|2027 WAR estimate (ours)
+Randy Arozarena|LF,RF|32|4|90|2.6
+Brandon Lowe|2B,1B|32|4|80|2.5
+Ian Happ|LF|32|3|48|2.0
+Taylor Ward|LF,RF|33|2|28|1.7
+Trent Grisham|CF|30|1|14|1.8
+J.P. Crawford|SS|32|1|11|1.6
+Carson Kelly|C|32|2|17|1.5
+George Springer|DH,RF|37|||1.4
+Joc Pederson|DH|34|||0.6
+Eugenio Suárez|3B,DH|35|||1.2
+Jonathan India|2B,LF|30|||0.7
+Jeff McNeil|2B,LF|35|||0.9
+Nick Madrigal|2B|30|||0.2
+Nicky Lopez|2B,SS|32|||0.1
+Adam Frazier|2B,LF|35|||0.2
+Austin Hedges|C|34|||0.3
+Nathaniel Lowe|1B|31|||0.8
+Jack Flaherty|SP|31|2|26|1.7
+Casey Mize|SP|29|1|15|1.8
+Walker Buehler|SP|32|1|12.5|0.9
+Zac Gallen|SP|31|1|12|1.4
+Robbie Ray|SP|36|||1.3
+Gregory Soto|RP|32|3|36|0.8
+Raisel Iglesias|RP|37|1|14|0.8

@@ -1,0 +1,56 @@
+# Ages (early 2027) of players who aren't on the contract pages: name|age. Anyone missing here counts as 24.5
+Vaughn Grissom|26.0
+Denzer Guzman|22.9
+Jace Jung|26.2
+Bryce Teodosio|27.5
+Ryan Johnson|24.4
+Ryan Watson|29.1
+José Fermin|25.1
+Blake Weiman|31.1
+Trevor Martin|26.0
+Mitch Farris|25.8
+Nelson Rada|21.1
+Jac Caglianone|23.9
+Kaelen Culpepper|24.0
+Emmanuel Rodriguez|23.8
+Sebastian Walcott|20.8
+Josue De Paula|21.6
+Franklin Arias|21.1
+Nolan Arenado|35.7
+Zyhir Hope|21.9
+Aidan Miller|22.5
+Michael Arroyo|22.1
+Caden Bodine|23.1
+Jacob Gonzalez|24.6
+Héctor Rodríguez|22.8
+Noelvi Marte|25.2
+Charlie Condon|23.6
+Edgar Quero|23.7
+Nacho Alvarez Jr.|23.7
+Christian Moore|24.2
+Alan Roden|27.0
+River Ryan|28.4
+Jonah Tong|23.5
+George Klassen|24.9
+Hunter Barco|26.0
+Chase Petty|23.7
+Brandon Sproat|26.3
+Lance McCullers Jr.|33.2
+Jose Cuas|32.5
+Gavin Lux|29.1
+Pavin Smith|30.9
+LaMonte Wade Jr.|33.0
+Edwin Arroyo|23.4
+Thomas Saggese|24.7
+Zac Veen|25.0
+Jack Suwinski|28.4
+Ramón Urías|32.6
+Jake Meyers|30.5
+Will Benson|28.5
+Cooper Ingle|25.0
+Joshua Báez|23.5
+Ralphy Velazquez|21.6
+Seaver King|23.7
+Mike Sirota|23.5
+Gage Wood|23.0
+Bo Davidson|24.5

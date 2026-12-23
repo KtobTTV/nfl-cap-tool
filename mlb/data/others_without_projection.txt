@@ -1,0 +1,12 @@
+# Relievers and hitters with no 2027 projection: name|wins over a full season (our estimate)
+Triston Casas|1.5
+Kristian Campbell|1.0
+Romy Gonzalez|0.9
+Parker Meadows|1.2
+Kris Bryant|-0.5
+Mark Vientos|0.7
+Blake Perkins|0.6
+Freddy Fermin|1.0
+Hyeseong Kim|0.8
+Sung-Mun Song|0.7
+Félix Bautista|1.2

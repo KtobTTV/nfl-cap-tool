@@ -1,0 +1,31 @@
+# id|city|name|league|division|colors|market tier (3 big)|2027 luxury tax payroll on FanGraphs, $M
+LAA|Los Angeles|Angels|AL|West|#BA0021,#003263|2|130.6
+BAL|Baltimore|Orioles|AL|East|#DF4601,#27251F|2|201.8
+BOS|Boston|Red Sox|AL|East|#BD3039,#0C2340|3|260.6
+CWS|Chicago|White Sox|AL|Central|#8D959C,#27251F|2|147.0
+CLE|Cleveland|Guardians|AL|Central|#E50022,#00385D|1|150.0
+DET|Detroit|Tigers|AL|Central|#FA4616,#0C2340|2|224.8
+KC|Kansas City|Royals|AL|Central|#2F6FD0,#BD9B60|1|159.7
+MIN|Minnesota|Twins|AL|Central|#D31145,#002B5C|2|206.4
+NYY|New York|Yankees|AL|East|#3E6FB5,#0C2340|3|336.4
+ATH||Athletics|AL|West|#1F8A5B,#EFB21E|1|127.1
+SEA|Seattle|Mariners|AL|West|#1D8F8F,#0C2C56|2|178.1
+TB|Tampa Bay|Rays|AL|East|#8FBCE6,#092C5C|1|135.7
+TEX|Texas|Rangers|AL|West|#2A62C9,#C0111F|3|219.7
+TOR|Toronto|Blue Jays|AL|East|#2F7DE1,#134A8E|3|290.1
+HOU|Houston|Astros|AL|West|#EB6E1F,#002D62|3|221.4
+ARI|Arizona|Diamondbacks|NL|West|#C8415B,#A71930|2|199.0
+ATL|Atlanta|Braves|NL|East|#CE1141,#13274F|3|253.9
+CHC|Chicago|Cubs|NL|Central|#3B6FD4,#CC3433|3|224.8
+CIN|Cincinnati|Reds|NL|Central|#E0243B,#000000|1|133.7
+COL|Colorado|Rockies|NL|West|#8264C9,#333366|1|157.8
+MIA|Miami|Marlins|NL|East|#00A3E0,#EF3340|1|111.6
+MIL|Milwaukee|Brewers|NL|Central|#FFC52F,#12284B|1|160.1
+WSH|Washington|Nationals|NL|East|#D0273A,#14225A|2|98.8
+NYM|New York|Mets|NL|East|#FF5910,#002D72|3|384.1
+PHI|Philadelphia|Phillies|NL|East|#E81828,#002D72|3|322.1
+PIT|Pittsburgh|Pirates|NL|Central|#FDB827,#27251F|1|129.7
+STL|St. Louis|Cardinals|NL|Central|#D8304F,#0C2340|2|125.3
+SD|San Diego|Padres|NL|West|#FFC425,#2F241D|3|304.4
+SF|San Francisco|Giants|NL|West|#FD5A1E,#27251F|3|197.0
+LAD|Los Angeles|Dodgers|NL|West|#2F7BD8,#005A9C|3|406.0
