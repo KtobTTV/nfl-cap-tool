@@ -1,0 +1,559 @@
+# NBA 2K27 roster update of December 2026, read 2026-12-23 from 2kratings.com: name|positions|overall|three-point|dunk. * is a two-way contract.
+=ATL
+Jalen Johnson|PF/SF|86|69|96
+Nickeil Alexander-Walker|SG/PG|84|85|60
+Dyson Daniels|SF/PG|84|69|75
+CJ McCollum|PG/SG|82|84|40
+Onyeka Okongwu|C|81|75|85
+Aaron Wiggins|SF/PF|80|85|70
+Luguentz Dort|SF/PF|77|78|85
+Corey Kispert|SG/SF|76|88|60
+Jock Landale|C|76|81|65
+Kingston Flemings|PG/SG|76|75|80
+Zuby Ejiofor|PF/C|75|75|80
+Dorian Finney-Smith|PF/SF|73|73|84
+Asa Newell|PF/C|73|82|85
+Mouhamed Gueye|PF/C|72|73|80
+*Jalen Wilson|SF/PF|71|79|75
+Henri Veesaar|C/PF|70|76|75
+*RayJ Dennis|PG|69|75|55
+*Rafael Castro|C/PF|68|44|75
+=BOS
+Jayson Tatum|PF/SF|95|88|89
+Paul George|SF/PF|84|86|80
+Derrick White|PG/SG|83|78|55
+Payton Pritchard|PG|80|83|35
+Neemias Queta|C|80|50|70
+Mitchell Robinson|C|79|32|80
+Sam Hauser|PF/SF|77|91|60
+Baylor Scheierman|SG/SF|77|88|55
+Jordan Walsh|SG/SF|77|78|80
+Mike Conley|PG|76|89|30
+Luka Garza|C/PF|75|81|45
+*Devin Carter|PG/SG|75|73|80
+Hugo Gonzalez|SG/SF|75|73|75
+Ron Harper Jr.|SF/PF|71|78|70
+Chris Cenac Jr.|PF/C|71|62|80
+*Amari Williams|C|69|55|80
+*Dillon Mitchell|SF/PF|68|40|85
+=BKN
+Julius Randle|PF/C|84|78|80
+Trey Murphy III|SG/SF|82|80|88
+Mikel Brown Jr.|PG/SG|80|82|80
+Day'Ron Sharpe|C|80|76|70
+Nolan Traore|PG/SG|78|83|70
+Egor Demin|PG/SG|76|74|65
+Danny Wolf|SF/PF|76|88|70
+Jordan Poole|PG/SG|76|83|60
+Noah Clowney|SF/PF|76|79|80
+Moritz Wagner|C/PF|76|84|65
+Josh Minott|PF/SF|74|82|80
+Keon Ellis|SG/SF|73|71|65
+Ben Saraf|PG/SG|73|67|60
+Drake Powell|SG/SF|72|72|85
+*Chaney Johnson|PF/SG|72|72|85
+*Grant Nelson|C/PF|71|69|70
+Joshua Jefferson|PF/SF|70|72|70
+*Tyler Bilodeau|PF|69|82|65
+=CHA
+Kon Knueppel|SG/SF|84|94|55
+Coby White|PG/SG|82|78|65
+Brandon Miller|SF/SG|82|79|87
+Naz Reid|PF/C|81|79|80
+Moussa Diabate|C|81|67|80
+Grayson Allen|SG/SF|79|92|70
+Dennis Schroder|PG/SG|76|63|45
+Ryan Kalkbrenner|C|76|53|75
+Christian Anderson|PG|76|82|45
+Grant Williams|PF/C|75|75|60
+Tidjane Salaun|PF/SF|74|82|80
+Royce O'Neale|SF/PF|73|73|70
+Sion James|SG/SF|73|70|70
+Hannes Steinbach|C/PF|73|70|65
+Liam McNeeley|SF/SG|71|83|60
+*PJ Hall|C/PF|70|74|75
+*Kylan Boswell|PG/SG|68|74|40
+*Michael Ajayi|PF/SF|68|66|75
+=CHI
+Norman Powell|SG/SF|83|83|80
+Josh Giddey|PG/SF|83|72|65
+Caleb Wilson|PF/SF|82|75|90
+Matas Buzelis|SF/PF|82|80|89
+Jalen Smith|C/PF|80|82|80
+Nic Claxton|C|79|64|75
+Tre Jones|PG|79|69|35
+Buddy Hield|SG/SF|78|94|65
+Isaac Okoro|SF/SG|75|72|75
+Noa Essengue|SF/PF|75|70|80
+Zach Collins|C|74|78|65
+Leonard Miller|PF/C|74|72|85
+*Jordan Hawkins|SG/SF|74|79|60
+Patrick Williams|PF/SF|74|85|65
+Dailyn Swain|SF/PG|71|72|75
+*Jaylin Sellers|PG/SG|70|81|70
+Drew Peterson|PF/SF|69|79|65
+*Tobe Awaka|C/PF|68|59|70
+=CLE
+Donovan Mitchell|SG/PG|91|85|92
+Evan Mobley|PF/C|86|83|85
+Jarrett Allen|C|84|71|85
+James Harden|PG/SG|83|85|75
+Meleek Thomas|SF/SG|79|89|60
+Peyton Watson|SF/PF|77|75|65
+Mario Hezonja|PF/SF|76|73|75
+Sam Merrill|SG/SF|76|85|45
+Thomas Bryant|C|75|74|65
+Tyrese Proctor|PG/SG|74|82|65
+Jaylon Tyson|SF/PF|73|72|75
+Craig Porter Jr.|PG|72|79|50
+Nae'Qwan Tomlin|PF/C|71|64|80
+*Norchad Omier|PF/C|71|73|75
+*Zack Austin|SG/SF|68|78|70
+*Ernest Udeh Jr.|C|68|26|75
+Khalifa Diop|C|68|40|75
+=DAL
+Cooper Flagg|SF/PG|92|75|80
+Kyrie Irving|PG/SG|86|84|30
+P.J. Washington|PF/SF|81|81|80
+Daniel Gafford|C|81|73|75
+Dereck Lively II|C|79|52|83
+Naji Marshall|SF/PG|78|70|70
+Santi Aldama|PF/C|78|77|65
+Caleb Martin|SG/SF|77|86|70
+Zaccharie Risacher|SG/SF|77|73|80
+*Walter Clayton Jr.|PG/SG|76|82|60
+Max Christie|SG/SF|75|82|80
+Morez Johnson Jr.|C/PF|75|65|85
+Marcus Sasser|PG/SG|73|77|50
+Tarik Biberovic|SF/SG|71|85|65
+Moussa Cisse|C|71|25|80
+*Jett Howard|SG/SF|71|81|65
+Sergio de Larrea|PG/SG|70|83|60
+*Tobi Lawal|PF/SF|69|68|93
+=DEN
+Nikola Jokic|C|95|79|75
+Jamal Murray|PG/SG|91|93|82
+Cameron Johnson|SF/PF|79|83|60
+Christian Braun|SG/SF|79|80|85
+Derrick Jones Jr.|SF/SG|78|87|92
+Rui Hachimura|PF/SF|78|85|80
+Julian Strawther|SF/SG|77|79|70
+Trevon Brazile|PF/C|77|83|85
+DeMar DeRozan|SG/SF|77|60|75
+Kris Dunn|PG/SG|76|73|55
+Marvin Bagley III|C|76|75|75
+*Cam Whitmore|SF/PF|73|70|80
+Spencer Jones|SF/PF|72|79|65
+*Ryan Nembhard|PG|72|80|30
+Tyus Jones|PG|72|65|30
+DaRon Holmes II|C/PF|71|78|75
+Alpha Diallo|SG/SF|71|74|70
+*Bryce Hopkins|SF/PF|70|78|75
+=DET
+Cade Cunningham|PG/SG|95|85|75
+Ausar Thompson|SF/PF|86|50|91
+Jalen Duren|C|85|35|90
+Daniss Jenkins|PG/SG|81|87|60
+Duncan Robinson|SG/SF|81|92|70
+John Collins|PF/C|80|88|90
+Isaiah Joe|SG/SF|80|87|60
+Kevin Huerter|SF/SG|78|74|65
+Paul Reed|C/PF|78|80|75
+Ronald Holland II|PF/SF|76|70|80
+Javonte Green|SF/PF|76|71|85
+Taurean Prince|SF/SG|74|84|70
+Ebuka Okorie|PG/SG|72|77|45
+Tolu Smith|C|71|37|70
+*Isaac Jones|PF/C|70|49|75
+*Elijah Harkless|PG/SG|70|75|50
+*Ugonna Onyenso|C|69|50|75
+Chaz Lanier|SG/SF|68|84|60
+=GSW
+Stephen Curry|PG/SG|96|99|36
+Jimmy Butler III|SF/PF|85|76|75
+Yaxel Lendeborg|SF/PF|84|79|85
+Brandin Podziemski|SG/PG|82|87|60
+Kristaps Porzingis|C|81|80|75
+Draymond Green|PF/C|79|76|65
+Brandon Williams|PG|78|73|50
+Charles Bassey|C|77|62|75
+De'Anthony Melton|SG/PG|77|84|70
+Moses Moody|SF/SG|76|86|70
+Gui Santos|SF/PF|76|78|65
+Al Horford|C/PF|75|72|65
+Will Richard|SG/SF|75|77|75
+Gary Payton II|SF/PF|74|66|75
+*LJ Cryer|PG|72|83|30
+Georges Niang|PF/SF|71|79|50
+*Graham Ike|C/PF|71|75|70
+*Malevy Leons|PF/C|69|74|65
+=HOU
+Kevin Durant|SF/SG|92|94|85
+Alperen Sengun|C/PF|91|84|80
+Amen Thompson|SG/PG|88|78|96
+Jabari Smith Jr.|PF/SF|82|83|85
+Fred VanVleet|PG|80|82|35
+Tari Eason|PF/SF|79|76|80
+Reed Sheppard|PG/SG|78|80|70
+Marcus Smart|SG/PG|76|71|50
+Bogdan Bogdanovic|SF/SG|75|83|65
+Clint Capela|C|74|25|75
+Steven Adams|C|74|26|70
+Jae'Sean Tate|SF/PF|72|72|75
+*Oscar Tshiebwe|C/PF|71|37|75
+*Julian Phillips|SF/PF|71|75|80
+Bruce Thornton|PG/SG|70|82|40
+Isaiah Crawford|PF/SF|68|76|65
+*Quadir Copeland|SG/SF|68|74|70
+=IND
+Tyrese Haliburton|PG/SG|91|87|65
+Pascal Siakam|PF/C|88|84|80
+Ivica Zubac|C|84|26|80
+Andrew Nembhard|SG/PG|80|82|60
+T.J. McConnell|PG|79|75|25
+Kelly Oubre Jr.|SG/SF|79|75|84
+Obi Toppin|PF/C|79|74|90
+Aaron Nesmith|SF/SG|78|74|55
+Jay Huff|C|76|79|65
+Quenton Jackson|PG/SG|76|74|80
+Jarace Walker|SF/PF|76|69|85
+Ben Sheppard|SG/SF|73|81|60
+*Kobe Brown|PF/SF|73|81|65
+*Braden Smith|PG|72|78|40
+Larry Nance Jr.|C/PF|72|80|80
+Johnny Furphy|SF/SG|72|79|60
+*Jalen Slawson|SF/PF|72|79|80
+Blake Wesley|PG/SG|71|70|86
+=LAC
+Darius Garland|PG|84|84|40
+Brandon Ingram|SF/SG|84|74|80
+Brook Lopez|C|80|84|65
+Aaron Gordon|PF/C|79|71|90
+Isaiah Jackson|C|78|66|70
+Keaton Wagler|SG/PG|77|78|40
+Bradley Beal|SG|76|80|75
+Max Strus|SF/SG|76|85|65
+Gradey Dick|SF/SG|75|84|75
+Kobe Sanders|PF/SF|75|79|85
+Jordan Miller|SF/SG|74|75|80
+Yanic Konan Niederhauser|C|73|40|80
+*Jalen Pickett|PG/SG|73|81|60
+Baba Miller|PF/C|73|70|75
+Zeke Nnaji|C/PF|71|72|70
+*Cam Christie|SG/SF|70|70|75
+*Nick Martinelli|PF/SF|68|80|60
+=LAL
+Luka Doncic|PG/SG|97|95|75
+Austin Reaves|SG/SF|89|85|70
+Walker Kessler|C|85|70|75
+Quentin Grimes|SG/SF|79|85|70
+Jake LaRavia|PF/SF|77|85|75
+Matisse Thybulle|SF/SG|77|77|70
+Ziaire Williams|SF/PF|77|86|80
+Sandro Mamukelashvili|PF/C|77|78|65
+Collin Sexton|PG/SG|77|73|75
+Jarred Vanderbilt|C/PF|75|72|75
+Jaden Hardy|SG/PG|73|82|80
+Cameron Carr|SF/SG|72|80|85
+Kevon Looney|C|71|69|70
+Bronny James|PG/SG|70|79|80
+Adou Thiero|PF/SF|70|71|88
+*Chris Manon|SG/SF|68|69|85
+*Arthur Kaluma|PF/SF|68|75|75
+*Carson Cooper|C|68|68|70
+=MEM
+Ty Jerome|PG/SG|86|80|45
+Cedric Coward|SG/SF|86|88|80
+Cameron Boozer|PF/C|84|78|70
+Cam Spencer|PG/SG|83|95|55
+Zach Edey|C|80|74|70
+Jerami Grant|PF/SF|79|89|80
+Jaylen Wells|SF/SG|79|87|70
+Isaiah Stewart|C/PF|79|80|70
+GG Jackson|SF/PF|77|80|85
+*Javon Small|PG/SG|77|81|80
+Taylor Hendricks|PF/C|76|78|75
+Scotty Pippen Jr.|SG/PG|76|76|65
+Kris Murray|PF/SF|75|66|75
+Olivier-Maxence Prosper|SF/PF|74|69|85
+Quinten Post|C|73|68|65
+*Jahmai Mashack|SG/SF|72|67|70
+Karim Lopez|SF/PF|72|73|75
+*Richie Saunders|SG/SF|70|82|55
+*Lawson Lovering|C|68|33|65
+=MIA
+Giannis Antetokounmpo|PF/C|97|64|91
+Bam Adebayo|C/PF|88|77|80
+Davion Mitchell|PG|83|87|40
+Klay Thompson|SG/SF|80|93|65
+Andrew Wiggins|SF/PF|78|78|85
+Bobby Portis|C/PF|78|81|70
+Pelle Larsson|SF/PG|78|82|75
+Ryan Conwell|SG/PG|76|85|50
+Nikola Jovic|PF/C|75|80|60
+Dru Smith|PG/SG|73|71|45
+Myron Gardner|SF/SG|73|74|70
+Simone Fontecchio|SF/PF|73|79|65
+Tim Hardaway Jr.|SG/SF|73|80|78
+Nick Richards|C|73|47|75
+Keshad Johnson|PF/SF|70|71|86
+*Vladislav Goldin|C|68|66|65
+*Tre Donaldson|PG|68|76|60
+=MIL
+Tyler Herro|SG/PG|84|89|60
+Brayden Burries|PG/SG|80|75|80
+Jaime Jaquez Jr.|SF/PF|80|80|88
+Kyle Kuzma|PF/SF|79|80|75
+Kel'el Ware|C/PF|79|75|86
+Ryan Rollins|PG/SG|79|78|65
+Myles Turner|C|77|75|65
+Kasparas Jakucionis|PG/SG|76|71|70
+Caris LeVert|SF/SG|76|79|75
+AJ Green|SG/SF|75|90|40
+Nate Ament|SF/PF|75|76|70
+Gary Trent Jr.|SG/SF|74|78|75
+Ousmane Dieng|PF/SF|73|79|75
+*Pete Nance|C/PF|73|83|75
+Jericho Sims|C/PF|72|26|89
+*Kam Jones|PG/SG|72|73|60
+*Cormac Ryan|SG/SF|70|84|60
+Bogoljub Markovic|PF/C|69|78|65
+=MIN
+Anthony Edwards|SG/SF|95|92|97
+LaMelo Ball|PG/SG|86|87|75
+Jaden McDaniels|SF/PF|86|81|75
+Ayo Dosunmu|SG/PG|85|91|75
+Rudy Gobert|C|83|29|75
+Jonathan Kuminga|PF/SF|81|82|85
+Bones Hyland|PG|81|90|60
+Terrence Shannon Jr.|SF/PF|80|85|85
+Joan Beringer|C|79|26|80
+Donte DiVincenzo|PG/SG|78|84|75
+Trey Lyles|PF/C|76|80|65
+Jaylen Clark|SF/SG|74|75|70
+*Zyon Pullin|PG/SG|73|75|45
+Cody Williams|PF/SF|72|70|80
+*Johni Broome|PF/C|70|69|60
+Isaiah Evans|SG/SF|70|81|70
+*Rocco Zikarsky|C|68|39|65
+=NOP
+Zion Williamson|PF/PG|88|80|93
+Michael Porter Jr.|SF/SG|84|86|80
+Derik Queen|C/PF|80|79|70
+Saddiq Bey|SF/PF|80|78|75
+Jeremiah Fears|PG/SG|80|74|70
+Jalen Green|SG/PG|79|75|91
+Herbert Jones|SG/SF|76|69|75
+Bryce McGowens|SG/SF|75|84|80
+Yves Missi|C/PF|75|30|80
+DeAndre Jordan|C|74|25|75
+Karlo Matkovic|C/PF|74|80|75
+Bennedict Mathurin|SF/SG|74|74|80
+Trendon Watford|PF/C|74|68|75
+*Julian Reese|C/PF|73|30|70
+Terance Mann|PG/SG|72|75|75
+AJ Johnson|PG/SG|70|68|80
+Jaron Pierre Jr.|SG|68|77|70
+*Malik Dia|PF/C|68|69|70
+=NYK
+Karl-Anthony Towns|C/PF|93|83|75
+Jalen Brunson|PG|93|86|35
+OG Anunoby|PF|87|83|85
+Josh Hart|SG/SF|80|75|70
+Landry Shamet|SG/SF|79|94|70
+Mikal Bridges|SF/SG|79|78|75
+Miles McBride|SG/PG|77|82|65
+Jose Alvarado|PG/SG|77|84|30
+Andre Drummond|C|76|70|80
+Jordan Clarkson|SG/SF|76|79|70
+Tyler Kolek|PG|76|71|45
+James Wiseman|C|74|57|75
+*Dalton Knecht|SF/SG|72|80|65
+Mohamed Diawara|PF/SF|72|75|85
+Pacome Dadiet|SF/PF|70|78|75
+*Tyler Nickel|SF/PF|68|81|55
+*Jaden Akins|PG/SG|68|74|75
+=OKC
+Shai Gilgeous-Alexander|PG/SG|96|81|75
+Chet Holmgren|PF/C|86|79|75
+Jalen Williams|SF/PF|85|77|80
+Ajay Mitchell|SF/SG|83|77|70
+Isaiah Hartenstein|C|82|55|80
+Alex Caruso|SF/PF|81|85|75
+Cason Wallace|SG/PG|81|81|70
+Aday Mara|C|80|66|70
+Jared McCain|SG/PG|79|80|70
+Kenrich Williams|PF/C|76|87|65
+Bennett Stirtz|PG/SG|76|89|45
+Jaylin Williams|C/PF|75|65|75
+Nique Clifford|SF/SG|74|65|70
+Nikola Topic|PG/SG|72|75|65
+*Micah Peavy|SF/PF|72|71|80
+Thomas Sorber|C|71|60|75
+*Brooks Barnhizer|SF/PF|69|72|70
+*Josh Dix|SG/SF|68|73|65
+=ORL
+Franz Wagner|SF/PF|89|69|80
+Paolo Banchero|PF|87|78|85
+Desmond Bane|SG/SF|84|95|75
+Wendell Carter Jr.|C/PF|81|80|80
+Tristan da Silva|SF/PF|80|94|65
+Anthony Black|SG/PG|80|85|75
+Jalen Suggs|PG/SG|80|77|80
+Goga Bitadze|C|77|69|65
+Kevin Porter Jr.|PG/SG|76|80|80
+Nikola Vucevic|C|76|68|65
+Jevon Carter|PG|74|82|35
+Jase Richardson|PG/SG|73|74|87
+Noah Penda|PF/SF|73|76|75
+Jamal Cain|SF/PF|72|76|75
+Jonathan Isaac|PF/C|72|59|70
+*Colin Castleton|PF/C|70|69|65
+*Izaiyah Nelson|C|69|48|85
+*Alex Morales|SF/PF|68|75|75
+=PHI
+Tyrese Maxey|PG/SG|92|85|70
+Jaylen Brown|SF/PF|91|84|94
+LeBron James|PF/PG|90|82|85
+Joel Embiid|C|90|65|75
+VJ Edgecombe|SG/PG|83|80|89
+Dean Wade|PF/C|77|79|75
+Anfernee Simons|SG/PG|77|83|89
+Dominick Barlow|PF/C|77|70|75
+Kentavious Caldwell-Pope|SF/SG|76|90|73
+Jabari Walker|PF/C|76|72|75
+Adem Bona|C|76|54|80
+Justin Edwards|SF/PF|74|80|80
+*Rayan Rupert|SF/SG|73|77|70
+*Caleb Love|PG/SG|73|77|65
+Labaron Philon Jr.|PG/SG|72|74|60
+Ariel Hukporti|C|72|47|75
+*Tacko Fall|C|71|30|65
+=PHX
+Devin Booker|SG/PG|92|85|75
+Dillon Brooks|SF/PF|83|90|75
+Miles Bridges|PF|81|77|88
+Dejounte Murray|PG/SG|80|72|75
+Mark Williams|C|78|36|75
+Jordan Goodwin|SF/SG|77|80|35
+Khaman Maluach|C|77|66|80
+Collin Gillespie|PG|77|84|54
+Luke Kennard|SG/SF|76|87|60
+Oso Ighodaro|C|76|35|80
+Ryan Dunn|PF/SF|75|79|80
+*Pat Spencer|PG/SG|75|80|75
+Rasheer Fleming|PF/C|73|78|75
+*Duop Reath|C|71|80|60
+Jamaree Bouyea|PG|71|72|45
+Koa Peat|PF/SF|71|60|80
+*Drew Timme|C/PF|70|75|65
+=POR
+Deni Avdija|SF/SG|89|82|75
+Damian Lillard|SG/PG|87|88|85
+Donovan Clingan|C|85|78|75
+Ja Morant|PG/SG|84|79|96
+Jrue Holiday|SG/SF|82|84|65
+Toumani Camara|PF/SF|81|83|75
+Shaedon Sharpe|SG/PG|81|80|95
+Robert Williams III|C/PF|78|74|75
+Scoot Henderson|PG/SG|76|71|88
+Sidy Cissoko|SF/PF|75|76|75
+Vit Krejci|SF/PG|73|78|70
+Micah Potter|PF/C|72|77|65
+Branden Carlson|C/PF|70|68|60
+Yang Hansen|C|70|63|70
+*Chris Youngblood|SG/SF|70|78|60
+*John Tonje|SF/SG|69|80|70
+*Jayson Kent|SF/PF|68|80|80
+=SAC
+Darius Acuff Jr.|PG|86|83|80
+Domantas Sabonis|C|84|73|75
+Zach LaVine|SG/SF|83|85|94
+Maxime Raynaud|C|79|72|75
+De'Andre Hunter|SF/SG|78|80|70
+Precious Achiuwa|PF/C|78|74|80
+Keegan Murray|PF/SF|77|74|80
+Malik Monk|PG/SG|76|81|75
+Dylan Cardwell|C/PF|75|37|80
+Ben Simmons|PG/PF|74|50|85
+Emanuel Sharp|SG/PG|73|80|50
+*Leaky Black|SG/SF|73|80|80
+Gabe Vincent|PG/SG|72|75|45
+*Jonathan Mogbo|PF/C|71|70|80
+Daeqwon Plowden|SF/SG|71|76|80
+Alex Karaban|PF/SF|71|84|65
+*Sean Pedulla|PG|68|77|50
+=SAS
+Victor Wembanyama|C/PF|98|80|85
+Stephon Castle|SG/SF|88|85|88
+Dylan Harper|PG/SG|87|76|87
+Devin Vassell|SF/PF|82|81|60
+Tobias Harris|PF/SF|81|82|75
+De'Aaron Fox|PG/SG|80|66|65
+Julian Champagnie|PF/SF|79|86|60
+Keldon Johnson|SG/SF|77|69|75
+Luke Kornet|C|76|70|60
+Harrison Barnes|PF/SF|75|79|80
+Carter Bryant|SF/PF|75|76|88
+Jordan McLaughlin|PG|71|73|65
+Tarris Reed Jr.|C|71|30|75
+Jayden Quaintance|C/PF|70|38|85
+*David Jones Garcia|SG/PG|70|76|75
+*Ja'Kobi Gillespie|PG/SG|70|80|30
+*Maliq Brown|PF/C|69|55|75
+=TOR
+Kawhi Leonard|SF/PF|93|88|80
+Scottie Barnes|PF/SF|92|77|80
+RJ Barrett|SG/SF|82|72|80
+Immanuel Quickley|PG/SG|82|79|55
+Jakob Poeltl|C|81|45|60
+Collin Murray-Boyles|C/PF|79|73|75
+Jamal Shead|PG|78|75|50
+Ja'Kobe Walter|SG/SF|77|79|75
+Allen Graves|PF/C|76|79|75
+Jamison Battle|SF/PF|76|89|65
+Kyle Anderson|PF/C|73|79|45
+*Alijah Martin|SG/PG|73|85|85
+Trayce Jackson-Davis|C|73|44|85
+*Malachi Smith|SG/PG|70|80|55
+Jaden Bradley|PG/SG|69|75|35
+*Tyreke Key|PG/SG|68|80|40
+*Nate Bittle|C|68|70|65
+=UTA
+Jaren Jackson Jr.|PF/C|86|80|80
+Keyonte George|PG/SG|85|86|65
+Lauri Markkanen|SF/PF|83|84|80
+Jusuf Nurkic|C|80|82|65
+Brice Sensabaugh|SF/PF|80|84|60
+Darryn Peterson|SG/PG|80|79|85
+Ace Bailey|SF/SG|80|77|80
+Jaxson Hayes|C|79|60|88
+Isaiah Collier|PG|78|78|75
+Mo Bamba|C|75|74|70
+Kyle Filipowski|PF/C|75|70|70
+Josh Okogie|SG/SF|74|70|75
+Cam Thomas|SG/PG|74|83|75
+Svi Mykhailiuk|SG/SF|73|79|55
+Josh Green|SF/SG|73|76|80
+*Kobe Bufkin|PG/SG|70|70|75
+*Harrison Ingram|SF/SG|69|74|75
+*Jonas Aidoo|C|68|60|75
+=WAS
+Anthony Davis|PF/C|92|73|85
+Trae Young|PG|86|86|30
+AJ Dybantsa|SF/PF|82|73|85
+Kyshawn George|SG/SF|82|87|60
+Alex Sarr|C/PF|79|78|85
+Justin Champagnie|PF/SF|76|75|75
+Deandre Ayton|C|76|63|75
+Tre Johnson|SG|76|76|75
+Bilal Coulibaly|SF/SG|75|69|85
+Bub Carrington|PG/SG|74|85|60
+Will Riley|SF/SG|74|74|70
+Tre Mann|PG/SG|73|76|60
+*Jamir Watkins|SF/SG|73|71|85
+Khris Middleton|PF/SF|73|82|65
+Tristan Vukcevic|C|72|78|65
+Anthony Gill|PF/C|72|75|75
+*Felix Okpara|C|69|52|80
+*John Ukomadu|SF/PF|68|76|75

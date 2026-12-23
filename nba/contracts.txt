@@ -1,0 +1,462 @@
+# Player contracts in $ millions from 2026-27 on: name|seasons. P player option, T team option, N not guaranteed, E our estimate (extension signed, amount not found).
+# "!" lines are dead money.
+Jalen Johnson|30,30,30,30
+Dyson Daniels|25,25,25,25
+CJ McCollum|21
+Luguentz Dort|17.722
+Onyeka Okongwu|16.1,16.88
+Nickeil Alexander-Walker|14.404,15.162,15.92P
+Jock Landale|14.1
+Corey Kispert|13.975,13.025,13.025T
+Buddy Hield|9.659,10.098P
+Aaron Wiggins|9.028,8.168,8.168T
+Kingston Flemings|7.349,7.716,8.084T,10.282T
+Devin Carter|5.158,7.371T
+Zuby Ejiofor|3.453,3.626,3.798T,6.446T
+Asa Newell|3.399,3.561T,6.043T
+Mouhamed Gueye|2.406
+Ryan Nembhard|2.151
+Henri Veesaar|1.4,2.294T
+Jayson Tatum|58.457,62.787,67.117,71.447
+Paul George|54.126,56.587P
+Derrick White|30.348,32.596,34.844P
+Mitchell Robinson|15.044,15.796,16.548P
+Sam Hauser|10.848,11.652,12.455
+Payton Pritchard|7.768,8.304,28E,30.2E
+Ron Harper Jr.|3.151,3.308,3.466N,3.779T
+Chris Cenac Jr.|2.988,3.138,3.287T,5.93T
+Hugo Gonzalez|2.924,3.063T,5.528T
+Luka Garza|2.801
+Baylor Scheierman|2.744,4.953T
+Neemias Queta|2.668,12.5,13.5,14.5,15.5
+Mike Conley|2.449
+Jordan Walsh|2.406,5,5.25,5.5T
+Michael Porter Jr.|40.806
+Julius Randle|33.333,36P
+Terance Mann|15.5,16
+Day'Ron Sharpe|10,10T
+Moritz Wagner|9.268,9.732T
+Keon Ellis|9,9T
+Mikel Brown Jr.|8.787,9.226,9.666T,12.256T
+Egor Demin|7.234,7.578T,9.64T
+Noah Clowney|5.414
+Josh Minott|4.5,4.5T
+Nolan Traore|4.002,4.193T,6.457T
+Drake Powell|3.541,3.709T,6.102T
+Ben Saraf|3.029,3.173T,5.721T
+Joshua Jefferson|2.97,3.119,3.267T,5.897T
+Danny Wolf|2.941,3.082T,5.56T
+Coby White|26.812,24.667,22.522
+Naz Reid|23.276,25,26.724,28.448P
+Grayson Allen|18.125,19.375P
+Brandon Miller|15.105,36,38.88,41.76,44.64,47.52
+Grant Williams|14.266
+Dorian Finney-Smith|13.335,13.335N,13.335P
+Royce O'Neale|10.875,11.625
+Kon Knueppel|10.517,11.018T,13.937T
+Tidjane Salaun|8.238,10.446T
+Tre Mann|8,8T
+Hannes Steinbach|5.227,5.489,5.75T,8.516T
+Christian Anderson|4.257,4.47,4.683T,7.203T
+Pat Connaughton|3.816
+Liam McNeeley|2.902,3.04T,5.488T
+Moussa Diabate|2.461
+Ryan Kalkbrenner|2.411,2.526N,2.736T
+Sion James|2.411,2.526N,2.736T
+Josh Giddey|25,25,25
+Nic Claxton|23.864,21.591
+Norman Powell|21.5,22.575T
+Patrick Williams|18,18,18P
+Isaac Okoro|11.815
+Caleb Wilson|10.684,11.218,11.752T,14.867T
+Jalen Smith|9.429
+Zach Collins|8.5,8.5T
+Tre Jones|8,8T
+Rob Dillingham|6.889,8.763T
+Matas Buzelis|5.715,7.584T
+Noa Essengue|5.701,5.973T,8.23T
+Dailyn Swain|4.965,5.214,5.462T,8.373T
+Leonard Miller|2.406
+Donovan Mitchell|50.106,60.912,65.785,70.658,75.531P
+Evan Mobley|50.106,53.817,57.529,61.24
+James Harden|30.6,32.3,34.1P
+Peyton Watson|20.5,21.5,22.6,23.6
+Jarrett Allen|28,30.24,32.48
+Max Strus|16.661
+Dennis Schroder|14.809,15.514
+Sam Merrill|9.161,9.839,10.518
+Jaylon Tyson|3.659,5.642T
+Mario Hezonja|2.5
+Thomas Bryant|2.449
+Nae'Qwan Tomlin|2.411
+Craig Porter Jr.|2.406
+Tyrese Proctor|2.151,2.526N,2.736T
+Meleek Thomas|2.9,3,3.1T
+Khalifa Diop|1.4,2.3,2.7,2.9T
+Kyrie Irving|39.491,42.417P
+P.J. Washington|19.813,21.398,22.983,24.568
+Klay Thompson|5.6,5.9P
+Daniel Gafford|17.264,18.127,18.99
+Santi Aldama|17.007,17.007T
+Cooper Flagg|14.517,15.209T,19.178T
+Zaccharie Risacher|13.826,17.435T
+Caleb Martin|10.001,9.371P
+Naji Marshall|9.429,14E,15.1E,16.2E
+Max Christie|8.286,8.857P
+Dereck Lively II|7.239
+Morez Johnson Jr.|6.755,7.093,7.431T,9.467T
+Marcus Sasser|5.199
+Sergio de Larrea|3.182,3.341,3.501T,6.305T
+Tarik Biberovic|3,3T
+Moussa Cisse|2.185,2.572N
+Nikola Jokic|59.033,62.842P
+Jamal Murray|50.106,53.817,57.529
+Aaron Gordon|31.987,34.536,37.095P
+Cameron Johnson|23.625
+Christian Braun|22.552,23.276,25,26.724,28.448
+Zeke Nnaji|7.467,7.467P
+Spencer Jones|6,6
+Julian Strawther|4.827
+DaRon Holmes II|3.372,5.547T
+DeMar DeRozan|2.449
+Marvin Bagley III|2.449
+Tyus Jones|2.449
+Trevon Brazile|1.4,2.294T
+Alpha Diallo|1.4
+Cade Cunningham|50.106,53.817,57.529,61.24
+Jalen Duren|34.483,37.241,40,42.759,45.517
+John Collins|16.19,17,17.81
+Duncan Robinson|15.993,15.151
+Isaiah Joe|11.323,11.323T
+Ausar Thompson|11.118,26.724,28.862,31,33.138,35.276
+Kevin Huerter|9.507,8.746,8.746T
+Ronald Holland II|9.07,11.491T
+Paul Reed|5.603
+Ebuka Okorie|4.481,4.705,4.929T,7.571T
+Daniss Jenkins|4
+Javonte Green|3.944
+Gary Harris|3.816
+Taurean Prince|3.816
+Tolu Smith|2.411
+Chaz Lanier|2.151,2.526N,2.736T
+Stephen Curry|62.587,55.769,60.231
+Jimmy Butler III|58.457
+Draymond Green|27.7
+Kristaps Porzingis|20,20P
+Moses Moody|12.5,13.426
+Al Horford|6.822,7.163P
+Yaxel Lendeborg|6.096,6.401,6.706T,8.899T
+Brandin Podziemski|5.679,18.966,20.483,22,23.517,25.034T
+De'Anthony Melton|5.477,5.751P
+Gui Santos|4.63,5,5.37P
+Charles Bassey|2.449
+Gary Payton II|2.449
+Georges Niang|2.449
+Brandon Williams|2.449
+Will Richard|2.151,2.526N,2.736T
+Kevin Durant|43.902,46.098P
+Alperen Sengun|35.642,37.339,39.037,39.037P
+Fred VanVleet|25
+Jabari Smith Jr.|23.643,21.752,23.643,25.535,27.426
+Tari Eason|14.053,15.118,16.302,17.426,18.55P
+Steven Adams|13,11.87
+Amen Thompson|12.259,35.862,38.731,41.6,44.469,47.338
+Reed Sheppard|11.109,14.042T
+Clint Capela|7.035,7.37
+Marcus Smart|6.064,6.367P
+Bogdan Bogdanovic|2.449
+Isaiah Crawford|2.449,2.664N,2.888N,3.273T
+Jae'Sean Tate|2.449
+Oscar Tshiebwe|2.449
+Bruce Thornton|1.4,2.294,2.694T
+Pascal Siakam|48.925,52.299
+Tyrese Haliburton|48.925,52.299,55.673
+Ivica Zubac|20.342,21.79
+Andrew Nembhard|19.55,20.998
+Obi Toppin|15,16.025
+Aaron Nesmith|11
+T.J. McConnell|11,11.8N,11.8T
+Jarace Walker|8.479
+Kelly Oubre Jr.|8.05,8.45
+Ben Sheppard|5.032
+Jay Huff|2.668,3.005T
+Quenton Jackson|2.585,2.935N
+Larry Nance Jr.|2.449
+Johnny Furphy|2.296,2.487T
+Darius Garland|42.167,44.887
+Brandon Ingram|40,41.905P
+Rui Hachimura|14,14T
+Derrick Jones Jr.|10.476
+Keaton Wagler|9.675,10.158,10.642T,13.483T
+Brook Lopez|9.188
+Gradey Dick|7.132
+Isaiah Jackson|7,6.4
+Bradley Beal|6.4,6.7P
+Kris Dunn|5.685
+Jordan Miller|5.3,5N,5T
+Yanic Konan Niederhauser|2.881,3.018T,5.448T
+Kobe Sanders|2.622,2.753,2.884N,3.019T
+Cam Christie|2.296,2.487T
+Baba Miller|1.7,2.294,2.694T
+Luka Doncic|49.488,53.447,57.406P
+Austin Reaves|41.24,42.954,46.253,49.552P
+Walker Kessler|30.109,31.614,33.12,34.625P
+Quentin Grimes|13.953,14.651,15.349,16.047P
+Sandro Mamukelashvili|13,12.35,13,13.65P
+Jarred Vanderbilt|12.429,13.286P
+Collin Sexton|9.366,9.834P
+Jaden Hardy|6,6T
+Jake LaRavia|6
+Dalton Knecht|4.201,6.453T
+Cameron Carr|3.315,3.481,3.647T,6.378T
+Kevon Looney|2.449
+Matisse Thybulle|2.449
+Ziaire Williams|2.449
+Bronny James|2.296,2.487T
+Adou Thiero|2.151,2.526T
+Jerami Grant|34.207,36.414P
+Kentavious Caldwell-Pope|2.449
+Isaiah Stewart|15,15T
+Cameron Boozer|11.85,12.442,13.035T,16.476T
+Ty Jerome|9.22,9.659P
+Quinten Post|9,8.55N,8.55T
+Taylor Hendricks|7.806
+Zach Edey|6.333,8.068T
+Cedric Coward|6.001,6.287T,8.343T
+Kris Murray|5.315
+Walter Clayton Jr.|4.191,4.39T,6.752T
+Karim Lopez|3.747,3.934,4.122T,6.566T
+AJ Johnson|3.237,5.493T
+Olivier-Maxence Prosper|2.498
+Scotty Pippen Jr.|2.461,2.789T
+Cam Spencer|2.411,2.617,2.831T
+GG Jackson|2.406
+Jaylen Wells|2.296,2.487T
+Giannis Antetokounmpo|58.457,62.787P
+Bam Adebayo|49.488,53.447,57.406P
+Andrew Wiggins|30.17,16.51,17.32P
+Nikola Jovic|16.2,14.904,15.096,16.2
+Bobby Portis|14.521,15.597P
+Davion Mitchell|12.4
+Tim Hardaway Jr.|6.065
+Dru Smith|2.585,2.935T
+Myron Gardner|2.585,2.526
+Simone Fontecchio|2.449
+Nick Richards|2.4
+Pelle Larsson|2.296,9E,9.7E,10.4E,11.2E
+Ryan Conwell|1.4,2.294T
+Tyler Herro|33
+Myles Turner|26.584,27.85,29.116P
+Kyle Kuzma|20.49
+Gary Trent Jr.|15.2,16.4,16.4,16
+Caris LeVert|14.809
+AJ Green|10.045,10.848,11.652,12.455
+Brayden Burries|6.417,6.738,7.059T,9T
+Jaime Jaquez Jr.|5.939
+Ousmane Dieng|5.75,5.75,5.75T
+Nate Ament|5.502,5.777,6.052T,8.649T
+Kevin Porter Jr.|5.391
+Kel'el Ware|4.655,7.136T
+Ryan Rollins|4,4P
+Kasparas Jakucionis|3.842,4.024T,6.206T
+Jericho Sims|2.801
+Pete Nance|2.538,2.757T
+Bogoljub Markovic|1.358,2.294N,2.694N,2.918T
+Anthony Edwards|48.925,52.299,55.673
+LaMelo Ball|40.771,43.582,46.394
+Rudy Gobert|33.333,35.802P
+Jaden McDaniels|26.2,28.007,29.814
+Ayo Dosunmu|19.31,20.855,22.4,23.945,25.49P
+Josh Green|14.679
+Donte DiVincenzo|12.535
+Jonathan Kuminga|6,6.3P
+Joan Beringer|4.411,4.621T,7.098T
+Jaylen Clark|3.086,3.333,3.58
+Bones Hyland|2.846
+Terrence Shannon Jr.|2.802,5.054T
+Trey Lyles|2.449
+Isaiah Evans|1.4,2.294,2.694,2.918T
+Zion Williamson|42.167,44.887N
+Jordan Poole|34.045
+Dejounte Murray|32.785,30.752P
+Trey Murphy III|27,29,31
+Herbert Jones|14.899
+Jeremiah Fears|7.896,8.272T,10.505T
+Bennedict Mathurin|7.5,7.9P
+Jordan Hawkins|7.022
+Saddiq Bey|6.557,16E,17.3E,18.6E
+Derik Queen|5.416,5.674T,8.108T
+DeAndre Jordan|2.449
+Yves Missi|3.513,5.596T
+Bryce McGowens|2.585,2.935T
+Trendon Watford|2.449
+Karlo Matkovic|2.296
+Micah Peavy|2.151,2.526N,2.736T
+Karl-Anthony Towns|57.079,61.015P
+OG Anunoby|42.5,45.431,48.362P
+Jalen Brunson|37.74,40.535,43.331P
+Mikal Bridges|33.482,36.161,38.839,41.518P
+Josh Hart|20.924,22.375T
+Landry Shamet|5.491,5.738,6.163N,6.588P
+Jose Alvarado|4.44,4.795,5.15N
+Miles McBride|3.957
+Pacome Dadiet|2.984,5.374T
+Mohamed Diawara|2.622,2.753,2.884N,3.019T
+Andre Drummond|2.449
+Jordan Clarkson|2.449
+James Wiseman|2.449
+Tyler Kolek|2.296,2.487T
+Chet Holmgren|41.24,44.539,47.839,51.138,54.437
+Jalen Williams|41.24,44.539,47.839,51.138,54.437
+Shai Gilgeous-Alexander|40.806,60.811,65.676,70.541,75.406
+Isaiah Hartenstein|23.148,25,26.852T
+Alex Caruso|19.55,20.998,22.446
+Jaylin Williams|7.775,7.775T
+Cason Wallace|7.421,23.276,25.138,27,28.862,30.724
+Aday Mara|5.792,6.081,6.371T,8.779T
+Nikola Topic|5.43,7.482T
+Kenrich Williams|5
+Thomas Sorber|4.888,5.12T,7.85T
+Bennett Stirtz|4.717,4.953,5.189T,7.961T
+Jared McCain|4.423,6.784T
+Ajay Mitchell|2.85,2.85T
+Franz Wagner|41.755,44.848,47.941,51.034
+Paolo Banchero|41.24,44.539,47.839,51.138,54.437P
+Desmond Bane|39.446,42.167,44.887
+Jalen Suggs|32.4,29.6,26.8,26.7
+Wendell Carter Jr.|18.102,19.55,20.998T
+Anthony Black|10.106
+Goga Bitadze|7.609
+Tristan da Silva|3.991,6.138T
+Jase Richardson|3.132,3.282T,5.911T
+Jamal Cain|2.585
+Jevon Carter|2.449
+Jonathan Isaac|2.449
+Nikola Vucevic|2.449
+Noah Penda|2.151,2.526N,2.736T
+Joel Embiid|57.986,62.625,67.263P
+Jaylen Brown|57.736,61.673,65.609
+Tyrese Maxey|40.771,43.582,46.394
+VJ Edgecombe|11.664,12.22T,15.446T
+Dean Wade|9,9.45,9.9,10.35N
+Anfernee Simons|6,6.3P
+LeBron James|3.877,4.07P
+Labaron Philon Jr.|3.597,3.777,3.957T,6.509T
+Dominick Barlow|3.415
+Ariel Hukporti|3.4
+Dalen Terry|2.585
+Jabari Walker|2.585
+Justin Edwards|2.411,2.617T
+Adem Bona|2.296,2.487T
+Johni Broome|2.151,2.526N,2.736T
+Devin Booker|57.079,61.015,63.67,68.763P
+Jalen Green|36.251,36P
+Miles Bridges|22.826
+Dillon Brooks|20.993,22E,23.8E,25.5E
+Mark Williams|11.728,12.667,13.605
+Collin Gillespie|10.714,11.571,12.429,13.286
+Khaman Maluach|6.317,6.617T,8.437T
+Luke Kennard|6.064,6.367P
+Jordan Goodwin|5.864,6.333,6.802P
+Haywood Highsmith|3.018
+Koa Peat|2.927,3.073,3.22T,5.812T
+Ryan Dunn|2.784,5.026T
+Jamaree Bouyea|2.585
+Oso Ighodaro|2.296,9E,9.7E,10.4E
+Rasheer Fleming|2.151,2.526,2.736T
+Ja Morant|42.167,44.887
+Jrue Holiday|34.8,37.2P
+Shaedon Sharpe|20.089,21.696,23.304,24.911
+Toumani Camara|18.08,19.527,20.973,22.42
+Robert Williams III|14,14.5N,15N
+Scoot Henderson|13.586
+Damian Lillard|13.398,14.104P
+Deni Avdija|13.125,11.875
+Donovan Clingan|7.52,9.55T
+Yang Hansen|4.644,4.865T,7.463T
+Micah Potter|2.801
+Vit Krejci|2.668,3.005T
+Sidy Cissoko|2.498
+Branden Carlson|2.449
+Zach LaVine|48.967
+Domantas Sabonis|45.472,48.608
+De'Andre Hunter|24.911
+Keegan Murray|24.138,26.069,28,29.931,31.862
+Malik Monk|20.19,21.582P
+Darius Acuff Jr.|8.022,8.423,8.824T,11.206T
+Precious Achiuwa|5.477,5.751
+Nique Clifford|3.263,3.419T,5.979T
+Alex Karaban|2.948,3.096,3.243T,5.854T
+Ben Simmons|2.449
+Emanuel Sharp|2.4,2.294T
+Daeqwon Plowden|2.449,2.664
+Dylan Cardwell|2.151,2.526N,2.736T
+Maxime Raynaud|2.151,2.526T
+De'Aaron Fox|49.488,53.447,57.406,61.365
+Devin Vassell|27.5,25.109,27.5
+Keldon Johnson|18
+Victor Wembanyama|16.868,43.5,46.98,50.46,53.94,57.42P
+Julian Champagnie|15.35,15,14.65
+Tobias Harris|15.044,15.796
+Dylan Harper|12.989,13.608T,17.173T
+Luke Kornet|10.45,9.9N,9.35T
+Stephon Castle|10.016,12.67T
+Harrison Barnes|8
+Carter Bryant|5.145,5.391T,7.984T
+Jayden Quaintance|3.903,4.098,4.293T,6.62T
+Tarris Reed Jr.|3.077,3.231,3.384T,6.102T
+Jordan McLaughlin|2.449
+Kawhi Leonard|50.3
+Scottie Barnes|41.755,44.848,47.941,51.033
+Immanuel Quickley|32.5,32.5,32.5
+RJ Barrett|29.616
+Jakob Poeltl|19.5,27.3,29.484,27.3
+Collin Murray-Boyles|6.65,6.966T,8.875T
+Allen Graves|4.066,4.269,4.473T,6.888T
+Ja'Kobe Walter|3.812,5.87T
+Kyle Anderson|2.449
+Trayce Jackson-Davis|2.406
+Jamal Shead|2.296,8E,8.6E,9.3E
+Jamison Battle|2.296
+Alijah Martin|2.185,2.572P
+Jaden Bradley|1.4,2.294T
+Jaren Jackson Jr.|49,50.5,52,53.5P
+Lauri Markkanen|46.113,49.825,53.536
+Darryn Peterson|13.195,13.855,14.515T,18.318T
+Jusuf Nurkic|11.458,10.542
+Ace Bailey|9.523,9.977T,12.64T
+Keyonte George|6.564,26.724,28.862,31,33.138,35.276
+John Konchar|6.165
+Cody Williams|6.016
+Jaxson Hayes|6,6T
+Josh Okogie|6,6T
+Brice Sensabaugh|4.862
+Svi Mykhailiuk|3.85,4.025T
+Mo Bamba|3.507,3.7T
+Kyle Filipowski|3,3T
+Isaiah Collier|2.764,4.989T
+Anthony Davis|58.457,62.787P
+Trae Young|49.488,50.478,54.437,58.396P
+AJ Dybantsa|14.748,15.486,16.223T,20.457T
+Alex Sarr|12.371,15.612T
+Bilal Coulibaly|9.24
+Tre Johnson|8.65,9.062T,11.49T
+Deandre Ayton|8.104
+Khris Middleton|5.591,5.871N,6.15N
+Cam Whitmore|5.458
+Bub Carrington|4.901,7.258T
+Will Riley|3.688,3.864T,6.155T
+Kyshawn George|3.108,5.436T
+Tristan Vukcevic|3,3T
+Justin Champagnie|2.668,3.005T
+Anthony Gill|2.449
+!MIL Damian Lillard|22.517,22.517,22.517,22.517
+!MIL Vasilije Micic|0.667,0.667
+!PHX Bradley Beal|19.383,19.383,19.383,19.383
+!PHX Nassir Little|3.107,3.107,3.107,3.107
+!SAC DeMar DeRozan|10
+!DAL JaVale McGee|2.209,2.209
+!DAL Olivier-Maxence Prosper|1.002,1.002
+!MEM Cole Anthony|3.7,3.7
+!MEM Kentavious Caldwell-Pope|21.6
+!DAL Klay Thompson|17.46
