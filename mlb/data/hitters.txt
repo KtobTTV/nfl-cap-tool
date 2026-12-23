@@ -1,0 +1,482 @@
+# name|positions|PA,HR,AVG,OBP,SLG,WAR (2027 projection)
+@LAA
+Zach Neto|SS|672,27,.238,.317,.431,3.6
+Mike Trout|LF,CF,DH|595,24,.231,.357,.421,2.7
+Nolan Schanuel|1B|602,16,.272,.363,.417,2.6
+Moisés Ballesteros|C,DH|459,15,.252,.320,.407,1.8
+Vaughn Grissom|2B,3B|469,12,.254,.316,.395,1.5
+Wade Meckler|RF,CF,LF|553,8,.265,.342,.368,1.5
+Tyler Heineman|C|288,5,.227,.293,.331,1.3
+Denzer Guzman|3B,SS|322,11,.239,.294,.398,1.1
+Jace Jung|3B,2B|231,8,.221,.311,.380,0.5
+Christian Moore|2B|154,4,.228,.310,.372,0.5
+Nacho Alvarez Jr.|3B,SS|210,4,.238,.314,.345,0.4
+Jose Siri|CF|301,11,.208,.269,.377,0.4
+Josh Lowe|RF,LF|406,13,.228,.293,.385,0.3
+Gustavo Campero|RF,LF|65,2,.243,.306,.394,0.3
+Oswald Peraza|SS,2B,3B|329,9,.216,.277,.348,0.3
+Nelson Rada|CF,LF|196,2,.227,.303,.302,0.2
+Will Benson|LF,RF|98,3,.212,.294,.360,0.0
+Bryce Teodosio|CF|154,2,.207,.257,.309,-0.2
+@BAL
+Gunnar Henderson|SS,3B|672,26,.258,.341,.457,5.1
+Pete Alonso|1B|672,37,.252,.342,.490,3.3
+Jordan Westburg|3B,2B|560,23,.258,.314,.455,2.7
+Samuel Basallo|C,1B,DH|459,23,.243,.312,.456,2.3
+Jackson Holliday|2B,SS|511,14,.242,.325,.387,2.1
+Luis Robert Jr.|CF|525,21,.237,.302,.415,2.0
+Colton Cowser|LF,CF,RF|434,16,.226,.314,.400,1.6
+Dylan Beavers|RF,LF|434,13,.241,.330,.400,1.5
+Blaze Alexander|2B,3B,SS|448,10,.244,.315,.373,1.2
+Christian Encarnacion-Strand|1B,3B|413,19,.241,.286,.443,1.1
+Coby Mayo|1B,3B|308,15,.237,.311,.460,1.1
+Tyler O'Neill|RF,LF|420,18,.224,.313,.410,1.0
+Carlos Narváez|C|205,5,.210,.289,.342,0.6
+Christian Franklin|LF,CF|77,1,.227,.319,.338,0.1
+@BOS
+Adley Rutschman|C|488,14,.251,.336,.418,3.6
+Roman Anthony|LF,RF,CF|616,19,.259,.356,.439,3.2
+Ceddanne Rafaela|CF,2B|630,19,.260,.302,.423,3.2
+Caleb Durbin|3B,2B|602,15,.254,.334,.400,2.9
+Wilyer Abreu|RF|616,24,.245,.327,.444,2.5
+Willson Contreras|1B,C|644,28,.245,.346,.450,2.5
+Curtis Mead|2B,3B,1B|483,16,.259,.332,.432,2.2
+Jake Bauers|DH,1B,LF|567,22,.242,.356,.436,2.1
+Trevor Story|SS|581,16,.235,.281,.377,0.9
+Nick Fortes|C|160,4,.250,.298,.383,0.5
+Franklin Arias|SS|77,2,.266,.322,.417,0.4
+Nick Sogard|2B,3B,SS|175,3,.237,.323,.347,0.4
+Andruw Monasterio|2B,3B,SS|140,3,.241,.311,.360,0.3
+Masataka Yoshida|DH,LF|98,2,.275,.338,.420,0.2
+Jahmai Jones|LF,DH|91,3,.236,.324,.406,0.2
+Eli White|RF,CF|98,3,.242,.296,.389,0.1
+@CWS
+Miguel Vargas|3B,1B|672,27,.243,.352,.440,4.0
+Chase Meidroth|2B,SS,3B|651,14,.260,.346,.385,3.6
+Sam Antonacci|LF,2B|581,10,.275,.365,.401,2.9
+Kyle Teel|C|456,14,.244,.334,.394,2.7
+Munetaka Murakami|1B,3B|665,37,.215,.337,.453,2.6
+Colson Montgomery|SS,3B|532,24,.210,.290,.408,2.1
+Braden Montgomery|RF,LF|574,16,.248,.326,.406,1.9
+Tristan Peters|CF,LF|434,10,.244,.314,.388,1.5
+Tyrone Taylor|CF,RF|315,9,.247,.298,.404,0.7
+Brenton Doyle|CF|280,8,.226,.280,.369,0.7
+Luisangel Acuña|2B,SS,CF|154,2,.260,.303,.360,0.5
+Edgar Quero|C|161,4,.251,.325,.378,0.5
+Andrew Benintendi|DH,LF|476,14,.242,.309,.394,0.3
+Graham Pauley|3B|98,3,.222,.289,.387,0.2
+@DET
+Kevin McGonigle|SS,3B|672,21,.276,.372,.454,5.7
+Dillon Dingler|C|488,19,.247,.305,.428,3.8
+Riley Greene|LF,CF|630,26,.263,.346,.465,3.2
+Max Clark|CF|574,14,.256,.333,.406,2.8
+Hao-Yu Lee|3B,2B|441,14,.253,.321,.417,1.9
+Colt Keith|2B,3B,1B|469,15,.262,.332,.431,1.7
+Eduardo Valencia|C,1B,DH|300,14,.255,.311,.456,1.4
+Ha-Seong Kim|SS,2B|490,9,.228,.323,.342,1.4
+Spencer Torkelson|1B|560,24,.222,.322,.419,1.2
+Kerry Carpenter|RF,DH|469,22,.241,.303,.453,1.2
+Zach McKinstry|3B,SS,RF|238,4,.232,.310,.357,0.5
+Ben Malgeri|RF,CF|203,6,.241,.312,.401,0.5
+Max Anderson|2B|63,2,.262,.316,.413,0.3
+Wenceel Pérez|RF,CF|112,3,.234,.302,.396,0.2
+Javier Báez|CF,SS|287,7,.236,.273,.363,0.2
+Zyhir Hope|RF,LF|91,3,.241,.303,.399,0.2
+@KC
+Bobby Witt Jr.|SS|679,27,.288,.359,.495,6.9
+Carter Jensen|C|574,25,.246,.329,.458,3.6
+Jac Caglianone|RF,1B|637,31,.276,.333,.498,3.5
+Alec Bohm|3B,1B|616,16,.275,.338,.423,2.5
+Vinnie Pasquantino|1B|581,24,.258,.333,.454,1.9
+Michael Massey|2B,LF|525,16,.263,.302,.417,1.8
+Isaac Collins|LF|469,8,.235,.337,.364,1.0
+Nick Loftin|3B,2B,LF|322,7,.242,.325,.376,0.9
+Carson Roccaforte|CF|427,14,.224,.284,.392,0.9
+Salvador Perez|C,DH,1B|536,20,.245,.292,.416,0.8
+John Rave|CF,RF|378,10,.232,.309,.382,0.5
+Myles Straw|CF,LF|238,2,.247,.309,.341,0.3
+Tyler Tolbert|SS,2B,CF|126,2,.232,.289,.327,0.1
+@MIN
+Luke Keaschall|2B,LF|588,13,.279,.367,.421,3.5
+Kaelen Culpepper|SS,3B|595,18,.254,.317,.410,3.1
+Byron Buxton|CF|588,31,.247,.314,.482,3.0
+Ryan Jeffers|C|496,17,.253,.343,.434,2.9
+Brooks Lee|3B,SS,2B|637,22,.254,.306,.422,2.9
+Walker Jenkins|RF,CF,LF|504,15,.256,.333,.419,2.3
+Edmundo Sosa|SS,3B,2B|483,14,.256,.298,.415,1.6
+Kody Clemens|1B,2B|560,24,.235,.297,.437,1.4
+Victor Caratini|C,1B|376,10,.244,.321,.376,1.3
+Emmanuel Rodriguez|CF,LF|280,9,.230,.336,.399,0.9
+Alan Roden|LF,RF|294,7,.257,.339,.401,0.9
+Austin Martin|LF,CF,2B|315,4,.247,.343,.349,0.8
+Ryan Kreidler|SS,3B|224,5,.212,.292,.350,0.4
+Ben Ross|SS,CF|98,2,.211,.279,.350,0.2
+Ryan Fitzgerald|2B,SS|119,3,.233,.290,.368,0.1
+Gabriel Gonzalez|RF,LF|70,2,.251,.304,.399,0.1
+@NYY
+Aaron Judge|RF,CF,DH|609,39,.268,.400,.554,5.6
+Ben Rice|1B,C|665,37,.249,.347,.500,3.6
+Cody Bellinger|LF,CF,1B|637,24,.263,.332,.446,3.2
+Austin Wells|C|474,19,.218,.305,.406,3.2
+Luis Arraez|2B,1B|651,9,.301,.341,.406,3.1
+George Lombard Jr.|SS,3B|609,16,.236,.318,.387,2.8
+Luis García Jr.|2B,1B|483,22,.271,.313,.478,2.3
+Spencer Jones|CF,LF|441,19,.231,.300,.431,1.6
+Anthony Volpe|SS|343,10,.233,.299,.391,1.6
+Heliot Ramos|LF,RF|420,17,.247,.317,.434,1.2
+Ryan McMahon|3B|357,12,.217,.305,.378,1.1
+Ali Sánchez|C|115,3,.220,.273,.336,0.4
+Giancarlo Stanton|DH|224,12,.224,.296,.445,0.3
+@ATH
+Nick Kurtz|1B|658,40,.260,.382,.535,4.6
+Henry Bolte|CF,RF|567,19,.267,.338,.438,3.3
+Jacob Wilson|SS|602,15,.289,.335,.431,3.2
+Shea Langeliers|C|577,30,.252,.316,.477,2.9
+Tyler Soderstrom|LF,1B,C|602,29,.258,.343,.484,2.9
+Zack Gelof|2B,3B|560,24,.241,.314,.439,2.4
+Brent Rooker|DH,RF,LF|595,30,.255,.334,.480,1.8
+Lawrence Butler|RF,CF|595,23,.243,.321,.427,1.6
+Joshua Kuroda-Grauer|2B,SS|245,4,.288,.331,.405,0.9
+Donovan Walton|3B,2B,SS|210,5,.243,.322,.382,0.5
+Isiah Kiner-Falefa|3B,SS,2B|245,3,.259,.311,.351,0.4
+Alika Williams|SS,3B|189,4,.252,.301,.377,0.4
+Cole Conn|C|128,3,.223,.293,.349,0.3
+Denzel Clarke|CF|133,3,.226,.294,.369,0.2
+Tommy White|3B,1B|91,3,.261,.297,.406,0.0
+@SEA
+Julio Rodríguez|CF|679,30,.265,.328,.461,5.1
+Cal Raleigh|C|590,33,.214,.322,.448,4.6
+Maikel Garcia|3B,SS|623,12,.260,.328,.388,3.5
+Cole Young|2B,SS|602,17,.254,.326,.408,3.2
+Josh Naylor|1B|644,21,.264,.328,.423,2.5
+Dominic Canzone|RF,LF,DH|546,23,.249,.317,.443,2.1
+Brendan Donovan|LF,2B,3B|518,11,.263,.338,.393,1.8
+Colt Emerson|SS,3B|532,16,.218,.285,.365,1.6
+Lazaro Montes|DH,LF,RF|462,24,.218,.298,.441,1.5
+Michael Arroyo|2B,LF|343,10,.246,.313,.399,1.0
+Jhonny Pereda|C|128,2,.248,.320,.355,0.6
+José Caballero|SS,2B,LF|252,5,.218,.294,.333,0.6
+Brennen Davis|LF,RF|154,5,.198,.272,.359,0.1
+@TB
+Junior Caminero|3B|672,44,.280,.353,.554,6.0
+Liam Hicks|C,1B|438,11,.259,.349,.393,2.7
+Yandy Díaz|DH,1B|679,23,.283,.354,.454,2.6
+Jonathan Aranda|1B|644,21,.259,.346,.421,2.2
+Victor Mesa Jr.|RF,CF|581,22,.246,.310,.431,2.0
+Chandler Simpson|LF,CF|525,3,.296,.334,.371,1.7
+Jonny DeLuca|CF,RF|546,16,.244,.295,.399,1.3
+Richie Palacios|2B,LF|434,9,.234,.324,.360,1.3
+Ben Williamson|3B,SS|280,4,.256,.315,.361,0.7
+Taylor Walls|SS|588,8,.211,.296,.311,0.7
+Caden Bodine|C|96,2,.271,.329,.410,0.6
+Ryan Vilade|LF,RF|273,8,.240,.309,.396,0.5
+Kenny Piper|C|134,4,.198,.269,.356,0.3
+Jack Suwinski|RF,LF,CF|154,6,.214,.297,.393,0.3
+Jacob Melton|CF|119,3,.211,.275,.356,0.1
+@TEX
+Wyatt Langford|LF,CF|637,25,.249,.347,.442,3.8
+Corey Seager|SS|553,26,.252,.337,.459,3.4
+Josh Jung|3B|595,20,.265,.321,.433,2.9
+Ezequiel Duran|2B,SS,LF|609,16,.251,.306,.399,2.2
+Brandon Nimmo|RF,LF|651,21,.250,.326,.412,2.0
+Jake Burger|1B,3B|623,29,.237,.300,.438,1.6
+Evan Carter|CF,LF|322,9,.233,.323,.390,1.5
+Cedric Mullins|CF|364,12,.227,.304,.389,1.3
+Danny Jansen|C|390,14,.217,.308,.390,0.9
+Sebastian Walcott|SS,3B|217,6,.240,.303,.388,0.8
+Luke Raley|DH,RF,1B|392,16,.232,.305,.421,0.7
+Justin Foscue|2B,1B|273,9,.233,.307,.398,0.6
+Logan O'Hoppe|C|251,9,.227,.288,.388,0.5
+Alejandro Osuna|LF,RF|133,3,.259,.339,.382,0.4
+Cody Freeman|2B,3B|112,3,.250,.297,.393,0.3
+Cam Cauley|SS,CF|70,2,.228,.289,.387,0.2
+@TOR
+Vladimir Guerrero Jr.|1B|665,25,.286,.372,.474,3.9
+Alejandro Kirk|C|478,15,.270,.350,.422,3.7
+Jazz Chisholm Jr.|2B,3B|581,21,.233,.316,.406,2.9
+Kazuma Okamoto|3B,1B|609,27,.236,.312,.436,2.5
+Brett Bateman|CF,LF|588,6,.255,.341,.344,2.2
+Andrés Giménez|SS,2B|546,12,.249,.304,.372,2.1
+Nathan Lukes|LF,RF|490,11,.273,.331,.403,1.6
+Addison Barger|RF,3B|392,14,.241,.315,.426,1.1
+Brandon Valenzuela|C|205,7,.221,.293,.382,1.1
+Ernie Clement|2B,3B,SS|399,7,.269,.303,.389,1.1
+Anthony Santander|DH,RF|497,22,.227,.309,.427,0.9
+Josh Smith|SS,3B,2B|273,6,.234,.321,.358,0.5
+Charles McAdoo|3B,LF|140,4,.238,.299,.396,0.3
+RJ Schreck|LF,RF|105,3,.219,.320,.384,0.2
+Jonatan Clase|CF,LF|112,3,.225,.295,.368,0.2
+Sean Keys|1B,3B|63,3,.232,.312,.427,0.1
+Yohendrick Piñango|LF|63,2,.240,.306,.399,0.1
+@CLE
+José Ramírez|3B|665,25,.264,.343,.453,4.2
+Chase DeLauter|RF,CF|581,20,.286,.364,.473,3.5
+Travis Bazzana|2B|588,17,.247,.340,.411,3.2
+Patrick Bailey|C|493,13,.226,.293,.360,3.0
+Steven Kwan|LF,CF|644,8,.274,.358,.372,2.9
+Brayan Rocchio|SS,2B|595,14,.248,.316,.387,2.8
+Jo Adell|RF,CF|553,25,.240,.303,.441,1.3
+Angel Genao|SS,2B|238,5,.266,.331,.402,1.1
+Angel Martínez|CF,LF,2B|392,13,.246,.293,.415,1.0
+Ralphy Velazquez|1B,LF|280,12,.246,.311,.447,0.8
+Kyle Manzardo|1B,DH|371,15,.223,.307,.412,0.7
+Petey Halpin|CF,LF|217,5,.233,.288,.373,0.5
+Cooper Ingle|C|70,2,.234,.335,.386,0.4
+Kody Huff|C|182,4,.221,.295,.360,0.3
+Daniel Schneemann|2B,3B,CF|147,3,.216,.298,.347,0.2
+CJ Kayfus|1B,RF|77,2,.236,.312,.403,0.2
+@CHC
+Pete Crow-Armstrong|CF|679,35,.258,.333,.496,6.8
+Alex Bregman|3B|651,24,.255,.343,.436,3.6
+Nico Hoerner|2B,SS|679,10,.281,.338,.385,3.4
+Dansby Swanson|SS|672,22,.234,.309,.392,3.1
+Teruaki Sato|RF,3B,LF|623,32,.253,.321,.488,2.7
+Michael Busch|1B|665,26,.242,.342,.432,2.3
+Matt Shaw|LF,2B,3B|483,15,.249,.329,.421,1.8
+Miguel Amaya|C|406,11,.236,.308,.382,1.7
+Pedro Ramírez|DH,2B,3B|546,14,.268,.326,.414,1.0
+Joey Bart|C|212,6,.228,.314,.365,0.5
+Kevin Alcántara|CF,LF,RF|182,6,.230,.294,.393,0.2
+BJ Murray Jr.|1B,3B|168,5,.226,.310,.378,0.2
+Owen Ayers|C|92,3,.223,.298,.368,0.2
+James Triantos|2B,CF|63,1,.254,.300,.360,0.1
+@CIN
+Elly De La Cruz|SS|665,29,.271,.354,.493,5.8
+Sal Stewart|1B,3B|672,32,.265,.335,.476,2.7
+JJ Bleday|CF,LF,RF|574,24,.230,.326,.429,1.6
+Matt McLain|2B,SS|602,19,.221,.305,.380,1.5
+Héctor Rodríguez|LF,RF|483,22,.253,.301,.456,1.1
+Tyler Stephenson|C|467,15,.231,.316,.389,1.0
+Spencer Steer|LF,1B,DH|588,20,.237,.322,.409,0.8
+Jose Trevino|C|243,7,.236,.281,.372,0.8
+Dane Myers|CF,RF|357,9,.240,.314,.367,0.6
+Ke'Bryan Hayes|3B|259,6,.236,.292,.355,0.3
+Gavin Lux|2B,LF,DH|147,2,.244,.331,.353,0.3
+Carlos Jorge|CF,2B|210,5,.239,.293,.364,0.2
+Oswaldo Cabrera|3B,2B|294,8,.238,.295,.367,0.2
+Juan Brito|2B,3B|266,7,.231,.310,.376,0.2
+Edwin Arroyo|SS,2B|70,2,.250,.297,.381,0.1
+Noelvi Marte|RF,3B|98,3,.251,.296,.411,0.1
+Blake Dunn|CF,RF|112,2,.238,.310,.349,0.1
+Pavin Smith|1B,DH|77,3,.221,.321,.385,0.0
+@COL
+Kyle Karros|3B|539,16,.269,.351,.434,2.3
+Hunter Goodman|C,DH|590,35,.245,.306,.496,2.2
+Cole Carrigg|CF,SS|630,18,.262,.322,.431,2.0
+Ezequiel Tovar|SS|581,18,.251,.296,.416,1.6
+TJ Rumfield|1B|616,18,.274,.355,.435,1.3
+Jake McCarthy|RF,CF,LF|588,13,.274,.329,.419,1.2
+Connor Norby|2B,3B|462,14,.254,.326,.420,0.9
+Willi Castro|2B,3B,LF|259,7,.249,.327,.394,0.5
+Adael Amador|2B|322,9,.252,.333,.406,0.5
+Mickey Moniak|LF,RF,DH|553,24,.249,.293,.456,0.2
+Zac Veen|RF,LF|217,8,.249,.308,.437,0.2
+Charlie Condon|1B,3B,LF|133,5,.241,.317,.433,0.1
+Brett Sullivan|C|147,4,.235,.288,.375,0.0
+Troy Johnston|1B,RF|217,5,.260,.321,.399,0.0
+Jordan Beck|LF,RF|210,6,.237,.299,.394,-0.1
+@MIA
+Otto Lopez|SS,2B|658,13,.277,.330,.407,3.4
+Joe Mack|C|486,20,.239,.302,.426,3.1
+Xavier Edwards|2B,SS|602,6,.280,.356,.375,2.6
+Javier Sanoja|3B,2B,CF|539,12,.278,.326,.430,2.3
+Jakob Marsee|CF|476,11,.235,.337,.379,1.9
+Heriberto Hernández|LF,DH|539,23,.236,.321,.437,1.5
+Griffin Conine|1B,RF|518,22,.243,.320,.437,1.3
+Kyle Stowers|LF,RF,DH|567,24,.234,.319,.437,1.2
+Owen Caissie|RF,LF|406,17,.236,.313,.429,0.8
+Gary Sánchez|C,DH|253,10,.226,.324,.410,0.7
+Randal Grichuk|RF,LF|259,10,.252,.301,.443,0.3
+Cam Cannarella|CF|98,2,.262,.330,.397,0.3
+Ildemaro Vargas|3B,2B,1B|322,6,.254,.303,.375,0.3
+Esteury Ruiz|CF,LF|252,5,.222,.300,.350,0.2
+@LAD
+Mookie Betts|SS,RF,2B|644,24,.271,.351,.459,4.4
+Shohei Ohtani|DH|630,36,.269,.376,.535,4.0
+Andy Pages|CF,RF|630,25,.263,.324,.454,3.5
+Will Smith|C|461,16,.253,.347,.427,2.8
+Kyle Tucker|RF|637,24,.252,.356,.442,2.7
+Max Muncy|3B,1B|483,23,.231,.340,.446,2.4
+Freddie Freeman|1B|644,20,.275,.355,.443,2.3
+Tommy Edman|2B,CF|581,16,.244,.304,.389,1.5
+Josue De Paula|LF,RF|399,13,.254,.338,.421,1.4
+Royce Lewis|3B,2B|336,15,.242,.301,.438,1.0
+Teoscar Hernández|LF,RF|329,14,.250,.310,.439,0.6
+Dalton Rushing|C,1B|90,4,.231,.312,.419,0.4
+Hunter Feduccia|C|96,2,.222,.310,.345,0.3
+Mike Sirota|CF,LF|77,2,.244,.336,.407,0.3
+Alex Freeland|SS,3B,2B|84,2,.228,.314,.371,0.2
+Alex Call|LF,RF|63,1,.235,.334,.359,0.1
+@MIL
+William Contreras|C|588,19,.276,.362,.444,4.4
+Jackson Chourio|LF,CF,RF|665,29,.278,.336,.486,4.0
+Brice Turang|2B,SS|651,17,.256,.346,.405,3.5
+Cooper Pratt|SS|609,12,.253,.328,.381,2.8
+Garrett Mitchell|CF|581,16,.245,.333,.404,2.5
+Joey Ortiz|3B,SS|385,8,.251,.316,.385,1.5
+Andrew Vaughn|1B|595,19,.256,.328,.422,1.2
+Sal Frelick|RF,CF|441,9,.266,.337,.388,1.2
+Luis Lara|CF,RF|336,6,.254,.335,.373,0.8
+Christian Yelich|DH,LF|560,17,.242,.329,.398,0.7
+David Hamilton|3B,SS,2B|280,7,.227,.295,.356,0.6
+Bo Naylor|C|97,4,.209,.292,.394,0.3
+Andrew Fischer|3B,1B|112,5,.206,.291,.414,0.1
+Brandon Lockridge|LF,CF|70,1,.236,.303,.328,0.0
+@WSH
+James Wood|LF,RF|658,33,.267,.380,.507,4.3
+CJ Abrams|SS,2B|665,26,.251,.322,.445,3.2
+Daylen Lile|RF,LF|595,19,.267,.323,.451,2.1
+Jacob Young|CF|574,9,.254,.319,.365,1.9
+Brady House|3B|511,18,.257,.306,.426,1.7
+Keibert Ruiz|C|358,10,.260,.303,.407,1.2
+Harry Ford|C|230,6,.225,.326,.364,1.1
+Dylan Crews|DH,CF,RF|574,19,.238,.303,.403,1.0
+Seaver King|SS,2B|266,7,.246,.297,.383,0.7
+Andrés Chaparro|1B,3B|399,17,.239,.312,.436,0.6
+Yohandy Morales|1B,3B|413,16,.251,.309,.431,0.5
+Nasim Nuñez|2B,SS|301,3,.231,.308,.309,0.4
+Jorbit Vivas|2B,3B|147,2,.241,.329,.347,0.3
+Abimelec Ortiz|1B|238,11,.233,.301,.434,0.3
+Cayden Wallace|3B|91,3,.245,.292,.403,0.2
+Nate Furman|2B|77,1,.252,.324,.358,0.2
+Andrew Pinckney|RF,CF|63,2,.236,.292,.374,0.0
+@NYM
+Juan Soto|LF,RF|665,36,.271,.410,.524,5.3
+Francisco Lindor|SS|672,27,.253,.335,.447,4.4
+Bo Bichette|3B,SS|672,19,.276,.330,.426,3.5
+Carson Benge|RF,CF|637,21,.270,.338,.436,3.0
+A.J. Ewing|CF,2B|623,13,.261,.336,.395,2.9
+Francisco Alvarez|C|376,17,.233,.313,.435,1.9
+Luis Torrens|C|314,9,.237,.295,.381,1.9
+Marcus Semien|2B|448,13,.232,.304,.375,1.2
+Brett Baty|3B,2B,1B|434,15,.241,.314,.403,1.1
+Jared Young|1B,LF,DH|434,16,.250,.325,.433,1.1
+Jorge Polanco|DH,1B,2B|378,15,.233,.311,.410,0.3
+Paul Goldschmidt|1B|308,10,.247,.312,.403,0.2
+Nick Morabito|CF,LF|112,2,.239,.306,.349,0.1
+@PIT
+Konnor Griffin|SS|644,16,.276,.335,.426,3.7
+Oneil Cruz|CF|637,26,.238,.328,.433,2.9
+Esmerlyn Valdez|RF,LF,1B|546,26,.239,.329,.459,2.0
+Nick Gonzales|2B,3B|588,9,.276,.332,.395,1.8
+Rafael Flores Jr.|C,1B|335,11,.242,.314,.406,1.5
+Bryan Reynolds|LF,RF|651,19,.253,.338,.414,1.4
+Spencer Horwitz|1B|476,12,.260,.354,.409,1.1
+Ryan O'Hearn|DH,1B|560,18,.264,.335,.426,1.0
+Jacob Gonzalez|3B,SS|294,9,.241,.301,.401,0.7
+Endy Rodríguez|C,1B|154,4,.238,.318,.389,0.5
+Jared Triolo|3B,SS|224,4,.244,.325,.350,0.5
+Murf Gray|3B|126,4,.244,.306,.400,0.3
+Jake Mangum|CF,LF|217,2,.272,.316,.364,0.2
+Tim Tawa|3B,2B,LF|392,13,.230,.294,.388,0.2
+Connor Wong|C|179,4,.242,.306,.367,0.1
+Akil Baddoo|LF,CF|91,3,.225,.305,.381,0.0
+@SD
+Fernando Tatis Jr.|2B,RF,SS|679,28,.277,.359,.477,5.2
+Jackson Merrill|CF|679,28,.264,.318,.465,4.8
+Manny Machado|3B|637,27,.249,.323,.439,2.9
+Xander Bogaerts|SS|595,14,.257,.334,.385,2.8
+Seiya Suzuki|RF,DH|623,25,.254,.344,.447,2.6
+Ethan Salas|C|361,10,.245,.308,.391,1.6
+Ty France|1B|623,19,.258,.328,.413,1.5
+Luis Campusano|C,DH|347,11,.244,.326,.403,1.4
+Jarren Duran|LF,CF|532,15,.229,.300,.390,1.0
+Jake Cronenworth|2B,1B|378,8,.228,.318,.354,0.8
+Dustin Harris|LF,1B|175,4,.244,.312,.380,0.3
+Gavin Sheets|DH,1B,LF|301,10,.233,.314,.398,0.2
+Samad Taylor|2B,LF|147,3,.234,.302,.343,0.0
+@ARI
+Gabriel Moreno|C|598,17,.288,.369,.448,5.0
+Geraldo Perdomo|SS|679,14,.267,.372,.404,4.8
+Corbin Carroll|RF,CF|672,27,.250,.342,.477,4.0
+Ketel Marte|2B|644,26,.271,.352,.475,4.0
+Nolan Arenado|3B|630,23,.251,.317,.425,2.2
+Lars Nootbaar|LF,RF,CF|532,16,.248,.351,.410,1.6
+Jordan Lawlar|CF,3B,SS|574,18,.236,.299,.402,1.5
+Ryan Waldschmidt|LF,CF|483,10,.239,.320,.370,1.1
+Henry Davis|C|142,5,.222,.304,.388,0.6
+Tommy Troy|2B,LF|203,4,.238,.307,.367,0.3
+LuJames Groover|3B,1B|91,2,.250,.319,.374,0.1
+Jose Fernandez|1B,3B|399,9,.244,.286,.376,0.1
+LaMonte Wade Jr.|1B,DH|210,5,.220,.335,.346,0.0
+Adrian Del Castillo|DH,C|180,6,.226,.294,.389,-0.1
+Manuel Pena|2B,3B|147,4,.243,.280,.385,-0.1
+@ATL
+Michael Harris II|CF|651,27,.284,.318,.480,4.2
+Ronald Acuña Jr.|RF|651,25,.262,.367,.449,3.3
+Drake Baldwin|C,DH|598,24,.270,.343,.454,3.1
+Matt Olson|1B|679,33,.251,.339,.474,3.0
+Ozzie Albies|2B|651,20,.250,.314,.409,1.9
+Austin Riley|3B|658,25,.234,.303,.409,1.7
+Jurickson Profar|LF,DH|567,17,.249,.347,.405,1.4
+Mauricio Dubón|SS,2B,CF|609,11,.267,.311,.383,1.4
+Sean Murphy|C|309,11,.216,.302,.383,1.3
+Mike Yastrzemski|LF,RF|448,15,.232,.318,.399,0.7
+Jim Jarvis|SS,2B|84,1,.250,.313,.357,0.2
+José Tena|3B,2B|77,2,.248,.312,.383,0.2
+Brewer Hicklen|LF,RF|91,3,.224,.293,.384,0.1
+@HOU
+Yordan Alvarez|DH,LF|630,35,.298,.408,.558,5.6
+Jeremy Peña|SS|630,21,.265,.320,.429,3.6
+Carlos Correa|3B,SS|525,16,.270,.343,.430,3.5
+Isaac Paredes|3B,1B,2B|609,25,.251,.351,.448,3.2
+Yainer Diaz|C|481,18,.269,.303,.446,2.5
+Cam Smith|RF,3B|616,24,.240,.313,.431,2.4
+Jose Altuve|2B,LF|623,19,.257,.317,.407,2.0
+Christian Walker|1B|630,29,.229,.304,.429,1.6
+Lucas Spence|CF|441,14,.224,.300,.389,1.4
+Ramón Urías|2B,3B|315,9,.239,.304,.386,0.6
+Brice Matthews|2B,LF,CF|259,9,.216,.286,.377,0.5
+César Salazar|C|128,3,.210,.301,.329,0.4
+Nick Allen|SS|119,1,.233,.297,.323,0.2
+Jake Meyers|CF|112,2,.238,.303,.352,0.2
+Zach Dezenzo|LF,1B|119,3,.224,.301,.367,0.1
+Joey Loperfido|LF,CF|98,2,.235,.300,.373,0.1
+Zach Cole|LF,CF|147,5,.203,.264,.375,0.0
+@PHI
+Bryce Harper|1B|672,29,.262,.366,.476,3.2
+Bryson Stott|3B,2B,SS|616,13,.254,.328,.388,2.4
+Trea Turner|SS|630,17,.261,.317,.408,2.4
+Kyle Schwarber|DH,LF|679,41,.222,.349,.482,2.4
+Gleyber Torres|2B|644,17,.250,.348,.388,1.9
+J.T. Realmuto|C|448,12,.239,.304,.387,1.4
+Justin Crawford|LF,CF|406,6,.278,.328,.394,1.2
+Daulton Varsho|CF,LF|546,22,.228,.294,.417,1.1
+Brandon Marsh|LF,RF,CF|462,14,.257,.326,.415,1.0
+Rafael Marchán|C|186,4,.220,.285,.344,0.6
+Ramón Laureano|RF,LF|406,15,.236,.305,.418,0.5
+Aidan Miller|SS,3B|175,4,.236,.315,.378,0.5
+Derek Hill|CF,LF|210,6,.220,.274,.366,-0.1
+@STL
+JJ Wetherholt|2B,3B,SS|637,20,.263,.354,.421,4.5
+Masyn Winn|SS|616,13,.250,.318,.379,3.0
+Iván Herrera|DH,C|630,20,.263,.362,.424,2.4
+Alec Burleson|1B,LF,RF|609,23,.273,.337,.456,2.3
+Leo Bernal|C|447,15,.251,.313,.414,2.2
+Jordan Walker|RF,LF|672,26,.256,.318,.441,2.0
+Joshua Báez|LF,RF,CF|518,26,.239,.297,.455,1.6
+Thomas Saggese|3B,2B,SS|420,11,.247,.303,.387,1.4
+Nathan Church|CF,LF|406,9,.256,.306,.384,0.9
+José Fermín|2B,3B,LF|266,5,.250,.333,.376,0.8
+Blaze Jordan|3B,1B|224,7,.266,.311,.435,0.8
+Pedro Pagés|C|128,4,.225,.282,.360,0.4
+Bryan Torres|LF,2B|126,2,.260,.343,.360,0.2
+Everson Pereira|CF,LF|189,7,.225,.292,.393,0.2
+Jesús Báez|3B,SS|84,3,.240,.281,.410,0.2
+Victor Scott II|CF|161,2,.220,.289,.315,0.1
+@SF
+Matt Chapman|3B|630,20,.234,.328,.406,2.8
+Rafael Devers|1B,DH,3B|672,32,.245,.344,.466,2.7
+Willy Adames|SS|630,24,.226,.309,.404,2.4
+Bryce Eldridge|DH,1B|623,27,.254,.342,.454,2.1
+Daniel Susac|C|333,9,.237,.288,.379,1.9
+Jung Hoo Lee|CF,RF|574,10,.271,.328,.404,1.6
+Casey Schmitt|2B,3B,SS|567,21,.253,.302,.427,1.5
+Drew Gilbert|RF,CF,LF|441,13,.239,.319,.399,1.5
+Marcelo Mayer|2B,SS,3B|448,12,.243,.303,.391,1.3
+Jonah Cox|CF,LF|231,4,.251,.300,.372,0.6
+Bo Davidson|LF,CF|168,5,.253,.311,.416,0.4
+Turner Hill|LF,CF|196,3,.260,.331,.375,0.4
+Harrison Bader|CF,LF|280,8,.231,.290,.368,0.4
+Jesus Rodriguez|C,3B|83,2,.260,.325,.382,0.3
+Drew Cavanaugh|C|224,5,.224,.307,.348,0.2

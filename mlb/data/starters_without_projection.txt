@@ -1,0 +1,14 @@
+# Starting pitchers with no 2027 projection, mostly hurt: name|wins over a full season (our estimate)
+Hunter Greene|3.6
+Cole Ragans|3.4
+Pablo López|2.8
+Tylor Megill|1.1
+Clarke Schmidt|1.8
+Jack Kochanowicz|0.4
+Tanner Houck|1.5
+Stephen Kolek|0.7
+Gunnar Hoglund|0.7
+Drew Thorpe|1.0
+Emmet Sheehan|2.2
+Gavin Stone|1.4
+Ben Casparius|0.8

@@ -1,0 +1,101 @@
+# The 2027 draft board, best first: name|position|school
+Brendan Lawson|SS|Florida
+Dylan Seward|SS|Norco (CA)
+Dax Whitney|SP|Oregon State
+Tomas Valincius|SP|Mississippi State
+Landon Hairston|OF|Arizona State
+Gavin Kelly|C|West Virginia
+Chris Levonas|SP|Wake Forest
+Chase Fralick|C|Auburn
+Teddy Tokheim|OF|Stanford
+Carter Hadnot|SS|Aquinas (CA)
+Adrian Rodriguez|SS|Texas
+Lubin Rincon|SS|The Bennett School (TX)
+Connor Salerno|SP|Sun Valley (NC)
+Tague Davis|1B|Louisville
+Aidan King|SP|Florida
+Malachi Butler|SS|McEachern (GA)
+Chase Fuller|SS|Lincoln (FL)
+Jimmy Janicki|C|Troy
+Ryan McPherson|SP|Mississippi State
+Trent Grindlinger|C|Tennessee
+Jacob Seamon|OF|Metrolina Christian (NC)
+Duke Stone|SP|Mississippi State
+Dylan Volantis|SP|Texas
+Camden Clark|SP|Southern Miss
+Jackson Barberi|SP|Florida
+Wylan Moss|SP|UCLA
+Landon Mack|SP|Tennessee
+Sebastian Castillo|SS|Byron Nelson (TX)
+Graham Houston|SS|Venice (FL)
+Sam Cozart|SP|Texas
+Grant Westphal|OF|Blue Valley (KS)
+George Ferguson|SP|Abilene (TX)
+Jack Leeper|OF|St. Francis (CA)
+Ethan Lund|SP|Oklahoma State
+Julio Solier|SS|Boston College
+Casan Evans|SP|LSU
+Nate Savoie|C|Texas A&M
+Brady Cunningham|3B|Brother Rice (IL)
+Brogan Witcher|SP|Liberty (CA)
+Kinon Bastian|OF|The First Academy (FL)
+Matt Ineich|SS|West Virginia
+William Schmidt|SP|LSU
+John Hucko|OF|Charlotte Catholic (NC)
+Jamie Laskofski|SS|North Carolina
+Easton Hawk|SP|UCLA
+Striker Pence|SP|Santiago (CA)
+Ian Armstrong|C|Texas
+Grady Grant|SS|Center Grove (IN)
+Elyjah Mason|OF|Huntington Beach (CA)
+Mikey Ryan|SS|NC State
+Bino Watters|OF|LSU
+Samir Mohammed|SP|Jesuit (FL)
+Charlie Bates|SS|Stanford
+Ethan Gustus|SP|Roseville (CA)
+Brodie Johnston|3B|Vanderbilt
+Hogan Denny|OF|Indiana
+Austin Nye|SP|Vanderbilt
+Max Hemenway|SS|IMG Academy (FL)
+Jake Cueto|OF|Belen Jesuit (FL)
+Joshua Whritenour|SP|Florida
+Derrick Pitts|OF|Cincinnati
+Leo Nockley|SS|Wyoming Seminary (PA)
+Drake Hawpe|OF|Liberty Christian (TX)
+Stephen Bobo|OF|Shelbyville Central (TN)
+Aiden Sims|SP|Texas A&M
+Rett Johnson|OF|NC State
+Juan Diaz|SS|IMG Academy (FL)
+Ryker Waite|SS|Vanderbilt
+Sebastian Wilson|OF|IMG Academy (FL)
+Boston Kellner|SS|Texas A&M
+Demarcus Lowery|OF|Knoxville Catholic (TN)
+Linkin Garcia|3B|Texas
+CJ Wall|C|Georgia Premier Academy (GA)
+Will Sanford|SP|Oregon
+Cullen Scott|SP|Melissa (TX)
+Hank Rippy|SS|Anderson (TX)
+Genei Sato|SP|Penn State
+Ty Mainolfi|2B|Boston College
+Andrew Carlson|SP|Trinity Classical (CA)
+Jack Ohman|SP|Yale
+Sean Jenkins|SP|East Carolina
+Isaiah Snavely|SS|Snider (IN)
+Chris Ramirez|SS|Tennessee
+Kade Luker|SP|Cedar Creek (LA)
+Dawson Park|SS|LSU
+Easton Morgan|SS|Mater Dei (CA)
+Blaine Brown|OF|Tennessee
+Jake Marciano|SP|Auburn
+Ryan Tyranski|OF|Cincinnati
+Kyle Alivo|SP|Iowa
+Mason McCraine|OF|Auburn
+Colin Doyle|SP|Downers Grove North (IL)
+Wyatt Hanoian|2B|Tennessee
+Trent Lutz|SP|Souderton Area (PA)
+Troy Dressler|SP|Wake Forest
+Trip Ostergard|SS|James Island Charter (SC)
+Frank Thomas III|1B|IMG Academy (FL)
+Rhys Bowie|SP|Wake Forest
+Jalen Bowman|OF|Malvern Prep (PA)
+Logan Eisenreich|SP|Virginia Tech
