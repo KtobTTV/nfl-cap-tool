@@ -42,21 +42,56 @@ let toastT; function toast(x, bad) { const t = $('#toast'); t.textContent = x; t
 
 /* ---------- frame ---------- */
 const PHASE = {season: 'Regular season', playoffs: 'Playoffs', draft: 'NHL Draft', resign: 'Re-sign players', fa: 'Free agency', camp: 'Training camp'};
+const ICON = {   // same drawings as the NFL page's tabs
+  home: 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8', resign: 'M4 20h16M5 15l9-9 3 3-9 9H5zM13 7l3 3', fa: 'M6 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M3 20c0-4 3-6 7-6 1.5 0 2.8.3 4 .8M18 14v6M15 17h6',
+  cons: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5', trade: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4', draft: 'M4 6h16M4 12h16M4 18h9M17 16l2 2 3-4', roster: 'M8 4l-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z',
+  league: 'M4 20V11h4v9M10 20V4h4v16M16 20v-6h4v6M3 20h18', recaps: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7.5 9h6M7.5 13h6', hist: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2'};
+const STEPS = ['season', 'playoffs', 'draft', 'resign', 'fa', 'camp'];
+function how() {
+  return {
+    season: `<b>Play your season.</b> Move the calendar from the bar at the bottom. You can trade until ${dstr(G.R.deadline)}, sign free agents, and give new deals to players in their last year.`,
+    playoffs: '<b>Playoffs.</b> Signings and trades are closed until the Cup is won.',
+    draft: '<b>Make your picks.</b> The other teams choose until your turn comes. You can still trade picks and players on the Trades tab.',
+    resign: '<b>Decide who to keep.</b> Sign the players you want and qualify the restricted ones. Everyone else leaves when free agency opens.',
+    fa: '<b>Sign free agents.</b> Send offers, then end the day to see who says yes. Teams can be 10% over the cap in summer, but must be under it by opening night.',
+    camp: '<b>Set your roster.</b> You need 23 healthy players or fewer, under the cap, to start the season.'}[S.phase];
+}
+function tabList() {
+  const issues = S.phase === 'season' || S.phase === 'camp' ? G.rosterIssues(U()).filter(i => i.k !== 'few' || S.phase === 'camp').length : 0, t = [], first = {season: 'Season', playoffs: 'Playoffs', camp: 'Camp'}[S.phase];
+  if (first) t.push(['home', first]);
+  t.push(['resign', 'Re-sign', S.phase === 'fa' ? myRFAs().length : S.phase === 'resign' || S.phase === 'draft' ? undecided().length : 0], ['fa', 'Free agents', S.sheets.length], ['cons', 'Contracts'], ['trade', 'Trades', S.inbox.length], ['draft', S.phase === 'draft' ? 'Draft' : 'Prospects'], ['roster', 'Roster', issues], ['league', 'League'], ['recaps', 'Recaps'], ['hist', 'History']);
+  return t;
+}
+const frame = on => { document.body.classList.toggle('play', on); for (const i of ['#tabs', '#hud', '#steps', '#how', '#side']) $(i).hidden = !on; };
+const backLink = '<a class="back" id="back" href="#">← Teams</a>';
 function render(keep) {
   if (!S) return start();
-  if (window.NHLPAGES) NHLPAGES.game();
-  G.S.user && theme(U());
-  const c = G.capInfo(U(), G.planYear()), off = S.phase !== 'season' && S.phase !== 'playoffs';
-  $('#head').innerHTML = `${logo(U(), 52)}<div class="t"><h1><span class="hide">${h(T(U())[0])} </span>${h(T(U())[1])}</h1><p>${G.gpOf(U()) ? recStr(U()) + ', ' + plural(G.pts(U()), 'point') + ' · ' : ''}${PHASE[S.phase]} ${S.phase === 'draft' ? S.dr.y : off ? S.year + (S.phase === 'resign' ? 1 : 0) : G.seasonName(S.year)}${S.phase === 'season' ? ' · ' + dstr(S.day) : ''}</p></div>
-  <dl class="facts"><div><dt>Cap space${G.planYear() !== S.year ? ' ' + G.seasonName(G.planYear()) : ''}</dt><dd class="${c.space < 0 ? 'bad' : ''}">${$m(c.space)}</dd></div></dl>${btn('menu', 'Menu')}`;
-  const issues = S.phase === 'season' || S.phase === 'camp' ? G.rosterIssues(U()).filter(i => i.k !== 'few' || S.phase === 'camp').length : 0;
-  const tabs = [['home', S.phase === 'playoffs' ? 'Playoffs' : S.phase === 'resign' ? 'Re-sign' : S.phase === 'fa' ? 'July' : 'Season'], ['roster', 'Roster', issues], ['trade', 'Trades', S.inbox.length], ['fa', 'Free agents'], ['draft', S.phase === 'draft' ? 'Draft' : 'Prospects'], ['league', 'League'], ['news', 'News']];
-  $('#tabs').hidden = false;
-  $('#tabs').innerHTML = tabs.map(([k, l, n]) => `<button data-act="tab" data-v="${k}"${V.tab === k ? ' aria-current="page"' : ''}>${l}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('');
+  theme(U()); frame(true);
+  const u = U(), y = G.planYear(), c = G.capInfo(u, y), tabs = tabList(), nr = G.active(u).length, pr = G.powerRank().indexOf(u) + 1, st = G.strength(u);
+  if (!tabs.some(t => t[0] === V.tab)) V.tab = {draft: 'draft', resign: 'resign', fa: 'fa'}[S.phase] || 'home';
+  $('#head').innerHTML = `<div class="tm">${logo(u, 36)}<div class="t"><h1><button data-act="teams" aria-label="${h(G.tn(u))}. Look at another team"><span>${h(G.tn(u))}</span><i></i></button></h1><p>${G.DIVS[G.div(u)]}${G.gpOf(u) ? ` · ${recStr(u)}, ${plural(G.pts(u), 'point')}` : ''}</p></div></div><div class="row">${backLink}${btn('menu', 'Menu')}</div>`;
+  const stat = (l, v, sm, w, bad) => `<div class="hdm${bad ? ' neg' : ''}"><span>${l}</span><b>${v}${sm ? `<small>${sm}</small>` : ''}</b><i><u style="width:${Math.max(0, Math.min(100, w))}%"></u></i></div>`;
+  $('#hud').innerHTML = stat(`Cap space${y !== S.year ? ' ' + G.seasonName(y) : ''}`, $m(c.space), '', c.space < 0 ? 100 : c.used / c.cap * 100, c.space < 0) + stat('Roster', nr, 'of 23', nr / 23 * 100, nr > 23) + stat('Strength', G.show(st.net / 1.33), `${ord(pr)} of 32`, (33 - pr) / 32 * 100) + stat('Trust', S.trust, '', S.trust, S.trust < 25);
+  const at = STEPS.indexOf(S.phase);
+  $('#steps').innerHTML = STEPS.map((k, i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}"${i === at ? ' aria-current="step"' : ''}>${k === 'fa' && i === at ? `Free agency, July ${S.fa}` : k === 'season' ? G.seasonName(at > 3 ? S.year - 1 : S.year) + ' season' : k === 'draft' ? 'Draft' : PHASE[k]}</li>`).join('');
+  $('#how').innerHTML = how();
+  const left = $('#tabs').scrollLeft;
+  $('#tabs').innerHTML = tabs.map(([k, l, n]) => `<button data-act="tab" data-v="${k}"${V.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>${l}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('');
+  $('#tabs').scrollLeft = left; const cur = $('#tabs [aria-current]'), box = $('#tabs'); if (cur.offsetLeft < box.scrollLeft || cur.offsetLeft + cur.offsetWidth > box.scrollLeft + box.clientWidth) box.scrollLeft = cur.offsetLeft - 40;
   const scr = [...document.querySelectorAll('.tr')].map(e => e.scrollTop);
-  $('#main').innerHTML = (S.fired ? fired() : '') + ({home, roster, trade, fa: faTab, draft, league, news})[V.tab]();
+  $('#main').innerHTML = (S.fired ? fired() : '') + ({home, resign, cons, roster, trade, fa: faTab, draft, league, recaps, hist})[V.tab]();
   document.querySelectorAll('.tr').forEach((e, i) => e.scrollTop = scr[i] || 0);
-  bar(); if (!keep) save();
+  $('#side').innerHTML = side(); $('#side').dataset.tab = V.tab; $('#how').classList.toggle('off', V.tab !== ({draft: 'draft', resign: 'resign', fa: 'fa'}[S.phase] || 'home'));
+  bar(); if (window.NHLPAGES) NHLPAGES.game(); if (!keep) save();
+}
+/* the panel beside the list: picks, owner, cap, lines */
+function side() {
+  const u = U(), y = G.draftYear() + (S.phase === 'resign' ? 1 : 0), pk = G.picksOf(u).filter(k => k.y === y), s = G.strength(u), pw = G.powerRank().indexOf(u) + 1;
+  const mood = S.trust >= 70 ? 'secure' : S.trust >= 45 ? 'steady' : S.trust >= 25 ? 'uneasy' : 'in danger';
+  return `<section class="pks"><h3>${plural(pk.length, 'pick')} in the ${y} draft</h3><div>${[1, 2, 3, 4, 5, 6, 7].map(r => { const l = pk.filter(k => k.r === r); return `<button data-act="tab" data-v="draft" class="${l.length ? '' : 'no'}"><span>${ord(r)}</span><b>${l.length}</b><small>${l.length ? '#' + (l[0].n || Math.round(G.pickSlot(l[0]))) : 'none'}</small></button>`; }).join('')}</div>${pk.length && !pk[0].n ? '<p class="mut">Pick numbers are a guess from how strong each team is now.</p>' : ''}</section>
+  <section class="card"><div class="row sp"><h3>Owner's goal</h3><span>Trust <b class="${S.trust >= 45 ? 'good' : S.trust >= 25 ? 'warn' : 'bad'}">${S.trust}</b> · ${mood}</span></div><p><b>${h(S.goal.x)}</b></p><p class="mut">${S.noFire ? "You turned firing off, so this only keeps score." : S.trust < 25 ? 'One more bad season could cost you the job.' : 'Meet the goal to gain trust. At 10 or lower you are let go.'}</p></section>
+  <section class="card"><h3>Cap for ${G.seasonName(G.planYear())}</h3>${capBar(u, G.planYear())}</section>
+  <section class="card"><div class="row sp"><h3>Your lines</h3><button class="lnk u" data-act="tab" data-v="roster">Set lines</button></div><dl class="facts"><div><dt>Attack</dt><dd>${G.show(s.off)}</dd></div><div><dt>Defending</dt><dd>${G.show(s.def)}</dd></div><div><dt>Goalie</dt><dd>${G.show(s.g)}</dd></div><div><dt>Rank</dt><dd>${ord(pw)}</dd></div></dl></section>`;
 }
 function bar() {
   const b = $('#bar'); b.hidden = !!S.fired; if (S.fired) return;
@@ -71,8 +106,8 @@ function bar() {
   } else if (S.phase === 'draft') {
     const k = G.onClock(), mine = S.picks.some(x => x.y === S.dr.y && x.t === U() && x.n > S.dr.at);
     m = k ? `<b>Pick ${k.n}, round ${k.r}</b> · ${k.t === U() ? 'You are on the clock' : h(G.tn(k.t))}` : ''; a = k && k.t === U() ? btn('auto', 'Take the top player', {c: 'pri'}) : btn('sim', mine ? 'To my pick' : 'Finish the draft', {c: 'pri', d: {v: mine ? 'mine' : 'all'}}) + btn('sim', 'One pick', {d: {v: 'one'}});
-  } else if (S.phase === 'resign') { const n = G.expiring(U()).length; m = `<b>${plural(n, 'deal')} running out.</b> Unsigned players leave on July 1 unless you qualify them.`; a = btn('next', 'Open free agency', {c: 'pri'}); }
-  else if (S.phase === 'fa') { const n = Object.keys(S.offers).length; m = `<b>July ${S.fa}</b> of 5 · ${plural(n, 'offer')} out · room for ${$m(G.room(U()))}`; a = btn('next', S.fa < 5 ? 'Next day' : 'Finish free agency', {c: 'pri', off: S.sheets.length > 0}); if (S.sheets.length) m = '<b class="warn">Answer the offer sheet first.</b>'; }
+  } else if (S.phase === 'resign') { const r = plan(), l = G.expiring(U()), q = l.filter(p => p.qo).length, go = l.filter(p => r.go[p.id] && !p.qo).length, n = undecided().length; m = `<b>${r.kept.length}</b> signed · <b>${q}</b> qualified · <b>${go}</b> letting go · <b class="${n ? 'warn' : ''}">${n}</b> undecided<br>${n ? 'Undecided players leave on July 1.' : 'Everyone has an answer.'}`; a = btn('next', 'Open free agency', {c: 'pri'}); }
+  else if (S.phase === 'fa') { const n = Object.keys(S.offers).length; m = `<b>July ${S.fa}</b> of 5 · ${plural(n, 'offer')} out · room for ${$m(G.room(U()))}`; a = btn('next', S.fa < 5 ? 'Next day' : 'Finish free agency', {c: 'pri', off: S.sheets.length > 0}); if (S.sheets.length) { m = '<b class="warn">Answer the offer sheet first.</b>'; if (V.tab !== 'fa') a = btn('tab', 'See the offer sheet', {c: 'pri', d: {v: 'fa'}}); } }
   else { const bad = G.rosterIssues(U()); m = bad.length ? `<b class="warn">Before opening night:</b> ${h(bad[0].x)}` : '<b>Roster set.</b> Ready for opening night.'; a = bad.length ? btn('fix', 'Let staff fix it', {c: 'pri'}) : btn('next', 'Start the season', {c: 'pri'}); }
   b.innerHTML = `<div class="m">${m}</div><div class="row">${a}</div>`;
 }
@@ -80,8 +115,8 @@ function fired() { return `<section class="card"><h2>You were let go</h2><p>The 
 
 /* ---------- start ---------- */
 function start() {
-  if (here()) document.documentElement.style.cssText = ''; $('#tabs').hidden = true; $('#bar').hidden = true;
-  $('#head').innerHTML = '<div class="t"><h1>NHL GM</h1></div>';
+  if (here()) document.documentElement.style.cssText = ''; frame(false); $('#bar').hidden = true;
+  $('#head').innerHTML = `<div class="t">${backLink}<h1>NHL GM</h1></div>`; if (window.NHLPAGES) NHLPAGES.game();
   const rec = {}; for (const g of DATA.sched) if (g.length > 3) { const [d, a, b, x, y, o] = g, t = Object.keys(DATA.teams), w = x > y ? a : b, l = x > y ? b : a; for (const i of [a, b]) rec[t[i]] = rec[t[i]] || [0, 0, 0]; rec[t[w]][0]++; rec[t[l]][o ? 2 : 1]++; }
   const last = DATA.sched.filter(g => g.length > 3).pop(), d0 = DATA.day0.split('-').map(Number), when = new Date(Date.UTC(d0[0], d0[1] - 1, d0[2] + last[0])).toLocaleDateString('en-US', {month: 'long', day: 'numeric', timeZone: 'UTC'});
   $('#main').innerHTML = `<section><p style="max-width:62ch">Real rosters, real contracts and the salary cap rules that began this season. Pick a team, win the Cup, then keep going for as many seasons as you like.</p></section>
@@ -91,8 +126,7 @@ function start() {
 }
 
 /* ---------- home ---------- */
-function home() { return S.phase === 'playoffs' ? playoffs() : S.phase === 'draft' ? seasonDone() + draft() : S.phase === 'resign' ? resign() : S.phase === 'fa' ? july() : S.phase === 'camp' ? camp() : season(); }
-function goalCard() { const met = G.gpOf(U()) && S.phase === 'season' ? '' : ''; return `<div class="card"><div class="row sp"><h3>Owner's goal: ${h(S.goal.x)}</h3><span>Trust <b class="${S.trust >= 45 ? 'good' : S.trust >= 25 ? 'warn' : 'bad'}">${S.trust}</b></span></div><p class="mut">${S.trust < 25 ? 'One more bad season could cost you the job.' : 'Meet the goal to gain trust. At 10 or lower you are let go.'}</p>${met}</div>`; }
+function home() { return S.phase === 'playoffs' ? playoffs() : S.phase === 'camp' ? camp() : season(); }
 function boxLine(b) { const me = b.h === U(), w = me ? b.hs > b.as : b.as > b.hs, o = me ? b.a : b.h; return `<b class="${w ? 'good' : 'bad'}">${w ? 'Won' : 'Lost'} ${Math.max(b.as, b.hs)}–${Math.min(b.as, b.hs)}${b.ot ? (b.ot === 2 ? ' (SO)' : ' (OT)') : ''}</b> ${me ? 'vs' : 'at'} ${h(T(o)[1])}`; }
 function season() {
   const u = U(), b = S.box && S.box.y === S.year ? S.box : null, inj = G.nhl(u).filter(p => p.inj).sort((a, b) => b.ov - a.ov), dv = G.table(t => G.div(t) === G.div(u)), cf = G.table(t => G.conf(t) === G.conf(u)), pr = G.powerRank().indexOf(u) + 1, iss = G.rosterIssues(u).filter(i => i.k !== 'few');
@@ -102,7 +136,6 @@ function season() {
   ${b ? `<section><div class="big"><div>${logo(b.a, 48)}<div class="w">${h(T(b.a)[1])}</div></div><b>${b.as}</b><div class="w">${b.ot === 2 ? 'Shootout' : b.ot ? 'Overtime' : 'Final'}<br>${dstr(b.d)}</div><b>${b.hs}</b><div>${logo(b.h, 48)}<div class="w">${h(T(b.h)[1])}</div></div></div><div class="row" style="margin-top:8px">${btn('box', 'Goals and goalies', {d: {v: S.boxes.length - 1}})}${btn('sched', 'Full schedule')}</div></section>` : ''}
   <div class="two"><div>
   <section><h2>Where you stand</h2><dl class="facts"><div><dt>${G.DIVS[G.div(u)]}</dt><dd>${ord(dv.indexOf(u) + 1)}</dd></div><div><dt>Conference</dt><dd>${ord(cf.indexOf(u) + 1)}</dd></div><div><dt>Strength</dt><dd>${ord(pr)} <small>of 32</small></dd></div><div><dt>Goals</dt><dd>${G.rec(u)[4]}–${G.rec(u)[5]}</dd></div></dl></section>
-  ${goalCard()}
   ${S.inbox.length ? `<section><h2>Trade calls</h2>${S.inbox.map(inboxCard).join('')}</section>` : ''}
   <section><h2>Leading your team</h2><ul class="l">${G.scorers(G.org(u)).slice(0, 5).map(p => `<li>${ov(p.ov)}<span class="g">${pn(p)}<small>${POS[p.pos]}, ${dealStr(p)}</small></span><span class="num">${G.pointsOf(p)} pts <small>${p.s[1]} G, ${p.s[2]} A</small></span></li>`).join('') || '<li class="mut">No games yet.</li>'}</ul></section>
   </div><div>
@@ -117,35 +150,50 @@ function playoffs() {
   const u = U(), sr = (m, i) => { if (!m) return '<div class="ser mut" style="padding:10px">To be decided</div>'; const o = [m.w[1] === 4, m.w[0] === 4]; return `<div class="ser ${m.a === u || m.z === u ? 'me' : ''}">${[m.a, m.z].map((t, j) => `<div class="${o[j] ? 'out' : ''}">${logo(t)} ${h(T(t)[1])}<b>${m.w[j]}</b></div>`).join('')}</div>`; };
   const b = S.box && S.box.po && S.box.y === S.year ? S.box : null;
   return `${b ? `<section class="card row sp"><span>Your last game: ${boxLine(b)}</span>${btn('box', 'Goals and goalies', {c: 'sm', d: {v: S.boxes.length - 1}})}</section>` : ''}<section><h2>${S.cup ? h(G.tn(S.cup)) + ' win the Cup' : G.ROUNDS[S.po.r]}</h2><div class="br">${[8, 4, 2, 1].map((n, r) => `<div><p class="mut">${G.ROUNDS[r]}</p>${Array.from({length: n}, (_, i) => sr(S.po.s[r] && S.po.s[r][i])).join('')}</div>`).join('')}</div></section>
-  <div class="two"><section><h2>Playoff scoring</h2>${statTable(G.scorers(G.all(), 1).slice(0, 10), 'q')}</section><section><h2>Awards</h2>${awardsList(S.aw)}</section></div>${goalCard()}`;
+  <div class="two"><section><h2>Playoff scoring</h2>${statTable(G.scorers(G.all(), 1).slice(0, 10), 'q')}</section><section><h2>Awards</h2>${awardsList(S.aw)}</section></div>`;
 }
 const awardsList = a => `<ul class="l">${Object.entries(a).map(([k, v]) => `<li>${logo(v[2])}<span class="g">${P(v[0]) ? pn(P(v[0])) : h(v[1])}<small>${k}</small></span></li>`).join('')}</ul>`;
 
 /* ---------- summer screens ---------- */
+/* who you mean to let go and who you signed, kept with the save and cleared each summer */
+function plan() { if (!S.plan || S.plan.y !== S.year) S.plan = {y: S.year, go: {}, kept: []}; return S.plan; }
+const keep = p => { const r = plan(); delete r.go[p.id]; if (!r.kept.includes(p.id)) r.kept.push(p.id); };
+const undecided = () => { const r = plan(); return G.expiring(U()).filter(p => !p.qo && !r.go[p.id]); };
+const myRFAs = () => G.openRFAs().filter(p => p.t === U()).sort((a, b) => b.ov - a.ov);
+const SPOTS = [['C', 4], ['L', 4], ['R', 4], ['D', 6], ['G', 2]];
+const inFor = y => G.org(U()).filter(p => p.qo ? p.st === 'N' || p.ov >= 70 : p.st === 'N' && G.row(p, y));   // NHL players under contract or qualified for season y
+function needs(y) {
+  const l = inFor(y), pf = sub('rpos', 'all'), n = SPOTS.map(([k, w]) => [k, w, l.filter(p => p.pos === k).length]), miss = n.reduce((a, [, w, c]) => a + Math.max(0, w - c), 0);
+  return `<div class="needs"><h3>${G.seasonName(y)} roster</h3><p class="mut">${miss ? `${plural(miss, 'spot')} to fill before you can dress a full team` : 'A full team is signed'}</p><div>${n.map(([k, w, c]) => `<button data-act="sub" data-k="rpos" data-v="${pf === k ? 'all' : k}" aria-pressed="${pf === k}"><span>${POS[k]}</span><b>${c}<small>/${w}</small></b><em class="${c < w ? 'warn' : ''}">${c < w ? `need ${w - c}` : 'set'}</em></button>`).join('')}</div></div>`;
+}
+const pick = (k, opts, cur, label) => `<select data-sub="${k}" aria-label="${label}">${opts.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
 function resign() {
-  const u = U(), y = S.year + 1, l = G.expiring(u).sort((a, b) => b.ov - a.ov), rf = l.filter(p => G.expiry(p, S.year) === 'RFA'), uf = l.filter(p => !rf.includes(p)), c = G.capInfo(u, y);
-  const li = (p, r) => `<li>${ov(p.ov)}<span class="g">${pn(p)}<small>${POS[p.pos]}, ${G.age(p, y)}, now ${money(G.hit(p))}. ${h(statLine(p))}</small></span><span class="num hide">asks about ${money(G.ask(p, Math.min(7, askYears(p, y)), y, {own: 1, t: u, rfa: r}))}<small>for ${plural(askYears(p, y), 'year')}</small></span><span class="row">${btn('player', 'Talk', {c: 'sm pri', d: {id: p.id}})}${r ? btn('qo', p.qo ? 'Qualified ✓' : `Qualify ${money(G.qualify(p))}`, {c: 'sm', d: {id: p.id}}) : ''}</span></li>`;
+  const u = U(), fa = S.phase === 'fa', y = fa ? S.year : S.year + 1, r = plan(), pf = sub('rpos', 'all'), so = sub('rsort', 'price'), sum = S.phase === 'resign' || S.phase === 'draft';
+  const rfa = p => fa || G.expiry(p, S.year) === 'RFA', yrs = p => Math.min(7, askYears(p, y)), ask = new Map(), all = fa ? myRFAs() : G.expiring(u); for (const p of all) ask.set(p, G.ask(p, yrs(p), y, {own: 1, t: u, rfa: rfa(p)}));
+  const l = all.filter(p => pf === 'all' || p.pos === pf).sort((a, b) => so === 'price' ? ask.get(b) - ask.get(a) : so === 'age' ? G.age(a) - G.age(b) : b.ov - a.ov), have = inFor(y), kept = r.kept.map(P).filter(p => p && p.t === u && p.ct && (pf === 'all' || p.pos === pf));
+  const names = p => { const m = have.filter(q => q.pos === p.pos && q !== p).sort((a, b) => b.ov - a.ov); return `<b>${POS[p.pos]} for ${G.seasonName(y)}: ${m.length}</b>${m.length ? ' · ' + m.slice(0, 3).map(q => h(q.n.replace(/^\S+ /, ''))).join(', ') + (m.length > 3 ? ` +${m.length - 3}` : '') : ''}`; };
+  const li = p => { const go = r.go[p.id] && !p.qo; return `<li class="rs${go ? ' go' : ''}">${ov(p.ov)}<span class="g">${pn(p)} ${rfa(p) ? '<span class="tag">Restricted</span>' : ''}${p.st === 'A' && !fa ? ' <span class="tag">AHL</span>' : ''}<small>${POS[p.pos]}, ${G.age(p, y)} · ${fa ? `qualified at ${money(G.qualify(p))}` : 'now ' + money(G.hit(p))} · ${h(statLine(p))}</small><small class="in">${names(p)}</small></span><span class="num pr"><b>${money(ask.get(p))}</b> <small>asks, ${yrs(p)} yr</small></span><span class="row">${btn('player', 'Re-sign', {c: 'sm out', d: {id: p.id}})}${!fa && sum && rfa(p) ? btn('qo', p.qo ? 'Qualified ✓' : `Qualify ${money(G.qualify(p))}`, {c: 'sm', d: {id: p.id}}) : ''}${fa || p.qo ? '' : btn('go', go ? 'Letting go' : 'Let go', {c: 'sm', d: {id: p.id}})}</span></li>`; };
   const pr = G.rights(u).filter(p => !p.ct).sort((a, b) => G.seen(b) - G.seen(a)).slice(0, 8);
-  return `${seasonDone()}<section><h2>Next season's cap</h2>${capBar(u, y)}</section>
-  <section><h2>Restricted free agents</h2><p class="mut" style="max-width:70ch">A qualifying offer keeps a player's rights after July 1. Without one he can sign anywhere.</p><ul class="l">${rf.map(p => li(p, 1)).join('') || '<li class="mut">None this summer.</li>'}</ul>${rf.length > 1 ? btn('qoAll', 'Qualify everyone worth keeping') : ''}</section>
-  <section><h2>Unrestricted free agents</h2><ul class="l">${uf.map(p => li(p, 0)).join('') || '<li class="mut">None this summer.</li>'}</ul></section>
-  <section><h2>Prospects ready to sign</h2><ul class="l">${pr.map(prospectLi).join('') || '<li class="mut">Every prospect is signed.</li>'}</ul></section>
-  <section class="card"><h3>Need cap room?</h3><p class="mut">Open a player from the roster to buy him out: two-thirds of the pay left (one-third under age 26), spread over twice the years.</p></section>`;
+  return `${S.phase === 'resign' ? seasonDone() : ''}<section class="box">${needs(y)}
+  <div class="lh"><h2>${fa ? 'Your restricted free agents' : `Deals ending after ${G.seasonName(S.year)}`}</h2><p class="mut"><b>${all.length}</b> players${fa ? '' : ` · <b>${money(all.reduce((a, p) => a + G.hit(p), 0))}</b> in cap hits now`}</p><span class="row">${pick('rsort', [['price', 'Highest price'], ['ov', 'Best rating'], ['age', 'Youngest']], so, 'Sort by')}${pick('rpos', [['all', 'All positions'], ...SPOTS.map(([k]) => [k, POS[k]])], pf, 'Position')}</span></div>
+  <ul class="l">${l.map(li).join('') || `<li class="mut">${all.length ? 'Nobody at this position.' : fa ? 'Everyone you qualified has signed.' : 'No deals are ending.'}</li>`}${kept.map(p => `<li class="rs">${ov(p.ov)}<span class="g">${pn(p)} <span class="tag g">Signed</span><small>${POS[p.pos]}, ${G.age(p, y)}</small></span><span class="num pr"><b>${money((G.row(p, y) || [G.hit(p)])[0])}</b> <small>through ${G.seasonName(G.lastYear(p))}</small></span></li>`).join('')}</ul>
+  ${fa ? '<p class="mut">Unsigned players take their one-year qualifying offer at camp.</p>' : sum ? `<p class="mut">A qualifying offer keeps a restricted player's rights after July 1. Without one he can sign anywhere.</p>${undecided().some(rfa) ? btn('qoAll', 'Qualify everyone worth keeping') : ''}` : '<p class="mut">You can agree new deals now. They start next season.</p>'}</section>
+  ${S.phase === 'playoffs' ? '' : `<section class="box"><h2>Prospects ready to sign</h2><ul class="l">${pr.map(prospectLi).join('') || '<li class="mut">Every prospect is signed.</li>'}</ul></section>`}
+  ${sum ? '<section class="card"><h3>Need cap room?</h3><p class="mut">Open a player on the Contracts tab to buy him out: two-thirds of the pay left (one-third under age 26), spread over twice the years.</p></section>' : ''}`;
 }
 const askYears = (p, y) => { const a = G.age(p, y); return a <= 24 ? 6 : a <= 29 ? 7 : a <= 31 ? 5 : a <= 33 ? 3 : a <= 35 ? 2 : 1; };
 const prospectLi = p => `<li>${ov(p.ov)}<span class="g">${pn(p)}<small>${POS[p.pos]}, ${G.age(p, G.planYear())}, could reach ${G.show(G.seen(p))}${p.dr ? `, ${ord(p.dr[1])} pick in ${p.dr[0]}` : ''}${p.rx ? `, rights to June ${p.rx}` : ''}</small></span>${btn('elc', `Sign, ${money(G.elcPay(p))}`, {c: 'sm', d: {id: p.id}})}</li>`;
 function july() {
-  const u = U(), mine = G.openRFAs().filter(p => p.t === u).sort((a, b) => b.ov - a.ov), of = Object.keys(S.offers).map(P).filter(Boolean);
+  const of = Object.keys(S.offers).map(P).filter(Boolean);
   return `${S.sheets.map((o, i) => { const p = P(o.p), ids = G.ownFor(o.t, o.c) || []; return `<section class="card"><h3 class="warn">${h(G.tn(o.t))} signed ${pn(p)} to an offer sheet</h3><p>${plural(o.n, 'year')} at ${$m(o.a)} a year. Match it, or let him go for ${ids.map(id => 'the ' + h(G.pickName(S.picks.find(k => k.id === id)))).join(', ') || 'no picks'}.</p><div class="row">${btn('match', 'Match and keep him', {c: 'pri', d: {v: i}})}${btn('nomatch', 'Take the picks', {d: {v: i}})}</div></section>`; }).join('')}
-  <section><h2>Cap</h2>${capBar(u, S.year)}<p class="mut" style="margin-top:6px">Teams can be 10% over in summer. You have to be under by opening night.</p></section>
+  ${needs(S.year)}
   ${of.length ? `<section><h2>Your offers</h2><ul class="l">${of.map(p => { const o = S.offers[p.id]; return `<li>${ov(p.ov)}<span class="g">${pn(p)}<small>${POS[p.pos]}, ${G.age(p)}</small></span><span class="num">${$m(o.a)} × ${o.n}</span>${btn('pull', 'Pull', {c: 'sm', d: {id: p.id}})}</li>`; }).join('')}</ul></section>` : ''}
-  ${mine.length ? `<section><h2>Your restricted free agents</h2><p class="mut">Unsigned players take their one-year qualifying offer at camp.</p><ul class="l">${mine.map(p => `<li>${ov(p.ov)}<span class="g">${pn(p)}<small>${POS[p.pos]}, ${G.age(p)}. Asks about ${money(G.ask(p, askYears(p, S.year), S.year, {own: 1, t: u, rfa: 1}))} for ${plural(askYears(p, S.year), 'year')}</small></span>${btn('player', 'Talk', {c: 'sm pri', d: {id: p.id}})}</li>`).join('')}</ul></section>` : ''}
-  <section><h2>Best available</h2>${faTable(G.freeAgents(), 15, 1)}${btn('tab', 'All free agents', {d: {v: 'fa'}})}</section>
+  ${market()}
   ${S.lastFA && S.lastFA.length ? `<section><h2>Signed yesterday</h2><ul class="l">${S.lastFA.filter(x => P(x[0])).sort((a, b) => P(b[0]).ov - P(a[0]).ov).slice(0, 12).map(([id, t, a, n]) => `<li>${ov(P(id).ov)}<span class="g">${pn(P(id))}<small>${h(G.tn(t))}</small></span><span class="num">${money(a)} × ${n}</span></li>`).join('')}</ul></section>` : ''}`;
 }
 function camp() {
   const m = (S.moves || []).filter(x => P(x[0]) && P(x[0]).t === U()).map(([i, d]) => [i, G.show(P(i).ov) - G.show(P(i).ov - d)]).sort((a, b) => b[1] - a[1]), li = ([id, d]) => `<li>${ov(P(id).ov)}<span class="g">${pn(P(id))}<small>${POS[P(id).pos]}, ${G.age(P(id))}</small></span><b class="${d > 0 ? 'good' : 'bad'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</b></li>`;
-  return `<section><h2>Get to opening night</h2>${capBar(U(), S.year)}<div style="margin-top:12px">${G.rosterIssues(U()).map(i => `<p class="warn">${h(i.x)}</p>`).join('') || '<p class="good">23 players, under the cap. Ready to go.</p>'}</div><div class="row" style="margin-top:10px">${btn('best', 'Pick the best 23 for me')}${btn('tab', 'Set the roster', {d: {v: 'roster'}})}</div></section>
+  return `<section class="box">${needs(S.year)}<div class="pad">${G.rosterIssues(U()).map(i => `<p class="warn">${h(i.x)}</p>`).join('') || '<p class="good">23 players, under the cap. Ready to go.</p>'}</div><div class="row" style="margin-top:10px">${btn('best', 'Pick the best 23 for me')}${btn('tab', 'Set the roster', {d: {v: 'roster'}})}</div></div></section>
   <div class="half"><section><h2>Took a step</h2><ul class="l">${m.slice(0, 8).filter(x => x[1] > 0).map(li).join('')}</ul></section><section><h2>Lost a step</h2><ul class="l">${m.slice(-8).reverse().filter(x => x[1] < 0).map(li).join('')}</ul></section></div>`;
 }
 
@@ -159,8 +207,9 @@ function capBar(t, y) {
 function roster() {
   const v = sub('ros', 'ice'), u = U();
   const sum = `${G.active(u).length} healthy in the NHL · ${G.ahl(u).length} in the AHL · ${G.contracts(u)} of 50 contracts`;
-  return `<section><div class="row sp">${seg('ros', [['ice', 'Lines'], ['list', 'Contracts'], ['ahl', 'AHL'], ['cap', 'Cap']], v)}<span class="mut">${sum}</span></div><div>${v === 'ice' ? ice() : v === 'list' ? contractsT(G.nhl(u)) : v === 'ahl' ? ahlT() : capT()}</div></section>`;
+  return `<section><div class="row sp">${seg('ros', [['ice', 'Lines'], ['ahl', 'AHL']], v)}<span class="mut">${sum}</span></div><div>${v === 'ahl' ? ahlT() : ice()}</div></section>`;
 }
+function cons() { const v = sub('con', 'list'); return `<section><div class="row sp">${seg('con', [['list', 'Players'], ['cap', 'Cap by season']], v)}<span class="mut">Tap a player to see his deal${['draft', 'resign'].includes(S.phase) ? ' or buy him out' : ''}.</span></div><div>${v === 'cap' ? capT() : contractsT(G.nhl(U()))}</div></section>`; }
 function ice() {
   const u = U(), L = G.lines(u), on = new Set([...L.F.flat(), ...L.D.flat(), ...L.G]), out = G.nhl(u).filter(p => !on.has(p.id)).sort((a, b) => !!a.inj - !!b.inj || b.ov - a.ov);
   const sk = (id, slot) => { const p = P(id); if (!p) return `<button class="sk none" data-act="slot" data-s="${slot}" aria-pressed="${sel === slot}"><i>–</i><b>Empty</b><span>&nbsp;</span></button>`; return `<button class="sk" data-act="slot" data-s="${slot}" data-id="${id}" aria-pressed="${sel === slot}"><i>${p.no || ''}</i><b>${h(p.n.replace(/^(\S)\S* /, '$1. '))}</b><span>${POS[p.pos]} · ${G.show(p.ov)} · ${money(G.hit(p))}</span></button>`; };
@@ -221,10 +270,10 @@ function submitDeal(f) {
   const p = P(+f.dataset.id), a = Math.round(+f.a.value * 1e3) * 1e3, n = +f.n.value, cl = f.cl ? f.cl.value : '', m = $('#deal-m'), say = (x, bad) => { m.className = bad ? 'bad' : 'good'; m.textContent = x; };
   if (!a) return say('Enter an amount.', 1);
   if (deal.kind === 'offer') { const bad = G.dealIssue(p, a, n, U()); if (bad) return say(bad, 1); S.offers[p.id] = {a, n, cl}; const v = G.likes(p, a, n, U(), cl); render(); card(p.id); $('#deal-m').className = 'good'; $('#deal-m').textContent = `Offer sent. ${v >= 1.02 ? 'His agent likes it a lot.' : v >= .965 ? 'His agent will consider it.' : 'His agent says it is too low.'} He decides when the day ends.`; return; }
-  const r = deal.kind === 'sheet' ? G.offerSheet(p, a, n) : G.negotiate(p, a, n, cl);
+  const own = p.t === U(), r = deal.kind === 'sheet' ? G.offerSheet(p, a, n) : G.negotiate(p, a, n, cl);
   if (r.bad) return say(r.bad, 1);
   if (r.no) return say(r.no + (r.left != null ? ` ${r.left ? plural(r.left, 'more try').replace('trys', 'tries') : 'His agent is done talking for now'}.` : ''), 1);
-  G.touch(); $('#dlg').close(); render(); toast(r.matched ? `They matched. ${p.n} stays put.` : `${p.n} signs: ${plural(n, 'year')} at ${money(a)}.`, r.matched);
+  if (own) keep(p); G.touch(); $('#dlg').close(); render(); toast(r.matched ? `They matched. ${p.n} stays put.` : `${p.n} signs: ${plural(n, 'year')} at ${money(a)}.`, r.matched);
 }
 
 /* ---------- free agents ---------- */
@@ -235,9 +284,13 @@ function faTable(l, n, every) {
   return `<div class="scr"><table><thead><tr><th>Player</th>${th('fa', 'ov', 'Rating', 'ov')}${th('fa', 'age', 'Age', 'ov')}<th class="hide">Last season</th>${th('fa', 'ask', 'Asks about', 'ov')}<th></th></tr></thead><tbody>${l.map(p => { const yr = Math.min(6, askYears(p, y)), last = p.s || (p.h && p.h.length ? p.h[p.h.length - 1].slice(2) : null); return `<tr><td>${pn(p)} <span class="mut">${POS[p.pos]}</span></td><td>${ov(p.ov)}</td><td>${G.age(p, y)}</td><td class="hide mut">${last ? h(statLine(p, last)) : ''}</td><td>${money(G.ask(p, yr, y, {t: U(), cut: G.faCut()}))} × ${yr}</td><td>${S.offers[p.id] ? '<span class="tag g">Offer out</span>' : btn('player', S.phase === 'fa' ? 'Offer' : 'Sign', {c: 'sm', d: {id: p.id}})}</td></tr>`; }).join('') || '<tr><td colspan="6" class="mut">Nobody unsigned here right now. Most players come free on July 1.</td></tr>'}</tbody></table></div>${more ? `<div style="margin:10px 0">${btn('more', 'Show more', {d: {k: 'fa'}})}</div>` : ''}`;
 }
 function faTab() {
-  const rf = S.phase === 'fa' ? G.openRFAs().filter(p => p.t !== U()).sort((a, b) => b.ov - a.ov) : [];
+  if (S.phase === 'fa') return july();
   if (S.phase === 'playoffs') return '<section><h2>Free agents</h2><p class="mut">Signings are closed during the playoffs. They open again on July 1.</p></section>';
   if (S.phase === 'draft' || S.phase === 'resign') { const l = G.all().filter(p => p.t && p.t !== U() && p.ct && p.st !== 'R' && G.lastYear(p) === S.year && G.expiry(p, S.year) === 'UFA').sort((a, b) => b.ov - a.ov).slice(0, 40); return `<section><h2>Coming on July 1</h2><p class="mut">Players on other teams whose deals are ending. Many will re-sign first.</p><ul class="l">${l.map(p => `<li>${ov(p.ov)}<span class="g">${pn(p)}<small>${POS[p.pos]}, ${G.age(p, S.year + 1)}, ${h(G.tn(p.t))}</small></span><span class="mut num">${money(G.hit(p))}</span></li>`).join('')}</ul></section>`; }
+  return market();
+}
+function market() {
+  const rf = S.phase === 'fa' ? G.openRFAs().filter(p => p.t !== U()).sort((a, b) => b.ov - a.ov) : [];
   return `<section><h2>Free agents</h2>${seg('fapos', [['all', 'All'], ['F', 'Forwards'], ['D', 'Defense'], ['G', 'Goalies']], sub('fapos', 'all'))}${faTable(G.freeAgents(), V.n.fa || 30)}</section>${rf.length ? `<section><h2>Offer sheet targets</h2><p class="mut">Restricted free agents still unsigned. Their team can match, and you give up your own picks if it doesn't.</p><ul class="l">${rf.map(p => `<li>${ov(p.ov)}<span class="g">${pn(p)}<small>${POS[p.pos]}, ${G.age(p)}, ${h(G.tn(p.t))}</small></span>${btn('player', 'Offer sheet', {c: 'sm', d: {id: p.id}})}</li>`).join('')}</ul></section>` : ''}`;
 }
 
@@ -249,7 +302,7 @@ function draft() {
     <div><section><h2>Your picks</h2><ul class="l">${G.picksOf(U()).filter(k => k.y <= y + 2).map(k => `<li><span class="g">${h(G.pickName(k))}</span></li>`).join('')}</ul></section>${cl.length ? `<section><h2>${y} class</h2><ul class="l">${cl.map((p, i) => `<li><span class="mut num" style="width:24px">${i + 1}</span><span class="g">${pn(p)}<small>${POS[p.pos]}${p.jr ? ', ' + h(p.jr) : ''}</small></span><span class="num mut">${G.show(G.seen(p))}</span></li>`).join('')}</ul></section>` : ''}</div></div>`;
   }
   const k = G.onClock(), mine = k && k.t === U(), pf = sub('dpos', 'all'), b = G.board().filter(p => pf === 'all' || G.grp(p) === pf), my = S.picks.filter(x => x.y === S.dr.y && x.t === U()).sort((a, b) => a.n - b.n);
-  return `<div class="two"><section><h2>${S.dr.y} draft board</h2><p class="mut">"Could reach" is what scouts think. They are often wrong, and more so on later picks.</p>${seg('dpos', [['all', 'All'], ['F', 'Forwards'], ['D', 'Defense'], ['G', 'Goalies']], pf)}<div class="scr"><table><thead><tr><th>Player</th><th>Now</th><th>Could reach</th><th></th></tr></thead><tbody>${b.slice(0, V.n.dr || 25).map(p => `<tr><td><span class="mut num">${p.rk}.</span> ${pn(p)} <span class="mut">${POS[p.pos]}</span><small>${h(p.jr || '')}</small></td><td>${ov(p.ov)}</td><td>${ov(G.seen(p))}</td><td>${mine ? btn('pick', 'Draft', {c: 'sm pri', d: {id: p.id}}) : ''}</td></tr>`).join('')}</tbody></table></div><div style="margin-top:10px">${btn('more', 'Show more', {d: {k: 'dr'}})}</div></section>
+  return `${seasonDone()}<div class="two"><section><h2>${S.dr.y} draft board</h2><p class="mut">"Could reach" is what scouts think. They are often wrong, and more so on later picks.</p>${seg('dpos', [['all', 'All'], ['F', 'Forwards'], ['D', 'Defense'], ['G', 'Goalies']], pf)}<div class="scr"><table><thead><tr><th>Player</th><th>Now</th><th>Could reach</th><th></th></tr></thead><tbody>${b.slice(0, V.n.dr || 25).map(p => `<tr><td><span class="mut num">${p.rk}.</span> ${pn(p)} <span class="mut">${POS[p.pos]}</span><small>${h(p.jr || '')}</small></td><td>${ov(p.ov)}</td><td>${ov(G.seen(p))}</td><td>${mine ? btn('pick', 'Draft', {c: 'sm pri', d: {id: p.id}}) : ''}</td></tr>`).join('')}</tbody></table></div><div style="margin-top:10px">${btn('more', 'Show more', {d: {k: 'dr'}})}</div></section>
   <div><section><h2>Your picks</h2><ul class="l">${my.map(x => { const d = S.dr.done.find(z => z[0] === x.n); return `<li class="${k && x.n === k.n ? 'me' : ''}"><span class="num mut" style="width:34px">${x.n}</span><span class="g">${d ? pn(P(d[2])) : 'Round ' + x.r}${x.o !== U() ? `<small>from ${x.o}</small>` : ''}</span></li>`; }).join('') || '<li class="mut">You have no picks this year.</li>'}</ul><p>${btn('tab', 'Trade picks', {d: {v: 'trade'}})}</p></section>
   <section><h2>Just picked</h2><ul class="l">${S.dr.done.slice(-12).reverse().map(([n, t, id]) => `<li><span class="num mut" style="width:34px">${n}</span>${logo(t)}<span class="g">${P(id) ? pn(P(id)) : ''}<small>${P(id) ? POS[P(id).pos] : ''}</small></span></li>`).join('') || `<li class="mut">${h(G.tn(G.onClock().t))} pick first.</li>`}</ul></section></div></div>`;
 }
@@ -283,11 +336,19 @@ function league() {
   if (v === 'st') x = `<div class="dv">${['A', 'M', 'C', 'P'].map(d => `<div><h3>${G.DIVS[d]}</h3>${standT(G.table(t => G.div(t) === d), 2)}</div>`).join('')}</div><p class="mut" style="margin-top:10px">The top three in each division make the playoffs, plus the next two in each conference.</p>`;
   if (v === 'sc') { const a = G.all().filter(p => p.s && p.t), g = a.filter(p => p.pos === 'G' && p.s[0] >= Math.max(1, S.day / 14)).sort((x, y) => G.svp(y.s) - G.svp(x.s)); x = `<div class="two"><div><h3>Points</h3>${statTable(G.scorers(a).slice(0, 25))}</div><div><h3>Goals</h3><ul class="l">${a.filter(p => p.pos !== 'G').sort((x, y) => y.s[1] - x.s[1]).slice(0, 10).map(p => `<li>${logo(p.t)}<span class="g">${pn(p)}</span><b class="num">${p.s[1]}</b></li>`).join('')}</ul><h3 style="margin-top:16px">Save percentage</h3><ul class="l">${g.slice(0, 10).map(p => `<li>${logo(p.t)}<span class="g">${pn(p)}<small>${p.s[1]} wins</small></span><b class="num">${G.svp(p.s).toFixed(3).slice(1)}</b></li>`).join('')}</ul></div></div>`; }
   if (v === 'pw') x = `<ul class="l">${G.powerRank().map((t, i) => { const s = G.strength(t); return `<li class="${t === U() ? 'me' : ''}"><span class="mut num" style="width:24px">${i + 1}</span><span class="g">${teamBtn(t)}<small>${recStr(t)}, ${$m(G.capInfo(t, G.planYear()).space)} in cap space</small></span><span class="num mut">Attack ${G.show(s.off)}, defending ${G.show(s.def)}, goalie ${G.show(s.g)}</span></li>`; }).join('')}</ul>`;
-  if (v === 'hi') x = S.hist.slice().reverse().map(e => `<div class="card"><h3>${G.seasonName(e.y)}: ${h(G.tn(e.cup))}</h3><p>Beat ${h(G.tn(e.ru))} in the final. Your team (${e.me}) went ${e.rec.slice(0, 3).join('-')}${e.w < 0 ? ' and missed the playoffs' : e.w === 4 ? ' and won it all' : ` and won ${plural(e.w, 'round')}`}.</p><p class="mut">${Object.entries(e.aw).map(([k, a]) => `${k}: ${h(a[1])} (${a[2]})`).join(' · ')}</p></div>`).join('') || '<p class="mut">Finish a season and it shows up here.</p>';
-  return `<section>${seg('lg', [['st', 'Standings'], ['sc', 'Stats'], ['pw', 'Strength'], ['hi', 'History']], v)}<div style="margin-top:14px">${x}</div></section>`;
+  return `<section>${seg('lg', [['st', 'Standings'], ['sc', 'Stats'], ['pw', 'Strength']], v)}<div style="margin-top:14px">${x}</div></section>`;
 }
 function newsList(l) { return `<ul class="l">${l.slice().reverse().map(n => `<li>${n[5][0] && T(n[5][0]) ? logo(n[5][0]) : ''}<span class="g">${h(n[4])}<small>${n[2] === 'season' ? G.dayDate(n[1], n[0]).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'}) : PHASE[n[2]] + (n[2] === 'playoffs' ? ' ' + G.seasonName(n[0]) : '')}</small></span></li>`).join('') || '<li class="mut">Nothing yet.</li>'}</ul>`; }
-function news() { const v = sub('nw', 'all'), l = S.news.filter(n => v === 'all' || (v === 'me' ? n[5].includes(U()) : n[3] === 'trade' || / trade .* for /.test(n[4]))); return `<section>${seg('nw', [['all', 'All'], ['me', 'Your team'], ['tr', 'Trades']], v)}${newsList(l.slice(-80))}</section>`; }
+function recaps() {
+  const v = sub('nw', 'games');
+  const l = S.news.filter(n => v === 'all' || (v === 'me' ? n[5].includes(U()) : n[3] === 'trade' || / trade .* for /.test(n[4])));
+  const games = () => `<ul class="l">${S.boxes.map((b, i) => [b, i]).reverse().map(([b, i]) => `<li>${logo(b.h === U() ? b.a : b.h)}<span class="g">${boxLine(b)}<small>${b.po ? 'Playoffs' : dstr(b.d)}</small></span>${btn('box', 'Goals and goalies', {c: 'sm', d: {v: i}})}</li>`).join('') || '<li class="mut">Games you play show up here.</li>'}</ul>`;
+  return `<section><div class="row sp">${seg('nw', [['games', 'Games'], ['me', 'Your news'], ['tr', 'Trades'], ['all', 'All news']], v)}${S.phase === 'season' ? btn('sched', 'Full schedule') : ''}</div><div>${v === 'games' ? games() : newsList(l.slice(-80))}</div></section>`;
+}
+function hist() {
+  const l = S.hist, w = l.reduce((a, e) => [a[0] + e.rec[0], a[1] + e.rec[1], a[2] + e.rec[2]], [0, 0, 0]);
+  return `<section>${l.length ? `<dl class="facts" style="margin-bottom:14px"><div><dt>Seasons</dt><dd>${l.length}</dd></div><div><dt>Record</dt><dd>${w.join('-')}</dd></div><div><dt>Playoffs</dt><dd>${l.filter(e => e.w >= 0).length}</dd></div><div><dt>Stanley Cups</dt><dd>${l.filter(e => e.w === 4).length}</dd></div></dl>` : ''}${S.hist.slice().reverse().map(e => `<div class="card"><h3>${G.seasonName(e.y)}: ${h(G.tn(e.cup))}</h3><p>Beat ${h(G.tn(e.ru))} in the final. Your team (${e.me}) went ${e.rec.slice(0, 3).join('-')}${e.w < 0 ? ' and missed the playoffs' : e.w === 4 ? ' and won it all' : ` and won ${plural(e.w, 'round')}`}.</p><p class="mut">${Object.entries(e.aw).map(([k, a]) => `${k}: ${h(a[1])} (${a[2]})`).join(' · ')}</p></div>`).join('') || '<p class="mut">Finish a season and it shows up here.</p>'}</section>`;
+}
 function teamCard(t) { const l = G.nhl(t).sort((a, b) => b.ov - a.ov); openCard(`<div class="ph">${logo(t, 64)}<div class="g"><h2 id="dlg-t">${h(G.tn(t))}</h2><p class="mut">${recStr(t)}, ${ord(G.powerRank().indexOf(t) + 1)} in strength, ${$m(G.capInfo(t, G.planYear()).space)} in cap space</p></div>${closeBtn}</div>${t !== U() ? btn('trWith', 'Trade with them', {c: 'pri', d: {t}}) : ''}${contractsT(l, t)}`); }
 function boxCard(b) {
   const per = ['', '1st', '2nd', '3rd', 'OT'], tm = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, nm = id => P(id) ? pn(P(id)) : 'Retired player';
@@ -298,6 +359,7 @@ function schedCard() {
   const u = U(), l = S.sched.filter(g => G.T(g[1]) === u || G.T(g[2]) === u);
   openCard(`<div class="ph"><h2 id="dlg-t" class="g">Schedule</h2>${closeBtn}</div><ul class="l">${l.map(g => { const hm = G.T(g[2]) === u, o = G.T(hm ? g[1] : g[2]), pl = g.length > 3, w = pl && (hm ? g[4] > g[3] : g[3] > g[4]), bi = pl ? S.boxes.findIndex(b => !b.po && b.d === g[0]) : -1; return `<li>${logo(o)}<span class="g">${hm ? 'vs' : 'at'} ${h(T(o)[1])}<small>${dstr(g[0])}</small></span>${pl ? `<b class="num ${w ? 'good' : 'bad'}">${w ? 'W' : 'L'} ${Math.max(g[3], g[4])}–${Math.min(g[3], g[4])}${g[5] ? (g[5] === 2 ? ' SO' : ' OT') : ''}</b>` : ''}${bi >= 0 ? btn('box', 'Box', {c: 'sm', d: {v: bi}}) : ''}</li>`; }).join('')}</ul>`);
 }
+function teamsCard() { openCard(`<div class="ph"><h2 id="dlg-t" class="g">Look at a team</h2>${closeBtn}</div><div class="dv">${['A', 'M', 'C', 'P'].map(d => `<div><h3>${G.DIVS[d]}</h3><div class="pick">${G.TEAMS().filter(t => G.div(t) === d).map(t => `<button data-act="team" data-t="${t}"${t === U() ? ' aria-pressed="true"' : ''}>${logo(t, 28)}<span>${h(G.tn(t))}<small>${recStr(t)}</small></span></button>`).join('')}</div></div>`).join('')}</div>`); }
 function menu() { openCard(`<div class="ph"><h2 id="dlg-t" class="g">Menu</h2>${closeBtn}</div><p class="mut">The game saves itself in this browser. Download a file to move it or keep a copy.</p><div class="row">${btn('dl', 'Download save')}<label class="b">Load a save file<input type="file" id="file" accept=".json" hidden></label></div><label class="row"><input type="checkbox" id="nofire" style="width:20px;height:20px"${S.noFire ? ' checked' : ''}> The owner can't fire me</label><div class="row">${btn('quitA', 'Start a new game')}</div>`); }
 
 /* ---------- running the calendar ---------- */
@@ -328,7 +390,7 @@ function swap(s) {
 function loadFile(f) { const r = new FileReader(); r.onload = () => { try { const x = JSON.parse(r.result); if (!x || x.v !== 1 || !x.players || !x.teams || !x.teams[x.user] || !Array.isArray(x.sched)) throw 0; S = G.load(DATA, x); V = {tab: 'home', sub: {}, sort: {}, n: {}}; tr = null; if ($('#dlg').open) $('#dlg').close(); render(); toast('Save loaded.'); } catch (e) { toast("That file isn't an NHL GM save.", 1); } }; r.readAsText(f); }
 
 const A = {
-  tab: d => { V.tab = d.v; sel = null; if (tr) tr.say = null; render(1); scrollTo(0, 0); }, sub: d => { V.sub[d.k] = d.v; sel = null; render(1); }, sort: d => { V.sort[d.k] = d.v; const dl = $('#dlg'); render(1); if (dl.open) dl.close(); }, more: d => { V.n[d.k] = (V.n[d.k] || 25) + 40; render(1); },
+  tab: d => { V.tab = d.v; sel = null; if (tr) tr.say = null; render(1); scrollTo(0, 0); const b = $(`#tabs [data-v="${d.v}"]`); if (b) b.focus({preventScroll: true}); }, teams: teamsCard, go: d => { const r = plan(); if (r.go[d.id]) delete r.go[d.id]; else r.go[d.id] = 1; render(); }, sub: d => { V.sub[d.k] = d.v; sel = null; render(1); }, sort: d => { V.sort[d.k] = d.v; const dl = $('#dlg'); render(1); if (dl.open) dl.close(); }, more: d => { V.n[d.k] = (V.n[d.k] || 25) + 40; render(1); },
   setup: d => { setup.fresh = +d.v; start(); }, new: d => { S = G.start(DATA, d.t, {fresh: setup.fresh}); V = {tab: 'home', sub: {}, sort: {}, n: {}}; tr = null; render(); scrollTo(0, 0); },
   take: d => { G.takeTeam(d.t); tr = null; render(); }, close: () => $('#dlg').close(), menu, player: d => { deal = {}; card(+d.id); }, team: d => teamCard(d.t), box: d => boxCard(S.boxes[+d.v]), sched: schedCard,
   stop: () => { run.stop = true; }, play: d => play(d.v), po: d => po(d.v),
@@ -340,8 +402,8 @@ const A = {
   elc: d => { const p = P(+d.id), e = G.signELC(p); G.touch(); if (e) return toast(e, 1); if ($('#dlg').open) $('#dlg').close(); render(); toast(`${p.n} signs his entry-level deal.`); },
   relA: d => openCard(`<div class="ph"><h2 id="dlg-t" class="g">Give up ${h(P(+d.id).n)}'s rights?</h2>${closeBtn}</div><p>You can't get them back.</p><div class="row">${btn('rel', 'Give them up', {c: 'pri', d})}${btn('close', 'Keep them')}</div>`), rel: d => { G.release(P(+d.id)); G.touch(); $('#dlg').close(); render(); },
   boA: d => { const p = P(+d.id), b = G.buyoutPlan(p); openCard(`<div class="ph"><h2 id="dlg-t" class="g">Buy out ${h(p.n)}?</h2>${closeBtn}</div><p>He gets ${b.f > .5 ? 'two-thirds' : 'one-third'} of the pay he has left, spread over ${plural(b.n * 2, 'season')}. You save ${$m(b.save)} of cap next season.</p><div class="scr"><table><thead><tr><th>Season</th><th>Cap charge</th></tr></thead><tbody>${Object.entries(b.y).map(([y, v]) => `<tr><td>${G.seasonName(+y)}</td><td>${money(v)}</td></tr>`).join('')}</tbody></table></div><div class="row">${btn('bo', 'Buy him out', {c: 'pri', d})}${btn('close', 'Keep him')}</div>`); }, bo: d => { const p = P(+d.id); G.buyout(p); G.touch(); $('#dlg').close(); render(); toast(`${p.n} is bought out.`); },
-  qo: d => { const p = P(+d.id); if (p.qo) delete p.qo; else p.qo = 1; if ($('#dlg').open) $('#dlg').close(); render(); }, qoAll: () => { for (const p of G.expiring(U())) if (G.expiry(p, S.year) === 'RFA' && (p.ov >= 66 || G.seen(p) >= 73)) p.qo = 1; render(); },
-  arb: d => { const p = P(+d.id), a = G.arbitrate(p), y = G.signYear(p, U()); G.makeDeal(p, a, 1, y, {}); if (p.st !== 'N' && p.ov >= 70) p.st = 'N'; G.news('team', `${p.n} is awarded ${money(a)} for one year in arbitration.`, [U()]); G.touch(); $('#dlg').close(); render(); toast(`One year at ${money(a)}.`); },
+  qo: d => { const p = P(+d.id); if (p.qo) delete p.qo; else { p.qo = 1; delete plan().go[p.id]; } if ($('#dlg').open) $('#dlg').close(); render(); }, qoAll: () => { for (const p of G.expiring(U())) if (G.expiry(p, S.year) === 'RFA' && !plan().go[p.id] && (p.ov >= 66 || G.seen(p) >= 73)) p.qo = 1; render(); },
+  arb: d => { const p = P(+d.id), a = G.arbitrate(p), y = G.signYear(p, U()); G.makeDeal(p, a, 1, y, {}); keep(p); if (p.st !== 'N' && p.ov >= 70) p.st = 'N'; G.news('team', `${p.n} is awarded ${money(a)} for one year in arbitration.`, [U()]); G.touch(); $('#dlg').close(); render(); toast(`One year at ${money(a)}.`); },
   pull: d => { delete S.offers[+d.id]; if ($('#dlg').open) $('#dlg').close(); render(); }, match: d => { G.answerSheet(+d.v, true); G.touch(); render(); }, nomatch: d => { G.answerSheet(+d.v, false); G.touch(); render(); },
   sim: d => { G.draftTo(d.v); G.touch(); V.tab = S.phase === 'draft' ? 'draft' : 'home'; render(); }, pick: d => { const p = P(+d.id); G.draftPlayer(+d.id); G.touch(); if ($('#dlg').open) $('#dlg').close(); if (S.phase !== 'draft') V.tab = 'home'; render(); toast(`You take ${p.n}.`); }, auto: () => A.pick({id: G.board()[0].id}),
   trd: d => { const p = P(+d.id), mine = p.t === U(); if (mine) { if (!tr) freshTrade(G.powerRank().find(t => t !== U())); if (!tr.a.players.includes(p.id)) tr.a.players.push(p.id); } else { if (!tr || tr.b.t !== p.t) freshTrade(p.t); if (!tr.b.players.includes(p.id)) tr.b.players.push(p.id); } tr.say = null; if ($('#dlg').open) $('#dlg').close(); V.tab = 'trade'; render(1); scrollTo(0, 0); }, trWith: d => { freshTrade(d.t); $('#dlg').close(); V.tab = 'trade'; render(1); scrollTo(0, 0); },
@@ -357,6 +419,7 @@ document.addEventListener('submit', e => { if (e.target.id === 'deal') { e.preve
 document.addEventListener('change', e => {
   const t = e.target, d = t.dataset;
   if (t.id === 'file' && t.files[0]) return loadFile(t.files[0]); if (t.id === 'nofire') { S.noFire = t.checked ? 1 : 0; return save(); }
+  if (d.sub) { V.sub[d.sub] = t.value; render(1); const f = document.querySelector(`[data-sub="${d.sub}"]`); if (f) f.focus({preventScroll: true}); return; }
   if (d.act === 'trTeam') { const keep = tr.a; freshTrade(t.value); tr.a = keep; return render(1); }
   if (d.tr) { const s = tr[d.tr], l = d.pk ? s.picks : s.players, id = +(d.pk || d.id), i = l.indexOf(id); if (i < 0) l.push(id); else { l.splice(i, 1); delete s.ret[id]; } tr.say = null; render(1); const f = document.querySelector(`[data-tr="${d.tr}"][data-${d.pk ? 'pk' : 'id'}="${id}"]`); if (f) f.focus({preventScroll: true}); return; }
   if (d.ret) { const s = tr[d.ret]; if (+t.value) s.ret[d.id] = +t.value; else delete s.ret[d.id]; tr.say = null; return render(1); }

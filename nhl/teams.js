@@ -137,7 +137,6 @@ function show() {
   const gm = V.page === 'gm', was = document.body.classList.contains('gm'), d = $('#dlg');
   document.body.classList.toggle('gm', gm);
   if (d.open && (gm !== was || d.dataset.cover && !(d.dataset.cover === 'player' && V.pid))) d.close();
-  $('#back').href = '#' + V.t;
   if (gm) { document.title = 'My GM: NHL'; if (!was || !drawn) { drawn = true; window.NHLUI && window.NHLUI.show(); scrollTo(0, 0); } return; }
   drawn = true; theme(V.t); try { localStorage.setItem('nhl-team', V.t); } catch (e) { /* private window */ }
   const c = $('.chips'), sl = c ? c.scrollLeft : 0; $('#cover').innerHTML = V.page === 'players' ? players() : team(); if (c && $('.chips')) $('.chips').scrollLeft = sl;
@@ -155,6 +154,6 @@ document.addEventListener('input', e => { if (e.target.id === 'q') { Q.q = e.tar
 $('#dlg').addEventListener('close', () => { const d = $('#dlg'), k = d.dataset.cover, id = V.pid; delete d.dataset.cover; if (k === 'player' && id && V.page !== 'gm') { V.pid = 0; history.replaceState(null, '', addr()); const b = document.querySelector(`#cover [data-c="p"][data-id="${id}"]`); if (b) b.focus({preventScroll: true}); } });
 $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') $('#dlg').close(); });
 const nav = () => { read(); show(); }; addEventListener('popstate', nav); addEventListener('hashchange', nav);
-window.NHLPAGES = {game() { const s = $('#gmsub'); if (s) s.innerHTML = gmLine(); }};
+window.NHLPAGES = {game() { const s = $('#gmsub'); if (s) s.innerHTML = gmLine(); const b = $('#back'); if (b) b.href = '#' + V.t; }};
 read(); show();
 })();

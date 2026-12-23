@@ -8,7 +8,7 @@ Every NHL contract, team by team on the ice, plus My GM: run an NHL team through
 |---|---|
 | `engine.js` | The rules and the league. No drawing. Runs in the page and in Node. The whole save is one plain JSON object. |
 | `teams.js`, `teams.css` | The front page: each team's contracts on the ice or in a list, and the list of every player. It only reads `data.js`. |
-| `ui.js`, `style.css`, `index.html` | My GM, at `#gm`. Saves go to the browser (IndexedDB) or to a file. |
+| `ui.js`, `play.css`, `style.css`, `index.html` | My GM, at `#gm`. `play.css` is the game's frame: tabs, top numbers, stages, side panel and bottom bar. Saves go to the browser (IndexedDB) or to a file. |
 | `data.js` | Every team, player, contract, pick and game. Made by `build_data.py`; don't edit it by hand. |
 | `ea.json` | EA's ratings, made by `ea_ratings.py`. |
 | `draft_history.json`, `draft_2027.json`, `picks.json`, `teams.json` | Kept by hand. |
