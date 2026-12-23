@@ -735,7 +735,7 @@ b.ov.ov.ov{display:inline-block;width:auto;font-size:12px;color:var(--text)}b.ov
   .fa-row .mt{white-space:normal;line-height:1.4}
   .fa-row .lnk{padding:4px 0;white-space:normal}
   #fa-leave .fa-row{grid-template-columns:minmax(0,1fr) auto auto}#fa-leave .fa-row img,.fa-row .dot{display:none}
-  #fa-leave .d3 .fa-row{grid-template-columns:minmax(0,1fr)}#fa-leave .d3 .am:empty,#fa-leave .d3 .am:not(:has(>:not(.w-only))){display:none}#fa-leave .d3 .dec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  #fa-leave .d3 .fa-row{grid-template-columns:minmax(0,1fr)}#fa-leave .d3 .am:empty,#fa-leave .d3 .am:not(:has(>:not(.w-only))){display:none}#fa-leave .d3 .dec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#fa-leave .d2 .dec{grid-template-columns:repeat(2,1fr)}#fa-leave .d2 .am{text-align:left}
   .fa-row .mt,#fa-leave .ask{font-size:13px}#fa-leave .ask{display:block;color:var(--text)}
   #fa-sign .fa-row{grid-template-columns:24px minmax(0,1fr) auto}#fa-sign .fa-row>span:empty{display:none}
   #fa-sign .fa-row .ctl{grid-area:2/2}#fa-sign .fa-row .x{grid-area:1/3}
@@ -1235,17 +1235,17 @@ html:has(#app.is-fa.tab-resign){scroll-padding-top:calc(var(--hud) + var(--rsh,6
 body:has(#app.is-fa){background:radial-gradient(1100px 460px at 50% -120px,color-mix(in srgb,var(--accent) 20%,transparent),transparent) fixed,var(--bg)}
 #app.is-fa{padding-bottom:calc(var(--acth,70px) + var(--nav) + 32px)}#app.is-fa.gm-ask{padding-bottom:calc(var(--nav) + 24px)}
 #gm-hud{position:sticky;top:0;z-index:36;display:flex;height:var(--hud);margin:0 -16px;--hb:color-mix(in srgb,var(--accent) 7%,var(--panel));border-bottom:1px solid var(--line);background:var(--hb);box-shadow:0 0 0 100vmax var(--hb);clip-path:inset(0 -100vmax)}
-.hm{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 10px 4px 12px;border-left:1px solid var(--line)}.hm:first-child{border-left:0}
-.hm span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hm b{font-family:var(--display);font-weight:700;font-size:22px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}.hm var{font-style:normal}.hm b small{margin-left:5px;font-family:var(--body);font-weight:500;font-size:12px;color:var(--muted)}
-.hm i{position:absolute;left:0;right:0;bottom:0;height:3px;background:#1b2431}.hm i u{display:block;height:100%;width:100%;background:var(--accent-text,var(--accent));transform-origin:0 50%;transition:transform .7s cubic-bezier(.2,.9,.25,1)}
-.hm.neg b{color:#ff9d9d}.hm.neg i u{background:#ff6b6b}.hm.up{animation:hmup .9s ease-out}.hm.dn{animation:hmdn .9s ease-out}
+.hdm{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 10px 4px 12px;border-left:1px solid var(--line)}.hdm:first-child{border-left:0}
+.hdm span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdm b{font-family:var(--display);font-weight:700;font-size:22px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}.hdm var{font-style:normal}.hdm b small{margin-left:5px;font-family:var(--body);font-weight:500;font-size:12px;color:var(--muted)}
+.hdm i{position:absolute;left:0;right:0;bottom:0;height:3px;background:#1b2431}.hdm i u{display:block;height:100%;width:100%;background:var(--accent-text,var(--accent));transform-origin:0 50%;transition:transform .7s cubic-bezier(.2,.9,.25,1)}
+.hdm.neg b{color:#ff9d9d}.hdm.neg i u{background:#ff6b6b}.hdm.up{animation:hmup .9s ease-out}.hdm.dn{animation:hmdn .9s ease-out}
 @keyframes hmup{0%{background:rgba(126,224,161,.42)}100%{background:rgba(126,224,161,0)}}@keyframes hmdn{0%{background:rgba(255,143,143,.4)}100%{background:rgba(255,143,143,0)}}
-.hm em{position:absolute;right:8px;top:7px;z-index:2;padding:2px 7px;border-radius:6px;font-style:normal;font-weight:700;font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums;color:#06080c;background:#7ee0a1;pointer-events:none;animation:hmd 1.7s cubic-bezier(.2,.9,.25,1) both}.hm em.m{background:#ff8f8f}
+.hdm em{position:absolute;right:8px;top:7px;z-index:2;padding:2px 7px;border-radius:6px;font-style:normal;font-weight:700;font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums;color:#06080c;background:#7ee0a1;pointer-events:none;animation:hmd 1.7s cubic-bezier(.2,.9,.25,1) both}.hdm em.m{background:#ff8f8f}
 @keyframes hmd{0%{opacity:0;transform:translateY(16px)}14%{opacity:1;transform:none}72%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
 /* Screens: icons in a bar at the bottom, a rail down the side once there's room */
 #app.is-fa .gm-tabs{position:fixed;z-index:41;left:0;right:0;bottom:0;display:flex;gap:2px;width:auto;max-width:none;height:var(--nav);padding:4px 4px calc(4px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);border-radius:0;background:var(--panel);overflow:visible}
-#app.is-fa .gm-tabs button{flex:1 1 0;min-width:0;height:100%;flex-direction:column;gap:3px;padding:0;font-size:13px;letter-spacing:0;white-space:nowrap}@media (max-width:420px){#app.is-fa .gm-tabs button{flex:1 1 auto;padding:0 2px;font-size:12px}.hm{padding:0 6px 4px 9px}.hm b{font-size:20px}.hm b small{margin-left:4px}.hm[data-h=tr]{flex:0 0 52px}}
+#app.is-fa .gm-tabs button{flex:1 1 0;min-width:0;height:100%;flex-direction:column;gap:3px;padding:0;font-size:13px;letter-spacing:0;white-space:nowrap}@media (max-width:420px){#app.is-fa .gm-tabs button{flex:1 1 auto;padding:0 2px;font-size:12px}.hdm{padding:0 6px 4px 9px}.hdm b{font-size:20px}.hdm b small{margin-left:4px}.hdm[data-h=tr]{flex:0 0 52px}}
 .gm-tabs button::before{content:"";flex:none;width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;transition:transform .2s cubic-bezier(.2,1.4,.4,1)}
 #app.is-fa .gm-tabs button[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 26%,var(--panel));color:var(--text)}
 #app.is-fa .gm-tabs button.now:not([aria-selected="true"]){box-shadow:inset 0 2px 0 var(--accent-text)}
@@ -1280,7 +1280,7 @@ body:has(#app.is-fa:not(.is-pl)) #toast{margin-bottom:var(--nav)}
   #app.is-fa .gm-tabs{top:var(--hud);right:auto;width:var(--rail);height:auto;align-self:stretch;flex-direction:column;gap:4px;padding:8px 6px;border:0;border-right:1px solid var(--line)}
   #app.is-fa .gm-tabs button{flex:0 1 66px;min-height:46px;height:auto;font-size:15px}#app.is-fa .gm-tabs button.now:not([aria-selected="true"]){box-shadow:inset 3px 0 0 var(--accent-text)}#app.is-fa .gm-tabs button[aria-selected="true"]{background:var(--accent);color:var(--ink-a)}
   #app.is-fa .gm-tabs button:not([aria-selected="true"]):hover{background:var(--panel2)}
-  #gm-hud{position:fixed;left:0;right:0;margin:0;padding:0 424px 0 312px}.hm{max-width:230px;padding:0 14px 4px 16px}.hm:first-child{border-left:1px solid var(--line)}.hm b{font-size:26px}
+  #gm-hud{position:fixed;left:0;right:0;margin:0;padding:0 424px 0 312px}.hdm{max-width:230px;padding:0 14px 4px 16px}.hdm:first-child{border-left:1px solid var(--line)}.hdm b{font-size:26px}
   #app.is-fa>.top{position:fixed;z-index:37;left:8px;top:0;width:296px;height:var(--hud);gap:4px}#app.is-fa>.top .arrow{width:36px;height:36px}#app.is-fa #team{font-size:21px;gap:6px}#app.is-fa #team-logo{width:32px;height:32px;padding:3px}#app.is-fa>.top .sub{font-size:12px}#app.is-fa #src{display:none}
   #app.is-fa .fabar{position:fixed;z-index:42;right:12px;top:0;width:auto;max-width:none;height:var(--hud);padding:0;border:0;background:none;flex-wrap:nowrap}.fabar h2#fa-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   #app.is-fa .rb-btn{position:fixed;z-index:42;left:14px;top:auto;right:auto;bottom:14px;margin:0;width:60px}
@@ -1290,7 +1290,7 @@ body:has(#app.is-fa:not(.is-pl)) #toast{margin-bottom:var(--nav)}
   #app.is-fa.tab-resign>:is(#gm-hud,#gm-act,.sim,#gm-wk,#fx){justify-self:stretch}
   #app.is-fa.tab-resign>.rs-head{top:calc(var(--hud) + 12px);max-height:calc(100vh - var(--hud) - var(--acth,70px) - 36px)}
 }
-@media (min-width:1100px) and (max-width:1279.98px){#gm-hud{padding:0 372px 0 268px}#app.is-fa>.top{width:254px}#app.is-fa #team{font-size:18px}.hm{padding:0 8px 4px 10px}.hm b{font-size:22px}.hm b small{display:none}.fabar{gap:8px!important}#app.is-fa #gm-ctl .ctl-l{display:none}}
+@media (min-width:1100px) and (max-width:1279.98px){#gm-hud{padding:0 372px 0 268px}#app.is-fa>.top{width:254px}#app.is-fa #team{font-size:18px}.hdm{padding:0 8px 4px 10px}.hdm b{font-size:22px}.hdm b small{display:none}.fabar{gap:8px!important}#app.is-fa #gm-ctl .ctl-l{display:none}}
 @media (max-height:620px) and (min-width:1100px){#app.is-fa .rb-btn{display:none}}
 /* ---------- Every press answers: buttons sink, light spreads from the pointer ---------- */
 #app.is-fa button,:is(.pf,.pk,.sure) button,.faback{transition:scale .14s cubic-bezier(.2,1.6,.4,1),background-color .15s,border-color .15s,box-shadow .15s}
@@ -2207,7 +2207,7 @@ function renderFA(){
     return '<li class="fl-gh"><h3>'+(G[0]==="ST"?"K / P / LS":G[0]==="OL"?"Offensive line":G[0])+' <small>'+n+' expiring</small></h3></li>'}
   var ps=st0?mine.filter(function(e){return cheapPS(e)&&!FA.sign[e.k]}):[],any=mine.length;if(ps.length)mine=mine.filter(function(e){return ps.indexOf(e)<0});
   function row(e,inPS){var s=FA.sign[e.k],here=s&&s.t===ab,wk=!s&&FA.walk&&FA.walk[e.k];e.est=estCost(e);
-    return (inPS?'':grpHead(e))+'<li class="'+(inPS?'ps':here?'kept':wk?'walk':s?'gone':'und')+(st0&&!inPS&&!s&&!wk&&tgShow(e)?' d3':'')+'"><div class="fa-row"><img src="'+logo(team)+'" alt=""><span><button class="nm lnk" data-pid="'+esc(e.p.id)+'" aria-label="'+esc(e.p.name)+', open profile">'+esc(e.p.name)+'</button><span class="mt">'+(e.p.st?'<i class="stt s-'+e.p.st+'">'+e.p.st+'</i> ':'')+ovB(e.p)+potTxt(e.p)+e.p.pos+' \u00b7 '+moneyS(e.p.c[0])+' in '+(y-1)+voidNote(e,here?s:null,st0)+(s&&!here?' \u00b7 signed by '+s.t:'')+(!s?' <span class="ask"><span class="n-only">asks about '+money(askNow(e))+' for '+askYrs(e)+' yr</span>'+(st0&&!inPS&&estRange(e.p.id,1)?'<span class="rg'+(askNow(e)<3?' lo':'')+'"><span class="w-only"> \u00b7 </span>likely range '+rangeTxt(estRange(e.p.id,1))+'</span>':'')+'</span>':'')+'</span>'+backLine(e,back)+'</span>'
+    return (inPS?'':grpHead(e))+'<li class="'+(inPS?'ps':here?'kept':wk?'walk':s?'gone':'und')+(st0&&!inPS&&!s&&!wk&&tgShow(e)?' d3':here&&s.tag?' d3 d2':'')+'"><div class="fa-row"><img src="'+logo(team)+'" alt=""><span><button class="nm lnk" data-pid="'+esc(e.p.id)+'" aria-label="'+esc(e.p.name)+', open profile">'+esc(e.p.name)+'</button><span class="mt">'+(e.p.st?'<i class="stt s-'+e.p.st+'">'+e.p.st+'</i> ':'')+ovB(e.p)+potTxt(e.p)+e.p.pos+' \u00b7 '+moneyS(e.p.c[0])+' in '+(y-1)+voidNote(e,here?s:null,st0)+(s&&!here?' \u00b7 signed by '+s.t:'')+(!s?' <span class="ask"><span class="n-only">asks about '+money(askNow(e))+' for '+askYrs(e)+' yr</span>'+(st0&&!inPS&&estRange(e.p.id,1)?'<span class="rg'+(askNow(e)<3?' lo':'')+'"><span class="w-only"> \u00b7 </span>likely range '+rangeTxt(estRange(e.p.id,1))+'</span>':'')+'</span>':'')+'</span>'+backLine(e,back)+'</span>'
       +'<span class="am">'+(here?money(s.cost)+'<small>'+(s.tag?TGN[s.tag].replace(/ (tag|tender)$/,'').toLowerCase()+(s.tag==='f'||s.tag==='t'?' tag':' tender'):s.yrs+' yr')+'</small>':!s?'<span class="w-only">'+money(askNow(e))+'<small>asks, '+askYrs(e)+' yr</small></span>':'')+'</span>'
       +(locked()?'':here&&s.tag?'<span class="dec"><button data-tg="'+esc(e.k)+'" aria-label="Change '+esc(e.p.name)+'\u2019s '+TGN[s.tag].toLowerCase()+'">Change</button><button data-unrs="'+esc(e.k)+'" aria-label="Take back '+esc(e.p.name)+'\u2019s '+TGN[s.tag].toLowerCase()+'">Undo</button></span>'
         :here?'<span class="dec"><button data-ofr="'+esc(e.k)+'" aria-label="Edit '+esc(e.p.name)+'\u2019s deal">Edit</button><button data-unrs="'+esc(e.k)+'" aria-label="Undo re-signing '+esc(e.p.name)+'">Undo</button></span>'
@@ -6350,7 +6350,7 @@ function hudTxt(d,v){return d.m?sgn(v):String(Math.round(v))}
 /* Same team as before: numbers roll to the new value and the change pops up beside them */
 function renderHud(roll){
   var el=$("gm-hud"),l=hudData(),ks=l.map(function(d){return d.k}).join();
-  if(el.getAttribute("data-k")!==ks){el.setAttribute("data-k",ks);roll=false;el.innerHTML=l.map(function(d){return '<div class="hm" data-h="'+d.k+'"><span></span><b><var></var><small></small></b><i aria-hidden="true"><u></u></i></div>'}).join("")}
+  if(el.getAttribute("data-k")!==ks){el.setAttribute("data-k",ks);roll=false;el.innerHTML=l.map(function(d){return '<div class="hdm" data-h="'+d.k+'"><span></span><b><var></var><small></small></b><i aria-hidden="true"><u></u></i></div>'}).join("")}
   l.forEach(function(d){
     var h=el.querySelector('[data-h="'+d.k+'"]'),q=h.querySelector("var"),was=FXV[d.k];h.querySelector("span").textContent=d.n;h.querySelector("small").textContent=d.s||"";h.title=d.t2||"";
     h.querySelector("u").style.transform="scaleX("+d.f.toFixed(3)+")";h.classList.toggle("neg",!!d.neg);FXV[d.k]=d.v;
