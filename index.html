@@ -1270,7 +1270,7 @@ body:has(#app.is-fa:not(.is-pl)) #toast{margin-bottom:var(--nav)}
   #app.is-fa .rebuild{top:calc(var(--hud) + 10px);right:14px;max-height:calc(100dvh - var(--hud) - 30px - var(--acth,70px))}
   #app.is-fa .sim{max-width:none}
   #gm-act{left:var(--rail);padding:10px max(24px,(100vw - var(--rail) - 1400px)/2)}#gm-act .ga-st:not(:has(button)){display:none}
-  #app.is-fa.tab-resign>:is(#gm-hud,#gm-act,.sim,#gm-wk){justify-self:stretch}
+  #app.is-fa.tab-resign>:is(#gm-hud,#gm-act,.sim,#gm-wk,#fx){justify-self:stretch}
   #app.is-fa.tab-resign>.rs-head{top:calc(var(--hud) + 12px);max-height:calc(100vh - var(--hud) - var(--acth,70px) - 36px)}
 }
 @media (min-width:1100px) and (max-width:1279.98px){#gm-hud{padding:0 372px 0 268px}#app.is-fa>.top{width:254px}#app.is-fa #team{font-size:18px}.hm{padding:0 8px 4px 10px}.hm b{font-size:22px}.hm b small{display:none}.fabar{gap:8px!important}#app.is-fa #gm-ctl .ctl-l{display:none}}
@@ -1288,7 +1288,7 @@ body:has(#app.is-fa) :is(#offer,#pool,#profile,#share,#picker):not([hidden])>*{a
 #app.fx-in>:is(.boxes,.gm-sea,.gm-recaps,.gm-row,.gm-dc,.ledger,.gm-offers,.gm-past){animation:fxi .28s cubic-bezier(.2,.9,.3,1)}@keyframes fxi{from{opacity:.15;translate:0 14px}}
 .fx-hit{animation:fxh 1.3s ease-out}@keyframes fxh{0%,25%{background-color:color-mix(in srgb,var(--accent) 38%,transparent)}}
 /* A move goes through: the player's ticket comes up and gets stamped */
-#fx{position:fixed;inset:0;z-index:85;pointer-events:none;overflow:hidden}
+#fx{position:fixed;inset:0;width:100%;justify-self:stretch;z-index:85;pointer-events:none;overflow:hidden}
 .fx-k{position:absolute;left:50%;bottom:calc(var(--acth,70px) + var(--nav,0px) + 18px);width:min(430px,calc(100vw - 24px));margin-left:calc(min(430px,100vw - 24px)/-2);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 14px;padding:12px 16px;border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:12px;background:var(--panel2);box-shadow:0 18px 50px rgba(0,0,0,.7);animation:fxk 2.3s cubic-bezier(.2,.9,.25,1) both}
 @keyframes fxk{0%{opacity:0;transform:translateY(70px)}10%{opacity:1;transform:none}15%{transform:translateY(4px) rotate(-.6deg)}19%,88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(26px)}}
 .fx-k>b{min-width:46px;padding:6px 4px;border-radius:8px;background:var(--text);color:var(--bg);font-family:var(--display);font-size:28px;line-height:1;text-align:center}.fx-k p{margin:0;min-width:0;font-family:var(--display);font-weight:700;font-size:24px;line-height:1.05;overflow-wrap:anywhere}.fx-k p small{display:block;margin-top:3px;font-family:var(--body);font-weight:500;font-size:14px;color:var(--muted)}
