@@ -60,6 +60,17 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - Saves live in the browser's IndexedDB, not localStorage, because a league is about 1.5 MB.
 - `node tests/test_cbb.js` plays 16 seasons and checks the brackets, box scores, rosters and budgets.
 
+## College football
+
+`cfb/` is a separate game with its own page: https://ktobttv.github.io/nfl-cap-tool/cfb/. It shares nothing with the NFL page but its look, and it saves in the browser (IndexedDB, one school at a time).
+
+- `sim.js` plays one game snap by snap. Every game in the country goes through it, so scores, box scores and season stats always agree. `league.js` holds the rest of the world (rosters, money, schedule, polls, playoff, recruiting, portal) with no screen code, and `ui.js` draws it.
+- The rules follow December 2026: 105-man rosters, five seasons in five years with no redshirts, a $21.3M revenue-sharing cap per school, one portal window in January, and the 24-team playoff that starts in 2027. They sit in `L.RULES` at the top of `league.js`. From 2028 a second transfer sits out a season, as in the Protect College Sports Act, which Congress had passed but which wasn't signed yet when this was written. The Group of Six title games were undecided too; the game keeps them.
+- Players and ratings come from EA Sports College Football's latest roster update. The ratings belong to Electronic Arts. To pick up a newer one, run `python cfb/ea_build.py` (about six minutes, one page at a time, writes `ea.json`) and then `python cfb/build_data.py`, which writes `data.js`. A save keeps the players it started with.
+- The game opens in January 2027, so `build_data.py` moves everyone up a year and takes out seniors who have used five years and the players in the NFL game's 2027 draft. Seniors who never redshirted get the fifth year the new rule allows. `extra.txt` holds about 90 players EA leaves out, with ratings estimated from their 2026 stats. This year's top signees and the class of 2028 are real names from `classes.json`; other freshmen are made up.
+- `teams.txt` is kept by hand: conference, colors, ESPN logo id, SP+ of December 20, 2026, and our own prestige number. Position prices come from ESPN's 2026 survey of general managers; budgets are our estimates.
+- `node tests/test_cfb.js` plays two seasons and checks the rules along the way.
+
 ## Refreshing the data
 
 A GitHub Action (`.github/workflows/refresh-data.yml`) pulls fresh contracts and stats every Tuesday (after Monday night's game) and republishes the site when anything changed. To refresh right away, open the **Actions** tab, pick **Refresh contracts and stats**, and click **Run workflow**.
