@@ -63,16 +63,18 @@ competing offers, draft trades, injuries, awards, All-Pros, career stats, histor
   and exclusive-rights tenders. Prices are Over The Cap's 2027 projections, moved with the cap, or 120% of last year's pay if that's more.
 - Offer sheets both ways: a team can match or take the picks. Tagged stars can hold out.
 - Fifth-year options on first-round picks. A player's rating stands in for Pro Bowls when his price is set.
-- Restricted free agents dry up a few years in, because undrafted rookies don't join the league yet. The next item fixes that.
+
+**Undrafted rookies (Draft tab, after the last pick):**
+- Anyone left on the board signs for three years at close to the minimum. Each time you sign one, other teams sign three more, and they
+  take the rest when the offseason ends. They become restricted free agents after three seasons.
 
 **Added alongside it:** contract extensions, trades during the season, games you can watch, a depth chart you set yourself with roster limits and
 injured reserve, ratings that change every week, a new draft class every year, rosters and images of past seasons.
 
 **Next, in this order:**
-1. Signing undrafted rookies right after the draft.
-2. Scouting: spend scouts to narrow a prospect's rating range.
-3. Contract talks over several rounds, with guarantees, incentives and no-trade clauses.
-4. Practice squad moves and weekly waivers.
-5. Ability tiers for stars, and weather for late-season games.
+1. Scouting: spend scouts to narrow a prospect's rating range.
+2. Contract talks over several rounds, with guarantees, incentives and no-trade clauses.
+3. Practice squad moves and weekly waivers.
+4. Ability tiers for stars, and weather for late-season games.
 
 **Left out:** playing the game with a controller, card packs, coach outfits, online leagues, broadcast packages.
