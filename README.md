@@ -96,6 +96,7 @@ The game:
 - Players and ratings come from EA Sports College Football's latest roster update. The ratings belong to Electronic Arts. To pick up a newer one, run `python cfb/ea_build.py` (about six minutes, one page at a time, writes `ea.json`) and then `python cfb/build_data.py`, which writes `data.js`. A save keeps the players it started with.
 - The game opens in January 2027, so `build_data.py` moves everyone up a year and takes out seniors who have used five years and the players in the NFL game's 2027 draft. Seniors who never redshirted get the fifth year the new rule allows. `extra.txt` holds about 90 players EA leaves out, with ratings estimated from their 2026 stats. This year's top signees and the class of 2028 are real names from `classes.json`; other freshmen are made up.
 - `teams.txt` is kept by hand: conference, colors, ESPN logo id, SP+ of December 20, 2026, and our own prestige number. Position prices come from ESPN's 2026 survey of general managers; budgets are our estimates.
+- The screen follows the NFL's My GM: tabs down the left (across the bottom on a phone), live numbers on top, the offseason stages or the season's weeks under them, and the next step in the bar at the bottom. `TABS` in `ui.js` lists the tabs; Season and History appear once there's something in them.
 - `node tests/test_cfb.js` plays two seasons and checks the rules along the way.
 
 ## Refreshing the data
