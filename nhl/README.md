@@ -9,9 +9,10 @@ Run an NHL team: rosters, contracts, the cap, trades, the draft, free agency and
 | `engine.js` | The rules and the league. No drawing. Runs in the page and in Node. The whole save is one plain JSON object. |
 | `ui.js`, `style.css`, `index.html` | The page. Saves go to the browser (IndexedDB) or to a file. |
 | `data.js` | Every team, player, contract, pick and game. Made by `build_data.py`; don't edit it by hand. |
+| `ea.json` | EA's ratings, made by `ea_ratings.py`. |
 | `draft_history.json`, `draft_2027.json`, `picks.json`, `teams.json` | Kept by hand. |
 
-Refresh the real rosters, stats and contracts (needs numpy): `python3 nhl/build_data.py`
+Refresh EA's ratings: `python3 nhl/ea_ratings.py`. Then refresh the real rosters, stats and contracts (needs numpy): `python3 nhl/build_data.py`
 
 Test: `node nhl/tests/engine.test.js`
 
@@ -19,6 +20,7 @@ Test: `node nhl/tests/engine.test.js`
 
 - Contracts, clauses, dead cap, rosters and injuries: [nhl-contracts](https://github.com/ehlersio/nhl-contracts), CC0.
 - Stats, player values, schedule and bios: [Puck Nightly open data](https://github.com/nightlydata-official/nhl-analytics-open-data), CC BY 4.0. Changed: joined to the contracts and turned into ratings.
+- Overall ratings of 84 and up: [EA SPORTS NHL 27](https://www.ea.com/games/nhl/ratings), read by `ea_ratings.py`. They belong to Electronic Arts.
 - 2027 draft board: the average order of the Daily Faceoff, The Hockey News and TSN rankings.
 - Logos and player photos load from the NHL's site and belong to the NHL and its teams. When they don't load, the page shows the team's letters and the player's number.
 
@@ -30,7 +32,8 @@ Test: `node nhl/tests/engine.test.js`
 
 ## Estimates and shortcuts
 
-- Ratings are ours, from recent production, age and draft position.
+- EA publishes overall ratings for 300 NHL players, 84 and up, and those are used as they are. Everyone below 84 is ours: ranked by recent production, age and draft position, then placed on EA's scale. So is every "could reach" number.
+- Inside the engine ratings are spread out more than EA's (its 300th best player is an 84). `SCALE` in `build_data.py` turns one into the other.
 - About 250 contract seasons had no public figure. They are filled in from what similar players earn.
 - Cap hits count for the full season, not day by day. Long-term injury relief stops at an estimated average salary unless the player is out for the year.
 - Waivers: under 25 with fewer than three NHL seasons is exempt. The real table is longer.

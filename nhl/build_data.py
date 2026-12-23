@@ -6,6 +6,7 @@
 Sources (see nhl/README.md for credit and licences):
   contracts, clauses, dead cap, rosters, injuries   github.com/ehlersio/nhl-contracts (CC0)
   stats, player values, schedule, bios              Puck Nightly open data (CC BY 4.0)
+  overall ratings, 84 and up                        EA's NHL ratings page, read by ea_ratings.py into ea.json
   draft_history.json, draft_2027.json, picks.json   kept by hand
 """
 import argparse, collections, csv, datetime, hashlib, json, pathlib, re, subprocess, tempfile, unicodedata, urllib.request
@@ -71,10 +72,47 @@ def interp(x, pts):
 F_SCALE = [(0, 97), (3, 94), (12, 90), (32, 86), (64, 82.5), (96, 80), (160, 76.5), (224, 73.5), (288, 71), (352, 69), (416, 67), (520, 63), (620, 60)]
 D_SCALE = [(0, 96), (3, 92.5), (10, 88), (32, 82.5), (64, 78.5), (96, 75.5), (128, 73), (160, 71), (192, 69), (224, 67), (300, 62), (360, 60)]
 G_SCALE = [(0, 95), (3, 91), (8, 87.5), (16, 84), (24, 80.5), (32, 77.5), (48, 72.5), (64, 69), (90, 64), (110, 61)]
+# The game's own scale -> the number shown, which is EA's. EA bunches players together (its 300th best is an 84), and
+# pay and results need them spread out. The points put EA's 300 where the scales above have the league's best 300.
+SCALE = [(30, 45), (46, 60), (56, 70), (62, 75), (70, 80), (75.3, 83), (77, 84), (78.5, 85), (80.5, 86), (82.5, 87), (84.4, 88), (86.2, 89),
+         (87.6, 90), (88.8, 91), (90, 92), (91.2, 93), (92.4, 94), (93.8, 95), (95.1, 96), (96.2, 97), (97.2, 98), (98.2, 99)]
 # overall pick -> the rating a pick there tends to top out at
 PICK_POT = [(1, 92), (2, 89), (3, 88), (5, 86), (10, 82.5), (16, 80), (24, 78), (32, 76.5), (50, 74), (75, 71.5), (100, 70), (150, 67.5), (224, 65)]
 # share of the cap that a rating is paid on the open market
 PAY = [(66, .0083), (68, .0095), (70, .0125), (72, .017), (74, .023), (76, .031), (78, .040), (80, .050), (82, .061), (84, .072), (86, .083), (88, .095), (90, .108), (92, .122), (94, .137), (96, .155), (99, .18)]
+
+
+def use_ea(P):
+    """EA's rating for everyone it publishes. The rest keep their order and fill the places left below 84."""
+    d = json.loads((HERE / "ea.json").read_text(encoding="utf-8"))
+    back, spots = [(b, a) for a, b in SCALE], sorted((p["ov"] for p in P), reverse=True)
+    name, side = collections.defaultdict(list), lambda x: x if x in "DG" else "F"
+    for p in P:
+        name[key(p["n"])].append(p)
+        name[key(p["n"].split(" ", 1)[-1])].append(p)
+    done, miss = set(), []
+
+    def move(p, ov):
+        old, p["ov"] = p["ov"], ov
+        p["pot"] = min(98.2, max(ov + .5, p["pot"] + .6 * (ov - old))) if p["age"] < 25.5 else ov
+
+    for n, t, pos, v in d["r"]:
+        # his full name, or his last name on the same team when EA spells the first one another way
+        c = [p for p in name[key(n)] if side(p["pos"]) == side(pos)]
+        c = [p for p in c if p["t"] == t] or c if len(c) > 1 else c
+        c = c or [p for p in name[key(n.split(" ", 1)[-1])] if p["t"] == t and side(p["pos"]) == side(pos) and p["n"][0] == n[0]]
+        if len(c) != 1 or c[0]["id"] in done:
+            miss.append(f"{n} {t} {v}")
+            continue
+        done.add(c[0]["id"])
+        move(c[0], interp(v, back))
+    if len(done) < len(d["r"]) * .95:
+        raise SystemExit(f"only {len(done)} of EA's players matched: {miss}")
+    rest = sorted((p for p in P if p["id"] not in done), key=lambda p: -p["ov"])
+    for p, ov in zip(rest, spots[len(done):]):
+        move(p, min(76, ov))
+    print(f"{d['src']}: {len(done)} of {len(d['r'])} matched; not matched: {', '.join(miss) or 'nobody'}")
+    return {"src": d["src"], "read": d["read"], "n": len(done)}
 
 
 def main():
@@ -282,6 +320,8 @@ def main():
             share = (.39 if p["pos"] != "D" else .22) + noise(p["id"], "g", .07)
         p["gs"] = round(share, 3)
 
+    ea = use_ea(P)
+
     # deals the sources don't price: use the going rate
     est = 0
     for p in P:
@@ -358,7 +398,7 @@ def main():
     picks = json.loads((HERE / "picks.json").read_text(encoding="utf-8"))
 
     data = {"asOf": today.isoformat(), "day0": day0.isoformat(), "teams": teams, "players": out, "dead": dead, "sched": sch,
-            "draft": [[n, info[n][0], info[n][1]] for n in order], "picks": picks}
+            "scale": SCALE, "ea": ea, "draft": [[n, info[n][0], info[n][1]] for n in order], "picks": picks}
     js = "window.NHL_DATA=" + json.dumps(data, separators=(",", ":"), ensure_ascii=False) + ";\n"
     (HERE / "data.js").write_text(js, encoding="utf-8")
     print(f"{len(out)} players, {est} contract seasons estimated, {len(hk)} injured, {len(drop)} left out (no position), "
