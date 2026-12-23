@@ -4966,7 +4966,7 @@ function gdSides(g,w,key){
   raw.forEach(function(e){if(!Array.isArray(e)){c={tm:e,qb:null,car:[],tgt:[],sk:[],di:[],pd:[],tkl:[],fgm:0,fga:0,kq:null};o.push(c);return}
     var q=e[0],s=e[1];if(s.att!=null)c.qb=q;if(s.car)c.car.push({q:q,n:s.car,y:s.ryd,td:s.rtd});if(s.tgt)c.tgt.push({q:q,t:s.tgt,n:s.rec,y:s.cyd,td:s.ctd});
     if(s.sk)c.sk.push(q);if(s.di)c.di.push(q);else if(s.pd)c.pd.push(q);if(s.tkl)for(var i=0;i<s.tkl;i++)c.tkl.push(q);if(s.fga!=null){c.fgm=s.fgm;c.fga=s.fga;c.kq=q}});
-  o.cast=raw.cast;o.ret=[g.h,g.a].map(function(t,i){return stTop(t,"RET",w,raw.cast[i])});o.pun=[g.h,g.a].map(function(t){return stTop(t,"P",w)});if(!o[0].kq){o[0].fga=o[0].fgm=o[0].tm.fg}if(!o[1].kq){o[1].fga=o[1].fgm=o[1].tm.fg}
+  o.cast=raw.cast;o.ret=[g.h,g.a].map(function(t,i){return specAt(t,"RET",w,raw.cast[i])});o.pun=[g.h,g.a].map(function(t){return specAt(t,"P",w)});if(!o[0].kq){o[0].fga=o[0].fgm=o[0].tm.fg}if(!o[1].kq){o[1].fga=o[1].fgm=o[1].tm.fg}
   return o}
 /* n whole numbers that add up to tot, spread like real gains */
 function gdSplit(n,tot,lo,draw,r){
@@ -6667,7 +6667,7 @@ function seaOn(){return seaSt()&&seaWk()<SEND}
    One kicker, punter, long snapper and returner, in FA.depth under K, P, LS and RET. Without an order of yours the best rated
    specialist has the job, and the returner is the fastest good backup, so a starter only does it when you say so. */
 function spdOf(p){var x=rInfo(p),i=x&&RAT?(RAT.skills[RG[p.pos]||p.pos]||[]).indexOf("Speed"):-1;return x&&i>=0&&x.s&&x.s[i]!=null?x.s[i]:null}
-function retVal(o,spd){return .6*(spd==null?Math.min(92,o+15):spd)+.4*o}
+function retVal(o,spd,g){return .6*(spd==null?Math.min(92,o+15):spd)+.4*o+(g==="WR"||g==="RB"?4:0)}
 /* Everyone who can do the job, first choice first, hurt or not */
 function specAll(team,y,s){
   var fa=faOn(),k="sa"+s+team.abbr+y+(fa?"fa"+(RAT?"r"+seaWk():""):"")+FA.ver;if(acache[k])return acache[k];
@@ -6675,7 +6675,7 @@ function specAll(team,y,s){
   pin.forEach(function(id,i){ix[id]=i});
   if(s==="RET"&&RAT){var n={},B=chartBase(team,y);Object.keys(B).forEach(function(x){if(B[x][0])st[B[x][0].p.id]=1});
     l.slice().sort(function(a,b){return (ovr(b.p)||0)-(ovr(a.p)||0)}).forEach(function(o){n[o.p.g]=(n[o.p.g]||0)+1;if(n[o.p.g]<=STARTN[o.p.g])st[o.p.id]=1})}
-  l.forEach(function(o){var r=fa&&RAT?ovr(o.p)||NOR:0;val[o.p.id]=s==="RET"&&r?retVal(r,spdOf(o.p))-(st[o.p.id]?50:0):r});
+  l.forEach(function(o){var r=fa&&RAT?ovr(o.p)||NOR:0;val[o.p.id]=s==="RET"&&r?retVal(r,spdOf(o.p),o.p.g)-(st[o.p.id]?50:0):r});
   l.sort(function(a,b){return val[b.p.id]-val[a.p.id]||(b.p.apy||b.hit)-(a.p.apy||a.hit)||(injId(a.p)<injId(b.p)?-1:1)});
   if(pin.length){var mine=l.filter(function(o){return ix[o.p.id]!=null}).sort(function(a,b){return ix[a.p.id]-ix[b.p.id]}),neu=l.filter(function(o){return ix[o.p.id]==null}),top=mine[0]&&val[mine[0].p.id];
     /* A specialist who joined after you set the order takes the job if he is better, like at any other position */
@@ -6685,7 +6685,8 @@ function specAll(team,y,s){
 function specNow(team,y,s){
   var L=specAll(team,y,s);if(!faOn()||y!==FAY||!RAT||!seaOn())return L;
   var k="sn"+s+team.abbr+seaWk()+(DR?"d":"")+FA.ver;if(acache[k])return acache[k];
-  var st=rosterSt(team),out=outIn(team.abbr,seaWk()+1),v=function(q){return (q.hurt?2:0)+(q.ps?1:0)};
+  var st=rosterSt(team),out={},v=function(q){return (q.hurt?2:0)+(q.ps?1:0)};
+  injNow(team.abbr,seaWk()).forEach(function(x){out[x[1]]=1});hoOut(team.abbr,seaWk()+1).forEach(function(e){out[e.id]=1});
   return acache[k]=L.filter(function(o){return !st.ir[injId(o.p)]}).map(function(o,i){var q={p:o.p,hit:o.hit,i:i},id=injId(o.p);if(st.ps[id])q.ps=1;if(out[id])q.hurt=1;return q}).sort(function(a,b){return v(a)-v(b)||a.i-b.i})}
 function specTop(team,s){return specNow(team,FAY,s).filter(function(o){return !o.hurt})[0]||null}
 /* Before each week: note who has the four jobs on your teams, so games already played keep their men */
@@ -6694,11 +6695,11 @@ function specWeek(s){TEAMS.forEach(function(t){var ab=t.abbr;if(!userTeam(ab)&&!
   s.sp=s.sp||{};var D=s.sp[ab]=(s.sp[ab]||[]).filter(function(v){return v[0]<=s.w}),z=D[D.length-1];if(!z||JSON.stringify(z[1])!==JSON.stringify(l))D.push([s.w+1,l])})}
 /* Who had a job in the game of week w: {id, n, g, o}, or null. cast is who could play that week. Other teams use their fastest
    good backup from it */
-function stTop(ab,s,w,cast){
+function specAt(ab,s,w,cast){
   var v=(FA.season.sp&&FA.season.sp[ab]||[]).filter(function(v){return v[0]<=w}).pop(),x=v&&v[1].filter(function(x){return x[4]===s})[0];
   if(x)return (cast||[]).filter(function(q){return q.id===x[0]})[0]||{id:x[0],n:x[1],g:x[2],o:STARTN[x[2]]?eS(x[2],x[3]):x[3],t:ab,z:0};
   if(s!=="RET"){var o=specAll(teamBy(ab),FAY,s)[0];return o?{id:injId(o.p),n:o.p.name,g:s,o:ovr0(o.p)||NOR,t:ab,z:0}:null}
-  var n={},b=null,bv=-1e9;(cast||[]).forEach(function(q){if(!RETG[q.g])return;n[q.g]=(n[q.g]||0)+1;var r=RAT.r[q.id],i=(RAT.skills[q.g]||[]).indexOf("Speed"),y=retVal(q.o,r&&r[2]&&r[2][i]!=null?r[2][i]:null)-(n[q.g]<=STARTN[q.g]?50:0);if(y>bv){bv=y;b=q}});return b}
+  var n={},b=null,bv=-1e9;(cast||[]).forEach(function(q){if(!RETG[q.g])return;n[q.g]=(n[q.g]||0)+1;var r=RAT.r[q.id],i=(RAT.skills[q.g]||[]).indexOf("Speed"),y=retVal(q.o,r&&r[2]&&r[2][i]!=null?r[2][i]:null,q.g)-(n[q.g]<=STARTN[q.g]?50:0);if(y>bv){bv=y;b=q}});return b}
 function moveSpec(pid,s,at){
   var team=TEAMS[S.t],ab=team.abbr,A=specAll(team,FAY,s),N=specNow(team,FAY,s),me=N.filter(function(o){return o.p.id===pid})[0],id=me&&injId(me.p);
   if(!me){toast(s==="RET"?"Only running backs, receivers, cornerbacks and safeties return kicks.":"Only a "+POSN[s].toLowerCase()+" can go there.",true);return}
@@ -6805,7 +6806,7 @@ function renderDepth(){
       +(mg&&c?'<span class="dc-x"><button type="button" data-dcps="'+esc(p.id)+'">'+(ps?'Make active':'Practice squad')+'</button><button type="button" data-dcrel="'+esc(p.id)+'">Release, '+(hitIn(p,FAY)-c[0]>=.05?'saves '+money(hitIn(p,FAY)-c[0]):'saves nothing')+'</button></span>':'')+'</li>'}
   function card(sl){var g=sl.g,l=SPI[g]?under(team,g,y):a[sl.id],all=l.length;if(g==="RET"&&!RETA&&all>7)l=l.slice(0,5);return '<section class="dc-s" data-id="'+sl.id+'"><h3>'+esc(sl.n)+(g==="CB"&&sl.id==="CB1"?'<small>Three corners play: both starters and the best backup</small>':sl.id==="MLB"?'<small>The best two of your three starting linebackers count most</small>':g==="RET"?'<small>Brings back kickoffs and punts. Fast backups come first until you choose</small>':'')+'</h3>'+(l.length?'<ol>'+l.map(function(o,i){return row(o,i,g,cur)}).join("")+'</ol>'+(g==="RET"&&all>7?'<button type="button" class="lnkb" data-dcret>'+(RETA?'Show fewer':'Show all '+all)+'</button>':''):'<p class="none">No one here yet. Drag someone in or sign a player.</p>')+'</section>'}
   var used=(FA.season&&FA.season.inj||[]).filter(function(x){return x[0]===ab&&x[5]<99&&x[4]<=w&&x[4]+x[5]<=w+1&&irOf(x)}).length;
-  var h='<div class="dc-top"><div><h2>'+(S.side==="off"?'Offense':S.side==="def"?'Defense':'Special teams')+' depth chart</h2>'+(cur?'<p><b>'+rosTxt(team)+(w?', <b>'+st.irp.length+'</b> on injured reserve, '+used+' of '+(w>=SWK?10:8)+' returns used':'')+'.</p><p>'+(w>=SEND?'The season is over, so this is the order it ended with.':'Drag players to set who starts. The season is played in this order'+(w?', and injured players drop to the bottom until they\u2019re back':'')+'.')+'</p>':'<p>Who is under contract in '+y+', best rated first. Choose '+FAY+' to change the order.</p>')
+  var h='<div class="dc-top"><div><h2>'+(S.side==="off"?'Offense':S.side==="def"?'Defense':'Special teams')+' depth chart</h2>'+(cur?'<p><b>'+rosTxt(team)+(w?', <b>'+st.irp.length+'</b> on injured reserve, '+used+' of '+(w>=SWK?10:8)+' returns used':'')+'.</p><p>'+(w>=SEND?'The season is over, so this is the order it ended with.':(S.side==="st"?'Drag players to set who has each job. Games use this order':'Drag players to set who starts. The season is played in this order')+(w?', and injured players drop to the bottom until they\u2019re back':'')+'.')+'</p>':'<p>Who is under contract in '+y+', best rated first. Choose '+FAY+' to change the order.</p>')
     +(over?'<p class="dc-w"><b>'+esc(rosWhy(team))+'</b></p>':cur&&seaSt()&&!w&&st.n?'<p>Practice squad players only play when no one on the active roster is left at their spot.</p>':'')+'</div><div class="dc-b">'
     +(over&&myTeam(ab)?'<button type="button" class="pri" data-dcauto>Release the lowest rated</button>':'')+(cur&&relOk()&&myTeam(ab)?'<button type="button" data-dcm aria-pressed="'+mg+'">'+(mg?'Done':'Manage roster')+'</button>':'')+(cur&&FA.depth[ab]&&w<SEND?'<button type="button" data-dcbest>Use the best lineup</button>':'')+'</div></div>';
   if(S.filter==="hurt")h+='<div class="dc-i"><h3 class="rd" style="margin-top:0">Injuries</h3>'+(seaSt()&&FA.season?injHTML(ab,w):'<p>Injuries start once the season kicks off.</p>')+'</div>';
