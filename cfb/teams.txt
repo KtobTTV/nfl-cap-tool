@@ -1,0 +1,138 @@
+BC|Boston College|Eagles|103|ACC|-11.4|45|8a100b|bc9b6a
+CAL|California|Golden Bears|25|ACC|-13.9|45|003262|fdb515
+CLEM|Clemson|Tigers|228|ACC|2.6|84|f56600|522d80
+DUKE|Duke|Blue Devils|150|ACC|6.6|54|00539b|ffffff
+FSU|Florida State|Seminoles|52|ACC|2.2|80|782f40|ceb888
+GT|Georgia Tech|Yellow Jackets|59|ACC|-11.3|56|b3a369|003057
+LOU|Louisville|Cardinals|97|ACC|17.3|65|ad0000|000000
+MIA|Miami|Hurricanes|2390|ACC|23.6|88|f47321|005030
+NCST|NC State|Wolfpack|152|ACC|-2.3|56|cc0000|000000
+UNC|North Carolina|Tar Heels|153|ACC|3.6|62|7bafd4|13294b
+PITT|Pittsburgh|Panthers|221|ACC|3.7|54|003594|ffb81c
+SMU|SMU|Mustangs|2567|ACC|7.8|64|0033a0|c8102e
+STAN|Stanford|Cardinal|24|ACC|-7.0|50|8c1515|ffffff
+SYR|Syracuse|Orange|183|ACC|-7.2|49|f76900|000e54
+UVA|Virginia|Cavaliers|258|ACC|8.9|52|232d4b|f84c1e
+VT|Virginia Tech|Hokies|259|ACC|-0.4|64|630031|cf4420
+WAKE|Wake Forest|Demon Deacons|154|ACC|25.5|56|9e7e38|000000
+ARMY|Army|Black Knights|349|American|-0.3|38|d4bf91|000000
+CLT|Charlotte|49ers|2429|American|-24.9|24|005035|a49665
+ECU|East Carolina|Pirates|151|American|-4.8|36|592a8a|fdc82f
+FAU|Florida Atlantic|Owls|2226|American|0.9|32|003366|cc0000
+MEM|Memphis|Tigers|235|American|8.7|46|003087|898d8d
+NAVY|Navy|Midshipmen|2426|American|-3.7|37|00205b|c5b783
+UNT|North Texas|Mean Green|249|American|3.4|38|00853e|ffffff
+RICE|Rice|Owls|242|American|-16.9|25|00205b|c1c6c8
+TEM|Temple|Owls|218|American|-10.8|28|9d2235|ffffff
+TULN|Tulane|Green Wave|2655|American|-9.2|45|006747|418fde
+TLSA|Tulsa|Golden Hurricane|202|American|4.1|32|002d72|c8102e
+UAB|UAB|Blazers|5|American|-5.3|30|1e6b52|f4c300
+USF|USF|Bulls|58|American|1.1|44|006747|cfc493
+UTSA|UTSA|Roadrunners|2636|American|3.1|41|0c2340|f15a22
+ARIZ|Arizona|Wildcats|12|Big 12|18.0|59|cc0033|003366
+ASU|Arizona State|Sun Devils|9|Big 12|-0.1|65|8c1d40|ffc627
+BAY|Baylor|Bears|239|Big 12|8.9|60|154734|ffb81c
+BYU|BYU|Cougars|252|Big 12|20.6|68|0062b8|ffffff
+CIN|Cincinnati|Bearcats|2132|Big 12|-2.5|52|e00122|000000
+COLO|Colorado|Buffaloes|38|Big 12|-2.6|60|cfb87c|000000
+HOU|Houston|Cougars|248|Big 12|13.4|60|c8102e|ffffff
+ISU|Iowa State|Cyclones|66|Big 12|-0.9|56|c8102e|f1be48
+KU|Kansas|Jayhawks|2305|Big 12|3.4|52|0051ba|e8000d
+KSU|Kansas State|Wildcats|2306|Big 12|2.6|61|512888|ffffff
+OKST|Oklahoma State|Cowboys|197|Big 12|14.3|62|ff7300|000000
+TCU|TCU|Horned Frogs|2628|Big 12|2.5|64|4d1979|a3a9ac
+TTU|Texas Tech|Red Raiders|2641|Big 12|20.5|78|cc0000|000000
+UCF|UCF|Knights|2116|Big 12|0.6|54|ba9b37|000000
+UTAH|Utah|Utes|254|Big 12|24.1|70|cc0000|ffffff
+WVU|West Virginia|Mountaineers|277|Big 12|-5.7|55|002855|eaaa00
+ILL|Illinois|Fighting Illini|356|Big Ten|3.8|60|ff5f05|13294b
+IND|Indiana|Hoosiers|84|Big Ten|21.4|79|990000|eeedeb
+IOWA|Iowa|Hawkeyes|2294|Big Ten|19.1|70|ffcd00|000000
+MD|Maryland|Terrapins|120|Big Ten|-2.8|56|e03a3e|ffd520
+MSU|Michigan State|Spartans|127|Big Ten|-4.6|62|18453b|ffffff
+MICH|Michigan|Wolverines|130|Big Ten|2.4|91|00274c|ffcb05
+MINN|Minnesota|Golden Gophers|135|Big Ten|-3.1|56|7a0019|ffcc33
+NEB|Nebraska|Cornhuskers|158|Big Ten|12.9|74|e41c38|f5f1e7
+NU|Northwestern|Wildcats|77|Big Ten|10.5|50|4e2a84|ffffff
+OSU|Ohio State|Buckeyes|194|Big Ten|25.1|98|bb0000|a7b1b7
+ORE|Oregon|Ducks|2483|Big Ten|19.4|94|154733|fee123
+PSU|Penn State|Nittany Lions|213|Big Ten|11.2|86|041e42|ffffff
+PUR|Purdue|Boilermakers|2509|Big Ten|-8.6|48|cfb991|000000
+RUTG|Rutgers|Scarlet Knights|164|Big Ten|-11.3|50|cc0033|5f6a72
+UCLA|UCLA|Bruins|26|Big Ten|15.5|64|2774ae|ffd100
+USC|USC|Trojans|30|Big Ten|17.7|88|990000|ffc72c
+WASH|Washington|Huskies|264|Big Ten|10.2|74|4b2e83|b7a57a
+WIS|Wisconsin|Badgers|275|Big Ten|14.0|68|c5050c|ffffff
+DEL|Delaware|Blue Hens|48|CUSA|-7.6|28|00539f|ffd200
+FIU|FIU|Panthers|2229|CUSA|-9.9|25|081e3f|b6862c
+JVST|Jacksonville State|Gamecocks|55|CUSA|5.6|31|cc0000|ffffff
+KENN|Kennesaw State|Owls|338|CUSA|-6.3|27|fdbb30|0b1315
+LIB|Liberty|Flames|2335|CUSA|18.7|42|0a254e|990000
+MTSU|Middle Tennessee|Blue Raiders|2393|CUSA|-9.3|26|0066cc|ffffff
+MOST|Missouri State|Bears|2623|CUSA|-15.4|24|5e0009|ffffff
+NMSU|New Mexico State|Aggies|166|CUSA|-18.6|22|8c0b42|ffffff
+SHSU|Sam Houston|Bearkats|2534|CUSA|-22.8|24|f56423|ffffff
+WKU|Western Kentucky|Hilltoppers|98|CUSA|-14.6|31|c60c30|ffffff
+ND|Notre Dame|Fighting Irish|87|Ind|25.5|94|0c2340|c99700
+CONN|UConn|Huskies|41|Ind|1.4|32|000e2f|ffffff
+AKR|Akron|Zips|2006|MAC|-24.7|18|041e42|a89968
+BALL|Ball State|Cardinals|2050|MAC|-21.6|20|ba0c2f|ffffff
+BGSU|Bowling Green|Falcons|189|MAC|-17.9|23|fe5000|4f2c1d
+BUFF|Buffalo|Bulls|2084|MAC|-6.2|26|005bbb|ffffff
+CMU|Central Michigan|Chippewas|2117|MAC|-12.2|24|6a0032|ffc82e
+EMU|Eastern Michigan|Eagles|2199|MAC|-17.2|21|006633|ffffff
+KENT|Kent State|Golden Flashes|2309|MAC|-23.1|16|002664|eaab00
+MASS|UMass|Minutemen|113|MAC|-9.9|21|881c1c|ffffff
+M-OH|Miami (OH)|RedHawks|193|MAC|-1.7|31|c41230|ffffff
+OHIO|Ohio|Bobcats|195|MAC|-1.6|31|00694e|cda077
+SAC|Sacramento State|Hornets|16|MAC|-26.3|24|043927|c4b581
+TOL|Toledo|Rockets|2649|MAC|4.7|34|15397f|ffd200
+WMU|Western Michigan|Broncos|2711|MAC|2.7|31|b5a167|532e1f
+AF|Air Force|Falcons|2005|Mountain West|3.5|37|003087|8a8d8f
+HAW|Hawaii|Rainbow Warriors|62|Mountain West|-11.3|31|024731|ffffff
+NEV|Nevada|Wolf Pack|2440|Mountain West|-3.6|30|003366|807f84
+UNM|New Mexico|Lobos|167|Mountain West|14.7|36|ba0c2f|a7a8aa
+NDSU|North Dakota State|Bison|2449|Mountain West|10.4|38|0a5640|ffc72a
+NIU|Northern Illinois|Huskies|2459|Mountain West|-27.3|26|ba0c2f|000000
+SJSU|San Jose State|Spartans|23|Mountain West|-13.2|29|0055a2|e5a823
+UNLV|UNLV|Rebels|2439|Mountain West|0.7|43|cf0a2c|cac8c8
+UTEP|UTEP|Miners|2638|Mountain West|-29.6|22|041e42|ff8200
+WYO|Wyoming|Cowboys|2751|Mountain West|-4.0|32|ffc425|492f24
+BSU|Boise State|Broncos|68|Pac-12|11.3|55|0033a0|d64309
+CSU|Colorado State|Rams|36|Pac-12|-14.6|40|1e4d2b|c8c372
+FRES|Fresno State|Bulldogs|278|Pac-12|2.9|43|db0032|002e6d
+ORST|Oregon State|Beavers|204|Pac-12|7.6|47|dc4405|000000
+SDSU|San Diego State|Aztecs|21|Pac-12|-5.4|44|a6192e|000000
+TXST|Texas State|Bobcats|326|Pac-12|7.8|40|501214|ac9155
+USU|Utah State|Aggies|328|Pac-12|-6.9|36|0f2439|8a8d8f
+WSU|Washington State|Cougars|265|Pac-12|-12.8|44|981e32|5e6a71
+ALA|Alabama|Crimson Tide|333|SEC|23.4|96|9e1b32|ffffff
+ARK|Arkansas|Razorbacks|8|SEC|-6.1|68|9d2235|ffffff
+AUB|Auburn|Tigers|2|SEC|10.5|83|0c2340|e87722
+FLA|Florida|Gators|57|SEC|10.0|86|0021a5|fa4616
+UGA|Georgia|Bulldogs|61|SEC|36.1|99|ba0c2f|000000
+UK|Kentucky|Wildcats|96|SEC|6.7|64|0033a0|ffffff
+LSU|LSU|Tigers|99|SEC|20.0|91|461d7c|fdd023
+MSST|Mississippi State|Bulldogs|344|SEC|2.3|61|660000|ffffff
+MIZ|Missouri|Tigers|142|SEC|10.3|72|f1b82d|000000
+OU|Oklahoma|Sooners|201|SEC|10.0|87|841617|fdf9d8
+MISS|Ole Miss|Rebels|145|SEC|17.7|82|14213d|ce1126
+SC|South Carolina|Gamecocks|2579|SEC|8.5|72|73000a|000000
+TENN|Tennessee|Volunteers|2633|SEC|22.8|87|ff8200|ffffff
+TEX|Texas|Longhorns|251|SEC|24.4|96|bf5700|ffffff
+TA&M|Texas A&M|Aggies|245|SEC|4.1|89|500000|ffffff
+VAN|Vanderbilt|Commodores|238|SEC|-3.1|56|866d4b|000000
+APP|App State|Mountaineers|2026|Sun Belt|-4.8|38|ffcc00|000000
+ARST|Arkansas State|Red Wolves|2032|Sun Belt|-9.1|29|cc092f|000000
+CCU|Coastal Carolina|Chanticleers|324|Sun Belt|-10.5|33|006f71|a27752
+GASO|Georgia Southern|Eagles|290|Sun Belt|9.7|33|011e41|a3aaae
+GAST|Georgia State|Panthers|2247|Sun Belt|-8.5|27|0039a6|c60c30
+JMU|James Madison|Dukes|256|Sun Belt|14.1|45|450084|cbb677
+UL|Louisiana|Ragin' Cajuns|309|Sun Belt|6.1|37|ce181e|ffffff
+LT|Louisiana Tech|Bulldogs|2348|Sun Belt|1.1|29|002f8b|e31b23
+MRSH|Marshall|Thundering Herd|276|Sun Belt|-9.9|34|00b140|ffffff
+ODU|Old Dominion|Monarchs|295|Sun Belt|-17.2|30|003057|92c1e9
+USA|South Alabama|Jaguars|6|Sun Belt|-11.1|28|00205b|bf0d3e
+USM|Southern Miss|Golden Eagles|2572|Sun Belt|-15.7|28|ffab00|000000
+TROY|Troy|Trojans|2653|Sun Belt|-18.0|34|8a2432|b1b3b3
+ULM|UL Monroe|Warhawks|2433|Sun Belt|-23.8|22|840029|fdb913
