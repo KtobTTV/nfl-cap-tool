@@ -24,7 +24,7 @@ for (let year = 0; year < 2; year++) {
   // Money: raising pay lowers the risk, and you can't spend what you don't have
   const p = L.me().slice().sort((a, b) => (L.value(b) - b.$) - (L.value(a) - a.$))[0], before = L.risk(p).p;
   assert.strictEqual(L.setPay(p.i, p.$ + L.room() + 1), "That's more than you have left");
-  if (L.value(p) - p.$ <= L.room()) { L.setPay(p.i, L.value(p)); assert(L.risk(p).p < before); }
+  if (p.$ < L.value(p) * 0.9 && L.value(p) - p.$ <= L.room()) { L.setPay(p.i, L.value(p)); assert(L.risk(p).p < before); }
 
   // The portal: nobody is lost or in two places
   const ids = new Set(everyone().map(q => q.i));

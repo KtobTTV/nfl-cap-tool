@@ -74,7 +74,7 @@ L.create=function(me,seed){
   S.bye=D.gone.filter(function(r){return L.at[r[2]]===me}).map(function(r){return {n:r[0],p:r[1],o:r[3],d:r[4]}});
   L.T.forEach(function(t,i){
     S.sty[i]=t.ab==="ARMY"||t.ab==="NAVY"||t.ab==="AF"?-.3:Math.round(clamp(g(0,.05),-.12,.12)*100)/100;var ros=S.ros[i]=ros0[i];freshmen(i,S.pr[i]);
-    var ask=sum(ros.map(L.value)),f=clamp(L.pool(i).all*.84/ask,.2,1.3);ros.forEach(function(p){p.$=Math.round(L.value(p)*Math.min(1.15,f*(.85+rnd()*.3))*100)/100})});
+    var ask=sum(ros.map(L.value)),f=clamp(L.pool(i).all*.84/ask,.2,.92);ros.forEach(function(p){p.$=Math.round(L.value(p)*f*(.85+rnd()*.3)*100)/100})});
   S.last=L.T.map(function(t){return t.sp});S.srs=S.last.slice();
   keepOpen();goals();return S};
 L.load=function(s){S=s;return S};
