@@ -3,7 +3,7 @@
 (function(){
 "use strict";
 const M=MLB,D=MLB_DATA,G=MLBGM,KEY="mlb-front",$=(s,e)=>(e||document).querySelector(s),F=$("#front"),A=$("#app"),dlg=$("#fdlg");
-const {esc,logo}=G,Y0=D.year,YEARS=[0,1,2,3,4].map(i=>Y0+i),IDS=Object.keys(D.teams).sort((a,b)=>nameOf(a)<nameOf(b)?-1:1);
+const {esc,logo,lum,mix,con,inkOn,accent}=G,Y0=D.year,YEARS=[0,1,2,3,4].map(i=>Y0+i),IDS=Object.keys(D.teams).sort((a,b)=>nameOf(a)<nameOf(b)?-1:1);
 const L=M.newLeague(D,{seed:1,team:IDS[0]}),ALL=Object.values(L.players).filter(p=>p.mlb),SIGNED=ALL.filter(p=>p.t),RAW={};
 D.players.forEach(o=>{RAW[o.n+"|"+(o.t||"")]=o});
 /* free agents from the published lists. The rest of the game's open market is guesswork, so it stays off this page */
@@ -49,16 +49,6 @@ function books(id,y){
 }
 
 /* ---------- colors ---------- */
-const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),lum=c=>{const v=rgb(c).map(x=>(x/=255)<=.04?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2]};
-const mix=(c,t)=>"#"+rgb(c).map(x=>Math.round(x+(255-x)*t).toString(16).padStart(2,"0")).join("");
-const con=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-const inkOn=c=>con(c,"#ffffff")>=con(c,"#06080c")?"#ffffff":"#06080c";
-/* red already means "over the tax line" here, and black looks switched off, so neither leads a page */
-function hue(c){const[r,g,b]=rgb(c),x=Math.max(r,g,b),n=Math.min(r,g,b),d=x-n;if(!d)return[0,0];const h=x===r?((g-b)/d+6)%6:x===g?(b-r)/d+2:(r-g)/d+4;return[h*60,d/x]}
-function accent(t){
-  let c=[t.c1,t.c2].find(c=>{const[h,s]=hue(c);return!(s>.4&&(h<=10||h>=335))&&!(s<.2&&lum(c)<.2)});if(!c)return"#e8eef6";
-  for(let k=0,o=c;;k+=.05){o=mix(c,k);if(lum(o)>.12||k>.9)return o}
-}
 function theme(){
   const t=D.teams[ui.t],a=accent(t),s=F.style;let x=a;for(let k=0;con(x,"#151c26")<4.6&&k<1;k+=.05)x=mix(a,k);
   for(const[k,v]of[["--c1",t.c1],["--c2",t.c2],["--ink1",inkOn(t.c1)],["--acc",a],["--acc-ink",inkOn(a)],["--acc-text",x]])s.setProperty(k,v);
