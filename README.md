@@ -77,6 +77,7 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - Schools don't publish pay. `reported.js` is kept by hand: roster totals and player figures from news reports, and On3 valuations, each with its source. Add a player by ESPN id. Everything else is an estimate from `E.pays` in `engine.js`, and the page always marks which is which.
 - High school recruits are made up on purpose: the real ones are minors.
 - Recruits, transfers and your own players all choose the same way (`util`): winning, money, minutes, distance from home and how well you've recruited them. The chance shown is the chance used.
+- My GM is laid out like the NFL one: tabs down the left (four along the bottom plus More on a phone), team numbers on top, the stages of the year, and the next step at the bottom. `draw()` in `ui.js` builds it, and `body.mygm` turns its styles on.
 - Saves live in the browser's IndexedDB, not localStorage, because a league is about 1.5 MB.
 - `node tests/test_cbb.js` plays 16 seasons and checks the brackets, box scores, rosters and budgets.
 
