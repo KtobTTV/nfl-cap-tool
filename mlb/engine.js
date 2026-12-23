@@ -26,7 +26,8 @@ function shuffle(S,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(S)*(i
 /* ---------- ratings ---------- */
 const isP=p=>p.pos[0]==="SP"||p.pos[0]==="RP";
 const kind=p=>p.pos[0]==="SP"?"SP":p.pos[0]==="RP"?"RP":"H";
-const SCALE={H:[60,5.6],SP:[61,6.4],RP:[63,11]};
+/* fitted to MLB The Show 26 overall ratings against 2027 projected wins */
+const SCALE={H:[61.9,5.85],SP:[59.1,6.76],RP:[64,14]};
 /* wins above replacement for a full season at this rating (600 PA, 180 IP, 65 IP) */
 const war=(p,ovr)=>{const s=SCALE[kind(p)];return((ovr==null?p.ovr:ovr)-s[0])/s[1]};
 const ovrOf=(k,w)=>clamp(Math.round(SCALE[k][0]+SCALE[k][1]*w),30,99);
@@ -74,7 +75,7 @@ function shape(S,posn,ovr){
     const sp=posn==="SP",w=(ovr-SCALE[posn][0])/SCALE[posn][1],era=clamp(sp?4.65-.31*w:4.25-.62*w,1.9,6.2);
     return[sp?30:0,sp?170:60,r2(clamp((sp?8.1:9)+w*(sp?.45:1)+gauss(S)*.9,5,14)),r2(clamp(3.4-w*.1+gauss(S)*.5,1.8,5.4)),r2(era),r2(w)];
   }
-  const w=(ovr-60)/5.6, bat=w*9.6-19-(POSRUN[posn]||0)*.9-clamp(gauss(S)*4,-9,9); // runs per 600 PA
+  const w=(ovr-SCALE.H[0])/SCALE.H[1], bat=w*9.6-19-(POSRUN[posn]||0)*.9-clamp(gauss(S)*4,-9,9); // runs per 600 PA
   const pw=clamp(gauss(S)*.9+(["1B","LF","RF","DH","3B"].includes(posn)?.5:-.2),-1.8,2.2), x=bat/600*1.95/.62;
   const slg=clamp(LG.slg+x*.62+pw*.022,.29,.58), obp=clamp(LG.obp+(x-(slg-LG.slg)*.85)/1.75,.26,.42);
   const hr=clamp(Math.round(16+pw*7+(slg-.4)*70),2,44), avg=clamp(obp-.072-gauss(S)*.012-pw*.003,.195,.305);
@@ -97,8 +98,10 @@ function newLeague(D,opt){
   for(const o of D.players){
     const k=o.pos[0]==="SP"||o.pos[0]==="RP"?o.pos[0]:"H";
     let w=o.w!=null?o.w:o.b?regress(k,o.b):(k==="H"?.1:k==="SP"?.5:.1);
-    const ovr=ovrOf(k,w), b=o.b||shape(S,o.pos[0],ovr);
-    const p=newPlayer(S,{n:o.n,pos:o.pos,age:o.age,svc:o.svc,b,ovr,pot:potential(S,o.age,ovr),t:o.t,mlb:true,def:k==="H"?defOf(b,o.pos[0],w):0});
+    /* The Show's overall is the rating. The projection gives the kind of player, and ovr0 is the rating it would imply by itself. */
+    const base=o.b||o.ov==null?ovrOf(k,w):o.ov,ovr=o.ov==null?base:o.ov, b=o.b||shape(S,o.pos[0],ovr);
+    const p=newPlayer(S,{n:o.n,pos:o.pos,age:o.age,svc:o.svc,b,ovr,ovr0:base,pot:potential(S,o.age,ovr),t:o.t,mlb:!o.farm,def:k==="H"?defOf(b,o.pos[0],o.b?w:b[5]):0});
+    if(o.sk){p.sk=o.sk;if(k==="H")p.def=r1((p.def+clamp((o.sk[3]-62)*.45,-12,14))/2)} // half the projection's glove, half The Show's
     S.names[o.n]=1;
     if(o.t)p.c=o.c.map((x,i)=>({y:D.year+i,s:x[0],o:x[1]||undefined,k:x[2]||undefined}));
     if(o.tax)p.tax=o.tax;
@@ -108,7 +111,7 @@ function newLeague(D,opt){
   const have=n=>Object.values(S.players).find(p=>p.n===n);
   D.top100.forEach((o,i)=>{
     const pot=clamp(Math.round(85-i*.13+gauss(S)*3.5),64,95),got=have(o.n);
-    if(got){got.pot=Math.max(got.pot,pot);return}
+    if(got){got.pot=Math.max(got.pot,pot);if(!got.mlb)got.t=o.t;return}
     addProspect(S,{n:o.n,pos:o.pos,t:o.t,age:19+rnd(S)*3.6,now:clamp(Math.round(56-i*.07+gauss(S)*3),42,61),pot});
   });
   for(const id in S.teams)for(let i=0;i<11;i++)depthProspect(S,id,20+rnd(S)*4);

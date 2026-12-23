@@ -305,8 +305,8 @@ function shopPlayer(S,p){
 /* ---------- turn of the year ---------- */
 function develop(S,p){
   const a=p.age;let d;
-  if(!p.mlb||a<27){const gap=Math.max(0,p.pot-p.ovr),yrs=Math.max(1,27-a);d=gap/yrs*(1.15+gauss(S)*.65)+gauss(S)*1.1;p.pot=clamp(Math.round(p.pot+gauss(S)*2.2-(a>23?1.5:.5)-(isP(p)?0:.9)),Math.round(p.ovr),98)}
-  else d=-M.ageDrop(p,a)-(!isP(p)&&p.ovr>=78?.5:0)+gauss(S)*2.1;
+  if(!p.mlb||a<27){const gap=Math.max(0,p.pot-p.ovr),yrs=Math.max(1,27-a);d=gap/yrs*(1.15+gauss(S)*.65)+gauss(S)*1.1;p.pot=clamp(Math.round(p.pot+gauss(S)*2.2-(a>23?1.1:.3)-(isP(p)?0:.3)),Math.round(p.ovr),98)}
+  else d=-M.ageDrop(p,a)-(!isP(p)&&p.ovr>=78?.15:0)+gauss(S)*2.1;
   if(p.inj&&p.inj>R.games)d-=1.2;
   /* starters who stall move to the bullpen, where the same arm plays up */
   if(p.pos[0]==="SP"&&a>=23.5&&p.ovr<67&&p.pot<74&&rnd(S)<.45){const b=p.b;p.pos=["RP"];p.ovr+=2;p.ovr0+=2;p.pot+=1;p.b=[0,62,r2(b[2]*1.1),b[3],r2(b[4]*.94),b[5]]}

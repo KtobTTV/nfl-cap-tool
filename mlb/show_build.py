@@ -18,7 +18,7 @@ def mean(*k):
 
 SKILLS = {
     "H": [("Contact", mean("contact_left", "contact_right")), ("Power", mean("power_left", "power_right")), ("Plate vision", mean("plate_vision")), ("Fielding", mean("fielding_ability")), ("Arm", mean("arm_strength")), ("Speed", mean("speed"))],
-    "P": [("Strikeouts", mean("k_per_bf")), ("Control", mean("bb_per_bf")), ("Hits allowed", mean("hits_per_bf")), ("Home runs allowed", mean("hr_per_bf")), ("Velocity", mean("pitch_velocity")), ("Stamina", mean("stamina"))],
+    "P": [("Strikeouts", mean("k_per_bf_left", "k_per_bf_right")), ("Control", mean("bb_per_bf")), ("Hits allowed", mean("hits_per_bf_left", "hits_per_bf_right")), ("Home runs allowed", mean("hr_per_bf")), ("Velocity", mean("pitch_velocity")), ("Stamina", mean("stamina"))],
 }
 
 
@@ -45,7 +45,7 @@ def main():
             pos = [c["display_position"]] + [x.strip() for x in (c.get("display_secondary_positions") or "").split(",") if x.strip()]
             pos = ["RP" if x == "CP" else x for x in pos]
             k = "P" if pos[0] in ("SP", "RP") else "H"
-            out.append([c["name"], c["team"], pos, int(c["ovr"]), int(c["age"]), [f(c) for _, f in SKILLS[k]]])
+            out.append([c["name"], c["team_short_name"], pos, int(c["ovr"]), int(c["age"]), [f(c) for _, f in SKILLS[k]]])
         page += 1
         time.sleep(0.15)
     if len(out) < 1000 or not any(r[0] == "Aaron Judge" for r in out):

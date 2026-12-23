@@ -1,11 +1,13 @@
 """Builds data.js for My GM: MLB from the plain tables in data/ (see the README for where they come from).
 Run from anywhere: python mlb/build_data.py"""
-import json, pathlib, sys
+import collections, json, pathlib, re, sys, unicodedata
 
 HERE = pathlib.Path(__file__).parent
 YEAR = 2027
 # How the luxury tax counts deals with deferred money or an average that differs from what is left to pay
 TAX_HIT = {"Shohei Ohtani": 46.1, "Kyle Tucker": 57.1, "Blake Snell": 31.7, "Edwin Díaz": 21.1}
+# Cut short in The Show
+SHOW_NAME = {"Christian Encarnacion": "Christian Encarnacion-Strand"}
 # Starters the projections use mostly in relief
 FORCE_SP = {"Chad Patrick", "Reese Olson", "JP Sears", "Slade Cecconi", "Logan Allen", "Luis Gil"}
 # Ages the contract pages don't give, for players with well under a year of service. Unlisted ones count as 24.
@@ -37,6 +39,47 @@ def money(text):
         else:
             out.append([float(part)])
     return out
+
+
+def plain(name):
+    name = "".join(c for c in unicodedata.normalize("NFD", name) if not unicodedata.combining(c)).lower()
+    return re.sub(r"[^a-z]", "", re.sub(r"\b(jr|sr|ii|iii|iv)\b\.?", "", name))
+
+
+def add_the_show(players, teams):
+    """Overall ratings and skills from data/the_show.json (see show_build.py). Teams and contracts stay ours, which are newer.
+    Its players we have no contract for go to their club's farm if they're young, or else to the open market."""
+    show = json.loads((HERE / "data" / "the_show.json").read_text(encoding="utf-8"))
+    code = {"WAS": "WSH", "OAK": "ATH"}
+    arm = lambda pos: pos[0] in ("SP", "RP")
+    cards, used = collections.defaultdict(list), set()
+    for i, r in enumerate(show["r"]):
+        r[1] = code.get(r[1], r[1])
+        cards[plain(SHOW_NAME.get(r[0], r[0]))].append((i, r))
+    for p in players:
+        found = [x for x in cards[plain(p["n"])] if x[0] not in used and (arm(x[1][2]) == arm(p["pos"]) or p["n"] == "Shohei Ohtani")]
+        if not found:
+            continue
+        # two players with one name: the one on the same team, then the closest age (theirs are from the season, ours for next year)
+        i, r = min(found, key=lambda x: (x[1][1] != p["t"], abs(x[1][4] + 1 - p["age"])))
+        used.add(i)
+        p["ov"] = r[3]
+        if arm(r[2]) == arm(p["pos"]):
+            p["sk"] = r[5]
+            if not arm(p["pos"]):
+                p["pos"] = p["pos"] + [x for x in r[2] if x not in p["pos"] and x != "DH"]
+    names = {plain(p["n"]) for p in players}
+    for i, (n, t, pos, ovr, age, skills) in enumerate(show["r"]):
+        if i in used or plain(n) in names or age > 43:
+            continue
+        o = dict(n=n, t=None, age=age + 0.6, svc=7, pos=[x for x in pos if x != "DH"] or ["DH"], c=[], ov=ovr, sk=skills)
+        if t in teams and age <= 28:
+            o.update(t=t, svc=0.4, c=[[0.82, "", "m"]], farm=1)
+        elif ovr < (69 if t == "FA" else 66):
+            continue
+        names.add(plain(n))
+        players.append(o)
+    return dict(src=show["src"], skills=show["skills"])
 
 
 def build():
@@ -76,9 +119,10 @@ def build():
         if yrs:
             o["ask"] = [int(yrs), float(total)]
         players.append(o)
+    show = add_the_show(players, teams)
     top = [dict(n=n, pos=p, t=t) for _, (n, p, t) in table("prospects_top100.txt")]
     draft = [dict(n=n, pos=p, sch=s) for _, (n, p, s) in table("prospects_draft.txt")]
-    return dict(year=YEAR, asof="2026-12-22", teams=teams, players=players, top100=top, draft=draft)
+    return dict(year=YEAR, asof="2026-12-22", teams=teams, players=players, show=show, top100=top, draft=draft)
 
 
 # Starters without a 2027 projection, and what established ones who are hurt are worth over a full season (our estimate, in wins)
@@ -96,5 +140,5 @@ if __name__ == "__main__":
     print(len(data["players"]), "players,", len(data["teams"]), "teams")
     if "-v" in sys.argv:
         for p in data["players"]:
-            if "b" not in p:
+            if "b" not in p and "ov" not in p:
                 print(p["t"], p["n"], p["pos"], p.get("w"))

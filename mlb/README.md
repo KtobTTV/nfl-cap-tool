@@ -19,15 +19,15 @@ When a new agreement is signed, change `R` and the two descriptions in `startScr
 
 ## Where the data comes from
 
-Everything was read by hand from public pages on December 22 and 23, 2026.
+Apart from MLB The Show, everything was read by hand from public pages on December 22 and 23, 2026.
 
 - `contracts.txt`: 2027 and later pay, age and service time from FanGraphs RosterResource. Arbitration salaries are its estimates. `teams.txt` has its 2027 luxury tax totals; the difference from our own sum (buyouts, deferred money) is carried as each team's "other" charge in 2027 only.
 - `hitters.txt`, `pitchers.txt`: 2027 FanGraphs Depth Charts projections. Positions are ours.
-- `the_show.json`: ratings and skills from MLB The Show 26, written by `show_build.py`.
+- `the_show.json`: overall ratings and skills from MLB The Show 26's final roster update (November 6, 2026), written by `show_build.py` from the game's own public data. The overall is the player's rating here; the projection decides what kind of hitter or pitcher he is. The few without a card get a rating worked out from their projection. Teams stay ours, since trades and signings after November 6 aren't in the game. Its players we have no contract for go to their club's farm if they're 28 or younger, and otherwise to the open market if they're good enough.
 - `free_agents.txt`: who was unsigned when the lockout began (Baseball America, ESPN), with ESPN's contract projections. The WAR estimates are ours.
 - `prospects_top100.txt`: Bleacher Report's offseason top 100. `prospects_draft.txt`: DraftBallr's 2027 consensus board. Only names, positions, teams and schools are kept; potential is drawn at random around the ranking, so it differs in every league. Later drafts, foreign signings and the rest of each farm system are made up.
 - `*_without_projection.txt`, `ages.txt`, `positions.txt`: our own fill-ins for players the pages leave blank.
 
 ## Not in this version
 
-Trading draft picks (the real rules barely allow it), the Rule 5 draft, option years and waivers, qualifying offers, no-trade clauses, and Shohei Ohtani's pitching: he only hits here.
+Trading draft picks (the real rules barely allow it), the Rule 5 draft, option years and waivers, qualifying offers, no-trade clauses, and Shohei Ohtani's pitching: he only hits here, at the rating of his two-way card.
