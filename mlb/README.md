@@ -2,7 +2,8 @@
 
 A Major League Baseball version of My GM: take over a team in the 2026-27 winter, sign free agents, trade, run the draft and play the seasons out. Open it at `mlb/`; it shares nothing with the NFL page except `../sports.js`, the row of sports at the top.
 
-- `index.html` is the page, `app.js` the screens, `engine.js` the rules (payroll, prices, trades, lineups) and `sim.js` the seasons (every plate appearance), playoffs, draft, free agency and the turn of the year. The last two have no page code, so `node mlb/tests/test_engine.js` can play whole leagues.
+- The page opens on `front.js` and `front.css`: every team's real contracts on a diamond or in a list (`#NYY`), and every player in one table (`#players`). It reads `data.js` and never touches a saved league. The game opens at `#gm`.
+- `index.html` is the page, `app.js` the game's screens, `engine.js` the rules (payroll, prices, trades, lineups) and `sim.js` the seasons (every plate appearance), playoffs, draft, free agency and the turn of the year. The last two have no page code, so `node mlb/tests/test_engine.js` can play whole leagues.
 - `data.js` is built from the plain tables in `data/` by `python mlb/build_data.py`. Edit the tables, not `data.js`.
 - A league saves itself in the browser (`mlb-gm-save`) and can be saved to a file.
 

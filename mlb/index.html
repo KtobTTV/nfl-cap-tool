@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My GM: MLB</title>
-<meta name="description" content="Run a Major League Baseball team: real 2027 rosters, contracts and payrolls, free agency, trades, the draft and full seasons.">
+<title>MLB contracts by team, and My GM: MLB</title>
+<meta name="description" content="Every MLB team's contracts on a diamond, player by player. Then run a team yourself: real 2027 rosters, contracts and payrolls, free agency, trades, the draft and full seasons.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <script src="../sports.js" defer></script>
@@ -29,6 +29,7 @@ b{font-weight:600}.num{font-variant-numeric:tabular-nums}
 .btn:hover{border-color:var(--accent)}
 .btn.go{background:var(--accent);border-color:var(--accent);color:var(--ink)}.btn.go:hover{filter:brightness(1.1)}
 .btn.sm{min-height:34px;padding:0 11px;font-size:13px}
+a.btn{display:inline-flex;align-items:center;color:var(--text);text-decoration:none}
 .btn[disabled]{opacity:.45;cursor:default;border-color:var(--line)}
 select,input[type=number],input[type=search]{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);padding:0 10px;font-size:14px;max-width:100%}
 .lnk{background:none;border:0;padding:0;font-weight:600;cursor:pointer;text-align:left}.lnk:hover{text-decoration:underline;text-underline-offset:3px}
@@ -124,9 +125,12 @@ dialog::backdrop{background:#000a}
 }
 @media (prefers-reduced-motion:no-preference){.meter i{transition:width .3s}}
 </style>
+<link rel="stylesheet" href="front.css">
 </head>
 <body>
-<div id="app"></div>
+<div id="front" hidden></div>
+<div id="app" hidden></div>
+<dialog id="fdlg" aria-label="Details"></dialog>
 <dialog id="dlg" aria-label="Details"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>My GM needs JavaScript.</noscript>
@@ -134,5 +138,6 @@ dialog::backdrop{background:#000a}
 <script src="engine.js"></script>
 <script src="sim.js"></script>
 <script src="app.js"></script>
+<script src="front.js"></script>
 </body>
 </html>

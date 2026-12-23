@@ -1,6 +1,7 @@
 /* My GM: MLB. The screens. Every change goes through act(), which saves and redraws. */
 (function(){
 "use strict";
+/* the front page (front.js) is what opens first. This file only draws at #gm. */
 const M=MLB,D=MLB_DATA,KEY="mlb-gm-save",$=(s,e)=>(e||document).querySelector(s);
 let S=null,ui={tab:"home",sort:{},trade:{with:null,out:[],in:[]},fa:{pos:"All",q:""},lg:"standings",farm:"mine",roster:"lineup",start:{team:null,rules:"tax"},busy:false};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -21,7 +22,7 @@ function act(f){const r=f();save();draw();return r}
 function startScreen(){
   const s=ui.start,grp=(lg,dv)=>`<div><h3>${lg==="AL"?"American":"National"} League ${dv}</h3>${Object.entries(D.teams).filter(([,t])=>t.lg===lg&&t.div===dv).map(([id,t])=>
     `<button class="tm" data-pick="${id}" aria-pressed="${s.team===id}">${logo(id)}<span class="g"><b>${full(id)}</b><small>${$m(t.tax)} payroll</small></span></button>`).join("")}</div>`;
-  $("#app").innerHTML=`<div class="start"><h1>Run a big league club</h1>
+  $("#app").innerHTML=`<div class="start"><p style="margin-bottom:18px"><a class="btn sm back" href="#">← Teams</a></p><h1>Run a big league club</h1>
     <p class="lede" style="margin-top:10px;font-size:17px">Real 2027 rosters and contracts. Sign free agents, make trades, draft, and play the seasons out. You take over in the middle of the winter.</p>
     <h2 class="sr">Payroll rules</h2><div class="rules" style="margin-top:22px">
       <label><input type="radio" name="rules" value="tax" ${s.rules==="tax"?"checked":""}><span><b>Luxury tax</b><small>The rules of the agreement that ran out on December 1, 2026. No cap: teams over $244M pay a tax that climbs.</small></span></label>
@@ -43,6 +44,7 @@ function badge(k){
   if(k==="farm")return S.dr&&!S.drafted?"!":"";return"";
 }
 function draw(){
+  if(location.hash!=="#gm")return; // the front page is showing: front.js draws the game when it opens
   if(!S)return startScreen();
   const t=T(me()),R=S.teams[me()],pay=M.payroll(S,me()),room=M.room(S,me()),[rk]=rankOf(me()),cap=M.capOn(S,S.year),line=cap?M.capAt(S.year):M.lineOf(S.year)[0],tax=M.taxBill(S,me());
   document.documentElement.style.setProperty("--accent",t.c1);
@@ -58,7 +60,7 @@ function draw(){
       <div class="tile"><span>Roster</span><b>${M.roster(S,me()).length}</b><small>of ${M.R.control}</small></div>
       <div class="tile"><span>Strength</span><b>${ord(rk)}</b><small>of 30</small></div>
       <div class="tile"><span>Owner's trust</span><b>${Math.round(R.trust)}</b></div>
-    </div><div class="menu"><button class="btn sm" data-a="file">League file</button></div></header>
+    </div><div class="menu"><a class="btn sm back" href="#">← Teams</a><button class="btn sm" data-a="file">League file</button></div></header>
     <div class="shell"><div class="rail" role="tablist" aria-label="Sections">${TABS.map(([k,n])=>{const b=badge(k);return`<button role="tab" aria-selected="${ui.tab===k}" data-tab="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${n}${b?`<i>${b}</i>`:""}</button>`}).join("")}</div>
     <main>${VIEW[ui.tab]()}</main></div>${dock()}`;
   for(const[k,y]of keep){const e=$(`[data-keep="${k}"]`);if(e)e.scrollTop=y}
@@ -352,6 +354,7 @@ document.addEventListener("change",e=>{
 document.addEventListener("input",e=>{if("q"in e.target.dataset){ui.fa.q=e.target.value;const c=e.target.selectionStart;draw();const n=$("[data-q]");n.focus();n.setSelectionRange(c,c)}});
 $("#dlg").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 try{const x=localStorage.getItem(KEY);if(x)S=JSON.parse(x)}catch(e){S=null}
-draw();
-window.MLBGM={get S(){return S},ui,draw};
+window.MLBGM={get S(){return S},ui,draw,esc,logo,ov,team:()=>S&&S.team,
+  status:()=>S&&`the ${T(me()).name}: ${S.phase==="off"?`${S.year} offseason`:S.phase==="season"?`${S.year} season, ${S.teams[me()].w}–${S.teams[me()].l}`:S.phase==="playoffs"?`${S.year} playoffs`:`${S.year} is over`}`,
+  suggest(id){if(!S)ui.start.team=id}};
 })();
