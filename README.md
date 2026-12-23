@@ -79,6 +79,9 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - Recruits, transfers and your own players all choose the same way (`util`): winning, money, minutes, distance from home and how well you've recruited them. The chance shown is the chance used.
 - My GM is laid out like the NFL one: tabs down the left (four along the bottom plus More on a phone), team numbers on top, the stages of the year, and the next step at the bottom. `draw()` in `ui.js` builds it, and `body.mygm` turns its styles on.
 - Saves live in the browser's IndexedDB, not localStorage, because a league is about 1.5 MB.
+- The Roster tab's depth chart is saved in `G.dep` (`E.depth`, `E.setDepth`) and sets the minutes in games. Drag works with a mouse, a long press or the arrow keys.
+- Playing a week shows the calendar turning, then a summary built in `recap()` from the news and games since the last one.
+- `build_data.py` also stores the current AP poll, which is the ranking next to school names until the game's own poll takes over.
 - `node tests/test_cbb.js` plays 16 seasons and checks the brackets, box scores, rosters and budgets.
 
 ## College football

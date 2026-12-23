@@ -64,7 +64,37 @@ function auto(ros){
   if(s<200&&l.length){var k=Math.min(l.length,9);for(i=0;s<200;i=(i+1)%k){if(m[l[i].id]<40)m[l[i].id]++,s++;else if(k*40<=s)break}}
   return m;
 }
+// Five spots, set by position and height, since the source lists only guards, forwards and centers. A full roster has three of each.
+var SPOTS=["PG","SG","SF","PF","C"],SPOTN={PG:"Point guard",SG:"Shooting guard",SF:"Small forward",PF:"Power forward",C:"Center"},NEED=3;
+function spot(p){return p.p==="G"?p.h<=75?"PG":"SG":p.p==="C"||p.h>=82?"C":p.h<=79?"SF":"PF"}
+// The depth chart, best first at each spot: yours if you've set one, otherwise the staff's. Hurt players wait at the bottom.
+function depth(t){
+  var ros=G.t[t].ros,d={},used={},i;SPOTS.forEach(function(s){d[s]=[]});
+  if(t===G.me&&G.dep)SPOTS.forEach(function(s){(G.dep[s]||[]).forEach(function(id){var p=ros.filter(function(q){return q.id===id})[0];if(p&&!used[id]){used[id]=1;d[s].push(p)}})});
+  else{
+    var m=t===G.me&&G.min?minutes(t):auto(ros),z=function(p){return p.h+(p.p==="C"?2:p.p==="G"?-1.5:0)};
+    ros.slice().sort(function(a,b){return (m[b.id]||0)-(m[a.id]||0)||b.r-a.r}).slice(0,5).filter(function(p){return !p.inj}).sort(function(a,b){return z(a)-z(b)}).forEach(function(p,i){used[p.id]=1;d[SPOTS[i]].push(p)});
+  }
+  ros.filter(function(p){return !used[p.id]}).sort(function(a,b){return b.r-a.r}).forEach(function(p){d[spot(p)].push(p)});
+  SPOTS.forEach(function(s){d[s]=d[s].filter(function(p){return !p.inj}).concat(d[s].filter(function(p){return p.inj}))});
+  return d;
+}
+function setDepth(id,s,at){   // move one of your players to a spot
+  var d=depth(G.me),n={};SPOTS.forEach(function(k){n[k]=d[k].map(function(p){return p.id}).filter(function(x){return x!==id})});
+  n[s].splice(Math.max(0,Math.min(at,n[s].length)),0,id);G.dep=n;G.min=null;dirty(G.me);
+}
+// Minutes from the depth chart: the starter gets most of a spot's 40, more if he's much better than the next man
+function depMin(){
+  var d=depth(G.me),m={},s=0,l=[],k,i,pass;
+  SPOTS.forEach(function(sp){d[sp].filter(function(p){return !p.inj}).forEach(function(p,i){l.push([p,i]);var nx=d[sp][1],x=i===0?nx&&!nx.inj?Math.round(cl(28+(p.r-nx.r)*.5,22,34)):34:i===1?40-m[d[sp][0].id]:0;m[p.id]=x;s+=x})});
+  l.sort(function(a,b){return a[1]-b[1]||b[0].r-a[0].r});
+  // an empty or thin spot leaves minutes over: the next men in line share them
+  for(pass=0;pass<2;pass++)for(k=0;s<200&&k<40;k++)for(i=0;i<l.length&&s<200;i++)if(m[l[i][0].id]<(pass?40:l[i][1]?22:36)&&(pass||i<9)){m[l[i][0].id]++;s++}
+  for(k in m)if(!m[k])delete m[k];
+  return m;
+}
 function minutes(t){
+  if(t===G.me&&!G.min&&G.dep)return depMin();
   if(t===G.me&&G.min){
     var m={},s=0,ros=G.t[t].ros;ros.forEach(function(p){var x=G.min[p.id]||0;if(x&&!p.inj){m[p.id]=x;s+=x}});
     if(Math.abs(s-200)<1)return m;
@@ -361,6 +391,11 @@ function act(p,k){        // spend coaching hours: call 1, scout 2, visit 4
   if(k==="visit"){if(p.vis)return false;p.vis=1;p.rel=Math.round((p.rel+.45)*100)/100}
   G.hrs-=c;return true;
 }
+// How the high school classes compare: five-stars count most
+function classes(){
+  var l=G.t.map(function(T,t){return [t,sum(T.cm.map(function(p){return !p.y&&p.star?[0,0,2,6,14,24][p.star]:0})),T.cm.filter(function(p){return !p.y&&p.star}).length]});
+  return l.sort(function(a,b){return b[1]-a[1]||G.t[b[0]].pr-G.t[a[0]].pr});
+}
 function seen(p){         // the rating you can see: [low, high]
   if(p.y||p.sc>=2)return [Math.round(p.r),Math.round(p.r)];
   var w=p.sc?2:5,m=p.sc?(p.r*2+p.sr)/3:p.sr;return [Math.round(cl(m-w,30,99)),Math.round(cl(m+w,30,99))];
@@ -407,7 +442,7 @@ function jobs(){          // schools that want you
 function takeJob(t){
   G.t[G.me].ros.forEach(function(p){delete p.np;delete p.cut});
   G.rec.forEach(function(p){if(p.of)delete p.of;p.su=p.su.filter(function(s){return s[0]!==t});p.rel=0});
-  G.me=t;G.min=null;G.trust=60;G.years=0;G.fired=false;G.jobs=[];G.rep=0;
+  G.me=t;G.min=G.dep=null;G.trust=60;G.years=0;G.fired=false;G.jobs=[];G.rep=0;
   G.t[t].ros.forEach(function(p){if(!gone(p))p.np=askStay(p)});dirty();say("good","You took over "+D.teams[t].n);
 }
 function draft(){         // 60 picks. Young, tall and good go first.
@@ -452,7 +487,7 @@ function openPortal(){
   G.por.sort(function(a,b){return b.r-a.r});
   G.por.forEach(function(p,i){p.rk=i+1;p.ask=worth(p);suitors(p,ri(4,8));p.dw=i<60?ri(1,3):i<400?ri(1,4):ri(2,5)});
   G.rec.forEach(function(p){if(p.to==null)p.dw=ri(1,3)});
-  G.min=null;dirty();
+  G.min=G.dep=null;dirty();
 }
 function portalRound(){
   var l=G.por.concat(G.rec).filter(function(p){return p.to==null&&p.dw<=G.rd}).sort(function(a,b){return b.r-a.r});
@@ -482,13 +517,13 @@ function newYear(){
     X.ros.forEach(function(p){hist(p);grow(p);p.y++;p.pay=p.np||0});
     X.cm.forEach(function(p){if(p.y){hist(p);grow(p)}p.y++;p.st=null;p.pay=p.pay||0});
     X.ros=X.ros.concat(X.cm);X.cm=[];
-    X.ros.forEach(function(p){p.st=null;["np","rel","of","su","dw","sc","sr","cd","vis","mk","nq","to","ask","inj","in","mad"].forEach(function(k){delete p[k]})});
+    X.ros.forEach(function(p){p.st=null;["np","rel","of","su","dw","sc","sr","cd","vis","mk","nq","to","ask","inj","in","mad","fav"].forEach(function(k){delete p[k]})});
     X.w=X.l=X.cw=X.cl=X.pf=X.pa=0;X.cq=Math.round(100*(X.cq*.55+nrm(0,1.6)))/100;X.od*=.5;
   });
   if(G.y===2028)moves();
   G.ph="new";G.mu=0;dirty();
   G.mu=sum(G.t.map(function(_,t){return rate(t).em}))/G.t.length;dirty();
-  G.gs=schedule();G.bx={};G.wk=1;G.ct=null;G.br=null;G.por=null;G.dr=null;G.aw=null;G.jobs=[];G.min=null;G.plan={};G.hrs=HOURS;G.ph0=false;G.ph="season";
+  G.gs=schedule();G.bx={};G.wk=1;G.ct=null;G.br=null;G.por=null;G.dr=null;G.aw=null;G.jobs=[];G.min=G.dep=null;G.plan={};G.hrs=HOURS;G.ph0=false;G.ph="season";
   makeClass();setGoal();poll();G.pre=G.top.slice();
 }
 function hist(p){if(!p.st||!p.st[0])return;(p.hx=p.hx||[]).push([G.y-(G.ph==="ready"?1:0),p.fr!=null&&p.to!=null?p.fr:-1,Math.round(p.r)].concat(p.st))}
@@ -571,7 +606,9 @@ function start(data,me,seed){
   D.left.forEach(function(g){G.gs.push([g[0],g[1],g[2],g[3],g[4]])});
   // pick up at the next full week of games
   var c={};D.left.forEach(function(g){c[wkOf(g[0])]=(c[wkOf(g[0])]||0)+1});G.wk=1;while((c[G.wk]||0)<60&&G.wk<LASTWK)G.wk++;
-  G.swk=G.wk;makeClass();setGoal();poll();return G;
+  G.swk=G.wk;makeClass();setGoal();poll();
+  if(D.ap)G.top=D.ap.map(function(x){return x[1]});   // the real AP poll until the first new one
+  return G;
 }
 function load(data,g){D=data;G=g;dirty();return G}
 function clean(){G.t.forEach(function(T){delete T.c_});return G}
@@ -581,6 +618,6 @@ function find(id){for(var t=0;t<G.t.length;t++){var r=G.t[t].ros;for(var i=0;i<r
 root.E={pays:pays,SK:SK,ST:ST,YR:YR,TYPES:TYPES,OFF:OFF,DEF:DEF,REG:REG,RN:RN,CAP:CAP,LASTWK:LASTWK,ROUNDS:ROUNDS,HOURS:HOURS,SLOT:SLOT,
   start:start,load:load,clean:clean,week:week,confRound:confRound,ncaaRound:ncaaRound,openPortal:openPortal,portalRound:portalRound,newYear:newYear,takeJob:takeJob,
   rate:rate,dirty:dirty,ranks:ranks,winp:winp,edge:edge,auto:auto,minutes:minutes,table:table,myWeek:myWeek,wkOf:wkOf,poll:poll,nextOpp:nextOpp,alive:alive,finishOf:finishOf,finishText:finishText,goalMet:goalMet,
-  worth:worth,market:market,level:level,odds:odds,wouldBe:wouldBe,stayP:stayP,stayErr:stayErr,askStay:askStay,spring:spring,room:room,cash:cash,owed:owed,nextBud:nextBud,offersOut:offersOut,offer:offer,act:act,seen:seen,role:role,back:back,gone:gone,find:find,val:val,near:near,
+  worth:worth,market:market,level:level,odds:odds,wouldBe:wouldBe,stayP:stayP,stayErr:stayErr,askStay:askStay,spring:spring,room:room,cash:cash,owed:owed,nextBud:nextBud,offersOut:offersOut,offer:offer,act:act,seen:seen,role:role,back:back,gone:gone,SPOTS:SPOTS,SPOTN:SPOTN,NEED:NEED,spot:spot,depth:depth,setDepth:setDepth,classes:classes,find:find,val:val,near:near,
   G:function(){return G},D:function(){return D}};
 })(typeof window!=="undefined"?window:globalThis);

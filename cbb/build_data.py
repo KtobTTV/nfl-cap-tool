@@ -8,7 +8,7 @@ Reads the open hoopR data (CC BY 4.0): rosters, box scores since 2022, this seas
 team ratings it carries. Writes teams, players (rated by us), this season's stats so far and every game
 left to play. Only our own ratings are stored.
 """
-import json, math, pathlib, re, sys
+import json, math, pathlib, re, sys, urllib.request
 import numpy as np
 import pandas as pd
 
@@ -218,7 +218,12 @@ last = max(d[0] for d in done)
 left = [g for g in left if g[0] >= last]
 d0 = min(d[0] for d in done)
 off = lambda s: (pd.Timestamp(s) - pd.Timestamp(d0)).days
-data = dict(asOf=last, d0=d0, confs=[[CONFS[c][0], CONFS[c][1]] for c in cf], teams=teams, nd=nd,
+# This week's AP poll, from ESPN: [rank, team] in order
+with urllib.request.urlopen("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/rankings", timeout=30) as r:
+    ap = next(p for p in json.load(r)["rankings"] if p["name"].startswith("AP"))
+at = {t["id"]: i for i, t in enumerate(teams)}
+poll = [[x["current"], at[int(x["team"]["id"])]] for x in ap["ranks"]]
+data = dict(asOf=last, ap=poll, apDate=ap["date"][:10], d0=d0, confs=[[CONFS[c][0], CONFS[c][1]] for c in cf], teams=teams, nd=nd,
             done=[[off(g[0])] + g[1:] for g in sorted(done)], left=[[off(g[0])] + g[1:] for g in sorted(left)], players=out)
 OUT.write_text("window.CBB=" + json.dumps(data, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + ";\n", encoding="utf-8")
 print("wrote", OUT, OUT.stat().st_size, "bytes;", len(done), "played,", len(left), "left, through", last)

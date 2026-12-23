@@ -13,6 +13,13 @@ for(const [school,seed] of [["Duke",1],["Murray St",2],["Yale",3],["Le Moyne",4]
   let G=E.start(D,at(school),seed);
   // the season starts from the real records
   G.t.forEach((T,t)=>assert.equal(T.w+T.l,D.nd[t][0]+D.nd[t][1]+D.done.filter(g=>g[1]===t||g[2]===t).length));
+  // the depth chart: everyone is on it once, a move sticks, and the minutes always add up
+  {const me=G.me,ids=()=>{const d=E.depth(me);return E.SPOTS.flatMap(s=>d[s].map(p=>p.id))},sum=()=>Object.values(E.minutes(me)).reduce((a,b)=>a+b,0);
+    assert.deepEqual(ids().sort(),G.t[me].ros.map(p=>p.id).sort());
+    const q=E.depth(me).PG[0];E.setDepth(q.id,"C",0);if(!q.inj)assert.equal(E.depth(me).C[0].id,q.id);assert.deepEqual(ids().sort(),G.t[me].ros.map(p=>p.id).sort());assert(Math.abs(sum()-200)<1,"minutes "+sum());
+    const h=E.depth(me).SG[0],was=h.inj;h.inj=h.inj||{w:3,x:"test"};assert(!E.minutes(me)[h.id],"hurt players sit");assert(Math.abs(sum()-200)<1);h.inj=was;
+    G.t[me].ros.forEach(p=>E.setDepth(p.id,"PG",0));assert(Math.abs(sum()-200)<1,"everyone at one spot: "+sum());
+    if(seed%2)G.dep=null}   // two of the four schools play their season on the odd one
   for(let y=0;y<4;y++){
     while(G.ph==="season")E.week();
     while(G.ph==="conf")E.confRound();
