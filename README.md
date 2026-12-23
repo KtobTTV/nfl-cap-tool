@@ -34,6 +34,16 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - Team logos load from ESPN's image server. They are the property of their teams and the NFL.
 - My GM's effects (stamps, the calendar sweep, final scores, rolling numbers) come from one place, `fxSee` in `index.html`. It runs after every redraw, compares the plan with how it looked before, and plays the effect for whatever changed, so new kinds of moves only need a line in `fxDiff`. They never block a click, and they stay off when the device asks for less motion.
 
+## Playing with friends
+
+**Play with friends** in My GM starts a shared league: each player runs one team from their own computer. Free agency days, the draft, every week and the next year wait until everyone has advanced, and trades between players need the other one's yes.
+
+- The league is kept in a free Firebase Realtime Database. Its address is `MPDB` in `index.html`; leave that empty to hide the feature. `firebase-rules.json` is what the database's Rules tab has to hold.
+- There are no accounts. A league is found by its 12-letter code only, and anyone with the code can join and make moves.
+- Every save goes through only if it follows the last one, so two players can't overwrite each other. The later one's moves are put on top of the new plan, or taken back if they clash.
+- Draft stars stay in each player's own browser. A drafted prospect's potential shows only to the player who took him until the season starts. Only a team's own player can tag, tender or call plays for it, and when two players meet, nobody calls plays.
+- `node tests/test_shared_league.js` checks how two players' moves are combined.
+
 ## Refreshing the data
 
 A GitHub Action (`.github/workflows/refresh-data.yml`) pulls fresh contracts and stats every Tuesday (after Monday night's game) and republishes the site when anything changed. To refresh right away, open the **Actions** tab, pick **Refresh contracts and stats**, and click **Run workflow**.

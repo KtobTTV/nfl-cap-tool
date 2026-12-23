@@ -71,10 +71,12 @@ competing offers, draft trades, injuries, awards, All-Pros, career stats, histor
 **Added alongside it:** contract extensions, trades during the season, games you can watch, a depth chart you set yourself with roster limits and
 injured reserve, ratings that change every week, a new draft class every year, rosters and images of past seasons.
 
+**Also built:** shared leagues, where friends each run a team online.
+
 **Next, in this order:**
 1. Scouting: spend scouts to narrow a prospect's rating range.
 2. Contract talks over several rounds, with guarantees, incentives and no-trade clauses.
 3. Practice squad moves and weekly waivers.
 4. Ability tiers for stars, and weather for late-season games.
 
-**Left out:** playing the game with a controller, card packs, coach outfits, online leagues, broadcast packages.
+**Left out:** playing the game with a controller, card packs, coach outfits, broadcast packages.
