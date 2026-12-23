@@ -3,7 +3,7 @@
 "use strict";
 /* the front page (front.js) is what opens first. This file only draws at #gm. */
 const M=MLB,D=MLB_DATA,KEY="mlb-gm-save",$=(s,e)=>(e||document).querySelector(s);
-let S=null,ui={tab:"home",sort:{},trade:{with:null,out:[],in:[]},fa:{pos:"All",q:""},lg:"standings",farm:"mine",roster:"lineup",start:{team:null,rules:"tax"},busy:false};
+let S=null,ui={tab:"",look:null,keep:{side:"H",sort:"price"},recap:"me",sort:{},trade:{with:null,out:[],in:[]},fa:{pos:"All",q:""},lg:"standings",farm:"mine",roster:"lineup",start:{team:null,rules:"tax"},busy:false};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $m=x=>(x<0?"−$":"$")+Math.abs(x).toFixed(Math.abs(x)>=100?0:1)+"M",f3=x=>x.toFixed(3).replace(/^0/,""),ip=o=>Math.floor(o/3)+"."+o%3;
 const PL=id=>S.players[id],me=()=>S.team,T=id=>S.meta[id];
@@ -14,6 +14,17 @@ const ov=n=>`<span class="ov ${n>=82?"a":n>=73?"b":n<62?"d":""}">${n}</span>`;
 const pn=(p,x)=>`<button class="lnk" data-p="${p.id}">${esc(p.n)}</button>${x===0?"":` <span class="mut">${p.pos[0]}</span>`}`;
 const hurt=p=>p.inj&&p.inj>(S.day||0)?` <span class="tag r" title="${esc(p.part||"injury")}">${p.inj-S.day>150?"Out for the year":"Out "+Math.max(1,Math.round((p.inj-(S.day||0))/7))+" wk"}</span>`:"";
 const ord=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
+/* ---------- colors ---------- */
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),lum=c=>{const v=rgb(c).map(x=>(x/=255)<=.04?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+const mix=(c,t)=>"#"+rgb(c).map(x=>Math.round(x+(255-x)*t).toString(16).padStart(2,"0")).join("");
+const con=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const inkOn=c=>con(c,"#ffffff")>=con(c,"#06080c")?"#ffffff":"#06080c";
+/* red already means "over the tax line" here, and black looks switched off, so neither leads a page */
+function hue(c){const[r,g,b]=rgb(c),x=Math.max(r,g,b),n=Math.min(r,g,b),d=x-n;if(!d)return[0,0];const h=x===r?((g-b)/d+6)%6:x===g?(b-r)/d+2:(r-g)/d+4;return[h*60,d/x]}
+function accent(t){
+  let c=[t.c1,t.c2].find(c=>{const[h,s]=hue(c);return!(s>.4&&(h<=10||h>=335))&&!(s<.2&&lum(c)<.2)});if(!c)return"#e8eef6";
+  for(let k=0,o=c;;k+=.05){o=mix(c,k);if(lum(o)>.12||k>.9)return o}
+}
 function toast(x,no){const t=$("#toast");t.className=no?"no":"";t.textContent=x;clearTimeout(toast.t);toast.t=setTimeout(()=>t.textContent="",4200)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("This browser is out of room to save. Use Save file to keep your league.",true)}}
 function act(f){const r=f();save();draw();return r}
@@ -34,47 +45,64 @@ function startScreen(){
 
 /* ---------- frame ---------- */
 const ICON={home:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>',roster:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3-6 6.500-6s5.900 2 6.500 6M16 5a3.500 3.500 0 010 6.500M18 14.500c2 .8 3.200 2.600 3.500 5.500"/>',pay:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',fa:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.6-4 3-6 6.500-6s5.900 2 6.500 6M19 7v6M16 10h6"/>',trade:'<path d="M4 8h15l-4-4M20 16H5l4 4"/>',farm:'<path d="M12 21V9M12 13C7 13 5 10 5 6c4 0 7 2 7 7zM12 11c0-4 2.500-6.500 7-6.500 0 4-2.500 6.500-7 6.500z"/>',league:'<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 14v4M8 20h8"/>'};
-const TABS=[["home","Home"],["roster","Roster"],["pay","Payroll"],["fa","Signings"],["trade","Trades"],["farm","Farm"],["league","League"]];
+Object.assign(ICON,{keep:'<path d="M4 20h16M5 15l9-9 3 3-9 9H5zM13 7l3 3"/>',season:'<path d="M12 21L3 12l9-9 9 9z"/><path d="M12 13v-2"/>',pay:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>',draft:'<path d="M4 6h16M4 12h16M4 18h9M17 16l2 2 3-4"/>',roster:'<path d="M8 4l-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z"/>',recaps:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7.5 9h6M7.5 13h6"/>',history:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'});
+/* the season screen takes the first place once games are played */
+const TABS=()=>[...(S.phase==="off"?[]:[["season",S.phase==="season"?"Season":"Playoffs"]]),["keep","Re-sign"],["fa","Free agents"],["pay","Contracts"],["trade","Trades"],["draft","Draft"],["farm","Farm"],["roster","Roster"],["league","League"],["recaps","Recaps"],["history","History"]];
+const first=()=>S.phase==="off"?"keep":"season";
 function rankOf(id){const L=Object.keys(S.teams).map(t=>[t,M.strength(S,t).all]).sort((a,b)=>b[1]-a[1]);return[L.findIndex(x=>x[0]===id)+1,L.find(x=>x[0]===id)[1]]}
 const optsDue=()=>M.roster(S,me()).filter(p=>p.opt);
 function badge(k){
-  if(k==="home")return S.phase==="off"&&optsDue().length||"";
+  if(k==="keep")return S.phase==="off"&&S.week<M.R.faWeeks&&keepRows().filter(x=>x.state==="open").length||"";
   if(k==="roster")return M.mustFix(S)&&S.phase!=="end"?"!":"";
   if(k==="fa")return Object.keys(S.offers).length||"";
-  if(k==="farm")return S.dr&&!S.drafted?"!":"";return"";
+  if(k==="draft")return S.dr&&!S.drafted?"!":"";return"";
 }
 function draw(){
   if(location.hash!=="#gm")return; // the front page is showing: front.js draws the game when it opens
   if(!S)return startScreen();
-  const t=T(me()),R=S.teams[me()],pay=M.payroll(S,me()),room=M.room(S,me()),[rk]=rankOf(me()),cap=M.capOn(S,S.year),line=cap?M.capAt(S.year):M.lineOf(S.year)[0],tax=M.taxBill(S,me());
-  document.documentElement.style.setProperty("--accent",t.c1);
-  const lum=c=>{const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(x=>x<=.04?x/12.9:Math.pow((x+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2]};
-  document.documentElement.style.setProperty("--ink",lum(t.c1)>.22?"#0a0d12":"#fff");
-  const rec=S.phase==="off"?`${S.year} offseason`:`${R.w}–${R.l}, ${ord(M.standings(S,t.lg,t.div).findIndex(x=>x.id===me())+1)} in the ${t.lg} ${t.div}`;
-  const scroll=window.scrollY,keep=[...document.querySelectorAll("[data-keep]")].map(e=>[e.dataset.keep,e.scrollTop]);
-  $("#app").innerHTML=`<header class="top"><div class="club">${logo(me())}<div><h1>${esc(full(me()))}</h1><small>${rec}</small></div></div>
+  if(!TABS().some(([k])=>k===ui.tab))ui.tab=first();
+  if(ui.look===me()||!S.teams[ui.look])ui.look=null;
+  const id=ui.look||me(),t=T(id),R=S.teams[id],pay=M.payroll(S,id),room=M.room(S,id),[rk]=rankOf(id),cap=M.capOn(S,S.year),line=cap?M.capAt(S.year):M.lineOf(S.year)[0],n=M.roster(S,id).length;
+  const rs=document.documentElement.style,ac=accent(t);let tx=ac;for(let k=0;con(tx,"#151c26")<4.6&&k<1;k+=.05)tx=mix(ac,k);
+  rs.setProperty("--accent",ac);rs.setProperty("--ink",inkOn(ac));rs.setProperty("--accent-text",tx);
+  const rec=S.phase==="off"?`${t.lg} ${t.div}, ${S.year} offseason`:`${R.w}–${R.l}, ${ord(M.standings(S,t.lg,t.div).findIndex(x=>x.id===id)+1)} in the ${t.lg} ${t.div}`;
+  const tile=(n,v,s,w,bad)=>`<div class="tile ${bad?"neg":""}"><span>${n}</span><b>${v}</b>${s?`<small>${s}</small>`:""}<i><u style="width:${M.clamp(w*100,0,100)}%"></u></i></div>`;
+  const scroll=window.scrollY,rail=$(".rail"),rx=rail?rail.scrollLeft:0,keep=[...document.querySelectorAll("[data-keep]")].map(e=>[e.dataset.keep,e.scrollTop]);
+  $("#app").innerHTML=`<header class="top"><div class="club"><button class="arrow" data-a="lookstep" data-n="-1" aria-label="Look at the previous team"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="who"><button data-a="lookpick" aria-haspopup="dialog" aria-label="${esc(full(id))}, look at another team">${logo(id)}<h1>${T(id).city?`<span class="city">${esc(T(id).city)} </span>`:""}${esc(T(id).name)}</h1><i></i></button><small>${rec}</small></div>
+      <button class="arrow" data-a="lookstep" data-n="1" aria-label="Look at the next team"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
     <div class="tiles">
-      <div class="tile"><span>Payroll</span><b>${$m(pay)}</b></div>
-      <div class="tile"><span>${cap?"Cap room":"To the tax line"}</span><b class="${pay>line?"bad":""}">${$m(M.r1(line-pay))}</b></div>
-      <div class="tile"><span>Budget left</span><b class="${room<0?"bad":""}">${$m(room)}</b></div>
-      <div class="tile"><span>Roster</span><b>${M.roster(S,me()).length}</b><small>of ${M.R.control}</small></div>
-      <div class="tile"><span>Strength</span><b>${ord(rk)}</b><small>of 30</small></div>
-      <div class="tile"><span>Owner's trust</span><b>${Math.round(R.trust)}</b></div>
+      ${tile("Budget left",$m(room),"",room/R.budget*4,room<0)}
+      ${tile(cap?"Cap room":(pay>line?"Over":"Under")+'<span class="hs"> the</span> tax<span class="hs"> line</span>',$m(cap?M.r1(line-pay):Math.abs(M.r1(line-pay))),"",pay/line,pay>line)}
+      ${tile("Roster",n,`of ${M.R.control}`,n/M.R.control)}
+      ${tile("Strength",ord(rk),"of 30",(31-rk)/30)}
+      ${ui.look?"":tile("Trust",Math.round(R.trust),"",R.trust/100,R.trust<30)}
     </div><div class="menu"><a class="btn sm back" href="#">← Teams</a><button class="btn sm" data-a="file">League file</button></div></header>
-    <div class="shell"><div class="rail" role="tablist" aria-label="Sections">${TABS.map(([k,n])=>{const b=badge(k);return`<button role="tab" aria-selected="${ui.tab===k}" data-tab="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${n}${b?`<i>${b}</i>`:""}</button>`}).join("")}</div>
-    <main>${VIEW[ui.tab]()}</main></div>${dock()}`;
+    <div class="shell"><div class="rail" role="tablist" aria-label="Sections">${TABS().map(([k,n])=>{const b=badge(k),on=!ui.look&&ui.tab===k;return`<button role="tab" aria-selected="${on}" data-tab="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${n}${b?`<i>${b}</i>`:""}</button>`}).join("")}</div>
+    <main>${ui.look?lookAt(id):stages()+VIEW[ui.tab]()}</main></div>${dock()}`;
+  const st=$('.steps'),now=$('.steps .now');if(now&&st.scrollWidth>st.clientWidth)st.scrollLeft=now.offsetLeft-st.offsetLeft-30;
+  const nr=$(".rail"),sel=$('.rail [aria-selected="true"]');nr.scrollLeft=rx;if(sel&&nr.scrollWidth>nr.clientWidth&&draw.tab!==ui.tab)nr.scrollLeft=sel.offsetLeft-nr.clientWidth/2+sel.offsetWidth/2;draw.tab=ui.tab;
   for(const[k,y]of keep){const e=$(`[data-keep="${k}"]`);if(e)e.scrollTop=y}
   window.scrollTo(0,scroll);
 }
+/* the year as a row of stages, and what this one is for */
+function stages(){
+  const off=S.phase==="off",L=off?["Re-sign and decide","Signings, weeks 1 to 3","Weeks 4 to 6","Weeks 7 and 8","Opening day"]:["First half","Draft","Trade deadline","Last stretch","Playoffs","Season over"];
+  const i=off?(S.week<1?0:S.week<3?1:S.week<6?2:S.week<8?3:4):S.phase==="end"?5:S.phase==="playoffs"?4:S.dr&&!S.drafted?1:S.day<S.draftDay?0:S.day<S.deadline?2:3;
+  const W=off?[["Decide who to keep.","Extend players in their last year here, or let them play it out. Trades are open too. When you open signings, the other teams start bidding."],["Sign free agents.","Send offers on the Free agents tab, then play the week. The best players go first."],["Keep looking.","Asking prices drop every week a player stays unsigned."],["Last calls.","Most of the good players are gone. The ones left take short deals."],["Get ready for opening day.","Check your lineup and rotation on the Roster tab. Unsigned players take their asking price right away."]][i]
+    :[["The first half.","The draft comes after "+S.draftDay+" games."],["Draft day.","Make your picks on the Draft tab."],["The trade deadline is close.","It passes after "+(S.deadline)+" games. After that your roster is what you have."],["The last stretch.","No more trades until the winter."],["The playoffs.","Play a game at a time or a whole round."],["The season is over.","Extend players now or in the winter, then move on to next year."]][i];
+  return`<ol class="steps" aria-label="Stages">${L.map((x,k)=>`<li class="${k<i?"done":k===i?"now":""}" ${k===i?'aria-current="step"':""}>${x}</li>`).join("")}</ol><p class="step"><b>${W[0]}</b> ${W[1]}</p>`;
+}
 function dock(){
   let a="",b="",x="";
+  if(ui.look)return`<div class="dock"><div class="g"><b>Looking at the ${T(ui.look).name}</b><small>You run the ${T(me()).name}.</small></div><button class="btn" data-a="lookdeal">Trade with them</button><button class="btn go" data-a="lookback">Back to your team</button></div>`;
   if(S.phase==="off"){
-    if(S.week<M.R.faWeeks){a=S.week?`Signing period, week ${S.week} of ${M.R.faWeeks}`:"Signing period opens";b=`${Object.keys(S.offers).length} offer${Object.keys(S.offers).length===1?"":"s"} out`;x=`<button class="btn x" data-a="skipfa">Go to opening day</button><button class="btn go" data-a="faweek">${S.week?"Next week":"Open signings"}</button>`}
+    if(S.week<M.R.faWeeks){const K=keepRows(),c=k=>K.filter(x=>x.state===k).length,o=Object.keys(S.offers).length;a=`${c("kept")} kept, ${c("go")} letting go, ${c("open")} undecided`;b=`${S.week?`Week ${S.week} of ${M.R.faWeeks}. `:""}${o} offer${o===1?"":"s"} out. ${S.year} payroll ${$m(M.payroll(S,me()))}, ${$m(M.room(S,me()))} left in the budget.`;x=`<button class="btn x" data-a="skipfa">Go to opening day</button><button class="btn go" data-a="faweek">${S.week?"Next week":"Start signings"}</button>`}
     else{a="Ready for opening day";b=M.mustFix(S)||"Free agents can still be signed at their asking price.";x=`<button class="btn go" data-a="open">Start the season</button>`}
   }else if(S.phase==="season"){
     const left=M.R.games-S.day;a=S.dr&&!S.drafted?"Draft day":`After ${S.day} of ${M.R.games} games`;
-    b=S.dr&&!S.drafted?"Make your picks on the Farm tab":S.day<S.draftDay?`Draft in ${S.draftDay-S.day} games, trade deadline in ${S.deadline-S.day}`:S.day<S.deadline?`Trade deadline in ${S.deadline-S.day} games`:`${left} to play`;
-    x=S.dr&&!S.drafted?(ui.tab==="farm"?"":`<button class="btn go" data-tab="farm">Go to the draft</button>`):left?`<button class="btn x" data-a="play" data-n="1">Play a day</button><button class="btn" data-a="play" data-n="7">Play a week</button><button class="btn go" data-a="play" data-n="999">${S.day<S.draftDay&&!S.drafted?"To the draft":S.day<S.deadline-1?"To the deadline":"Finish the season"}</button>`:`<button class="btn go" data-a="po">Start the playoffs</button>`;
+    b=S.dr&&!S.drafted?"Make your picks on the Draft tab":S.day<S.draftDay?`Draft in ${S.draftDay-S.day} games, trade deadline in ${S.deadline-S.day}`:S.day<S.deadline?`Trade deadline in ${S.deadline-S.day} games`:`${left} to play`;
+    x=S.dr&&!S.drafted?(ui.tab==="draft"?`<button class="btn" data-a="finishdraft">Finish the draft for me</button>`:`<button class="btn go" data-tab="draft">Go to the draft</button>`):left?`<button class="btn x" data-a="play" data-n="1">Play a day</button><button class="btn" data-a="play" data-n="7">Play a week</button><button class="btn go" data-a="play" data-n="999">${S.day<S.draftDay&&!S.drafted?"To the draft":S.day<S.deadline-1?"To the deadline":"Finish the season"}</button>`:`<button class="btn go" data-a="po">Start the playoffs</button>`;
   }else if(S.phase==="playoffs"){a=M.RN[S.ps.round];b="Best of "+(S.ps.all[S.ps.round][0].need*2-1);x=`<button class="btn" data-a="pog">Play a game</button><button class="btn go" data-a="por">Play the round</button>`}
   else{a=`The ${S.year} season is over`;b=`The ${T(S.ps.champ).name} won the World Series`;x=`<button class="btn go" data-a="next">On to ${S.year+1}</button>`}
   return`<div class="dock"><div class="g"><b>${a}</b><small>${b}</small></div>${x}</div>`;
@@ -106,38 +134,82 @@ function boxScore(g){
   return`${lineScore(g)}${side(g.v)}${side(g.h)}`;
 }
 const VIEW={};
-VIEW.home=()=>{
+/* ---------- the panel beside the main list ---------- */
+function side(){
+  const id=me(),R=S.teams[id],g=S.goal||M.ownerGoal(S),i=S.order.indexOf(id),done=S.drafted,yr=done||S.phase==="playoffs"||S.phase==="end"?S.year+1:S.year,known=yr===S.year;
+  const mine=S.dr&&!done?S.dr.order.map((t,k)=>[t,k+1]).filter(x=>x[0]===id).map(x=>x[1]):null;
+  const mood=R.trust>=75?"very happy":R.trust>=55?"happy":R.trust>=40?"uneasy":"close to a change",holes=holesOf(id),bill=M.taxBill(S,id);
+  return`<aside class="side"><section class="box"><h3>${M.R.draftRounds} picks in the ${yr} draft</h3><div class="picks">${Array.from({length:M.R.draftRounds},(_,r)=>`<div><span>${ord(r+1)}</span><b>1</b><small>${mine?"#"+mine[r]:known?"#"+(r*30+i+1):"later"}</small></div>`).join("")}</div>${known&&!mine?`<p class="mut">${i<18?"The lottery decides the first six, so your first pick can still move.":"The draft is in July."}</p>`:""}</section>
+  <section class="box"><h3>Owner</h3><div class="row"><span class="g"><b>${esc(g.x)}</b><small>The goal for ${S.year}</small></span></div><div class="row"><span class="g">Trust</span><b class="${R.trust<40?"warn":""}">${Math.round(R.trust)}, ${mood}</b></div><div class="row"><span class="g">Budget for ${S.year}</span><b class="num">${$m(R.budget)}</b></div>${bill?`<div class="row"><span class="g">Luxury tax bill</span><b class="num bad">${$m(bill)}</b></div>`:""}<p class="mut">Meet the goal and trust goes up, and so does next year's budget. Miss it and both drop.</p></section>
+  <section class="box"><h3>Where you're thin</h3>${holes.map(x=>`<div class="row"><span class="g"><b>${x.name}</b><small>${x.who}</small></span><span class="mut">${ord(x.rank)} of 30</span><button class="btn sm" data-a="findfa" data-pos="${x.pos}" aria-label="Free agents: ${x.name}">Find</button></div>`).join("")}</section></aside>`;
+}
+
+/* ---------- who to keep ---------- */
+const mark=p=>S.mark&&S.mark.y===S.year&&S.mark.m[p.id];
+const lastYr=p=>S.year+M.control(S,p)-1;
+function keepRows(){ // everyone whose place on the team is up for a decision this year
+  const id=me(),L=[],seen=new Set(),add=(p,kind,state)=>{if(!seen.has(p.id)){seen.add(p.id);L.push({p,kind,state})}};
+  for(const p of optsDue())add(p,"opt","open");
+  for(const x of S.left||[]){const p=x.t===id&&PL(x.id);if(!p)continue;if(p.t===id)add(p,"back","kept");else if(p.t)add(p,"gone","gone");else add(p,"free",S.offers[p.id]?"offer":mark(p)?"go":"open")}
+  for(const p of M.roster(S,id)){
+    if(p.ext===S.year)add(p,"ext","kept");
+    else if(lastYr(p)<=S.year)add(p,"last",mark(p)?"go":"open");
+    else if(p.c[0]&&p.c[0].y===S.year&&p.c[0].k==="a")add(p,"arb","set");
+  }
+  return L;
+}
+const exts=p=>[2,4,6].filter(y=>p.age+M.control(S,p)+y<42);
+const canExt=p=>p.mlb&&M.control(S,p)<=3&&p.ext!==S.year&&!p.c.some(c=>c.y>S.year+2&&!c.o)&&exts(p).length>0;
+function priceOf({p,kind}){ // what keeping him takes: money a year and years
+  if(kind==="opt"||kind==="arb")return[M.salary(p,S.year),1];
+  if(kind==="free"){const k=M.minAsk(S,p);return[k.aav,k.yrs]}
+  if(kind==="ext"||kind==="back"){const c=p.c[p.c.length-1];return[c?c.s:0,0]}
+  if(kind==="last"&&canExt(p)){const y=exts(p).includes(4)?4:exts(p)[0];return[M.extAsk(S,p,y),y]}
+  return[M.salary(p,S.year),0];
+}
+const NEED=[["C","Catcher",2],["1B","First",1],["2B","Second",1],["3B","Third",1],["SS","Short",1],["OF","Outfield",4],["SP","Starters",5],["RP","Relievers",8]];
+const plays=(p,k)=>k==="OF"?["LF","CF","RF"].some(q=>p.pos.includes(q)):k==="SP"||k==="RP"?p.pos[0]===k:p.pos.includes(k);
+VIEW.keep=()=>{
+  const id=me(),A=M.roster(S,id),y=S.year,f=ui.keep,all=keepRows(),can=S.phase==="off"||S.phase==="season"||S.phase==="end";
+  const groups=NEED.filter(([k])=>(k==="SP"||k==="RP")===(f.side==="P")),cnt=k=>A.filter(p=>plays(p,k)).length,short=L=>L.reduce((n,[k,,w])=>n+Math.max(0,w-cnt(k)),0),rank=Object.fromEntries(holesOf(id,30).map(x=>[x.pos,x.rank]));
+  const rows=all.map(x=>Object.assign(x,{price:priceOf(x)})).filter(x=>!f.pos||plays(x.p,f.pos)).sort((a,b)=>f.sort==="ovr"?b.p.ovr-a.p.ovr:f.sort==="age"?a.p.age-b.p.age:b.price[0]-a.price[0]),K=k=>rows.filter(x=>k.includes(x.kind));
+  const row=x=>{const{p,kind,state,price}=x,next=A.filter(q=>q!==p&&lastYr(q)>y&&plays(q,["LF","CF","RF"].includes(p.pos[0])?"OF":p.pos[0]==="DH"?"1B":p.pos[0])),pos=["LF","CF","RF"].includes(p.pos[0])?"OF":p.pos[0];
+    const say={opt:`club option at ${$m(M.salary(p,y))}, worth about ${$m(M.market(p,y))}`,free:"unsigned, was on your team last year",last:`${$m(M.salary(p,y))} in ${y}, then a free agent`,arb:`${$m(M.salary(p,y))} in arbitration, yours through ${lastYr(p)}`,ext:`signed through ${p.c.length?p.c[p.c.length-1].y:y}`,back:`back with you through ${p.c.length?p.c[p.c.length-1].y:y}`,gone:p.t?`signed with the ${T(p.t).name}`:""}[kind];
+    const ask=kind==="gone"?"":`<span class="ask"><b>${$m(price[0])}</b><small>${kind==="free"||kind==="last"&&price[1]?`asks, ${price[1]} yr`:kind==="opt"?"option":kind==="arb"?"this year":"a year"}</small></span>`;
+    const b=(a,n,c,x)=>`<button class="btn sm ${c||""}" data-a="${a}" data-id="${p.id}" ${x||""} aria-label="${n}: ${esc(p.n)}">${n}</button>`,op=(n,c)=>`<button class="btn sm ${c||""}" data-p="${p.id}" aria-label="${n}: ${esc(p.n)}">${n}</button>`;
+    let act="";if(can&&S.phase!=="end"||kind==="last"&&can)act=kind==="opt"?b("optyes","Keep","pri")+b("optno","Decline"):kind==="free"?(state==="go"?b("undo","Undo"):op(state==="offer"?"Edit offer":S.week<M.R.faWeeks&&S.phase==="off"?"Offer":"Sign","pri")+(state==="offer"?b("unoffer","Withdraw"):b("letgo","Let go"))):kind==="last"?(state==="go"?b("undo","Undo"):(canExt(p)?op("Re-sign","pri"):"")+b("letgo","Let go")):kind==="arb"?(canExt(p)?op("Extend"):"")+(S.phase==="off"?b("rel","Release"):""):"";
+    return`<li class="kr ${state==="go"||state==="gone"?"off":""}">${logo(kind==="gone"?p.t:id,"s")}<div class="g">${pn(p,0)} ${state==="go"?'<span class="tag">Letting go</span>':state==="kept"?'<span class="tag y">Kept</span>':state==="offer"?'<span class="tag w">Offer out</span>':""}<small>${ov(p.ovr)} ${p.pos[0]}, age ${Math.floor(p.age)}. ${say.charAt(0).toUpperCase()+say.slice(1)}</small>${kind==="ext"||kind==="back"?"":`<small><b>${pos} for ${y+1}: ${next.length}</b>${next.length?" "+next.sort((a,b)=>b.ovr-a.ovr).slice(0,3).map(q=>esc(q.n.replace(/ (Jr\.|Sr\.|II|III)$/,"").split(" ").slice(1).join(" "))).join(", ")+(next.length>3?` and ${next.length-3} more`:""):""}</small>`}</div>${ask}<span class="acts">${act}</span></li>`};
+  const sec=(t,sub,L)=>L.length?`<div class="kh"><h3>${t}</h3><small>${sub}</small></div><ul class="kl">${L.map(row).join("")}</ul>`:"";
+  const last=K(["last","ext"]),free=K(["free","back","gone"]),opt=K(["opt"]),arb=K(["arb"]);
+  return`<div class="split"><section class="panel"><div class="need"><div class="nh"><div><h2>${y} roster</h2><p class="mut">${[["hitters",NEED.slice(0,6)],["pitchers",NEED.slice(6)]].map(([n,L])=>short(L)?`Short ${short(L)} ${short(L)===1?n.slice(0,-1):n}`:`${n.charAt(0).toUpperCase()+n.slice(1)} set`).join(". ")}.</p></div>${seg("kside",[["H","Hitters"],["P","Pitchers"]],f.side)}</div>
+    <div class="cards">${groups.map(([k,n,w])=>{const c=cnt(k),r=k==="OF"?Math.max(rank.LF,rank.CF,rank.RF):rank[k];return`<button data-a="kpos" data-pos="${k}" aria-pressed="${f.pos===k}"><span>${n}</span><b>${c}<small>/${w}</small></b><em class="${c<w||r>=24?"w":""}">${c<w?`need ${w-c}`:r>=24?"weak spot":"set"}</em></button>`}).join("")}</div></div>
+    <div class="kf"><p class="mut"><b>${rows.length}</b> players to decide on${f.pos?` at ${NEED.find(n=>n[0]===f.pos)[1].toLowerCase()}`:""}</p><select id="ks" aria-label="Order">${[["price","Highest price"],["ovr","Highest rated"],["age","Youngest"]].map(([k,n])=>`<option value="${k}" ${f.sort===k?"selected":""}>${n}</option>`).join("")}</select>${f.pos?`<button class="btn sm" data-a="kpos" data-pos="">All positions</button>`:""}</div>
+    ${sec("Options to decide","Keep the season or let him go",opt)}${sec("Your free agents","Their deals ran out",free)}${sec(`Leaving after ${y}`,"Last year under contract",last)}${sec("Arbitration","Paid by service time. Release a player before opening day and you owe him nothing",arb)}
+    ${rows.length?"":'<p class="mut" style="padding:14px 0">Nobody here needs a decision.</p>'}</section>${side()}</div>`;
+};
+VIEW.season=()=>{
   const id=me(),t=T(id);let h="";
-  if(S.phase==="off"){
-    const left=(S.left||[]).filter(x=>x.t===id),o=optsDue(),st=M.strength(S,id),arb=M.roster(S,id).filter(p=>p.c[0]&&p.c[0].k==="a");
-    const holes=holesOf(id);
-    h=`<h2>${S.year} offseason</h2><p class="lede">${S.week<M.R.faWeeks?"Make offers on the Signings tab, then play the weeks one at a time. Other teams bid too.":"Signing season is over. Check your roster, then open the season."}</p><div class="cols">
-    ${o.length?`<section><h3>Options to decide</h3><div class="box" style="margin-top:8px">${o.map(p=>`<div class="row"><span class="g">${pn(p)} ${ov(p.ovr)}<small>${$m(p.c[0].s)} for ${S.year}. Worth about ${$m(M.market(p,S.year))} a year now.</small></span><button class="btn sm" data-a="optyes" data-id="${p.id}">Keep</button><button class="btn sm" data-a="optno" data-id="${p.id}">Decline</button></div>`).join("")}</div></section>`:""}
-    <section><h3>Where you're thin</h3><div class="box" style="margin-top:8px">${holes.map(x=>`<div class="row"><span class="g"><b>${x.name}</b><small>${x.who}</small></span><span class="mut">${ord(x.rank)} of 30</span><button class="btn sm" data-a="findfa" data-pos="${x.pos}">Free agents</button></div>`).join("")}</div></section>
-    ${left.length?`<section><h3>Your free agents</h3><div class="box" style="margin-top:8px">${left.map(x=>PL(x.id)).filter(Boolean).map(p=>`<div class="row"><span class="g">${pn(p)} ${ov(p.ovr)}<small>${p.t?(p.t===id?"Back with you":"Signed with the "+T(p.t).name):"Still unsigned"}</small></span>${p.t?"":`<button class="btn sm" data-p="${p.id}">Offer</button>`}</div>`).join("")}</div></section>`:""}
-    ${S.year>2027&&arb.length?`<section><h3>Arbitration</h3><p class="mut">Release a player before opening day and you owe him nothing.</p><div class="box" style="margin-top:8px">${arb.sort((a,b)=>b.c[0].s-a.c[0].s).slice(0,8).map(p=>`<div class="row"><span class="g">${pn(p)} ${ov(p.ovr)}</span><span class="num">${$m(p.c[0].s)}</span></div>`).join("")}</div></section>`:""}
-    <section><h3>News</h3><div style="margin-top:8px">${newsList(9)}</div></section></div>`;
-  }else if(S.phase==="season"){
+  if(S.phase==="season"){
     const g=S.goal,up=[];if(S.day<M.R.games)for(let i=Math.floor(S.day/3);i<Math.min(54,Math.floor(S.day/3)+4);i++){const m=S.sched[i].find(x=>x.includes(id));up.push([i,m])}
     h=`<h2>${S.teams[id].w}–${S.teams[id].l}</h2><p class="lede">Owner's goal: ${esc(g.x.charAt(0).toLowerCase()+g.x.slice(1))}.</p><div class="cols">${lastGame()}
     <section><h3>Standings</h3>${standTable(t.lg,t.div)}</section>
     ${up.length?`<section><h3>Coming up</h3><div class="box" style="margin-top:8px">${up.map(([i,m])=>{const o=m[0]===id?m[1]:m[0],x=S.teams[o];return`<div class="row">${logo(o,"s")}<span class="g">${m[1]===id?"Home against":"At"} the ${T(o).name}</span><small class="num">${x.w}–${x.l}</small></div>`}).join("")}</div></section>`:""}
     <section><h3>Leading your team</h3>${leadersTeam(id)}</section>
-    <section><h3>News</h3><div style="margin-top:8px">${newsList(9)}</div></section></div>`;
+    </div>`;
   }else{
     const c=S.ps.champ,H=S.hist[S.hist.length-1];
     h=`<h2>${S.phase==="end"?(c===id?"World Series champions":`${T(c).name} win it all`):"The playoffs"}</h2>`;
     if(S.phase==="end")h+=`<p class="lede">You went ${H.w}–${H.l}. The owner wanted: ${esc(H.goal.toLowerCase())}. ${H.ok?"You did it.":"You fell short."} The owner's trust in you is ${Math.round(H.trust)} of 100.</p>`;
     h+=`<div style="margin-top:18px">${bracket()}</div><div class="cols">${lastGame()}${S.phase==="end"?`<section><h3>Awards</h3>${awardsBox(S.awards)}</section>`:""}<section><h3>News</h3><div style="margin-top:8px">${newsList(8)}</div></section></div>`;
   }
-  return h;
+  return`<div class="split"><div>${h}</div>${side()}</div>`;
 };
 function awardsBox(a){return`<div class="box" style="margin-top:8px">${["AL","NL"].map(l=>[["MVP","mvp"],["Cy Young","cy"],["Rookie of the Year","roy"]].map(([n,k])=>a[l][k]?`<div class="row"><span class="g">${PL(a[l][k].id)?`<button class="lnk" data-p="${a[l][k].id}">${esc(a[l][k].n)}</button>`:esc(a[l][k].n)} <span class="mut">${T(a[l][k].t).name}</span></span><small>${l} ${n}</small></div>`:"").join("")).join("")}</div>`}
-function holesOf(id){
+function holesOf(id,n){
   const all={};for(const t in S.teams){const s=M.side(S,t),L={};for(const x of s.bat)L[x.q]=[M.war(x.p),x.p];
     L.SP=[s.rot.reduce((n,x)=>n+M.war(x.p),0)/5,s.rot[4]&&s.rot[4].p];L.RP=[s.pen.slice(0,5).reduce((n,x)=>n+M.war(x.p),0)/5,s.pen[0]&&s.pen[0].p];all[t]=L}
   const N={C:"Catcher","1B":"First base","2B":"Second base","3B":"Third base",SS:"Shortstop",LF:"Left field",CF:"Center field",RF:"Right field",DH:"Designated hitter",SP:"Rotation",RP:"Bullpen"};
-  return Object.keys(N).map(k=>{const v=all[id][k]?all[id][k][0]:-2,p=all[id][k]&&all[id][k][1];return{pos:k,name:N[k],rank:Object.keys(all).filter(t=>(all[t][k]?all[t][k][0]:-2)>v).length+1,who:p?(k==="SP"?"Fifth starter: ":k==="RP"?"Closer: ":"")+esc(p.n)+", "+p.ovr:"Nobody"}}).sort((a,b)=>b.rank-a.rank).slice(0,4);
+  return Object.keys(N).map(k=>{const v=all[id][k]?all[id][k][0]:-2,p=all[id][k]&&all[id][k][1];return{pos:k,name:N[k],rank:Object.keys(all).filter(t=>(all[t][k]?all[t][k][0]:-2)>v).length+1,who:p?(k==="SP"?"Fifth starter: ":k==="RP"?"Closer: ":"")+esc(p.n)+", "+p.ovr:"Nobody"}}).sort((a,b)=>b.rank-a.rank).slice(0,n||4);
 }
 function leadersTeam(id){
   M.leagueLine(S);const A=M.roster(S,id).filter(p=>p.st),h=A.filter(p=>!M.isP(p)).sort((a,b)=>M.line(b).war-M.line(a).war).slice(0,4),q=A.filter(M.isP).sort((a,b)=>M.line(b).war-M.line(a).war).slice(0,3);
@@ -184,7 +256,7 @@ VIEW.pay=()=>{
   const id=me(),Y=[0,1,2,3,4].map(i=>S.year+i),A=M.roster(S,id).sort((a,b)=>M.salary(b,S.year)-M.salary(a,S.year)),x=S.teams[id];
   const cell=(p,y)=>{const c=p.c.find(c=>c.y===y);if(c)return $m(c.s)+(c.o?` <span class="tag">${c.o==="P"?"his option":"option"}</span>`:c.k==="a"?' <span class="tag">arb</span>':"");const i=y-S.year;if(i<M.control(S,p))return`<span class="mut">${p.svc+i<M.R.arbYears?"min":"arb"}</span>`;return""};
   const L=M.lineOf(S.year),bill=M.taxBill(S,id);
-  return`<h2>Payroll</h2><p class="lede">${M.capOn(S,S.year)?`The hard cap is ${$m(M.capAt(S.year))} and the floor is ${$m(M.floorAt(S.year))}.`:`The luxury tax starts at ${$m(L[0])} and gets steeper at ${L.slice(1).map($m).join(", ")}.${S.rules==="cap"?` The hard cap of ${$m(M.capAt(2028))} arrives in 2028.`:""}`} Each contract counts at its yearly average, and every team is charged ${$m(M.R.extras)} for benefits.</p>
+  return`<h2>Contracts</h2><p class="lede">${M.capOn(S,S.year)?`The hard cap is ${$m(M.capAt(S.year))} and the floor is ${$m(M.floorAt(S.year))}.`:`The luxury tax starts at ${$m(L[0])} and gets steeper at ${L.slice(1).map($m).join(", ")}.${S.rules==="cap"?` The hard cap of ${$m(M.capAt(2028))} arrives in 2028.`:""}`} Each contract counts at its yearly average, and every team is charged ${$m(M.R.extras)} for benefits.</p>
   ${bill?`<p class="verdict n">You're ${$m(M.payroll(S,id)-L[0])} over the line. The tax bill would be ${$m(bill)}${M.payroll(S,id)>L[2]?", and your first pick in the next draft drops ten spots":""}.</p>`:""}
   <div class="tw"><table><thead><tr><th>Player</th><th>Rating</th>${Y.map(y=>`<th>${y}</th>`).join("")}</tr></thead><tbody>${A.map(p=>`<tr><td>${pn(p)}</td><td>${ov(p.ovr)}</td>${Y.map(y=>`<td>${cell(p,y)}</td>`).join("")}</tr>`).join("")}
   <tr class="tot"><td>Money owed to released players${S.year===2027?", buyouts and deferrals":""}</td><td></td>${Y.map(y=>`<td>${$m((x.dead[y]||0)+(y===2027?x.other:0))}</td>`).join("")}</tr>
@@ -196,7 +268,7 @@ VIEW.pay=()=>{
 const PF=["All","C","1B","2B","3B","SS","LF","CF","RF","DH","SP","RP"];
 VIEW.fa=()=>{
   const f=ui.fa,open=S.phase==="off"&&S.week<M.R.faWeeks,L=M.pool(S).filter(p=>(f.pos==="All"||p.pos.includes(f.pos))&&(!f.q||p.n.toLowerCase().includes(f.q.toLowerCase()))),rep=S.report||[];
-  return`<h2>Signings</h2><p class="lede">${open?`Offer a contract and play a week. A player picks the best offer once it's close to what he wants, and prices drop as the winter goes on.`:S.phase==="playoffs"||S.phase==="end"?"Signings open again after the season.":"Players who are still unsigned take their asking price right away."}</p>
+  return`<h2>Free agents</h2><p class="lede">${open?`Offer a contract and play a week. A player picks the best offer once it's close to what he wants, and prices drop as the winter goes on.`:S.phase==="playoffs"||S.phase==="end"?"Signings open again after the season.":"Players who are still unsigned take their asking price right away."}</p>
   ${rep.length&&open?`<div class="box" style="margin-top:14px"><h3>Last week's answers</h3>${rep.map(r=>`<div class="row"><span class="g"><b>${esc(r.n)}</b> ${r.won?'<span class="good">signed with you</span>':PL(r.id)&&PL(r.id).t?`chose the ${T(PL(r.id).t).name}`:r.low?"wants more than that":"is still thinking"}</span>${r.rival&&!r.won?`<small>Best other offer: ${r.rival.yrs} yr, ${$m(r.rival.aav)} a year</small>`:""}</div>`).join("")}</div>`:""}
   ${Object.keys(S.offers).length?`<div class="box" style="margin-top:14px"><h3>Your offers</h3>${Object.entries(S.offers).filter(([id])=>PL(id)).map(([id,o])=>`<div class="row"><span class="g">${pn(PL(id))}<small>${o.yrs} year${o.yrs>1?"s":""}, ${$m(o.aav)} a year</small></span><button class="btn sm" data-a="unoffer" data-id="${id}">Withdraw</button></div>`).join("")}</div>`:""}
   <div class="bar">${seg("fapos",PF.map(x=>[x,x]),f.pos)}<input type="search" data-q placeholder="Find a player" aria-label="Find a player" value="${esc(f.q)}"></div>
@@ -224,16 +296,23 @@ VIEW.trade=()=>{
 };
 
 /* ---------- farm and draft ---------- */
-VIEW.farm=()=>{
+VIEW.draft=()=>{
   const id=me();
   if(S.dr&&!S.drafted){
     const d=S.dr,cur=d.order[d.k],mine=cur===id;const nx=d.order.indexOf(id,d.k);
     return`<h2>${S.year} draft</h2><p class="lede">${mine?`You're on the clock with pick ${d.k+1}.`:nx>=0?`The ${T(cur).name} are picking. You're up at pick ${nx+1}.`:"You're done picking."} ${S.year===2027?"The first 100 names are the real 2027 board.":"These prospects are made up."}</p>
-    <div class="bar">${mine?`<button class="btn" data-a="autopick">Let the scouts pick</button>`:nx>=0?`<button class="btn go" data-a="tomine">Go to my pick</button>`:""}<button class="btn" data-a="finishdraft">Finish the draft for me</button></div>
+    <div class="bar">${mine?`<button class="btn" data-a="autopick">Let the scouts pick</button>`:nx>=0?`<button class="btn go" data-a="tomine">Go to my pick</button>`:""}</div>
     <div class="cols"><section style="grid-column:span 1"><h3>Best available</h3><div class="tw"><table><thead><tr><th>Rank</th><th class="l">Player</th><th class="l">Pos</th><th>Age</th><th>Scouts say</th><th></th></tr></thead><tbody>${d.pool.slice(0,28).map(o=>`<tr><td>${o.rank}</td><td class="l">${esc(o.n)}<span class="mut" style="display:block;font-size:13px">${esc(o.sch)}</span></td><td class="l">${o.pos}</td><td>${Math.floor(o.age)}</td><td>${scout(o)}</td><td>${mine?`<button class="btn sm" data-a="draft" data-i="${o.i}">Draft</button>`:""}</td></tr>`).join("")}</tbody></table></div></section>
     <section><h3>Picks so far</h3><div class="box" style="margin-top:8px">${d.picks.slice().reverse().slice(0,20).map(([k,t,p])=>`<div class="row"><b class="num" style="width:30px">${k+1}</b>${logo(t,"s")}<span class="g">${PL(p)?esc(PL(p).n):""} <span class="mut">${PL(p)?PL(p).pos[0]:""}</span></span></div>`).join("")||'<p class="mut">The first pick is next.</p>'}</div></section></div>`;
   }
-  const all=ui.farm==="top",L=all?Object.values(S.players).filter(p=>!p.mlb&&p.t).sort((a,b)=>M.value(S,b)-M.value(S,a)).slice(0,60):M.farm(S,id);
+  if(S.dr&&S.drafted){
+    const mine=S.dr.picks.filter(x=>x[1]===id),nm=p=>PL(p)?`${pn(PL(p),0)}<small>${PL(p).pos[0]}, ${esc(PL(p).sch||"")}. ${PL(p).pot} potential</small>`:'<span class="mut">No longer in baseball</span>';
+    return`<h2>${S.year} draft</h2><p class="lede">Your class is on the Farm tab now.</p><div class="cols"><section><h3>Your picks</h3><div class="box" style="margin-top:8px">${mine.map(([k,,p])=>`<div class="row"><b class="num" style="width:36px">${k+1}</b><span class="g">${nm(p)}</span></div>`).join("")}</div></section><section><h3>First round</h3><div class="box" style="margin-top:8px">${S.dr.picks.slice(0,30).map(([k,x,p])=>`<div class="row"><b class="num" style="width:30px">${k+1}</b>${logo(x,"s")}<span class="g">${nm(p)}</span></div>`).join("")}</div></section></div>`;
+  }
+  return`<div class="split"><div><h2>${S.year} draft</h2><p class="lede">It's held in July, after ${S.draftDay||93} games. ${S.year===2027?"This is the real 2027 board.":"These prospects are made up."}</p>${table("bd",[["Rank",o=>o.rank,o=>-o.rank],["Player",o=>esc(o.n),o=>o.n,"l"],["Pos",o=>o.pos,o=>o.pos,"l"],["School",o=>esc(o.sch),o=>o.sch,"l"]],S.draft||[],[0,-1])}</div>${side()}</div>`;
+};
+VIEW.farm=()=>{
+  const id=me(),all=ui.farm==="top",L=all?Object.values(S.players).filter(p=>!p.mlb&&p.t).sort((a,b)=>M.value(S,b)-M.value(S,a)).slice(0,60):M.farm(S,id);
   return`<h2>Farm system</h2><p class="lede">Prospects grow each winter. Call one up when he's ready: a rating of 62 or so is a big league bench player, 73 is a good regular.</p>
   <div class="bar">${seg("farm",[["mine","Your prospects"],["top","Best in baseball"]],ui.farm)}</div>
   ${table("fm"+all,[["Player",p=>pn(p,0),p=>p.n],...(all?[["Team",tm,tm,"l"]]:[]),["Pos",p=>p.pos.slice(0,2).join(", "),posi,"l"],["Now",p=>ov(p.ovr),p=>p.ovr],["Potential",p=>p.pot,p=>p.pot],["Age",p=>Math.floor(p.age),p=>p.age],["From",p=>esc(p.sch||""),null,"l hs"],["Value",p=>M.value(S,p).toFixed(0),p=>M.value(S,p)],...(all?[]:[["",p=>S.phase==="off"||S.phase==="season"?`<button class="btn sm" data-a="up" data-id="${p.id}">Call up</button>`:""]])],L,[all?7:6,-1])}`;
@@ -242,17 +321,30 @@ const scout=o=>{const x=o.pot+((o.i*37)%9-4);return x>=86?"Star":x>=80?"All-Star
 
 /* ---------- league ---------- */
 VIEW.league=()=>{
-  let h=`<h2>League</h2><div class="bar">${seg("lg",[["standings","Standings"],["leaders","Leaders"],["schedule","Your games"],["payrolls","Payrolls"],["news","News"],["history","History"]],ui.lg)}</div>`;
-  const k=ui.lg;
+  let h=`<h2>League</h2><div class="bar">${seg("lg",[["standings","Standings"],["leaders","Leaders"],["schedule","Your games"],["payrolls","Payrolls"]],["leaders","schedule","payrolls"].includes(ui.lg)?ui.lg:"standings")}</div>`;
+  const k=["standings","leaders","schedule","payrolls"].includes(ui.lg)?ui.lg:"standings";
   if(k==="standings")h+=`${S.ps?bracket():""}<div class="cols">${["AL","NL"].flatMap(l=>["East","Central","West"].map(d=>`<section>${standTable(l,d,true)}</section>`)).join("")}</div>`;
   else if(k==="leaders"){M.leagueLine(S);const A=Object.values(S.players).filter(p=>p.st),g=Math.max(1,S.day||162),h1=A.filter(p=>!M.isP(p)&&p.st.pa>=g*2.6),q=A.filter(p=>M.isP(p)&&(p.st.o>=g*2.4||p.st.sv>g/14));
     h+=A.length?`<h3>Hitters</h3>${hitTable("lh",h1.sort((a,b)=>M.line(b).war-M.line(a).war).slice(0,40),1)}<h3 style="margin-top:24px">Pitchers</h3>${pitTable("lp",q.sort((a,b)=>M.line(b).war-M.line(a).war).slice(0,40),1)}`:'<p class="mut">No games played yet this season.</p>'}
   else if(k==="schedule")h+=S.res&&S.res.length?`<div class="box">${S.res.slice().reverse().map(([d,v,hm,a,b])=>{const home=hm===me(),o=home?v:hm,us=home?b:a,th=home?a:b;return`<div class="row"><small class="num" style="width:64px">Game ${d+1}</small>${logo(o,"s")}<span class="g">${home?"vs":"at"} ${T(o).name}</span><b class="num ${us>th?"good":"bad"}">${us>th?"W":"L"} ${us}–${th}</b></div>`}).join("")}</div>`:'<p class="mut">The season hasn\'t started.</p>';
   else if(k==="payrolls"){const L=Object.keys(S.teams).map(id=>({id,p:M.payroll(S,id),x:M.taxBill(S,id),r:M.strength(S,id).all})).sort((a,b)=>b.p-a.p);h+=`<div class="tw"><table><thead><tr><th>Team</th><th>Payroll</th><th>${M.capOn(S,S.year)?"Cap room":"Tax bill"}</th><th>Strength</th></tr></thead><tbody>${L.map(t=>`<tr class="${t.id===me()?"me":""}"><td>${full(t.id)}</td><td>${$m(t.p)}</td><td>${M.capOn(S,S.year)?$m(M.r1(M.capAt(S.year)-t.p)):t.x?$m(t.x):"–"}</td><td>${t.r}</td></tr>`).join("")}</tbody></table></div>`}
-  else if(k==="news")h+=newsList(120);
-  else h+=S.hist.length?S.hist.slice().reverse().map(y=>`<div class="box"><h3>${y.y}: the ${T(y.champ).name} won the World Series</h3><p class="mut">You ran the ${T(y.team).name} to ${y.w}–${y.l}. Payroll ${$m(y.pay)}${y.tax?`, tax ${$m(y.tax)}`:""}. Goal: ${esc(y.goal.toLowerCase())}, ${y.ok?"met":"missed"}.</p>${awardsBox(y.awards)}</div>`).join(""):'<p class="mut">Finish a season to start your history.</p>';
   return h;
 };
+
+VIEW.recaps=()=>{
+  /* news is newest first: anything undated above a year's last game came after that season */
+  const after=new Set(),winter=new Set();for(const x of S.news){if(x.d!=null)winter.add(x.y);else if(!winter.has(x.y)&&(x.y<S.year||S.phase==="playoffs"||S.phase==="end"))after.add(x)}
+  const mine=ui.recap==="me",L=S.news.filter(x=>!mine||x.t===me()||!x.t),G=[];for(const x of L){const k=`${x.y} ${x.d!=null?"season":after.has(x)?"playoffs":"winter"}`;if(!G.length||G[G.length-1][0]!==k)G.push([k,[]]);G[G.length-1][1].push(x)}
+  return`<h2>Recaps</h2><p class="lede">Every signing, trade, injury and result, newest first.</p><div class="bar">${seg("recap",[["me","Your team"],["all","Whole league"]],ui.recap)}</div>${G.map(([k,x])=>`<h3 style="margin-top:18px">${k}</h3><div class="box" style="margin-top:8px">${x.map(n=>`<div class="row"><span class="g">${esc(n.x)}</span>${n.d!=null?`<small class="num">Game ${n.d}</small>`:""}</div>`).join("")}</div>`).join("")||'<p class="mut">Nothing yet.</p>'}`;
+};
+VIEW.history=()=>`<h2>History</h2><p class="lede">Your seasons, newest first.</p><div style="margin-top:16px">${S.hist.length?S.hist.slice().reverse().map(y=>`<div class="box"><h3>${y.y}: the ${T(y.champ).name} won the World Series</h3><p class="mut">You ran the ${T(y.team).name} to ${y.w}–${y.l}. Payroll ${$m(y.pay)}${y.tax?`, tax ${$m(y.tax)}`:""}. Goal: ${esc(y.goal.toLowerCase())}, ${y.ok?"met":"missed"}.</p>${awardsBox(y.awards)}</div>`).join(""):'<p class="mut">Finish a season to start your history.</p>'}</div>`;
+
+/* ---------- another team, to look at ---------- */
+function lookAt(id){
+  const st=M.strength(S,id),A=M.roster(S,id),mode=S.teams[id].mode;
+  return`<h2>${esc(full(id))}</h2><p class="lede">Lineup worth ${st.bat} wins, rotation ${st.sp}, bullpen ${st.rp}. Payroll ${$m(M.payroll(S,id))}.${mode==="sell"?" They're selling.":mode==="buy"?" They're buying.":""} Pick a player to see his contract or ask about a trade.</p>
+  ${table("look",[["Player",p=>pn(p,0)+hurt(p),p=>p.n],["Pos",p=>p.pos.slice(0,3).join(", "),posi,"l"],["Rating",p=>ov(p.ovr),p=>p.ovr],["Potential",p=>p.pot,p=>p.pot,"hs"],["Age",p=>Math.floor(p.age),p=>p.age],[String(S.year),p=>$m(M.salary(p,S.year)),p=>M.salary(p,S.year)],["Contract",thru,p=>M.control(S,p),"l"],["Trade value",p=>M.value(S,p).toFixed(0),p=>M.value(S,p)]],A,[2,-1])}`;
+}
 
 /* ---------- a player's card ---------- */
 function card(id){
@@ -289,7 +381,7 @@ function play(n){
   const step=()=>{
     const t0=performance.now();let why=null;
     while(S.day<to&&performance.now()-t0<60){why=M.mustFix(S);if(why)break;M.playDay(S)}
-    if(why||S.day>=to){ui.busy=false;if(!why&&S.day>=S.draftDay&&!S.drafted&&!S.dr){M.openDraft(S);while(S.dr.k<S.dr.order.length&&S.dr.order[S.dr.k]!==S.team)M.cpuPick(S);ui.tab="farm"}
+    if(why||S.day>=to){ui.busy=false;if(!why&&S.day>=S.draftDay&&!S.drafted&&!S.dr){M.openDraft(S);while(S.dr.k<S.dr.order.length&&S.dr.order[S.dr.k]!==S.team)M.cpuPick(S);ui.tab="draft"}
       save();draw();if(why){ui.tab="roster";draw();toast(why,true)}else if(S.day===S.deadline-1)toast("Trades close after the next game.");return}
     const b=$(".dock .g b");if(b)b.textContent=`After ${S.day} of ${M.R.games} games`;document.querySelectorAll(".dock .btn").forEach(x=>x.disabled=true);setTimeout(step,0)};
   step();
@@ -301,14 +393,20 @@ const A={ // every button's job
   newlg(){confirmBox("Start a new league?","This league will be erased from this browser. Save a file first if you want to keep it.","Erase and start over",()=>{localStorage.removeItem(KEY);S=null;ui.start.team=null;draw();window.scrollTo(0,0)})},
   faweek(){act(()=>{const r=M.faWeek(S),w=r.filter(x=>x.won);if(w.length)toast(`${w.map(x=>x.n).join(", ")} signed with you.`);else if(r.length)toast("None of your offers were taken this week.",true);if(r.length)ui.tab="fa"})},
   skipfa(){act(()=>{while(S.week<M.R.faWeeks)M.faWeek(S)})},
-  open(){if(optsDue().length){ui.tab="home";draw();return toast("Decide on your options first.",true)}const w=M.mustFix(S);if(w){ui.tab="roster";draw();return toast(w,true)}act(()=>{M.startSeason(S);ui.tab="home"});window.scrollTo(0,0)},
+  open(){if(optsDue().length){ui.tab="keep";draw();return toast("Decide on your options first.",true)}const w=M.mustFix(S);if(w){ui.tab="roster";draw();return toast(w,true)}act(()=>{M.startSeason(S);ui.tab=""});window.scrollTo(0,0)},
   play(e){play(+e.dataset.n)},
-  po(){act(()=>{M.startPlayoffs(S);ui.tab="home"});window.scrollTo(0,0)},
+  po(){act(()=>{M.startPlayoffs(S);ui.tab=""});window.scrollTo(0,0)},
   pog(){act(()=>M.playRound(S,true))},por(){act(()=>M.playRound(S))},
-  next(){act(()=>{M.nextYear(S);ui.tab="home";ui.trade={with:null,out:[],in:[]}});window.scrollTo(0,0)},
+  next(){act(()=>{M.nextYear(S);ui.tab="";ui.trade={with:null,out:[],in:[]}});window.scrollTo(0,0)},
+  lookstep(e){const L=Object.keys(S.teams).sort((a,b)=>full(a)<full(b)?-1:1),i=L.indexOf(ui.look||me());ui.look=L[(i+ +e.dataset.n+30)%30];draw();const b=$(`[data-a="lookstep"][data-n="${e.dataset.n}"]`);if(b)b.focus({preventScroll:true});window.scrollTo(0,0)},
+  lookpick(){sheet("Look at a team",`<div class="divs" style="margin-top:0;gap:14px 20px">${["AL","NL"].flatMap(l=>["East","Central","West"].map(d=>`<div><h3>${l==="AL"?"American":"National"} League ${d}</h3>${M.standings(S,l,d).map(t=>`<button class="tm" data-a="look" data-id="${t.id}">${logo(t.id)}<span class="g"><b>${esc(full(t.id))}</b><small>${t.id===me()?"Your team":S.phase==="off"?$m(M.payroll(S,t.id))+" payroll":`${t.w}–${t.l}`}</small></span></button>`).join("")}</div>`)).join("")}</div>`)},
+  look(e){ui.look=e.dataset.id;A.close();draw();window.scrollTo(0,0)},lookback(){ui.look=null;draw();window.scrollTo(0,0)},
+  lookdeal(){if(ui.trade.with!==ui.look)ui.trade.in=[];ui.trade.with=ui.look;ui.look=null;ui.tab="trade";draw();window.scrollTo(0,0)},
+  kpos(e){const k=e.dataset.pos;ui.keep.pos=ui.keep.pos===k?"":k;draw()},
+  letgo(e){act(()=>{if(!S.mark||S.mark.y!==S.year)S.mark={y:S.year,m:{}};S.mark.m[e.dataset.id]="go"})},undo(e){act(()=>{delete S.mark.m[e.dataset.id]})},
   optyes(e){act(()=>{const p=PL(e.dataset.id);delete p.opt;delete p.c[0].o})},
   optno(e){act(()=>{const p=PL(e.dataset.id);delete p.opt;p.c=[];if(p.svc>=M.R.faYears){p.from=p.t;p.t=null;S.left.push({id:p.id,t:me(),why:"had an option declined"})}else M.settle(S,p);S.teams[me()].lineup=null})},
-  findfa(e){ui.tab="fa";ui.fa={pos:e.dataset.pos,q:""};draw();window.scrollTo(0,0)},
+  findfa(e){ui.tab="fa";ui.look=null;ui.fa={pos:e.dataset.pos,q:""};draw();window.scrollTo(0,0)},
   auto(){act(()=>{const t=S.teams[me()];t.want=null;t.rotWant=null;t.lineup=null})},
   offer(e){const p=PL(e.dataset.id),yrs=+$("#oy").value,aav=M.r1(+$("#oa").value);if(!(aav>=.8))return toast("Enter a yearly amount.",true);const out=Object.entries(S.offers).filter(([k])=>k!==p.id).reduce((n,[,o])=>n+o.aav,0),bad=M.canAdd(S,me(),aav);if(bad)return toast(bad,true);
     act(()=>{S.offers[p.id]={yrs,aav};A.close()});toast(out+aav>M.room(S,me())?`Offer sent. You can't afford all your offers at once, so the best players get first call.`:`Offer sent to ${p.n}. He'll answer when you play the week.`)},
@@ -318,8 +416,8 @@ const A={ // every button's job
   up(e){const p=PL(e.dataset.id),bad=act(()=>M.callUp(S,p));if($("#dlg").open)A.close();toast(bad||`${p.n} is on the big league roster.`,!!bad)},
   down(e){const p=PL(e.dataset.id),bad=act(()=>M.sendDown(S,p));A.close();toast(bad||`${p.n} went to the minors.`,!!bad)},
   rel(e){const p=PL(e.dataset.id),owed=p.c.filter(c=>c.y>=S.year&&c.o!=="C"&&!c.k).reduce((n,c)=>n+c.s,0);confirmBox(`Release ${esc(p.n)}?`,owed?`You still owe him ${$m(owed)}, and it stays on your payroll.`:"You won't owe him anything more.","Release him",()=>{act(()=>M.release(S,p));toast(`${p.n} was released.`)})},
-  totrade(e){const p=PL(e.dataset.id);if(!ui.trade.out.includes(p.id))ui.trade.out.push(p.id);ui.trade.shop=null;ui.tab="trade";A.close();draw();window.scrollTo(0,0)},
-  askfor(e){const p=PL(e.dataset.id);if(ui.trade.with!==p.t)ui.trade.in=[];ui.trade.with=p.t;ui.trade.fin=p.mlb?"mlb":"farm";if(!ui.trade.in.includes(p.id))ui.trade.in.push(p.id);ui.trade.shop=null;ui.tab="trade";A.close();draw();window.scrollTo(0,0)},
+  totrade(e){const p=PL(e.dataset.id);if(!ui.trade.out.includes(p.id))ui.trade.out.push(p.id);ui.trade.shop=null;ui.tab="trade";ui.look=null;A.close();draw();window.scrollTo(0,0)},
+  askfor(e){const p=PL(e.dataset.id);if(ui.trade.with!==p.t)ui.trade.in=[];ui.trade.with=p.t;ui.trade.fin=p.mlb?"mlb":"farm";if(!ui.trade.in.includes(p.id))ui.trade.in.push(p.id);ui.trade.shop=null;ui.tab="trade";ui.look=null;A.close();draw();window.scrollTo(0,0)},
   untr(e){const L=ui.trade[e.dataset.k];L.splice(L.indexOf(e.dataset.id),1);draw()},cleartr(){ui.trade.out=[];ui.trade.in=[];ui.trade.shop=null;draw()},
   shop(){const p=PL(ui.trade.out[0]);ui.trade.shop={n:p.n,id:p.id,L:M.shopPlayer(S,p)};draw()},
   useoffer(e){const o=ui.trade.shop.L[+e.dataset.i];ui.trade.with=o.id;ui.trade.out=[ui.trade.shop.id];ui.trade.in=o.inn.slice();draw();window.scrollTo(0,0)},
@@ -334,18 +432,19 @@ function toMine(){while(!S.drafted&&S.dr.order[S.dr.k]!==me())M.cpuPick(S)}
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
   if(d.pick){ui.start.team=d.pick;const y=scrollY;draw();scrollTo(0,y);return}
-  if(b.id==="begin"){S=M.newLeague(D,{seed:Date.now()%2147483647,team:ui.start.team,rules:ui.start.rules});ui.tab="home";save();draw();window.scrollTo(0,0);return}
+  if(b.id==="begin"){S=M.newLeague(D,{seed:Date.now()%2147483647,team:ui.start.team,rules:ui.start.rules});ui.tab="";save();draw();window.scrollTo(0,0);return}
   if(ui.busy)return;
-  if(d.tab){ui.tab=d.tab;draw();window.scrollTo(0,0);return}
+  if(d.tab){ui.tab=d.tab;ui.look=null;draw();window.scrollTo(0,0);return}
   if(d.p){card(d.p);return}
   if(d.sort){const s=ui.sort[d.sort],i=+d.i;ui.sort[d.sort]=[i,s&&s[0]===i?-s[1]:i===0?1:-1];draw();return}
-  if(d.seg){const k=d.seg,v=d.v;if(k==="fapos")ui.fa.pos=v;else if(k==="trout")ui.trade.fout=v;else if(k==="trin")ui.trade.fin=v;else ui[k]=v;draw();return}
+  if(d.seg){const k=d.seg,v=d.v;if(k==="fapos")ui.fa.pos=v;else if(k==="trout")ui.trade.fout=v;else if(k==="trin")ui.trade.fin=v;else if(k==="kside"){ui.keep.side=v;ui.keep.pos=""}else ui[k]=v;draw();return}
   if(d.a&&A[d.a])A[d.a](b);
 });
 document.addEventListener("change",e=>{
   const t=e.target,d=t.dataset;
   if(t.name==="rules"){ui.start.rules=t.value;return}
-  if(t.id==="load"){const f=t.files[0];if(f)f.text().then(x=>{const o=JSON.parse(x);if(!o.teams||!o.players||!o.meta||!o.meta.NYY)throw 0;S=o;ui.trade={with:null,out:[],in:[]};if($("#dlg").open)$("#dlg").close();ui.tab="home";save();draw()}).catch(()=>toast("That isn't an MLB league file.",true));return}
+  if(t.id==="load"){const f=t.files[0];if(f)f.text().then(x=>{const o=JSON.parse(x);if(!o.teams||!o.players||!o.meta||!o.meta.NYY)throw 0;S=o;ui.look=null;ui.trade={with:null,out:[],in:[]};if($("#dlg").open)$("#dlg").close();ui.tab="";save();draw()}).catch(()=>toast("That isn't an MLB league file.",true));return}
+  if(t.id==="ks"){ui.keep.sort=t.value;draw();$("#ks").focus();return}
   if(t.id==="tw"){ui.trade.with=t.value;ui.trade.in=[];draw();return}
   if(d.tr){const L=ui.trade[d.tr];if(t.checked)L.push(t.value);else L.splice(L.indexOf(t.value),1);if(d.tr==="out")ui.trade.shop=null;draw();const n=$(`[data-tr="${d.tr}"][value="${t.value}"]`);if(n)n.focus({preventScroll:true});return}
   if(d.want){act(()=>{const x=S.teams[me()],cur=Object.fromEntries(M.side(S,me()).bat.map(z=>[z.q,z.p.id])),was=Object.keys(cur).find(q=>cur[q]===t.value),old=cur[d.want];cur[d.want]=t.value;if(was&&was!==d.want){if(old&&M.atPos(PL(old),was)<99)cur[was]=old;else delete cur[was]}x.want=cur;x.lineup=null});return}
@@ -354,7 +453,7 @@ document.addEventListener("change",e=>{
 document.addEventListener("input",e=>{if("q"in e.target.dataset){ui.fa.q=e.target.value;const c=e.target.selectionStart;draw();const n=$("[data-q]");n.focus();n.setSelectionRange(c,c)}});
 $("#dlg").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 try{const x=localStorage.getItem(KEY);if(x)S=JSON.parse(x)}catch(e){S=null}
-window.MLBGM={get S(){return S},ui,draw,esc,logo,ov,team:()=>S&&S.team,
+window.MLBGM={get S(){return S},ui,draw,esc,logo,ov,lum,mix,con,inkOn,accent,team:()=>S&&S.team,
   status:()=>S&&`the ${T(me()).name}: ${S.phase==="off"?`${S.year} offseason`:S.phase==="season"?`${S.year} season, ${S.teams[me()].w}–${S.teams[me()].l}`:S.phase==="playoffs"?`${S.year} playoffs`:`${S.year} is over`}`,
   suggest(id){if(!S)ui.start.team=id}};
 })();
