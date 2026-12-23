@@ -1,0 +1,40 @@
+# My GM: NHL
+
+Run an NHL team: rosters, contracts, the cap, trades, the draft, free agency and full seasons. It is a page of its own at `/nhl/`. Nothing here is shared with the NFL game.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `engine.js` | The rules and the league. No drawing. Runs in the page and in Node. The whole save is one plain JSON object. |
+| `ui.js`, `style.css`, `index.html` | The page. Saves go to the browser (IndexedDB) or to a file. |
+| `data.js` | Every team, player, contract, pick and game. Made by `build_data.py`; don't edit it by hand. |
+| `draft_history.json`, `draft_2027.json`, `picks.json`, `teams.json` | Kept by hand. |
+
+Refresh the real rosters, stats and contracts (needs numpy): `python3 nhl/build_data.py`
+
+Test: `node nhl/tests/engine.test.js`
+
+## Credits
+
+- Contracts, clauses, dead cap, rosters and injuries: [nhl-contracts](https://github.com/ehlersio/nhl-contracts), CC0.
+- Stats, player values, schedule and bios: [Puck Nightly open data](https://github.com/nightlydata-official/nhl-analytics-open-data), CC BY 4.0. Changed: joined to the contracts and turned into ratings.
+- 2027 draft board: the average order of the Daily Faceoff, The Hockey News and TSN rankings.
+- Logos and player photos load from the NHL's site and belong to the NHL and its teams. When they don't load, the page shows the team's letters and the player's number.
+
+## Rules and where they come from
+
+- Cap: $104M in 2026-27 and a floor of $76.9M; $113.5M and $83.9M in 2027-28 ([NHL](https://www.nhl.com/news/nhl-nhlpa-announce-team-payroll-ranges-for-next-3-seasons-through-2027-28)). $127.5M in 2028-29 is a projection. After that we add 5% a year.
+- Contract length (7 years for your own player, 6 for others), 84 games, minimum pay, retained salary and draft rights: the 2026 labor agreement ([NHL](https://www.nhl.com/news/nhl-new-collective-bargaining-agreement-details), [PuckPedia](https://puckpedia.com/salary-cap/2025-cba)).
+- Offer sheets: the 2026 thresholds ([Pro Hockey Rumors](https://www.prohockeyrumors.com/2026/05/nhl-sets-offer-sheet-thresholds-for-2026.html)), raised with the cap in later years.
+
+## Estimates and shortcuts
+
+- Ratings are ours, from recent production, age and draft position.
+- About 250 contract seasons had no public figure. They are filled in from what similar players earn.
+- Cap hits count for the full season, not day by day. Long-term injury relief stops at an estimated average salary unless the player is out for the year.
+- Waivers: under 25 with fewer than three NHL seasons is exempt. The real table is longer.
+- The playoff lineup cap, the 35-and-over contract rule, performance bonuses and the junior-to-AHL age rule are not in the game.
+- Conditions on traded picks are dropped, except top-pick protection in the first round.
+- The 2027 draft has 75 real prospects. The rest, and every later class, are made up.
+- Computer teams reach the salary floor by taking on contracts, but in some later seasons a few still finish several million short.
