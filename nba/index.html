@@ -3,20 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My GM: NBA</title>
-<meta name="description" content="Run an NBA team: rosters rated from NBA 2K27, real contracts and cap rules, trades, free agency, the draft and full seasons.">
+<title>NBA cap court: every team's contracts</title>
+<meta name="description" content="Every NBA team on the court with each player's contract by season, and My GM, a full game to run a team.">
 <script src="../sports.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="cover.css">
 </head>
 <body>
-<div id="app"><noscript>This game needs JavaScript.</noscript></div>
+<div id="cover"><noscript>This page needs JavaScript.</noscript></div>
+<div id="app" hidden></div>
 <dialog id="dlg" aria-labelledby="dlg-t"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="data.js"></script>
 <script src="engine.js"></script>
 <script src="ui.js"></script>
+<script src="cover.js"></script>
 </body>
 </html>

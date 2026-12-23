@@ -44,8 +44,9 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 
 ## NBA
 
-`nba/` is a full GM game for the NBA: pick a team, set the rotation, trade, sign free agents, draft and play whole seasons, for as many years as you like. It opens at https://ktobttv.github.io/nfl-cap-tool/nba/ and saves itself in the browser, with a save file you can download.
+`nba/` opens like the NFL page: one team at a time, its players at their spots on the court with their contracts, a switch for five seasons, highlights, salary lists and league payrolls. **Players** lists every contract in the league. **My GM** is a full game: set the rotation, trade, sign free agents, draft and play whole seasons, for as many years as you like. It saves itself in the browser, with a save file you can download. It opens at https://ktobttv.github.io/nfl-cap-tool/nba/ (`#BOS` opens a team, `#players` the list, `#gm` the game).
 
+- `cover.js` and `cover.css` are the team pages. They show the real contracts in `data.js` and never the saved game. The court line-up is the best five by rating, not the team's own depth chart.
 - `engine.js` holds the rules and the simulation, without any page code. `ui.js` draws the screens, `data.js` is the league.
 - Teams, positions and overall ratings follow the latest NBA 2K27 roster update, read by hand from 2kratings.com into `ratings-2k.txt`. The three-point number is 2K's own. The other skill numbers and each player's potential are our estimates.
 - Contracts are in `contracts.txt`, read by hand from shamsports.com and news reports. An `E` marks an extension whose amount we had to estimate.

@@ -20,7 +20,7 @@ for(const l of lines("ratings-2k.txt")){
   const a=age?+age:p[3],d=p?ovr-p[4]:0,b={PG:[-2,0,1,-24,-5],SG:[0,0,-9,-22,-4],SF:[0,0,-13,-13,-2],PF:[-1,0,-17,-4,-2],C:[-1,0,-19,4,1]}[ps[0]];
   const sk=p?p[6].map(s=>clamp(s+d,40,99)):b.map((x,i)=>i===0?Math.round((ovr+x)*.65+dunk*.35):clamp(ovr+x,40,99));sk[1]=+three;
   const pot=p?clamp(p[5]+Math.round(d/2),ovr,99):clamp(ovr+Math.round(Math.max(0,25.5-a)*1.6),ovr,99);
-  let c=tw?[[0,"W"]]:pay[k];if(!c){c=[[a>25?2.449:1.4,""]];warn.push(n+" ("+team+") has no contract in contracts.txt: given a one-year minimum.")}
+  let c=tw?[[0,"W"]]:pay[k];if(!c){c=[[a>25?2.449:1.4,"E"]];warn.push(n+" ("+team+") has no contract in contracts.txt: given a one-year minimum.")}
   out.push([p?p[0]:n,team,ps[0],a,ovr,pot,sk,c,ps[1]||""]);
 }
 for(const k in old)if(!seen[k]){const p=old[k].slice();if(p[1]!=="FA")warn.push(p[0]+" is no longer on a roster: now a free agent.");p[1]="FA";p[7]=[];out.push(p)}
