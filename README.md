@@ -41,6 +41,19 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 
 `sports.js` draws the row of sports at the top of every game. Each sport lives in its own folder (`nba`, `mlb`, `nhl`, `cfb`, `cbb`) and its page loads `../sports.js`. A sport appears in the row once its folder is on the site.
 
+## NBA
+
+`nba/` is a full GM game for the NBA: pick a team, set the rotation, trade, sign free agents, draft and play whole seasons, for as many years as you like. It opens at https://ktobttv.github.io/nfl-cap-tool/nba/ and saves itself in the browser, with a save file you can download.
+
+- `engine.js` holds the rules and the simulation, without any page code. `ui.js` draws the screens, `data.js` is the league.
+- Teams, positions and overall ratings follow the latest NBA 2K27 roster update, read by hand from 2kratings.com into `ratings-2k.txt`. The three-point number is 2K's own. The other skill numbers and each player's potential are our estimates.
+- Contracts are in `contracts.txt`, read by hand from shamsports.com and news reports. An `E` marks an extension whose amount we had to estimate.
+- **After a 2K roster update**: change `ratings-2k.txt` (and `contracts.txt` for new deals), then run `node nba/update.js 2027-01-15` with the date of the update. It lists anyone who still needs an age or a contract.
+- Rules in the game: salary cap, luxury tax and both aprons, rights to your own free agents, mid-level, room and minimum deals, maximum salaries, restricted free agents, two-way contracts, salary matching in trades, the ban on trading first-round picks two years in a row, the play-in, and the new 2027 lottery.
+- Left out: pick swaps, sign-and-trades, trade exceptions and extensions during a contract. Every team has full rights to its own free agents.
+- The 2027 draft uses real prospects and the 2028 class starts with ten real recruits. Later players are made up.
+- `node tests/test_nba.js` checks the rules and plays eight seasons.
+
 ## Playing with friends
 
 **Play with friends** in My GM starts a shared league: each player runs one team from their own computer. Free agency days, the draft, every week and the next year wait until everyone has advanced, and trades between players need the other one's yes.
