@@ -277,7 +277,8 @@ function doTrade(S,a,b,out,inn){
 
 /* ---------- lineups ---------- */
 const healthy=(S,p)=>!(p.inj&&p.inj>(S.day||0));
-function atPos(p,q){return p.pos.includes(q)?p.pos[0]===q?0:1:q==="DH"?1:(q==="LF"||q==="RF")&&(p.pos.includes("CF")||p.pos.includes("LF")||p.pos.includes("RF"))?2:q==="1B"&&!p.pos.includes("C")?6:(q==="2B"||q==="3B")&&p.pos.includes("SS")?2:99}
+/* 0 is his own spot, higher is a worse fit, 99 can't. A designated hitter can fill in where he's listed, but costs runs there */
+function atPos(p,q){if(p.pos[0]==="DH"&&q!=="DH")return p.pos.includes(q)?4:99;return p.pos.includes(q)?p.pos[0]===q?0:1:q==="DH"?1:(q==="LF"||q==="RF")&&(p.pos.includes("CF")||p.pos.includes("LF")||p.pos.includes("RF"))?2:q==="1B"&&!p.pos.includes("C")?6:(q==="2B"||q==="3B")&&p.pos.includes("SS")?2:99}
 function bestLineup(S,id,want){
   const H=roster(S,id).filter(p=>!isP(p)&&healthy(S,p)).sort((a,b)=>b.ovr-a.ovr),L={},used={};
   const batOnly=p=>{const r=hitRates(p);return(r.bb*.69+r.s*.88+r.xb*1.28+r.hr*2.05)*100};
