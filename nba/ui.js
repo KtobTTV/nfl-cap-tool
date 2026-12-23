@@ -37,7 +37,7 @@ function yearsLeft(p){return p.c.length}
 function startScreen(){
   if(!U.pw){var g=E.start("ATL",1);U.pw={};E.AB.forEach(function(t){U.pw[t]=[Math.round(E.pw(t)),E.payroll(t)]});U.tax=E.money().tax;U.cap=E.money().cap;E.load(null)}
   var t=U.pickTeam;
-  app.innerHTML='<div class="stack" style="padding-top:12px"><div><h1>Pick an NBA team to run</h1><p class="mut">Rosters and ratings are from NBA 2K27 as of '+new Date(D.asOf+"T12:00:00Z").toLocaleDateString("en-US",{month:"long",day:"numeric",timeZone:"UTC"})+'. Contracts and cap rules follow the real ones.</p></div>'
+  app.innerHTML='<a class="back" href="#">← Teams</a><div class="stack"><div><h1>Pick an NBA team to run</h1><p class="mut">Rosters and ratings are from NBA 2K27 as of '+new Date(D.asOf+"T12:00:00Z").toLocaleDateString("en-US",{month:"long",day:"numeric",timeZone:"UTC"})+'. Contracts and cap rules follow the real ones.</p></div>'
   +["E","W"].map(function(c){return"<h2>"+(c==="E"?"East":"West")+'</h2><div class="pick">'+E.AB.filter(function(a){return TI[a].conf===c}).map(function(a){return'<button data-a="choose" data-t="'+a+'" aria-pressed="'+(t===a)+'">'+logo(a,38)+'<span><b>'+TI[a].name+'</b><span class="mut sm">'+"About "+U.pw[a][0]+" wins</span></span></button>"}).join("")+"</div>"}).join("")
   +"</div>"+'<div class="act first"><div><div class="st">'+(t?"<b>"+full(t)+"</b>Payroll "+m(U.pw[t][1])+(U.pw[t][1]>U.tax?", over the tax line":""):"<b>No team picked yet</b>Tap one to begin")+'</div><button class="btn" data-a="begin" data-v="summer"'+(t?"":" disabled")+'>Skip to the summer</button><button class="btn go" data-a="begin" data-v="season"'+(t?"":" disabled")+">Start the season</button></div></div>";
 }
@@ -62,7 +62,7 @@ function draw(){
   var me=G.me,s=document.documentElement.style,y=window.scrollY;s.setProperty("--c1",TI[me].c1);s.setProperty("--c2",TI[me].c2);
   var dots={trade:G.off.length,fa:G.sheets.length||(G.phase==="resign"&&E.pending().length),draft:G.phase==="draft"&&!G.dr.over};
   var B={season:season,roster:roster,trade:trade,fa:fa,draft:draft,league:league}[U.tab]();
-  app.innerHTML='<header class="top">'+logo(me,48)+'<div class="nm"><h1>'+full(me)+'</h1><p class="mut">'+phaseLine()+"</p></div>"+capBar()+'</header><nav class="tabs" aria-label="Sections">'
+  app.innerHTML='<a class="back" href="#">← Teams</a><header class="top">'+logo(me,48)+'<div class="nm"><h1>'+full(me)+'</h1><p class="mut">'+phaseLine()+"</p></div>"+capBar()+'</header><nav class="tabs" aria-label="Sections">'
     +TABS.map(function(t){return'<button data-a="tab" data-v="'+t[0]+'"'+(U.tab===t[0]?' aria-current="page"':"")+">"+(t[0]==="fa"?'<span class="hm">Free agents</span><span class="mo">Market</span>':t[1])+(dots[t[0]]?'<span class="dot"></span><span class="sr"> needs you</span>':"")+"</button>"}).join("")+"</nav><main>"+B+"</main>"+actions();
   window.scrollTo(0,y);
 }
@@ -322,6 +322,8 @@ document.addEventListener("input",function(e){if(e.target.id==="of-r"){U.off.s=r
 dlg.addEventListener("close",function(){if(!dlg.open){U.p=null;U.off=null}}); // it may already be open again for someone else
 
 try{var sv=JSON.parse(localStorage.getItem(KEY));if(sv&&sv.v===1)G=E.load(sv)}catch(e){}
-draw();
-window.NBAUI={U:U,draw:draw,A:A,get:function(){return G}};
+/* the page opens on the teams (cover.js); this is how it opens the game. A team only matters when no game is saved. */
+window.NBAUI={show:function(on,t){app.hidden=!on;if(!on){close();toastEl.className="";return}if(!G&&t)U.pickTeam=t;draw()},
+  line:function(){if(!G)return"";return"Continue with "+G.me+": "+(G.phase==="season"?E.yl(G.yr)+", "+E.rec(G.me):G.phase==="playoffs"?E.yl(G.yr)+" playoffs":G.phase==="draft"?(G.yr+1)+" draft":"summer "+G.yr)},
+  get:function(){return G}};
 })();

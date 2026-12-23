@@ -17,6 +17,10 @@ p{margin:0}
 .mut{color:var(--muted)}.sm{font-size:13px}.num{font-variant-numeric:tabular-nums}.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.grow{flex:1;min-width:0}.right{text-align:right}
 
+/* the way back to the teams */
+#app[hidden]{display:none}
+.back{display:inline-flex;align-items:center;min-height:36px;color:var(--muted);font-weight:600;font-size:14px;text-decoration:none}.back:hover{color:var(--text)}
+
 /* team marks */
 .lg{position:relative;flex:none;display:inline-grid;place-items:center;width:var(--s,28px);height:var(--s,28px);border-radius:50%;background:var(--t1);color:#fff;font:700 calc(var(--s,28px)*.36)/1 var(--display);overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff2e}
 .lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:9%}
