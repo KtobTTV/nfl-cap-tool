@@ -66,7 +66,7 @@ function pot(o,y){return o+Math.max(0,g([0,11,8,5.5,3,.5][y],[0,5,4.5,3.5,2.5,1]
 
 /* ---------- A new world ---------- */
 L.create=function(me,seed){
-  S={v:1,id:0,rs:seed==null?Math.floor(Math.random()*2147483647):seed,yr:2027,me:me,ph:"keep",wk:0,pr:L.T.map(function(t){return t.pr}),bump:{},sty:[],plan:{off:"bal",def:"bal"},dep:{},ros:[],hist:[],car:[],trust:60,since:2027,staff:{off:1,def:1,rec:1},pts:0,news:[]};
+  S={v:1,id:0,rs:seed==null?Math.floor(Math.random()*2147483647):seed,yr:2027,me:me,ph:"keep",wk:0,pr:L.T.map(function(t){return t.pr}),bump:{},sty:[],plan:{off:"bal",def:"bal"},dep:{},ros:[],hist:[],car:[],trust:60,since:2027,staff:{off:1,def:1,rec:1},pts:0,news:[]};S.id0=S.rs;
   /* Real players with their EA Sports College Football ratings, then this year's signees, then made-up freshmen for the open spots */
   var ros0=L.T.map(function(){return []});
   D.real.forEach(function(r){ros0[L.at[r[2]]].push(mk(r[1],r[3],r[4],Math.max(r[5],pot(r[4],r[3])),{r:1,n:r[0]}))});
@@ -184,26 +184,41 @@ L.startSeason=function(){
   goals();schedule();S.ph="season";S.wk=0;S.st={};S.rec=L.T.map(function(){return {w:0,l:0,cw:0,cl:0,pf:0,pa:0}});S.box={};S.news=[];S.post=null;S.champ=null;S.inj=[];S.hrs=null;makeClass();rank();S.pre=S.rk.slice(0,25);return ""};
 var PLANO={bal:{},run:{sty:-.13,op:"run"},quick:{sty:.05,op:"quick"},deep:{sty:.12,op:"deep"}},PLAND={bal:"",run:"run",pass:"pass",blitz:"blitz"};
 function side(t){
-  if(t<0){var P={},b=66+((-t*7)%6);L.POS.forEach(function(k){P[k]=[];for(var j=0;j<L.MIN[k];j++)P[k].push({i:-1,x:1,n:FCS[-1-t]+" "+k,p:k,o:b-j*2})});return {t:t,name:FCS[-1-t],ab:FCS[-1-t],p:P,u:Sim.units(P),style:0}}
+  if(t<0){var P={},b=66+((-t*7)%6);L.POS.forEach(function(k){P[k]=[];for(var j=0;j<L.MIN[k];j++){var h=((-t)*131+L.POS.indexOf(k)*37+j*17)>>>0;P[k].push({i:t*1000-L.POS.indexOf(k)*20-j,x:1,n:D.first[h*7%D.first.length]+" "+D.last[h*13%D.last.length],p:k,o:b-j*2})}});return {t:t,name:FCS[-1-t],ab:FCS[-1-t],p:P,u:Sim.units(P),style:0}}
   var d=L.depth(t),x={t:t,name:L.T[t].name,ab:L.T[t].name,p:d,u:Sim.units(d),style:S.sty[t]};
   if(t===S.me){var o=PLANO[S.plan.off]||{};x.style=(o.sty||0);x.oplan=o.op;x.dplan=PLAND[S.plan.def];["po","ro"].forEach(function(k){x.u[k]+=(S.staff.off-1)*.6});["pd","rd"].forEach(function(k){x.u[k]+=(S.staff.def-1)*.6})}
   return x}
 L.gameOf=function(t,w){w=w==null?S.wk:w;var l=S.sch&&S.sch[w];if(!l)return null;for(var i=0;i<l.length;i++)if(l[i].h===t||l[i].a===t)return l[i];return null};
 /* Your own game, ready to be played a snap at a time */
-L.playMine=function(){var m=L.gameOf(S.me);if(!m||m.hs!=null)return null;return new Sim.Game(side(m.h),side(m.a),{rng:rs(Math.floor(rnd()*2147483647)),neutral:!!m.n,log:true})};
+L.playMine=function(){
+  var m=L.gameOf(S.me);if(!m||m.hs!=null||S.ph!=="season")return null;if(S.pd&&S.pd.w===S.wk)return L.again(S.pd,S.pd.n);
+  return L.again(ticket(m))};
+/* Calls you've made so far, so a closed tab doesn't lose the game */
+L.keepMine=function(G){S.pd=Object.assign(G.tk,{w:S.wk,calls:G.calls,n:G.n})};
+/* A ticket is all it takes to play a game again: its seed and who was on the field that day */
+var DEEP=6;
+function pack(x){if(x.t<0)return {t:x.t};var p={};L.POS.forEach(function(k){p[k]=x.p[k].slice(0,DEEP).map(function(q){return [q.i,q.n,q.o]})});return {t:x.t,p:p,u:x.u,style:x.style,oplan:x.oplan,dplan:x.dplan}}
+function unpack(x){if(x.t<0)return side(x.t);var p={};L.POS.forEach(function(k){p[k]=x.p[k].map(function(q){return {i:q[0],n:q[1],o:q[2],p:k}})});return {t:x.t,name:L.T[x.t].name,ab:L.T[x.t].name,p:p,u:x.u,style:x.style,oplan:x.oplan,dplan:x.dplan}}
+function ticket(m){return {s:Math.floor(rnd()*2147483647),n0:m.n?1:0,t:[pack(side(m.h)),pack(side(m.a))]}}
+/* n stops at a snap, for a game that isn't over. Otherwise the whole game is played */
+L.again=function(k,n){var G=new Sim.Game(unpack(k.t[0]),unpack(k.t[1]),{seed:k.s,neutral:!!k.n0,log:true});G.tk=k;return n==null?G:G.replay(k.calls,n)};
+/* The stat lines of a finished game */
+L.boxOf=function(m,k){var G=L.again(k).replay(k.calls);return {m:m,ln:G.ln,tm:G.tm,box:[0,1].map(function(i){return lines(G,i)})}};
 L.odds=function(m){ /* the home side's chance, from how strong the two are */
   var a=side(m.h),b=side(m.a),f=function(u){return u.po*.28+u.ro*.22+u.pd*.28+u.rd*.22},x=(f(a.u)-f(b.u))*3.4+(m.n?0:4.2);return {m:x,p:1/(1+Math.exp(-x/8.8))}};
 function settle(m,G,w){
   m.hs=G.sc[0];m.as=G.sc[1];if(G.ot)m.ot=G.ot;
   var post=w>=L.RULES.weeks;[[m.h,0],[m.a,1]].forEach(function(x){var t=x[0],i=x[1];if(t<0)return;var r=S.rec[t],win=G.sc[i]>G.sc[1-i];r.pf+=G.sc[i];r.pa+=G.sc[1-i];if(win)r.w++;else r.l++;if(m.c&&!post){if(win)r.cw++;else r.cl++}});
-  for(var id in G.st){var s=S.st[id]=S.st[id]||{},n=G.st[id];for(var k in n)s[k]=(s[k]||0)+n[k]}
+  for(var id in G.st){if(+id<0)continue;var s=S.st[id]=S.st[id]||{},n=G.st[id];for(var k in n)s[k]=(s[k]||0)+n[k]}
   G.hurt.forEach(function(x){var p=x[1],t=G.t[x[0]].t;if(!p||p.x||t<0||p.j)return;var u=rnd(),n=u<.55?ri(1,2):u<.85?ri(3,5):ri(6,16);p.j=n+1;if(t===S.me)S.inj.push({i:p.i,n:p.n,p:p.p,w:n,at:w})});
   if(m.h===S.me||m.a===S.me){S.last1={w:w,m:m,ln:G.ln,tm:G.tm,box:[0,1].map(function(i){return lines(G,i)})};S.box[w]=S.last1}}
-function lines(G,i){var o=[],P=G.t[i].p;L.POS.forEach(function(k){(P[k]||[]).forEach(function(p){var s=G.st[p.i];if(s&&!p.x&&Object.keys(s).length>1)o.push({i:p.i,n:p.n,p:p.p,s:s})})});return o}
+function lines(G,i){var o=[],P=G.t[i].p;L.POS.forEach(function(k){(P[k]||[]).forEach(function(p){var s=G.st[p.i];if(s&&Object.keys(s).length>1)o.push({i:p.i,n:p.n,p:p.p,s:s})})});return o}
 /* Play the week. G is your game if you watched it */
 L.playWeek=function(G){
-  if(S.ph!=="season")return;var w=S.wk,l=S.sch[w]||[];
-  l.forEach(function(m){if(m.hs!=null)return;var mine=m.h===S.me||m.a===S.me,x=mine&&G?G.finish():new Sim.Game(side(m.h),side(m.a),{rng:rs(Math.floor(rnd()*2147483647)),neutral:!!m.n}).finish();settle(m,x,w)});
+  if(S.ph!=="season")return;var w=S.wk,l=S.sch[w]||[],tk=[];
+  if(!G&&S.pd&&S.pd.w===w)G=L.playMine();delete S.pd;
+  l.forEach(function(m,i){if(m.hs!=null)return;var mine=(m.h===S.me||m.a===S.me)&&G,k=mine?G.tk:ticket(m),x=mine?G.finish():new Sim.Game(side(m.h),side(m.a),{seed:k.s,neutral:!!m.n}).finish();if(mine)k.calls=G.calls;tk[i]=k;settle(m,x,w)});
+  if(L.onWeek)L.onWeek(w,tk);
   S.ros.forEach(function(r){r.forEach(function(p){if(p.j)p.j--;if(rnd()<.05&&p.o<p.t)p.o++})});
   var old=S.rk.slice();rank();news(w,old);if(w<L.RULES.weeks)recruitWeek();S.wk++;after()};
 function news(w,old){

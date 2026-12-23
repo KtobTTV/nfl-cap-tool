@@ -1,7 +1,7 @@
 /* Screens for the college football game. The rules and the world live in league.js; one game lives in sim.js. */
 (function(){
 "use strict";
-var L=window.CFB,S=null,V={tab:"",sub:"week",sd:"off",ks:"risk",ns:"pay",pos:"",sort:"o",conf:"SEC",wk:null,q:"",rf:"best",st:"pass",team:null},$=function(i){return document.getElementById(i)},GV=null;
+var L=window.CFB,S=null,V={tab:"",sub:"week",sd:"off",ks:"risk",ns:"pay",pos:"",sort:"o",conf:"SEC",wk:null,q:"",rf:"best",st:"pass",team:null},$=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var money=function(v){return v<=0?"$0":v<1?"$"+Math.round(v*1000)+"K":"$"+(v<10?v.toFixed(2):v.toFixed(1))+"M"};
 var stars=function(n){return '<span class="warn" aria-label="'+n+' stars">'+"\u2605".repeat(n)+"</span>"};
@@ -88,7 +88,7 @@ function bar(){
   if(S.ph==="keep"){var q=leavers(),st=q.filter(function(x){return starter(x.p)}).length;l="<b>"+q.length+"</b> could leave, <b>"+st+(st===1?"</b> starter":"</b> starters")+"<small>"+money(L.room())+" left to spend, "+n+" players</small>";r=b("open","Open the portal",{c:"main go"})}
   else if(S.ph==="portal"){var o=S.por.filter(function(x){return x.me&&x.d<0}).length,g=S.got.length;l="<b>"+o+(o===1?"</b> offer":"</b> offers")+" out, <b>"+g+"</b> signed<small>"+money(L.room())+" left to spend, "+n+" players</small>";r=b("day",S.day<3?"End round "+S.day:"Close the portal",{c:"main go"})}
   else if(S.ph==="camp"){l="<b>Fall camp</b><small>"+n+" of "+L.RULES.roster+" players</small>";r=b("season","Start the season",{c:"main go"})}
-  else if(S.ph==="season"){var m=L.gameOf(S.me),w=S.wk;l="<b>"+L.WK(w)+"</b><small>"+(m?(m.n?"vs ":m.h===S.me?"Home vs ":"At ")+esc(L.tname(m.h===S.me?m.a:m.h)):"No game")+"</small>";r=(m?b("watch","Play game"):"")+b("week",m?"Sim week":"Next week",{c:"main go"})}
+  else if(S.ph==="season"){var m=L.gameOf(S.me),w=S.wk;l="<b>"+L.WK(w)+"</b><small>"+(m?(m.n?"vs ":m.h===S.me?"Home vs ":"At ")+esc(L.tname(m.h===S.me?m.a:m.h)):"No game")+"</small>";r=(m?b("watch",S.pd&&S.pd.w===w?"Resume game":"Play game"):"")+b("week",m?"Sim week":"Next week",{c:"main go"})}
   else{l="<b>"+S.yr+" is over</b><small>"+rec(S.me)+", "+esc(L.fate(S.me).charAt(0).toLowerCase()+L.fate(S.me).slice(1))+"</small>";r=S.fired?"":b("next","Go to "+(S.yr+1),{c:"main go"})}
   e.innerHTML='<div><div class="g">'+l+"</div>"+r+"</div>"}
 
@@ -162,7 +162,7 @@ function week(){
   var inj=L.me().filter(function(p){return p.j>0}).sort(function(a,b){return b.o-a.o});if(inj.length&&m)sd='<div class="card"><h3>Out this week</h3><p class="mut">'+inj.map(function(p){return esc(p.n)+" ("+p.p+" "+p.o+", back in "+p.j+(p.j===1?" week":" weeks")+")"}).join("; ")+".</p></div>"+sd;
   return [h+nw,sd+staffCard()]}
 function opts(k,l){return '<div class="opt" role="group">'+l.map(function(x){return '<button type="button" data-a="plan:'+k+":"+x[0]+'" aria-pressed="'+(S.plan[k]===x[0])+'"><b>'+x[1]+"</b>"+x[2]+"</button>"}).join("")+"</div>"}
-function resLine(m,w){var me=m.h===S.me,a=me?m.hs:m.as,c=me?m.as:m.hs,o=me?m.a:m.h;return '<div class="row"><div class="g"><h2>'+(a>c?'<span class="good">Beat</span> ':'<span class="bad">Lost to</span> ')+esc(L.tname(o))+" "+Math.max(a,c)+"\u2013"+Math.min(a,c)+(m.ot?" in overtime":"")+"</h2><small>"+L.WK(w)+(m.nm?", "+esc(m.nm):"")+"</small></div>"+(S.box[w]?b("box:"+w,"Box score",{c:"sm"}):"")+"</div>"}
+function resLine(m,w){var me=m.h===S.me,a=me?m.hs:m.as,c=me?m.as:m.hs,o=me?m.a:m.h;return '<div class="row"><div class="g"><h2>'+(a>c?'<span class="good">Beat</span> ':'<span class="bad">Lost to</span> ')+esc(L.tname(o))+" "+Math.max(a,c)+"\u2013"+Math.min(a,c)+(m.ot?" in overtime":"")+"</h2><small>"+L.WK(w)+(m.nm?", "+esc(m.nm):"")+"</small></div>"+b("box:"+w+":"+m.h,"Box score",{c:"sm"})+"</div>"}
 function classCard(){var c=S.cls;return '<div class="card"><h3>Signing day: '+ORD(c.rk)+" ranked class</h3><div class=\"rows\">"+c.mine.slice().sort(function(a,b){return a.rk-b.rk}).slice(0,12).map(function(r){return '<div class="row"><span class="pos">'+r.p+'</span><div class="g"><b>'+esc(r.n)+"</b> "+stars(r.st)+"<small>No. "+r.rk+" in the country"+(r.$?", "+money(r.$):"")+"</small></div></div>"}).join("")+(c.mine.length>12?'<p class="mut sm">And '+(c.mine.length-12)+" more.</p>":c.mine.length?"":'<p class="mut">Nobody signed with you.</p>')+"</div></div>"}
 function over(){
   var h=S.hist[S.hist.length-1],o='<div class="card"><h2>'+(h.ch===S.me?"National champions!":esc(h.fate)+"")+"</h2>"+nums([["Record",h.w+"\u2013"+h.l],["Final rank",h.rk<=25?"No. "+h.rk:ORD(h.rk)],["Recruiting class",ORD(h.cls)],["Job security",S.trust+(S.dT?" ("+(S.dT>0?"+":"\u2212")+Math.abs(S.dT)+")":""),S.trust>=50?"good":S.trust>=25?"warn":"bad"]])+(h.conf?"<p>"+esc(h.conf)+" champions.</p>":"")+"<p class=\"mut\">"+esc(T(h.ch).name)+" won the national title over "+esc(T(h.ru).name)+".</p></div>";
@@ -195,7 +195,7 @@ function recruits(){
   return [h,sd]}
 
 /* ---------- Scores and standings ---------- */
-function gameBox(m,w){var f=m.hs!=null,row=function(t,s,o,at){return '<div class="'+(f?(s>o?"w":"lo"):"")+'">'+logo(t,"xs")+"<span>"+(t>=0?rk(t):"")+esc(L.tname(t))+"</span><b>"+(f?s:"")+"</b></div>"};return '<div class="gm'+(m.h===S.me||m.a===S.me?" me":"")+'">'+row(m.a,m.as,m.hs)+row(m.h,m.hs,m.as)+(m.nm||m.ot?"<small>"+esc(m.nm||"")+(m.ot?(m.nm?", ":"")+"overtime":"")+"</small>":"")+(S.box[w]&&(m.h===S.me||m.a===S.me)?b("box:"+w,"Box score",{c:"sm"}):"")+"</div>"}
+function gameBox(m,w){var f=m.hs!=null,row=function(t,s,o,at){return '<div class="'+(f?(s>o?"w":"lo"):"")+'">'+logo(t,"xs")+"<span>"+(t>=0?rk(t):"")+esc(L.tname(t))+"</span><b>"+(f?s:"")+"</b></div>"};return '<div class="gm'+(m.h===S.me||m.a===S.me?" me":"")+'">'+row(m.a,m.as,m.hs)+row(m.h,m.hs,m.as)+(m.nm||m.ot?"<small>"+esc(m.nm||"")+(m.ot?(m.nm?", ":"")+"overtime":"")+"</small>":"")+(f&&w<S.wk?b("box:"+w+":"+m.h,"Box score",{c:"sm"}):"")+"</div>"}
 function games(){
   if(!S.sch)return '<div class="card"><p class="mut">The schedule comes out when the season starts.</p></div>';
   var W=S.sch.length,w=V.wk==null?Math.min(W-1,Math.max(0,S.wk>0&&S.ph==="season"?S.wk-1:S.wk)):Math.min(V.wk,W-1),h='<div class="card"><h3>Your season</h3><div class="scroll"><table><tbody>'+S.sch.map(function(l,i){var m=L.gameOf(S.me,i);if(!m)return "";var me=m.h===S.me,o=me?m.a:m.h,a=me?m.hs:m.as,c=me?m.as:m.hs;return '<tr><td class="l mut">'+L.WK(i)+'</td><td class="l">'+(m.n?"vs ":me?"vs ":"at ")+(o>=0?rk(o):"")+tm(o)+(m.c?"":' <span class="mut sm">'+(m.nm?esc(m.nm):"non-conference")+"</span>")+"</td><td>"+(a==null?"":(a>c?'<span class="good">W</span> ':'<span class="bad">L</span> ')+a+"\u2013"+c)+"</td></tr>"}).join("")+"</tbody></table></div></div>";
@@ -229,7 +229,6 @@ function plSheet(id){
 function teamSheet(t){
   var o=L.ovr(t),d=L.depth(t,true),x=T(t);
   sheet('<div class="hd">'+logo(t,"big")+"<div><h2>"+esc(x.name)+" "+esc(x.nick)+'</h2><p class="mut">'+(x.conf==="Ind"?"Independent":x.conf)+(S.rec?", "+rec(t):"")+"</p></div></div>"+nums([["Overall",Math.round(o.all)],["Offense",o.off],["Defense",o.def]])+'<div class="scroll"><table><tbody>'+L.POS.map(function(k){return '<tr><td class="l mut">'+k+'</td><td class="l" style="white-space:normal">'+d[k].slice(0,L.START[k]).map(function(p){return esc(p.n)+" <b>"+p.o+"</b>"+(p.j?' <span class="bad sm">out</span>':"")}).join(", ")+"</td></tr>"}).join("")+"</tbody></table></div>",x.name)}
-function boxSheet(w){sheet(boxHTML(S.box[w]),"Box score")}
 function boxHTML(x){
   var m=x.m,A=[m.h,m.a],nm=A.map(L.tab);var q=x.ln[0].map(function(v,i){return i<4||m.ot});
   var h='<h2>'+esc(L.tname(m.a))+" "+m.as+", "+esc(L.tname(m.h))+" "+m.hs+'</h2><div class="scroll"><table><thead><tr><th class="l"></th>'+["1","2","3","4","OT"].filter(function(v,i){return q[i]}).map(function(v){return "<th>"+v+"</th>"}).join("")+"<th>T</th></tr></thead><tbody>"+[1,0].map(function(i){return '<tr><td class="l">'+esc(nm[i])+"</td>"+x.ln[i].filter(function(v,j){return q[j]}).map(function(v){return "<td>"+v+"</td>"}).join("")+"<td><b>"+(i?m.as:m.hs)+"</b></td></tr>"}).join("")+"</tbody></table></div>";
@@ -239,43 +238,23 @@ function boxHTML(x){
 function line2(s){var o=[];if(s.att)o.push((s.cmp||0)+"/"+s.att+", "+(s.py||0)+" yds, "+(s.ptd||0)+" TD, "+(s.int||0)+" INT");if(s.car)o.push(s.car+(s.car===1?" run, ":" runs, ")+(s.ry||0)+" yds"+(s.rtd?", "+s.rtd+" TD":""));if(s.rec)o.push(s.rec+(s.rec===1?" catch, ":" catches, ")+(s.cy||0)+" yds"+(s.ctd?", "+s.ctd+" TD":""));if(s.fga)o.push((s.fgm||0)+"/"+s.fga+" FG");if(s.xp)o.push(s.xp+" XP");if(s.tk)o.push(s.tk+" tackles");if(s.sk)o.push(s.sk+(s.sk===1?" sack":" sacks"));if(s.di)o.push(s.di+" INT");return o.join("; ")}
 function menu(){sheet('<h2>My GM: College Football</h2><p class="mut">The game saves in this browser after every move.</p><div class="acts">'+b("quit","Pick a different school")+'</div><h3>The rules it follows</h3><p class="sm">Real rules as of December 2026: a 105-man roster, five seasons in five years with no redshirts, a $21.3M cap on what a school can share with all its athletes, one portal window in January, and a 24-team playoff from 2027 with no title games in the four power leagues. Power champions and the best Group of Six team get in automatically.</p><p class="sm">From 2028 a player\'s second transfer costs him a season. Congress passed that in December 2026 and it was waiting to be signed. Group of Six title games are still undecided, so the game keeps them.</p><p class="sm">Ratings come from '+esc(L.SRC)+' and belong to Electronic Arts. Budgets, prices, ceilings and prestige are our estimates.</p>',"Menu")}
 
-/* ---------- Watching and calling a game ---------- */
-function watch(){var G=L.playMine();if(!G)return;var m=L.gameOf(S.me);GV={G:G,m:m,me:m.h===S.me?0:1,call:!!V.call,i:0,auto:0,b:null,done:false};$("game").hidden=false;document.body.style.overflow="hidden";$("app").inert=$("bar").inert=true;gdraw();$("game").scrollTop=0}
-function gplay(c){var G=GV.G,n=G.log.length,d=G.o===GV.me;if(G.over)return;if(c)d?G.step(c):G.step(null,c);else G.step();if(G.log.length===n&&!G.over)return gplay();gshow(n)}
-function gshow(from){var l=GV.G.log.slice(from);GV.e=l.filter(function(e){return e.y!=null}).pop()||GV.e;GV.txt=l.map(function(e){return e.tx}).join(" ");gdraw();anim()}
-function clock(e){return e.ot?"OT"+(e.ot>1?e.ot:""):(["","1st","2nd","3rd","4th"][e.q])+" "+Math.floor(e.ck/60)+":"+("0"+e.ck%60).slice(-2)}
-function spot(o,y){var G=GV.G;return y===50?"midfield":y<50?G.ab(o)+" "+y:G.ab(1-o)+" "+(100-y)}
-var OC=[["run","Run"],["short","Short pass"],["med","Medium pass"],["deep","Deep pass"]],DC=[["base","Base"],["run","Stop the run"],["pass","Cover deep"],["blitz","Blitz"]];
-function gdraw(){
-  var G=GV.G,h=G.t[0],a=G.t[1],o=G.o,me=GV.me,e=G.log[G.log.length-1],side=function(i){return '<div class="t">'+logo(G.t[i].t,"big")+'<span class="n'+(!G.over&&o===i?" has":"")+'">'+(G.t[i].t>=0?rk(G.t[i].t):"")+esc(G.t[i].name)+"</span><b>"+G.sc[i]+"</b></div>"};
-  var dn=G.over?"":ORD(G.d)+" & "+(G.to>=100?"goal":Math.max(1,G.to-G.y))+" at "+(G.y===50?"midfield":"the "+esc(spot(o,G.y)));
-  var x='<div class="hd"><div><h3>'+(GV.m.nm?esc(GV.m.nm):L.WK(S.wk))+"</h3></div>"+(G.over?"":'<label class="sm"><input type="checkbox" id="gc"'+(GV.call?" checked":"")+"> Call the plays yourself</label>")+"</div>";
-  x+='<div class="sb">'+side(1)+'<div class="c">'+(G.over?"Final":e?clock({q:G.q,ck:Math.max(0,Math.round(G.ck)),ot:G.ot}):"Kickoff")+'<br><span class="mut" style="font-size:16px">'+dn+"</span></div>"+side(0)+"</div>";
-  x+='<canvas id="fld" role="img" aria-label="The field. '+(G.over?"Game over":esc(G.ab(o))+" ball, "+dn)+'"></canvas><p class="say" aria-live="polite">'+esc(GV.txt||(G.t[1].name+" at "+G.t[0].name+". "+G.ab(o)+" gets the ball first."))+"</p>";
-  if(G.over)x+='<div class="acts">'+b("gdone","Finish the week",{c:"main"})+"</div>";
-  else{x+='<div class="acts">';
-    if(GV.call){x+=(o===me?OC:DC).map(function(c){return b("call:"+c[0],c[1],{c:"main"})}).join("");if(o===me){if(G.d===4&&!G.ot)x+=b("call:punt","Punt");if(G.y>=55)x+=b("call:fg","Field goal, "+(117-G.y)+" yards")}x+=b("gnext",o===me?"Coach decides":"Coach\u2019s call")}
-    else x+=b("gnext","Next play",{c:"main"})+b("gauto",GV.auto?"Pause":"Play on its own");
-    x+=b("gdrive","Skip this drive")+b("gend","Skip to the end")+"</div>"}
-  x+='<div class="card"><h3>Play by play</h3><div class="log">'+G.log.slice().reverse().slice(0,220).map(function(p){return '<div class="row"><span>'+(p.k==="end"?"":clock(p))+'</span><div class="g">'+(p.k2==="td"||p.k==="fg"&&p.ok||p.k2==="saf"?"<b>"+esc(p.tx)+" "+esc(G.ab(1))+" "+p.sc[1]+", "+esc(G.ab(0))+" "+p.sc[0]+"</b>":esc(p.tx))+"</div></div>"}).join("")+"</div></div>";
-  var f=document.activeElement&&document.activeElement.getAttribute("data-a");$("game").innerHTML='<div role="dialog" aria-label="Game">'+x+"</div>";var q=f&&$("game").querySelector('[data-a="'+f+'"]');if(!q)q=$("game").querySelector(".btn.main");if(q)q.focus({preventScroll:true});field(1)}
-/* The field from above. Home attacks to the right; k runs 0 to 1 while the ball moves */
-function field(k){
-  var c=$("fld");if(!c)return;var G=GV.G,W=c.clientWidth||600,H=Math.round(W*.34),D=window.devicePixelRatio||1;if(c.width!==Math.round(W*D)){c.width=Math.round(W*D);c.height=Math.round(H*D);c.style.height=H+"px"}
-  var x=c.getContext("2d"),u=W/120,X=function(o,y){return (o===0?10+y:110-y)*u},i;x.setTransform(D,0,0,D,0,0);
-  for(i=0;i<10;i++){x.fillStyle=i%2?"#1d5a34":"#1a5230";x.fillRect((10+i*10)*u,0,10*u+1,H)}
-  [0,1].forEach(function(o){var t=G.t[o].t,col=t>=0?T(t).c1:"#39475a";x.fillStyle=col;x.fillRect(o===0?0:110*u,0,10*u,H);x.save();x.translate((o===0?5:115)*u,H/2);x.rotate(o===0?-Math.PI/2:Math.PI/2);x.fillStyle=ink(col);x.font="700 "+Math.min(5.4*u,H*1.5/Math.max(6,G.t[o].name.length))+'px "Barlow Condensed",sans-serif';x.textAlign="center";x.textBaseline="middle";x.fillText(G.t[o].name.toUpperCase(),0,0);x.restore()});
-  x.strokeStyle="rgba(255,255,255,.5)";x.lineWidth=1;x.fillStyle="rgba(255,255,255,.6)";x.font="600 "+Math.max(10,2.6*u)+'px "Barlow Condensed",sans-serif';x.textAlign="center";
-  for(i=0;i<=20;i++){x.globalAlpha=i%2?.35:1;x.beginPath();x.moveTo((10+i*5)*u,0);x.lineTo((10+i*5)*u,H);x.stroke()}x.globalAlpha=1;for(i=1;i<10;i++)x.fillText(i<=5?i*10:100-i*10,(10+i*10)*u,H-5);
-  if(!G.over){var l=function(y,col){x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();x.moveTo(X(G.o,y),0);x.lineTo(X(G.o,y),H);x.stroke()};if(k>=1){l(G.y,"#6fb7ff");if(G.to<100)l(G.to,"#ffd84a")}}
-  /* This drive, one line a play */
-  var dv=GV.e?GV.e.dv:0,P=G.log.filter(function(p){return p.dv===dv&&p.y!=null&&p.k!=="kneel"}),n=Math.max(9,P.length),bx=null,by=H/2;
-  P.forEach(function(p,j){var y=H*.1+(H*.74)*(j+.5)/n,last=j===P.length-1,q=last?k:1,a=X(p.o,p.y),e=X(p.o,p.k==="fg"?Math.min(108,p.ok?108:104):p.y2),z=a+(e-a)*q;x.strokeStyle=p.k==="pen"?"#ffd84a":p.k==="inc"||p.k==="int"||p.k==="sack"?"#ff9b9b":p.k==="run"?"#fff":p.k==="punt"||p.k==="fg"?"#c9d4e0":"#9fd0ff";x.lineWidth=last?3:2;x.globalAlpha=last?1:.6;x.setLineDash(p.k==="run"||p.k==="sack"||p.k==="pen"?[]:[5,4]);x.beginPath();x.moveTo(a,y);var arc=p.k==="run"||p.k==="sack"||p.k==="pen"?0:Math.min(H*.2,Math.abs(e-a)*.25),yy=y-arc*4*q*(1-q);if(arc){for(i=1;i<=20;i++){var s=q*i/20;x.lineTo(a+(e-a)*s,y-arc*4*s*(1-s))}}else x.lineTo(z,y);x.stroke();x.setLineDash([]);x.globalAlpha=1;if(last){bx=z;by=yy}});
-  if(bx==null||(GV.G.dv!==dv&&k>=1&&!G.over)){bx=X(G.o,G.y);by=H/2}
-  x.save();x.translate(bx,by);x.rotate(-.35);x.fillStyle="#9a5424";x.strokeStyle="#fff";x.lineWidth=1.3;x.beginPath();x.ellipse(0,0,Math.max(6,1.25*u),Math.max(3.8,.8*u),0,0,7);x.fill();x.stroke();x.restore()}
-var raf=0;function anim(){cancelAnimationFrame(raf);if(matchMedia("(prefers-reduced-motion:reduce)").matches)return field(1);var s=null;raf=requestAnimationFrame(function f(t){if(!GV)return;if(s==null)s=t;var k=Math.min(1,(t-s)/520);field(k<1?1-Math.pow(1-k,2)*.999:1);if(k<1)raf=requestAnimationFrame(f)})}
-function auto(){clearTimeout(GV&&GV.tm);if(!GV||!GV.auto)return;GV.tm=setTimeout(function(){if(!GV||!GV.auto)return;gplay();if(GV.G.over){GV.auto=0;gdraw();return}auto()},1700)}
-function gclose(){clearTimeout(GV.tm);var G=GV.G;GV=null;$("game").hidden=true;$("game").innerHTML="";document.body.style.overflow="";$("app").inert=$("bar").inert=false;L.playWeek(G);V.tab="home";V.sub="week";V.wk=null;save();draw();scrollTo(0,0)}
+/* ---------- Watching and calling a game ----------
+   game.js draws it. Every game of the season can be watched again: a week's tickets (see L.again) are kept beside the save,
+   one record a week, and next season's write over them */
+var TK={};
+L.onWeek=function(w,tk){tk.yr=S.yr;TK[w]=tk;db(function(d){if(!d)return;try{var t=d.transaction("s","readwrite");t.objectStore("s").put({yr:S.yr,me:S.me,since:S.id0,tk:tk},"w"+w);t.oncomplete=t.onabort=function(){d.close()}}catch(e){}})};
+function tickets(w,f){if(TK[w]&&TK[w].yr===S.yr)return f(TK[w]);db(function(d){if(!d)return f(null);var r=d.transaction("s").objectStore("s").get("w"+w);r.onsuccess=function(){var x=r.result;d.close();f(x&&x.yr===S.yr&&x.me===S.me&&x.since===S.id0?x.tk:null)};r.onerror=function(){f(null)}})}
+function gameTeam(t,w){
+  if(t<0){var n=L.tname(t),ab=n.indexOf(" ")>0?n.split(" ").map(function(x){return x[0]}).join(""):n.slice(0,4);return {t:t,abbr:ab.toUpperCase(),name:n,c1:"#39475a",c2:"#c9d4e0",logo:logo(t),logoBig:logo(t,"big"),rk:0,sub:"FCS",hurt:"",img:""}}
+  var x=T(t),i=S.rk?S.rk.indexOf(t):99,s=Object.keys(L.START).reduce(function(a,k){return a+L.depth(t,true)[k].slice(0,L.START[k]).filter(function(p){return p.j>0}).length},0);
+  return {t:t,abbr:x.ab,name:x.name,c1:x.c1,c2:/^#[0-9a-f]{6}$/i.test(x.c2||"")?x.c2:"#ffffff",logo:logo(t),logoBig:logo(t,"big"),rk:i>=0&&i<25?i+1:0,sub:rec(t)+(x.conf==="Ind"?", independent":", "+x.conf),hurt:w===S.wk?(s?s+(s===1?" starter":" starters")+" out hurt":"No starters hurt"):"",img:"https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/"+x.espn+".png&w=200&h=200"}}
+var DOMES=/^(SYR|UNLV|UTSA)$/;
+function showGame(m,w,G,live,view){
+  var u=m.h===S.me?0:m.a===S.me?1:0;CFBGame.open({G:G,live:live,resume:live&&G.n>0,title:m.nm||L.WK(w),tm:[gameTeam(m.h,w),gameTeam(m.a,w)],edge:L.odds(m).m,u:u,neutral:!!m.n,late:w>=11&&!m.n,dome:!!m.n||m.h>=0&&DOMES.test(T(m.h).ab),
+    keep:function(g){L.keepMine(g);save()},done:function(g){L.playWeek(g);save()},close:function(over){if(over){V.tab="home";V.sub="week";V.wk=null;scrollTo(0,0)}draw()}},view)}
+function watch(){var G=L.playMine();if(G)showGame(L.gameOf(S.me),S.wk,G,true)}
+/* The box score and replay of any game this season. A season under way before tickets were kept only has your own, without the replay */
+function showBox(w,h){var m=S.sch[w].filter(function(x){return x.h===h})[0];if(!m||m.hs==null)return;tickets(w,function(tk){var k=tk&&tk[S.sch[w].indexOf(m)];if(k){shut();showGame(m,w,L.again(k).replay(k.calls),false,"box")}else if(S.box[w]&&(m.h===S.me||m.a===S.me))sheet(boxHTML(S.box[w]),"Box score");else toast("That game was played before box scores were kept")})}
 
 /* ---------- Clicks ---------- */
 var A={
@@ -287,7 +266,7 @@ var A={
   match:function(i){var p=L.find(+i);if(say(L.setPay(+i,L.value(p)))){ch();toast(p.n+" is at his price",true)}},
   pos:function(p){V.pos=p||"";V.more=0;draw()},sort:function(s){V.sort=s;draw()},aff:function(){V.aff=!V.aff;draw()},more:function(){V.more=(V.more||40)+60;draw()},
   st:function(s){V.st=s;draw()},my:function(v){V.my=v==="1";draw()},rf:function(v){V.rf=v;V.more=0;draw()},
-  pl:function(i){plSheet(+i)},team:function(t){teamSheet(+t)},box:function(w){boxSheet(+w)},
+  pl:function(i){plSheet(+i)},team:function(t){teamSheet(+t)},box:function(w,h){showBox(+w,+h)},
   port:function(i){var e=S.por.filter(function(x){return x.p.i===+i})[0];if(!e)return;var l=e.s.map(function(x){return {t:x[0],o:x[1],v:L.like(e,x[0],x[1])}});if(e.me)l.push({t:S.me,o:e.me,v:L.like(e,S.me,e.me)});l.sort(function(a,b){return b.v-a.v});sheet("<h2>"+esc(e.p.n)+'</h2><p class="mut">'+L.PNAME[e.p.p]+", "+L.YR[e.p.y].toLowerCase()+" from "+esc(T(e.f).name)+"</p>"+nums([["Rating",e.p.o],["Could reach",e.p.t],["Wants",money(e.ask)]])+"<h3>His offers, best first in his eyes</h3><div class=\"rows\">"+(l.map(function(x){return '<div class="row">'+logo(x.t,"xs")+'<div class="g">'+esc(T(x.t).name)+"</div><b>"+money(x.o)+"</b></div>"}).join("")||'<p class="mut">None yet.</p>')+"</div>",e.p.n)},
   pay:function(i,d){var p=L.find(+i);if(say(L.setPay(+i,bump(p.$,L.value(p),+d))))ch()},
   keepall:function(){var d=L.depth(S.me,true),l=[];L.POS.forEach(function(k){d[k].slice(0,L.START[k]).forEach(function(p){l.push(p)})});l.sort(function(a,b){return b.o-a.o});var miss=0;l.forEach(function(p){var v=L.value(p);if(v>p.$&&L.setPay(p.i,v))miss++});ch();toast(miss?"Ran out of money with "+miss+(miss===1?" starter":" starters")+" still short of his price":"Every starter is at his price",!miss)},
@@ -304,17 +283,13 @@ var A={
   plan:function(k,v){S.plan[k]=v;ch()},staff:function(k){if(L.staffUp(k))ch()},
   up:function(i){L.move(+i,true);ch()},dn:function(i){L.move(+i,false);ch()},auto:function(){L.auto();ch()},
   cut:function(i){var p=L.find(+i);if(!p)return;shut();L.cut(+i);ch();toast(p.n+" was released",true)},
-  hr:function(i,h){if(say(L.setHours(+i,+h)))ch()},vis:function(i){if(say(L.visit(+i)))ch()},rm:function(i,d){var r=L.rec(+i);if(say(L.setMoney(+i,bump(r.$||(+d>0?bump(r.ask,r.ask,-1):0),r.ask,+d))))ch()},
-  gnext:function(){gplay()},call:function(c){gplay(c)},gauto:function(){GV.auto=GV.auto?0:1;if(GV.auto)gplay();gdraw();auto()},
-  gdrive:function(){var d=GV.G.dv,n=GV.G.log.length;while(!GV.G.over&&GV.G.dv===d)GV.G.step();gshow(Math.max(n,GV.G.log.length-1));},
-  gend:function(){GV.auto=0;GV.G.finish();gshow(GV.G.log.length-1)},gdone:gclose};
+  hr:function(i,h){if(say(L.setHours(+i,+h)))ch()},vis:function(i){if(say(L.visit(+i)))ch()},rm:function(i,d){var r=L.rec(+i);if(say(L.setMoney(+i,bump(r.$||(+d>0?bump(r.ask,r.ask,-1):0),r.ask,+d))))ch()}};
 function ch(){save();draw()}
 document.addEventListener("click",function(ev){var e=ev.target.closest("[data-a]");if(ev.target===$("sheet")){V.sure=null;return shut()}if(!e||e.disabled)return;var p=e.getAttribute("data-a").split(":");if(A[p[0]])A[p[0]](p[1],p[2])});
 document.addEventListener("input",function(ev){if(ev.target.id==="q"){V.q=ev.target.value;var s=ev.target.selectionStart;start(V.old);var q=$("q");q.focus();q.setSelectionRange(s,s)}});
-document.addEventListener("change",function(ev){var i=ev.target.id;if(i==="ps"){V.pos=ev.target.value;V.more=0;if(V.pos)V.sd=SD.off.indexOf(V.pos)>=0?"off":"def";draw()}if(i==="ks"||i==="ns"){V[i]=ev.target.value;draw()}if(i==="wk"){V.wk=+ev.target.value;draw()}if(i==="cf"){V.cf=ev.target.value;draw()}if(i==="gc"&&GV){V.call=GV.call=ev.target.checked;GV.auto=0;gdraw()}});
+document.addEventListener("change",function(ev){var i=ev.target.id;if(i==="ps"){V.pos=ev.target.value;V.more=0;if(V.pos)V.sd=SD.off.indexOf(V.pos)>=0?"off":"def";draw()}if(i==="ks"||i==="ns"){V[i]=ev.target.value;draw()}if(i==="wk"){V.wk=+ev.target.value;draw()}if(i==="cf"){V.cf=ev.target.value;draw()}});
 document.addEventListener("keydown",function(ev){
   var rl=ev.target.closest&&ev.target.closest(".rail"),st={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[ev.key];if(rl&&st){ev.preventDefault();var l=[].slice.call(rl.children),n=l[(l.indexOf(ev.target)+st+l.length)%l.length];n.focus();n.click();return}
   if(ev.key==="Escape"&&!$("sheet").hidden){V.sure=null;shut()}});
-addEventListener("resize",function(){if(GV)field(1)});
 loadSave(function(s){V.old=s&&s.v===1?s:null;draw()});
 })();

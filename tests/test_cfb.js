@@ -93,6 +93,19 @@ for (let year = 0; year < 2; year++) {
   if (S.me === L.at.IOWA) mine.forEach(n => assert(L.me().some(q => q.n === n)));
 }
 
+// A week's tickets replay to the same scores, and a game left halfway picks up where it stopped
+{
+  const m = S => S.sch[S.wk].findIndex(g => g.h === S.me || g.a === S.me);
+  let tk = null; L.onWeek = (w, x) => { tk = x; };
+  const S = L.create(L.at.CLEM); L.openPortal(); while (S.ph === "portal") L.portalDay(); if (S.ph === "camp") L.startSeason();
+  while (m(S) < 0) L.playWeek();
+  const G = L.playMine(); for (let i = 0; i < 40; i++) G.step(i % 3 ? null : "shot:short");
+  L.keepMine(G); const H = L.playMine(); assert.deepStrictEqual([H.n, H.sc, H.ck], [G.n, G.sc, G.ck]);
+  H.finish(); const w = S.wk; L.playWeek(H);
+  S.sch[w].forEach((g, k) => { const R = L.again(tk[k]).replay(tk[k].calls); assert.deepStrictEqual(R.sc, [g.hs, g.as]); });
+  L.onWeek = null;
+}
+
 // Overtime ends, with a winner
 let ot = 0;
 const side = i => { const P = {}; let id = i * 100; L.POS.forEach(k => { P[k] = Array.from({ length: 5 }, () => ({ i: ++id, n: "P" + id, p: k, o: 70 })); }); return { t: i, name: "T" + i, ab: "T" + i, p: P, u: Sim.units(P), style: 0 }; };

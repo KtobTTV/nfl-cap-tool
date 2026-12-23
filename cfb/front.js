@@ -1,5 +1,5 @@
 /* The front page: every school's current players on the field with their NIL money. The numbers are in nil.js, built by build_nil.py.
-   The game (data.js, sim.js, league.js, ui.js) loads the first time someone opens #gm */
+   The game (data.js, sim.js, league.js, game.js, ui.js) loads the first time someone opens #gm */
 (function(){
 "use strict";
 var D=window.CFB_NIL,$=function(i){return document.getElementById(i)};
@@ -134,7 +134,7 @@ function plist(q){
   $("k-l").innerHTML=Object.keys(by).sort(function(a,b){return (P4[b]||0)-(P4[a]||0)||(a<b?-1:1)}).map(function(c){return "<h3>"+(c==="Ind"?"Independents":c)+'</h3><div class="pk">'+by[c].sort(function(a,b){return a.name<b.name?-1:1}).map(function(t){return '<a href="#'+t.ab+SLUG[S.side]+'"'+(t===S.t?' aria-current="true"':"")+">"+logo(t)+"<span><b>"+esc(t.name)+"</b><small>"+(t.none?"No NIL money":"About "+mil(t.sum))+"</small></span></a>"}).join("")+"</div>"}).join("")||"<p>No school by that name.</p>"}
 
 /* ---------- Addresses: #IOWA, #IOWA/defense, #players, #gm ---------- */
-var LD=false,GAME=["data.js","sim.js","league.js","ui.js"];
+var LD=false,GAME=["data.js","sim.js","league.js","game.js","ui.js"];
 function game(){
   document.title="My GM: College Football";if(LD)return;LD=true;$("app").innerHTML='<p class="mut" id="ld">Loading the game\u2026</p>';
   (function nx(i){if(i>=GAME.length)return;var s=document.createElement("script");s.src=GAME[i];s.onload=function(){nx(i+1)};s.onerror=function(){LD=false;$("app").innerHTML='<p>The game didn\u2019t load. Check your connection, then <a href="#gm" onclick="location.reload()">try again</a>.</p>'};document.body.appendChild(s)})(0)}
