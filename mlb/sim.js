@@ -167,7 +167,7 @@ function addBox(S,box,key){for(const id in box){const p=S.players[id];if(!p)cont
 function startSeason(S){
   for(const id in S.teams){const T=S.teams[id];T.w=T.l=T.rs=T.ra=0;T.div=[0,0];T.strk=0;if(id!==S.team)cpuRoster(S,id);T.lineup=null}
   for(const p of Object.values(S.players)){delete p.st;delete p.po;p.inj=0;p.tired=0;delete p.ext}
-  schedule(S);setEnv(S);S.phase="season";S.day=0;S.deadline=104;S.draftDay=93;S.drafted=false;S.res=[];S.offers={};S.ps=null;S.awards=null;
+  schedule(S);setEnv(S);S.phase="season";S.day=0;S.deadline=104;S.draftDay=93;S.drafted=false;S.res=[];S.offers={};S.ps=null;S.awards=null;S.wk=null;
   S.goal=M.ownerGoal(S);log(S,`Opening day ${S.year}.`);
 }
 const mustFix=(S)=>{ // what stops the user's season from going on
@@ -178,6 +178,10 @@ const mustFix=(S)=>{ // what stops the user's season from going on
   if(sp.length<11)return`You need at least 11 healthy pitchers. You have ${sp.length}.`;
   return null;
 };
+/* The stretch being played, for the summary after it. Your own last seven games are kept whole; every score is kept, and the box scores
+   of other teams' games last until the page is closed */
+const BOXES={};
+function newWeek(S){const t=S.teams[S.team],L=standings(S,S.meta[S.team].lg,S.meta[S.team].div);S.wk={y:S.year,from:S.day,to:S.day,w:t.w,l:t.l,pl:L.findIndex(x=>x.id===S.team)+1,games:[],all:[]};for(const k in BOXES)delete BOXES[k]}
 function playDay(S,mine){ // mine is the user's game, when it was watched
   const ser=S.sched[Math.floor(S.day/3)],out=[];
   for(const[v,h]of ser){
@@ -186,9 +190,11 @@ function playDay(S,mine){ // mine is the user's game, when it was watched
     if(S.meta[v].lg===S.meta[h].lg&&S.meta[v].div===S.meta[h].div){w.div[0]++;l.div[1]++}
     w.strk=w.strk>0?w.strk+1:1;l.strk=l.strk<0?l.strk-1:-1;
     a.rs+=g.score[0];a.ra+=g.score[1];b.rs+=g.score[1];b.ra+=g.score[0];
-    if(v===S.team||h===S.team){S.res.push([S.day,v,h,g.score[0],g.score[1]]);S.lastGame={day:S.day,v,h,score:g.score,line:g.line,box:g.box,win:g.win,lose:g.lose,sv:g.sv,log:g.log,lu:g.lu}}
+    if(v===S.team||h===S.team){S.res.push([S.day,v,h,g.score[0],g.score[1]]);S.lastGame={day:S.day,v,h,score:g.score,line:g.line,box:g.box,win:g.win,lose:g.lose,sv:g.sv,log:g.log,lu:g.lu};if(S.wk){S.wk.games.push(S.lastGame);if(S.wk.games.length>7)S.wk.games.shift()}}
+    else if(S.wk){const sd={};for(const id in g.box)sd[id]=S.players[id].t===h?1:0;BOXES[S.day+v]={day:S.day,v,h,score:g.score,line:g.line,box:g.box,side:sd,win:g.win,lose:g.lose,sv:g.sv}}
+    if(S.wk)S.wk.all.push([S.day,v,h,g.score[0],g.score[1]]);
   }
-  S.day++;
+  S.day++;if(S.wk){S.wk.to=S.day;if(S.wk.all.length>105)S.wk.all.splice(0,S.wk.all.length-105);if(S.wk.games.length===7)for(const k in BOXES)if(BOXES[k].day<S.day-7)delete BOXES[k]}
   injuries(S);
   if(S.day%7===0)for(const id in S.teams)if(id!==S.team)inSeasonFix(S,id);
   if(S.day===60||S.day===S.deadline-2)setModes(S);
@@ -452,6 +458,6 @@ function fitCap(S,id){ // hard cap: a computer team over it gives its worst cont
     if(!to)break;p.t=to;S.teams[id].lineup=S.teams[to].lineup=null;
   }
 }
-Object.assign(M,{schedule,game,nextGame,liveGame,stealOdds,startSeason,mustFix,playDay,standings,seeds,setModes,startPlayoffs,playRound,RN,line,leagueLine,awards,openDraft,draftPick,cpuPick,cpuTrade,shopPlayer,nextYear,develop,settle,pool,minAsk,worth,faWeek,cpuRoster,inSeasonFix,pct});
+Object.assign(M,{newWeek,BOXES,schedule,game,nextGame,liveGame,stealOdds,startSeason,mustFix,playDay,standings,seeds,setModes,startPlayoffs,playRound,RN,line,leagueLine,awards,openDraft,draftPick,cpuPick,cpuTrade,shopPlayer,nextYear,develop,settle,pool,minAsk,worth,faWeek,cpuRoster,inSeasonFix,pct});
 if(typeof module!=="undefined")module.exports=M;
 })(typeof globalThis!=="undefined"?globalThis:this);
