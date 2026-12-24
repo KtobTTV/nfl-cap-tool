@@ -377,13 +377,16 @@ function choose(m){var s=shots[si];if(!s||!s.hold)return;s.hold=0;var ri=-1;shot
 
 /* ---------- Running it ---------- */
 function size(){var r=dlg.getBoundingClientRect(),f=cv;W=Math.max(1,r.width);H=Math.max(1,r.height);DPR=Math.min(2,window.devicePixelRatio||1);PORT=W/H<.95;f.width=Math.round(W*DPR);f.height=Math.round(H*DPR)}
-var cur=null;
+var cur=null,others=1;
 function line(){var s=shots[si],k=0;s.say.forEach(function(x,i){if((x[3]||0)<=st)k=i});var x=s.say[k];if(x!==cur){cur=x;words(x);el.live.textContent=!x?"":x[0]==="cap"||x[0]==="bub"?x[2]+": "+(/[a-z]/i.test(x[1])?x[1]:"(bleeped)"):x[0]==="big"?x[1]+" wins, "+x[2]:""}}
 function go(i){if(i>=shots.length)return finish();si=i;st=0;var s=shots[i];el.next.hidden=!!(s.hold||s.end);if(s.on)s.on();line();paint()}
 /* On to the next line, or the next shot */
 function next(){var s=shots[si];if(!s||s.hold||s.end)return;var l=s.say.filter(function(x){return(x[3]||0)>st+.01})[0];if(l){st=l[3];line();paint()}else go(si+1)}
 function paint(){var s=shots[si];if(!s||!show)return;flat();c.clearRect(0,0,W,H);c.save();s.draw(st);c.restore();flat();vig(.55);if(st<.3&&si&&!calm){c.fillStyle="rgba(5,6,12,"+(1-st/.3)*.8+")";c.fillRect(0,0,W,H)}}
-function tick(now){if(!show)return;raf=requestAnimationFrame(tick);var d=Math.min(.05,(now-last)/1000);last=now;if(talk)return;st+=d;var s=shots[si];if(st>=s.d){if(s.end)return finish();go(si+1);return}line();paint()}
+function tick(now){if(!show)return;raf=requestAnimationFrame(tick);var d=Math.min(.05,(now-last)/1000);last=now;
+  /* a window the game opened meanwhile goes underneath, and is there when the show ends */
+  var o=document.querySelectorAll("dialog[open]").length;if(o>others){dlg.close();dlg.showModal()}others=o;
+  if(talk)return;st+=d;var s=shots[si];if(st>=s.d){if(s.end)return finish();go(si+1);return}line();paint()}
 function open(){
   if(dlg)return;var s=E("style");s.textContent=CSS;document.head.appendChild(s);
   dlg=E("dialog");dlg.id="aw-show";dlg.tabIndex=-1;cv=E("canvas");cv.setAttribute("aria-hidden","true");dlg.appendChild(cv);c=cv.getContext("2d");
@@ -409,13 +412,15 @@ var back=null;
 function play(q,then){
   q=tidy(q);if(!q||show)return false;open();calm=matchMedia("(prefers-reduced-motion:reduce)").matches;show=q;done=then||null;cur=null;back=document.activeElement;
   q.rounds.forEach(function(r){r.people.forEach(function(p){pic(p.logo)})});
-  dlg.setAttribute("aria-label",q.year+" "+q.rounds[0].award+" ceremony");dlg.showModal();size();build();last=performance.now();go(0);dlg.focus({preventScroll:true});raf=requestAnimationFrame(tick);return true}
+  dlg.setAttribute("aria-label",q.year+" "+q.rounds[0].award+" ceremony");dlg.showModal();others=1;size();build();last=performance.now();go(0);dlg.focus({preventScroll:true});raf=requestAnimationFrame(tick);return true}
 function finish(){if(!show)return;cancelAnimationFrame(raf);show=null;shots=[];cur=null;rowC={};el.say.textContent=el.bubs.textContent=el.live.textContent="";if(AC){try{AC.close()}catch(e){}AC=null;SND={}}dlg.close();if(back&&back.isConnected)back.focus({preventScroll:true});var f=done;done=null;if(f)f()}
 
 /* ---------- When to play it ---------- */
 var W0={run:{},key:0,make:null,wait:0};
-/* Something else is open over the game: a watched game, a summary, a player */
-function busy(){return[].some.call(document.querySelectorAll('dialog[open],[aria-modal="true"]'),function(e){return e.getClientRects().length>0})}
+/* Something else is on over the game: a watched game, a summary, a player, or a screen-filling effect such as the week turning */
+function busy(){
+  if([].some.call(document.querySelectorAll('dialog[open],[aria-modal="true"]'),function(e){return e.getClientRects().length>0}))return true;
+  return[].some.call(document.body.children,function(e){if(e.tagName==="SCRIPT"||getComputedStyle(e).position!=="fixed")return false;var r=e.getBoundingClientRect();return r.width>=innerWidth*.9&&r.height>=innerHeight*.8&&getComputedStyle(e).visibility!=="hidden"})}
 function watch(run,key,make,on){
   var was=W0,fresh=was.run===run&&key&&key!==was.key;W0={run:run,key:key,make:make,wait:was.run===run&&key===was.key?was.wait:0};
   if(was.wait&&!W0.wait)clearTimeout(was.wait);if(!fresh)return;var w=W0,quiet=0;
