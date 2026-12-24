@@ -36,6 +36,8 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - My GM's Special teams view has one kicker, punter, long snapper and returner. The data doesn't say who returns kicks, so the page picks the fastest good backup among receivers, backs and defensive backs until you choose. The kicker's rating affects his field goals. The returner and punter are the men you see in watched games; they and the snapper don't change results.
 - My GM follows the NFL's 2026 roster limits: 90 in the offseason, then 53 active and 16 on the practice squad (six with more than two seasons). An injury that costs at least four games puts a player on injured reserve, and a team can bring back eight a season, ten with the playoffs. Shorter injuries drop him to the bottom of the depth chart.
 - Team logos load from ESPN's image server. They are the property of their teams and the NFL.
+- After a single week is played, the week in review opens (`wkOpen`): that week's games with their box scores, headlines, division standings, injuries, signings and trades. `wkInfo` works it out from the season, so nothing is saved but the "Show after every week" switch. The Season tab reopens it for any week so far. The Super Bowl and skipping several weeks keep their own effects.
+- The have and need counts by position (`needBar`) show wherever players are added: Re-sign, free agents, the draft and undrafted rookies, trades, and signings during the season, when only healthy players count. A new place to add players needs an entry in `NBAR`.
 - My GM's effects (stamps, the calendar sweep, final scores, rolling numbers) come from one place, `fxSee` in `index.html`. It runs after every redraw, compares the plan with how it looked before, and plays the effect for whatever changed, so new kinds of moves only need a line in `fxDiff`. They never block a click, and they stay off when the device asks for less motion.
 
 ## Other sports
@@ -91,6 +93,10 @@ Every sport has a head coach (a manager in baseball) with an archetype and a ski
 - Recruits, transfers and your own players all choose the same way (`util`): winning, money, minutes, distance from home and how well you've recruited them. The chance shown is the chance used.
 - My GM is laid out like the NFL one: tabs down the left (four along the bottom plus More on a phone), team numbers on top, the stages of the year, and the next step at the bottom. `draw()` in `ui.js` builds it, and `body.mygm` turns its styles on.
 - Saves live in the browser's IndexedDB, not localStorage, because a league is about 1.5 MB.
+- The Roster tab's depth chart is saved in `G.dep` (`E.depth`, `E.setDepth`) and sets the minutes in games. Drag works with a mouse, a long press or the arrow keys.
+- Playing a week shows the calendar turning, then a summary built in `recap()` from the news and games since the last one.
+- `build_data.py` also stores the current AP poll, which is the ranking next to school names until the game's own poll takes over.
+- Watch game opens the shared viewer, `courtside.js`. `E.tip` works out the result first, and `E.hold` keeps what you watched until its round is played, so the game never counts twice.
 - `node tests/test_cbb.js` plays 16 seasons and checks the brackets, box scores, rosters and budgets.
 
 ## College football
@@ -105,10 +111,13 @@ The game:
 `cfb/` is a separate game with its own page: https://ktobttv.github.io/nfl-cap-tool/cfb/. It shares nothing with the NFL page but its look, and it saves in the browser (IndexedDB, one school at a time).
 
 - `sim.js` plays one game snap by snap. Every game in the country goes through it, so scores, box scores and season stats always agree. `league.js` holds the rest of the world (rosters, money, schedule, polls, playoff, recruiting, portal) with no screen code, and `ui.js` draws it.
+- `game.js` and `game.css` are the simulator screen, the NFL page's game day redrawn for college: 22 named players, 1×, 2× and 4× speed, play calling, and the box score on the right. The drawing only shows what `sim.js` already decided. Each game played leaves a "ticket" (its seed, the two lineups and your calls), and `L.again` plays the same game again from it. That's how every game in the country has a box score and a replay. A season's tickets sit beside the save, one record a week.
 - The rules follow December 2026: 105-man rosters, five seasons in five years with no redshirts, a $21.3M revenue-sharing cap per school, one portal window in January, and the 24-team playoff that starts in 2027. They sit in `L.RULES` at the top of `league.js`. From 2028 a second transfer sits out a season, as in the Protect College Sports Act, which Congress had passed but which wasn't signed yet when this was written. The Group of Six title games were undecided too; the game keeps them.
 - Players and ratings come from EA Sports College Football's latest roster update. The ratings belong to Electronic Arts. To pick up a newer one, run `python cfb/ea_build.py` (about six minutes, one page at a time, writes `ea.json`) and then `python cfb/build_data.py`, which writes `data.js`. A save keeps the players it started with.
 - The game opens in January 2027, so `build_data.py` moves everyone up a year and takes out seniors who have used five years and the players in the NFL game's 2027 draft. Seniors who never redshirted get the fifth year the new rule allows. `extra.txt` holds about 90 players EA leaves out, with ratings estimated from their 2026 stats. This year's top signees and the class of 2028 are real names from `classes.json`; other freshmen are made up.
 - `teams.txt` is kept by hand: conference, colors, ESPN logo id, SP+ of December 20, 2026, and our own prestige number. Position prices come from ESPN's 2026 survey of general managers; budgets are our estimates.
+- `now_public.txt` holds what's true today, kept by hand with links: who has said he's entering the portal, and the playoff committee's last top 25. After changing it, set `AS_OF` in `build_now.py` and run `python cfb/build_data.py`, then `python cfb/build_now.py`, which writes `now.js` and lists any name it can't match. Those players start a 2027 game on their way into the portal, and you can put anyone else in from the Portal tab.
+- The Roster tab draws the depth chart on the front page's field (`window.CFBField` in `front.js`). After each week `L.playWeek` fills `S.sum`, and the recap reads it.
 - The screen follows the NFL's My GM: tabs down the left (across the bottom on a phone), live numbers on top, the offseason stages or the season's weeks under them, and the next step in the bar at the bottom. `TABS` in `ui.js` lists the tabs; Season and History appear once there's something in them.
 - `node tests/test_cfb.js` plays two seasons and checks the rules along the way.
 

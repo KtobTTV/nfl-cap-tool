@@ -56,54 +56,97 @@ function setEnv(S){
   if(!S.env0){S.env0=n;S.env={...ENV};return}
   S.env={};for(const k in ENV)S.env[k]=ENV[k]*S.env0[k]/n[k];
 }
-function game(S,v,h,opt){ // returns score, box and line score
-  opt=opt||{};
+/* A manager's calls and what they do to the odds of the at-bat */
+const CALL={power:{bb:.85,hr:1.35,x:1.05,s:.85,k:1.25},take:{bb:1.35,hr:.8,x:.95,s:.93,k:1.1},around:{bb:2.2,hr:.6,x:.8,s:.85,k:1}};
+/* How often a man steals: his speed in The Show, or a guess from where he plays, less for his age. Third is harder than second */
+const stealOdds=(p,base)=>clamp((p.sk?.42+p.sk[5]*.0043:{CF:.76,SS:.75,"2B":.74,LF:.71,RF:.7,"3B":.66,"1B":.54,DH:.52,C:.5}[p.pos[0]]||.66)-Math.max(0,p.age-29)*.01-(base===1?.06:0),.3,.84);
+/* Runs a whole game at once: returns score, box and line score */
+function game(S,v,h,opt){const g=plays(S,v,h,opt||{});let r;do r=g.next("");while(!r.done);return r.value}
+/* The same, keeping every at-bat so the game can be watched later */
+function kept(S,v,h,opt){const log=[];let lu=null;const g=game(S,v,h,{...opt,log,start:x=>{lu=x}});g.log=log;g.lu={...lu,edge:edgeOf(S,v,h,lu.arms,opt&&opt.po)};return g}
+/* How many runs better the home team is over nine innings */
+function edgeOf(S,v,h,arms,po){const a=strength(S,v),b=strength(S,h),w=i=>war(S.players[arms[i]]);const K=M.coach(S),k=t=>K.eff(t,"off")+K.eff(t,"def")+(po?K.eff(t,"big"):0);return r2(((b.bat+b.rp)-(a.bat+a.rp))*9.6/162+(w(1)-w(0))*9.6/32+.15+k(h)-k(v)+K.eff(h,"home"))}
+/* The user's next game, or null if there isn't one: {v,h,turn,po} */
+function nextGame(S){
+  if(S.phase==="season"&&S.day<R.games){const m=S.sched[Math.floor(S.day/3)].find(x=>x.includes(S.team));return m?{v:m[0],h:m[1],turn:S.day}:null}
+  if(S.phase!=="playoffs")return null;const s=S.ps.all[S.ps.round].find(x=>(x.hi===S.team||x.lo===S.team)&&Math.max(...x.w)<x.need);if(!s)return null;
+  const i=s.g.length,top=hiHome(s,i);return{v:top?s.lo:s.hi,h:top?s.hi:s.lo,turn:i%4,po:true,n:i+1}
+}
+const hiHome=(s,i)=>s.need===2||!!(s.need===3?[1,1,0,0,1]:[1,1,0,0,0,1,1])[i];
+/* A game played forward one at-bat at a time. rec is all it takes to play the same game again: {seed, calls, n}.
+   It draws from its own seed, so the league stands still until the result is handed to playDay or playRound */
+function liveGame(S,m,rec){
+  const G=Object.create(S);G.seed=rec.seed;const L={m,rec,log:[],lu:null,sit:null,over:null,n:-1};
+  const it=plays(G,m.v,m.h,{turn:m.turn,po:m.po,live:true,log:L.log,start:x=>{L.lu={...x,edge:edgeOf(S,m.v,m.h,x.arms,m.po)}}});
+  L.step=c=>{if(L.over)return;if(L.n>=0&&c)rec.calls[L.n]=c;const r=it.next(c||"");if(r.done){L.over=r.value;L.over.log=L.log;L.over.lu=L.lu;L.sit=null}else{L.sit=r.value;L.n++;rec.n=L.n}};
+  L.step("");return L;
+}
+/* The game itself. With opt.log it writes down every at-bat, and with opt.live it stops before each one so a manager can make a call.
+   Going on with "" leaves it to the staff */
+function* plays(S,v,h,opt){
+  const log=opt.log||null;
   const T=[side(S,v),side(S,h)],turn=opt.turn||0,box={},score=[0,0],line=[[],[]],used=[new Set(),new Set()],spot=[0,0];
   const P=[0,1].map(i=>{const s=T[i].rot[turn%T[i].rot.length];used[i].add(s.p.id);ln(box,s.p).gs=1;ln(box,s.p).g=1;return{s,bf:0,outs:0,er:0,left:Math.round(21+(war(s.p)*.7)+gauss(S)*3.2),st:true,inn:0}});
   const bats=[0,1].map(i=>{const rest=T[i].bench.slice();return T[i].bat.map(x=>{ // regulars sit about one game in fourteen, catchers one in five
       const sit=!opt.po&&rest.length&&rnd(S)<(x.q==="C"?.2:.07);
-      if(sit){const j=rest.findIndex(b=>M.atPos(b.p,x.q)<=2);if(j>=0)return rest.splice(j,1)[0]}return x})});
+      if(sit){const j=rest.findIndex(b=>M.atPos(b.p,x.q)<=2);if(j>=0)return{...rest.splice(j,1)[0],q:x.q}}return x})});
+  if(opt.start)opt.start({arms:P.map(x=>x.s.p.id),bats:bats.map(L=>L.map(x=>[x.p.id,x.q]))});
   for(const i of[0,1])for(const x of bats[i])ln(box,x.p).g=1;
   let win=null,lose=null,dec=[null,null],save=null;
   const hf=1.012,E=S.env||ENV;
   /* the managers: runs a game for each side, turned into a lift on everything its batters do. A home edge is half offense, half defense */
   const K=M.coach(S),id=[v,h],hm=K.eff(h,"home")/2,big=opt.po?(K.eff(h,"big")-K.eff(v,"big"))/2:0,co=[0,1].map(o=>1+(K.eff(id[o],"off")-K.eff(id[1-o],"def")+(o?1:-1)*(hm+big))/8.1);
-  for(let inn=1;inn<=18;inn++){
+  for(let inn=1;inn<=30;inn++){
     let done=false;
     for(const o of[0,1]){
       if(o===1&&inn>=9&&score[1]>score[0]){done=true;break}
       const d=1-o,bases=[null,null,null];let outs=0,runs=0,lead=score[d]-score[o];
-      const sw=()=>{const n=pen(S,T[d],used[d],inn,score[d]-score[o]);if(!n)return;used[d].add(n.p.id);ln(box,n.p).g=1;P[d]={s:n,bf:0,outs:0,left:3+Math.floor(rnd(S)*3),st:false,entry:score[d]-score[o]}};
+      const ids=()=>bases.map(q=>q?q.p.id:0),sit=()=>({t:inn,o,u:outs,q:ids(),sc:score.slice()});
+      const sw=(n)=>{n=n||pen(S,T[d],used[d],inn,score[d]-score[o]);if(!n)return;if(log)log.push({k:"pc",...sit(),p:n.p.id,x:P[d].s.p.id});used[d].add(n.p.id);ln(box,n.p).g=1;P[d]={s:n,bf:0,outs:0,left:3+Math.floor(rnd(S)*3),st:false,entry:score[d]-score[o]}};
       if(!P[d].st&&P[d].bf>=P[d].left||P[d].st&&(P[d].bf>=P[d].left||inn>=8&&P[d].bf>19&&rnd(S)<.8))sw();
       if(inn>=9&&lead>0&&lead<=3&&!used[d].has((T[d].pen[0]||{p:{}}).p.id)&&!(P[d].st&&P[d].bf<24&&rnd(S)<.2))sw();
       if(inn>9)bases[1]={p:bats[o][(spot[o]+8)%bats[o].length].p,pit:null};
       while(outs<3){
         if(P[d].st&&P[d].bf>=P[d].left+3||!P[d].st&&P[d].bf>=P[d].left+4)sw();
-        const n=bats[o].length,b=bats[o][spot[o]%n];spot[o]=(spot[o]+1)%n;
+        const n=bats[o].length,b=bats[o][spot[o]%n];let call="";
+        if(opt.live){ // a steal or a new pitcher comes before the at-bat, so ask again after one
+          call=(yield{...sit(),b:b.p.id,p:P[d].s.p.id,bf:P[d].bf,st:P[d].st,left:P[d].left,pen:T[d].pen.filter(x=>!used[d].has(x.p.id)).map(x=>x.p.id)})||"";
+          if(call.startsWith("pen:")){const a=T[d].pen.find(x=>x.p.id===call.slice(4)&&!used[d].has(x.p.id));if(a)sw(a);continue}
+          if(call==="steal"){const f=bases[0]&&!bases[1]?0:bases[1]&&!bases[2]?1:-1;if(f<0)continue;
+            const e=sit(),w=bases[f],ok=rnd(S)<stealOdds(w.p,f);bases[f]=null;if(ok)bases[f+1]=w;else{outs++;P[d].outs++;ln(box,P[d].s.p).o++}
+            if(log)log.push({k:ok?"sb":"cs",...e,b:w.p.id,p:P[d].s.p.id,f,q2:ids(),u2:outs,sc:score.slice()});continue}
+        }
+        spot[o]=(spot[o]+1)%n;
         const pit=P[d],pr=pit.s.r,g=T[d].glove,bl=ln(box,b.p),pl=ln(box,pit.s.p),br=b.r,e=(o?hf:1/hf)*co[o];
         /* a starter tires the third time through */
         const tire=pit.st&&pit.bf>18?1.07:1;
-        const bb=br.bb*pr.bb*tire*e*E.bb,hr=br.hr*(1+(pr.h-1)*1.3)*tire*e*E.hr,x=br.xb*pr.h*g*tire*e*E.x,s=br.s*pr.h*g*e*E.s;
+        let bb=br.bb*pr.bb*tire*e*E.bb,hr=br.hr*(1+(pr.h-1)*1.3)*tire*e*E.hr,x=br.xb*pr.h*g*tire*e*E.x,s=br.s*pr.h*g*e*E.s;
+        let res="",kx=1;const C=CALL[call],was=log&&sit(),home=[];if(C){bb*=C.bb;hr*=C.hr;x*=C.x;s*=C.s;kx=C.k}
+        if(call==="walk"){bb=1;hr=x=s=0}
         let u=rnd(S);pit.bf++;bl.pa++;
-        const run=(q)=>{if(!q)return;runs++;score[o]++;ln(box,q.p).r++;bl.rbi++;if(q.pit)ln(box,S.players[q.pit]).er++;
+        const run=(q)=>{if(!q)return;runs++;home.push(q.p.id);score[o]++;ln(box,q.p).r++;bl.rbi++;if(q.pit)ln(box,S.players[q.pit]).er++;
           if(score[o]-score[d]===1){dec[o]=1;win=P[o].s.p;lose=q.pit?S.players[q.pit]:pit.s.p}else if(score[o]===score[d]){win=lose=null}};
         const me={p:b.p,pit:pit.s.p.id};
-        if((u-=bb)<0){bl.bb++;pl.bb++;if(bases[0]){if(bases[1]){if(bases[2])run(bases[2]);bases[2]=bases[1]}bases[1]=bases[0]}bases[0]=me}
+        if(call==="bunt"&&outs<2&&bases.some(Boolean)){ // lay one down: most move everyone up for an out
+          bl.ab++;const z=rnd(S);if(z<.08){res="bh";bl.h++;pl.h++}else{outs++;pl.o++;pit.outs++;res=z<.78?"bu":"bx"}
+          if(res!=="bx"){run(bases[2]);bases[2]=bases[1];bases[1]=bases[0];bases[0]=res==="bh"?me:null;if(res==="bu")bl.ab--}}
+        else if((u-=bb)<0){res=call==="walk"?"ibb":"bb";bl.bb++;pl.bb++;if(bases[0]){if(bases[1]){if(bases[2])run(bases[2]);bases[2]=bases[1]}bases[1]=bases[0]}bases[0]=me}
         else{
           bl.ab++;
-          if((u-=hr)<0){bl.h++;bl.hr++;pl.h++;pl.hr++;for(const q of[2,1,0]){run(bases[q]);bases[q]=null}run(me)}
-          else if((u-=x)<0){bl.h++;bl.x++;pl.h++;run(bases[2]);run(bases[1]);bases[2]=null;if(bases[0]){if(rnd(S)<.45)run(bases[0]);else bases[2]=bases[0]}bases[1]=me;bases[0]=null}
-          else if((u-=s)<0){bl.h++;pl.h++;run(bases[2]);bases[2]=null;if(bases[1]){if(rnd(S)<.6)run(bases[1]);else bases[2]=bases[1];bases[1]=null}if(bases[0]){if(!bases[2]&&rnd(S)<.28)bases[2]=bases[0];else bases[1]=bases[0]}bases[0]=me}
+          if((u-=hr)<0){res="hr";bl.h++;bl.hr++;pl.h++;pl.hr++;for(const q of[2,1,0]){run(bases[q]);bases[q]=null}run(me)}
+          else if((u-=x)<0){res="x";bl.h++;bl.x++;pl.h++;run(bases[2]);run(bases[1]);bases[2]=null;if(bases[0]){if(rnd(S)<.45)run(bases[0]);else bases[2]=bases[0]}bases[1]=me;bases[0]=null}
+          else if((u-=s)<0){res="s";bl.h++;pl.h++;run(bases[2]);bases[2]=null;if(bases[1]){if(rnd(S)<.6)run(bases[1]);else bases[2]=bases[1];bases[1]=null}if(bases[0]){if(!bases[2]&&rnd(S)<.28)bases[2]=bases[0];else bases[1]=bases[0]}bases[0]=me}
           else{ // an out
-            outs++;pl.o++;pit.outs++;
-            const kk=clamp(br.k*pr.k,.05,.5)/(1-bb-hr-x-s);
-            if(rnd(S)<kk){bl.k++;pl.k++}
+            outs++;pl.o++;pit.outs++;res="out";
+            const kk=clamp(br.k*pr.k*kx,.05,.5)/(1-bb-hr-x-s);
+            if(rnd(S)<kk){res="k";bl.k++;pl.k++}
             else if(outs<3){
-              if(bases[0]&&rnd(S)<.13){outs++;pl.o++;pit.outs++;bases[0]=null;if(bases[1]&&!bases[2]){bases[2]=bases[1];bases[1]=null}}
+              if(bases[0]&&rnd(S)<.13){res="dp";outs++;pl.o++;pit.outs++;bases[0]=null;if(bases[1]&&!bases[2]){bases[2]=bases[1];bases[1]=null}}
               else{if(bases[2]&&rnd(S)<.36){run(bases[2]);bases[2]=null}if(bases[1]&&!bases[2]&&rnd(S)<.3){bases[2]=bases[1];bases[1]=null}}
             }
           }
         }
+        if(log)log.push({k:"pa",...was,b:b.p.id,p:pit.s.p.id,r:res,rs:home,q2:ids(),u2:outs,sc:score.slice(),...(call?{c:call}:{})});
         if(o===1&&inn>=9&&score[1]>score[0])break;
       }
       line[o].push(runs);
@@ -111,7 +154,7 @@ function game(S,v,h,opt){ // returns score, box and line score
     }
     if(done||inn>=9&&score[0]!==score[1])break;
   }
-  if(score[0]===score[1]){score[1]++;line[1][line[1].length-1]++;win=P[1].s.p;lose=P[0].s.p} // 18 innings is enough
+  if(score[0]===score[1]){score[1]++;line[1][line[1].length-1]++;win=P[1].s.p;lose=P[0].s.p} // 30 innings is enough
   const W=score[0]>score[1]?0:1,last=P[W].s.p,open=[0,1].map(i=>T[i].rot[turn%T[i].rot.length].p);
   if(!win)win=last;if(!lose)lose=P[1-W].s.p;
   if(win===open[W]&&box[win.id].o<15){const l=[...used[W]].slice(1).map(x=>S.players[x]);if(l.length)win=l.sort((a,b)=>box[b.id].o-box[a.id].o)[0]}
@@ -126,7 +169,7 @@ function addBox(S,box,key){for(const id in box){const p=S.players[id];if(!p)cont
 function startSeason(S){
   for(const id in S.teams){const T=S.teams[id];T.w=T.l=T.rs=T.ra=0;T.div=[0,0];T.strk=0;if(id!==S.team)cpuRoster(S,id);T.lineup=null}
   for(const p of Object.values(S.players)){delete p.st;delete p.po;p.inj=0;p.tired=0;delete p.ext}
-  schedule(S);setEnv(S);S.phase="season";S.day=0;S.deadline=104;S.draftDay=93;S.drafted=false;S.res=[];S.offers={};S.ps=null;S.awards=null;
+  schedule(S);setEnv(S);S.phase="season";S.day=0;S.deadline=104;S.draftDay=93;S.drafted=false;S.res=[];S.offers={};S.ps=null;S.awards=null;S.wk=null;
   S.goal=M.ownerGoal(S);log(S,`Opening day ${S.year}.`);
 }
 const mustFix=(S)=>{ // what stops the user's season from going on
@@ -137,17 +180,23 @@ const mustFix=(S)=>{ // what stops the user's season from going on
   if(sp.length<11)return`You need at least 11 healthy pitchers. You have ${sp.length}.`;
   return null;
 };
-function playDay(S){
+/* The stretch being played, for the summary after it. Your own last seven games are kept whole; every score is kept, and the box scores
+   of other teams' games last until the page is closed */
+const BOXES={};
+function newWeek(S){const t=S.teams[S.team],L=standings(S,S.meta[S.team].lg,S.meta[S.team].div);S.wk={y:S.year,from:S.day,to:S.day,w:t.w,l:t.l,pl:L.findIndex(x=>x.id===S.team)+1,games:[],all:[]};for(const k in BOXES)delete BOXES[k]}
+function playDay(S,mine){ // mine is the user's game, when it was watched
   const ser=S.sched[Math.floor(S.day/3)],out=[];
   for(const[v,h]of ser){
-    const a=S.teams[v],b=S.teams[h],g=game(S,v,h,{turn:S.day});
+    const a=S.teams[v],b=S.teams[h],g=mine&&mine.v===v&&mine.h===h?mine:(v===S.team||h===S.team?kept:game)(S,v,h,{turn:S.day});
     addBox(S,g.box,"st");const w=S.teams[g.W],l=g.W===v?b:a;w.w++;l.l++;
     if(S.meta[v].lg===S.meta[h].lg&&S.meta[v].div===S.meta[h].div){w.div[0]++;l.div[1]++}
     w.strk=w.strk>0?w.strk+1:1;l.strk=l.strk<0?l.strk-1:-1;
     a.rs+=g.score[0];a.ra+=g.score[1];b.rs+=g.score[1];b.ra+=g.score[0];
-    if(v===S.team||h===S.team){S.res.push([S.day,v,h,g.score[0],g.score[1]]);S.lastGame={day:S.day,v,h,score:g.score,line:g.line,box:g.box,win:g.win,lose:g.lose,sv:g.sv}}
+    if(v===S.team||h===S.team){S.res.push([S.day,v,h,g.score[0],g.score[1]]);S.lastGame={day:S.day,v,h,score:g.score,line:g.line,box:g.box,win:g.win,lose:g.lose,sv:g.sv,log:g.log,lu:g.lu};if(S.wk){S.wk.games.push(S.lastGame);if(S.wk.games.length>7)S.wk.games.shift()}}
+    else if(S.wk){const sd={};for(const id in g.box)sd[id]=S.players[id].t===h?1:0;BOXES[S.day+v]={day:S.day,v,h,score:g.score,line:g.line,box:g.box,side:sd,win:g.win,lose:g.lose,sv:g.sv}}
+    if(S.wk)S.wk.all.push([S.day,v,h,g.score[0],g.score[1]]);
   }
-  S.day++;
+  S.day++;if(S.wk){S.wk.to=S.day;if(S.wk.all.length>105)S.wk.all.splice(0,S.wk.all.length-105);if(S.wk.games.length===7)for(const k in BOXES)if(BOXES[k].day<S.day-7)delete BOXES[k]}
   injuries(S);
   if(S.day%7===0)for(const id in S.teams)if(id!==S.team)inSeasonFix(S,id);
   if(S.day===60||S.day===S.deadline-2)setModes(S);
@@ -206,13 +255,13 @@ function startPlayoffs(S){
   function mk(lg,hi,lo,need){return{lg,hi,lo,w:[0,0],need,g:[]}}
 }
 const RN=["Wild Card Series","Division Series","League Championship Series","World Series"];
-function playRound(S,one){ // plays the round, or one day of it
+function playRound(S,one,mine){ // plays the round, or one day of it
   const ps=S.ps,L=ps.all[ps.round];S.day=R.games;
   for(const s of L){
     while(Math.max(...s.w)<s.need){
-      const i=s.g.length,hiHome=s.need===2?true:s.need===3?[1,1,0,0,1][i]:[1,1,0,0,0,1,1][i],h=hiHome?s.hi:s.lo,v=hiHome?s.lo:s.hi;
-      const g=game(S,v,h,{turn:i%4,po:true});addBox(S,g.box,"po");s.w[g.W===s.hi?0:1]++;s.g.push([v,h,g.score[0],g.score[1]]);
-      if(v===S.team||h===S.team)S.lastGame={day:null,po:RN[ps.round],v,h,score:g.score,line:g.line,box:g.box,win:g.win,lose:g.lose,sv:g.sv};
+      const i=s.g.length,top=hiHome(s,i),h=top?s.hi:s.lo,v=top?s.lo:s.hi;
+      const g=mine&&mine.v===v&&mine.h===h?mine:(v===S.team||h===S.team?kept:game)(S,v,h,{turn:i%4,po:true});addBox(S,g.box,"po");s.w[g.W===s.hi?0:1]++;s.g.push([v,h,g.score[0],g.score[1]]);
+      if(v===S.team||h===S.team)S.lastGame={day:null,po:RN[ps.round],v,h,score:g.score,line:g.line,box:g.box,win:g.win,lose:g.lose,sv:g.sv,log:g.log,lu:g.lu};
       if(one)break;
     }
   }
@@ -414,6 +463,6 @@ function fitCap(S,id){ // hard cap: a computer team over it gives its worst cont
     if(!to)break;p.t=to;S.teams[id].lineup=S.teams[to].lineup=null;
   }
 }
-Object.assign(M,{schedule,game,startSeason,mustFix,playDay,standings,seeds,setModes,startPlayoffs,playRound,RN,line,leagueLine,awards,openDraft,draftPick,cpuPick,cpuTrade,shopPlayer,nextYear,develop,settle,pool,minAsk,worth,faWeek,cpuRoster,inSeasonFix,pct});
+Object.assign(M,{newWeek,BOXES,schedule,game,nextGame,liveGame,stealOdds,startSeason,mustFix,playDay,standings,seeds,setModes,startPlayoffs,playRound,RN,line,leagueLine,awards,openDraft,draftPick,cpuPick,cpuTrade,shopPlayer,nextYear,develop,settle,pool,minAsk,worth,faWeek,cpuRoster,inSeasonFix,pct});
 if(typeof module!=="undefined")module.exports=M;
 })(typeof globalThis!=="undefined"?globalThis:this);

@@ -3,7 +3,7 @@
 "use strict";
 /* the front page (front.js) is what opens first. This file only draws at #gm. */
 const M=MLB,D=MLB_DATA,KEY="mlb-gm-save",$=(s,e)=>(e||document).querySelector(s);
-let S=null,ui={tab:"",look:null,keep:{side:"H",sort:"price"},recap:"me",sort:{},trade:{with:null,out:[],in:[]},fa:{pos:"All",q:""},lg:"standings",farm:"mine",roster:"lineup",start:{team:null,rules:"tax"},busy:false};
+let S=null,ui={tab:"",look:null,keep:{side:"H",sort:"price"},recap:"me",sort:{},trade:{with:null,out:[],in:[]},fa:{pos:"All",q:""},lg:"standings",farm:"mine",roster:"lineup",dside:"H",at:"",start:{team:null,rules:"tax"},busy:false};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $m=x=>(x<0?"−$":"$")+Math.abs(x).toFixed(Math.abs(x)>=100?0:1)+"M",f3=x=>x.toFixed(3).replace(/^0/,""),ip=o=>Math.floor(o/3)+"."+o%3;
 const PL=id=>S.players[id],me=()=>S.team,T=id=>S.meta[id];
@@ -13,6 +13,8 @@ const logo=(id,s)=>`<span class="logo ${s||""}" aria-hidden="true"><img src="htt
 const ov=n=>`<span class="ov ${n>=82?"a":n>=73?"b":n<62?"d":""}">${n}</span>`;
 const pn=(p,x)=>`<button class="lnk" data-p="${p.id}">${esc(p.n)}</button>${x===0?"":` <span class="mut">${p.pos[0]}</span>`}`;
 const hurt=p=>p.inj&&p.inj>(S.day||0)?` <span class="tag r" title="${esc(p.part||"injury")}">${p.inj-S.day>150?"Out for the year":"Out "+Math.max(1,Math.round((p.inj-(S.day||0))/7))+" wk"}</span>`:"";
+/* a season's 162 games run from late March to late September */
+const date=(d,l)=>new Date(Date.UTC(S.year,2,26)+Math.round(d*1.145)*864e5).toLocaleDateString("en-US",{month:l||"long",day:"numeric",timeZone:"UTC"});
 const ord=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
 /* ---------- colors ---------- */
 const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),lum=c=>{const v=rgb(c).map(x=>(x/=255)<=.04?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2]};
@@ -85,6 +87,7 @@ function draw(){
   const nr=$(".rail"),sel=$('.rail [aria-selected="true"]');nr.scrollLeft=rx;if(sel&&nr.scrollWidth>nr.clientWidth&&draw.tab!==ui.tab)nr.scrollLeft=sel.offsetLeft-nr.clientWidth/2+sel.offsetWidth/2;draw.tab=ui.tab;
   for(const[k,y]of keep){const e=$(`[data-keep="${k}"]`);if(e)e.scrollTop=y}
   window.scrollTo(0,scroll);
+  if(S.live)MLBLIVE.resume(); // a game was left open
 }
 /* the year as a row of stages, and what this one is for */
 function stages(){
@@ -101,10 +104,10 @@ function dock(){
     if(S.week<M.R.faWeeks){const K=keepRows(),c=k=>K.filter(x=>x.state===k).length,o=Object.keys(S.offers).length;a=`${c("kept")} kept, ${c("go")} letting go, ${c("open")} undecided`;b=`${S.week?`Week ${S.week} of ${M.R.faWeeks}. `:""}${o} offer${o===1?"":"s"} out. ${S.year} payroll ${$m(M.payroll(S,me()))}, ${$m(M.room(S,me()))} left in the budget.`;x=`<button class="btn x" data-a="skipfa">Go to opening day</button><button class="btn go" data-a="faweek">${S.week?"Next week":"Start signings"}</button>`}
     else{a="Ready for opening day";b=M.mustFix(S)||"Free agents can still be signed at their asking price.";x=`<button class="btn go" data-a="open">Start the season</button>`}
   }else if(S.phase==="season"){
-    const left=M.R.games-S.day;a=S.dr&&!S.drafted?"Draft day":`After ${S.day} of ${M.R.games} games`;
+    const left=M.R.games-S.day;a=S.dr&&!S.drafted?"Draft day":`${date(S.day)}, ${S.day} of ${M.R.games} games played`;
     b=S.dr&&!S.drafted?"Make your picks on the Draft tab":S.day<S.draftDay?`Draft in ${S.draftDay-S.day} games, trade deadline in ${S.deadline-S.day}`:S.day<S.deadline?`Trade deadline in ${S.deadline-S.day} games`:`${left} to play`;
-    x=S.dr&&!S.drafted?(ui.tab==="draft"?`<button class="btn" data-a="finishdraft">Finish the draft for me</button>`:`<button class="btn go" data-tab="draft">Go to the draft</button>`):left?`<button class="btn x" data-a="play" data-n="1">Play a day</button><button class="btn" data-a="play" data-n="7">Play a week</button><button class="btn go" data-a="play" data-n="999">${S.day<S.draftDay&&!S.drafted?"To the draft":S.day<S.deadline-1?"To the deadline":"Finish the season"}</button>`:`<button class="btn go" data-a="po">Start the playoffs</button>`;
-  }else if(S.phase==="playoffs"){a=M.RN[S.ps.round];b="Best of "+(S.ps.all[S.ps.round][0].need*2-1);x=`<button class="btn" data-a="pog">Play a game</button><button class="btn go" data-a="por">Play the round</button>`}
+    x=S.dr&&!S.drafted?(ui.tab==="draft"?`<button class="btn" data-a="finishdraft">Finish the draft for me</button>`:`<button class="btn go" data-tab="draft">Go to the draft</button>`):left?`<button class="btn" data-a="live">Watch the next game</button><button class="btn x" data-a="play" data-n="1">Sim a day</button><button class="btn" data-a="play" data-n="7">Sim a week</button><button class="btn go" data-a="play" data-n="999">${S.day<S.draftDay&&!S.drafted?"To the draft":S.day<S.deadline-1?"To the deadline":"Finish the season"}</button>`:`<button class="btn go" data-a="po">Start the playoffs</button>`;
+  }else if(S.phase==="playoffs"){a=M.RN[S.ps.round];b="Best of "+(S.ps.all[S.ps.round][0].need*2-1);x=`${M.nextGame(S)?'<button class="btn" data-a="live">Watch your game</button>':""}<button class="btn x" data-a="pog">Sim a game</button><button class="btn go" data-a="por">Sim the round</button>`}
   else{a=`The ${S.year} season is over`;b=`The ${T(S.ps.champ).name} won the World Series`;x=`<button class="btn go" data-a="next">On to ${S.year+1}</button>`}
   return`<div class="dock"><div class="g"><b>${a}</b><small>${b}</small></div>${x}</div>`;
 }
@@ -127,12 +130,6 @@ function lastGame(){
   const best=Object.entries(g.box).filter(([id,b])=>PL(id)&&!M.isP(PL(id))&&PL(id).t===me()&&b.h).map(([id,b])=>[PL(id),b,b.h+b.hr*3+b.rbi]).sort((a,b)=>b[2]-a[2]).slice(0,3);
   return`<section><h3>Last game${g.po?`, ${g.po}`:""}</h3><div class="box" style="margin-top:8px">${lineScore(g)}<p style="margin-top:10px">Winner: ${nm(g.win)}. Loser: ${nm(g.lose)}.${g.sv?` Save: ${nm(g.sv)}.`:""}</p>
    ${best.length?`<p class="mut">${best.map(([p,b])=>`${esc(p.n)} ${b.h}-for-${b.ab}${b.hr?`, ${b.hr>1?b.hr+" ":""}HR`:""}${b.rbi?`, ${b.rbi} RBI`:""}`).join("; ")}</p>`:""}<button class="btn sm" data-a="box" style="margin-top:10px">Box score</button></div></section>`;
-}
-function boxScore(g){
-  const side=id=>{const P=Object.keys(g.box).map(PL).filter(p=>p&&(p.t===id));const h=P.filter(p=>!M.isP(p)),q=P.filter(M.isP);
-    return`<h3 style="margin-top:16px">${T(id).name}</h3><div class="tw"><table><thead><tr><th>Batting</th><th>AB</th><th>R</th><th>H</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th></tr></thead><tbody>${h.map(p=>{const b=g.box[p.id];return`<tr><td>${esc(p.n)} <span class="mut">${p.pos[0]}</span></td><td>${b.ab}</td><td>${b.r}</td><td>${b.h}</td><td>${b.hr}</td><td>${b.rbi}</td><td>${b.bb}</td><td>${b.k}</td></tr>`}).join("")}</tbody></table></div>
-    <div class="tw"><table><thead><tr><th>Pitching</th><th>IP</th><th>H</th><th>ER</th><th>BB</th><th>K</th><th>HR</th></tr></thead><tbody>${q.map(p=>{const b=g.box[p.id];return`<tr><td>${esc(p.n)}${b.w?" (W)":b.l?" (L)":b.sv?" (S)":""}</td><td>${ip(b.o)}</td><td>${b.h}</td><td>${b.er}</td><td>${b.bb}</td><td>${b.k}</td><td>${b.hr}</td></tr>`}).join("")}</tbody></table></div>`};
-  return`${lineScore(g)}${side(g.v)}${side(g.h)}`;
 }
 const VIEW={coach:()=>M.coach(S).panel()};if(M.coach(S).cfg)M.coach(S).cfg.done=()=>act(()=>0);
 /* ---------- the panel beside the main list ---------- */
@@ -170,6 +167,16 @@ function priceOf({p,kind}){ // what keeping him takes: money a year and years
 }
 const NEED=[["C","Catcher",2],["1B","First",1],["2B","Second",1],["3B","Third",1],["SS","Short",1],["OF","Outfield",4],["SP","Starters",5],["RP","Relievers",8]];
 const plays=(p,k)=>k==="OF"?["LF","CF","RF"].some(q=>p.pos.includes(q)):k==="SP"||k==="RP"?p.pos[0]===k:p.pos.includes(k);
+const fits=(p,k)=>!k||k==="All"||plays(p,k)||p.pos.includes(k);
+/* how many you have and need at each position, wherever players are added. A click filters the list below */
+function needs(cur,o){
+  o=o||{};const id=me(),A=M.roster(S,id).filter(p=>!(o.out||[]).includes(p)).concat((o.inn||[]).filter(p=>p.mlb)),F=o.farm?M.farm(S,id):null,rank=Object.fromEntries(holesOf(id,30).map(x=>[x.pos,x.rank]));
+  const C=NEED.map(([k,n,w])=>({k,n,w,c:A.filter(p=>plays(p,k)).length,f:F&&F.filter(p=>fits(p,k)).length,r:k==="OF"?Math.max(rank.LF,rank.CF,rank.RF):rank[k]})),sh=C.filter(x=>x.c<x.w),wk=C.filter(x=>x.c>=x.w&&x.r>=24);
+  const say=x=>`${x.w-x.c} ${ROLE[x.k][x.w-x.c>1?1:0]}`;
+  return`<section class="needs"><div class="nh"><p><b>${sh.length?`You need ${sh.map(say).join(", ").replace(/, ([^,]*)$/," and $1")}`:o.pend?"You'd have enough at every position":"You have enough at every position"}.</b>${wk.length?` <span class="mut">Weakest: ${wk.sort((a,b)=>b.r-a.r).slice(0,3).map(x=>ROLE[x.k][0]).join(", ")}.</span>`:""} <span class="mut">${A.length} of ${M.R.control} roster spots ${o.pend?"after this trade":"used"}.</span></p>${cur&&cur!=="All"?'<button class="btn sm" data-a="npos" data-pos="">All positions</button>':""}</div>
+  <div class="cards">${C.map(x=>`<button data-a="npos" data-pos="${x.k}" aria-pressed="${cur===x.k||x.k==="OF"&&["LF","CF","RF"].includes(cur)}"><span>${x.n}</span><b>${x.c}<small>/${x.w}</small></b><em class="${x.c<x.w||x.r>=24?"w":""}">${x.c<x.w?`need ${x.w-x.c}`:x.r>=24?"weak spot":"set"}</em>${F?`<em>${x.f} on farm</em>`:""}</button>`).join("")}</div></section>`;
+}
+const ROLE={C:["catcher","catchers"],"1B":["first baseman","first basemen"],"2B":["second baseman","second basemen"],"3B":["third baseman","third basemen"],SS:["shortstop","shortstops"],OF:["outfielder","outfielders"],SP:["starter","starters"],RP:["reliever","relievers"],LF:["left fielder","left fielders"],CF:["center fielder","center fielders"],RF:["right fielder","right fielders"],DH:["designated hitter","designated hitters"]};
 VIEW.keep=()=>{
   const id=me(),A=M.roster(S,id),y=S.year,f=ui.keep,all=keepRows(),can=S.phase==="off"||S.phase==="season"||S.phase==="end";
   const groups=NEED.filter(([k])=>(k==="SP"||k==="RP")===(f.side==="P")),cnt=k=>A.filter(p=>plays(p,k)).length,short=L=>L.reduce((n,[k,,w])=>n+Math.max(0,w-cnt(k)),0),rank=Object.fromEntries(holesOf(id,30).map(x=>[x.pos,x.rank]));
@@ -192,7 +199,7 @@ VIEW.season=()=>{
   const id=me(),t=T(id);let h="";
   if(S.phase==="season"){
     const g=S.goal,up=[];if(S.day<M.R.games)for(let i=Math.floor(S.day/3);i<Math.min(54,Math.floor(S.day/3)+4);i++){const m=S.sched[i].find(x=>x.includes(id));up.push([i,m])}
-    h=`<h2>${S.teams[id].w}–${S.teams[id].l}</h2><p class="lede">Owner's goal: ${esc(g.x.charAt(0).toLowerCase()+g.x.slice(1))}.</p><div class="cols">${lastGame()}
+    h=`<h2>${S.teams[id].w}–${S.teams[id].l}</h2><p class="lede">Owner's goal: ${esc(g.x.charAt(0).toLowerCase()+g.x.slice(1))}.</p>${S.wk&&!S.wk.off&&S.wk.to>S.wk.from?`<button class="btn sm" data-a="week" style="margin-top:10px">${S.wk.to-S.wk.from<7?"This week so far":"Last week's summary"}</button>`:""}<div class="cols">${lastGame()}
     <section><h3>Standings</h3>${standTable(t.lg,t.div)}</section>
     ${up.length?`<section><h3>Coming up</h3><div class="box" style="margin-top:8px">${up.map(([i,m])=>{const o=m[0]===id?m[1]:m[0],x=S.teams[o];return`<div class="row">${logo(o,"s")}<span class="g">${m[1]===id?"Home against":"At"} the ${T(o).name}</span><small class="num">${x.w}–${x.l}</small></div>`}).join("")}</div></section>`:""}
     <section><h3>Leading your team</h3>${leadersTeam(id)}</section>
@@ -230,16 +237,73 @@ function table(k,cols,rows,dflt){ // cols: [title, cell, sort value, class]
   return`<div class="tw"><table><thead><tr>${cols.map((c,i)=>`<th class="${c[3]||""}">${c[2]?`<button data-sort="${k}" data-i="${i}" aria-pressed="${s[0]===i}">${c[0]}${s[0]===i?(s[1]<0?" ↓":" ↑"):""}</button>`:c[0]}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td class="${c[3]||""}">${c[1](r)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 const posi=p=>["SP","RP"].includes(p.pos[0])?p.pos[0]==="SP"?20:21:M.POS.indexOf(p.pos[0]);
+/* the depth chart: everyone at the spot he plays, in order. A hurt player keeps his place in line */
+function chart(id){
+  const w=S.teams[id].want||{},d={},on=new Set(),well=p=>M.healthy(S,p),take=p=>{for(const q in d)d[q]=d[q].filter(x=>x!==p)};
+  for(const q of M.POS)d[q]=[].concat(w[q]||[]).map(PL).filter(p=>p&&p.t===id&&p.mlb&&!on.has(p)&&on.add(p));
+  for(const x of M.side(S,id).bat){if(d[x.q].find(well)===x.p)continue;take(x.p);on.add(x.p);const i=d[x.q].findIndex(well);d[x.q].splice(i<0?d[x.q].length:i,0,x.p)}
+  for(const p of M.roster(S,id).filter(p=>!M.isP(p)&&!on.has(p)).sort((a,b)=>b.ovr-a.ovr)){
+    const L=d[p.pos.find(q=>d[q])||"DH"],i=well(p)?-1:L.findIndex(x=>x.ovr<p.ovr);L.splice(i<0?L.length:i,0,p)}
+  return d;
+}
+const staff=id=>{const s=M.side(S,id);return{SP:s.rot.map(x=>x.p),RP:s.pen.map(x=>x.p).concat(s.out)}};
+const SPOT={C:"catcher","1B":"first base","2B":"second base","3B":"third base",SS:"shortstop",LF:"left field",CF:"center field",RF:"right field",DH:"designated hitter",SP:"the rotation",RP:"the bullpen"};
+/* put a player at a spot, at a place in its order. Returns why not, or null */
+function move(pid,q,at){
+  const id=me(),t=S.teams[id],p=PL(pid),well=x=>M.healthy(S,x);if(!p)return null;
+  if(M.isP(p)!==(q==="SP"||q==="RP"))return M.isP(p)?`${p.n} is a pitcher.`:`${p.n} doesn't pitch.`;
+  if(M.isP(p)){
+    const d=staff(id),from=d.SP.includes(p)?"SP":d.RP.includes(p)?"RP":null,start=x=>x.pos.includes("SP");if(!from)return`${p.n} is hurt. He goes back to his place when he's healthy.`;
+    if(q==="SP"&&!start(p))return`${p.n} is a reliever.`;
+    const i=d[from].indexOf(p);d[from].splice(i,1);
+    if(from===q){if(i<at)at--;d[q].splice(Math.min(at,d[q].length),0,p)}
+    else if(q==="SP"){at=Math.min(at,4);const o=d.SP.splice(at,1,p)[0];if(o)d.RP.splice(i,0,o)}
+    else{let k=d.RP[at]&&start(d.RP[at])?at:d.RP.findIndex(start);if(k<0)return"You need five starters, and nobody in the bullpen can start.";const o=d.RP.splice(k,1)[0];d.SP.splice(i,0,o);d.RP.splice(Math.min(at,d.RP.length),0,p)}
+    t.rotWant=d.SP.map(x=>x.id);t.penWant=d.RP.map(x=>x.id);
+  }else{
+    if(M.atPos(p,q)>=99)return`${p.n} can't play ${SPOT[q]}.`;
+    const d=chart(id),from=M.POS.find(k=>d[k].includes(p)),old=d[q].find(well),i=d[from].indexOf(p);
+    d[from].splice(i,1);if(from===q&&i<at)at--;d[q].splice(at,0,p);
+    /* nobody left where he came from: the man he replaced goes there, or the best of the bench, or a starter whose own backup can step in */
+    if(from!==q&&!d[from].some(well)){
+      const near=(x,y)=>M.atPos(x,from)-M.atPos(y,from)||y.ovr-x.ovr,ok=x=>x&&x!==p&&M.atPos(x,from)<99;
+      const c=[old,...M.POS.flatMap(k=>d[k].filter(well).slice(1)).sort(near),...M.POS.filter(k=>k!==q&&d[k].filter(well).length>1).map(k=>d[k].find(well)).sort(near)].find(ok);
+      if(!c)return`Nobody else can play ${SPOT[from]}, so ${p.n} has to stay there.`;
+      for(const k in d)d[k]=d[k].filter(x=>x!==c);d[from].push(c)}
+    t.want=Object.fromEntries(M.POS.map(k=>[k,d[k].map(x=>x.id)]));
+  }
+  t.lineup=null;return null;
+}
+function put(pid,q,at){
+  let bad;act(()=>{bad=move(pid,q,at)});if(bad)return toast(bad,true);
+  const p=PL(pid),L=M.isP(p)?staff(me())[q]:chart(me())[q],k=L.indexOf(p);
+  toast(q==="SP"?`${p.n} is starter number ${k+1}.`:q==="RP"?`${p.n} is ${k?ord(k+1)+" in the bullpen":"your closer"}.`:`${p.n} is ${k?ord(k+1)+" in line":"first"} at ${SPOT[q]}.`);
+}
+const wide=matchMedia("(min-width:700px)");wide.addEventListener("change",()=>{if(S&&ui.tab==="roster")draw()});
+const last=(p,L)=>{const cut=x=>x.n.replace(/ (Jr\.|Sr\.|II|III|IV)$/,"").split(" "),w=cut(p),l=w.slice(1).join(" ")||w[0];return L.some(x=>x!==p&&cut(x).slice(1).join(" ")===l)?w[0][0]+". "+l:l};
+function depthView(id){
+  const F=window.MLBFRONT,W=wide.matches,A=M.roster(S,id),d=chart(id),s=M.side(S,id),P=staff(id),t=S.teams[id],c=T(id),pit=ui.dside==="P",out=p=>!M.healthy(S,p);
+  const bats=Object.fromEntries(s.bat.map((x,i)=>[x.p.id,i+1])),set=t.want||t.rotWant||t.penWant;
+  const chip=(p,i,n)=>`<button class="dp ${i?"bk":""} ${out(p)?"out":""}" data-p="${p.id}" data-pid="${p.id}" aria-label="${n?n+", ":""}${esc(p.n)}, rated ${p.ovr}${out(p)?", hurt":""}"><b>${esc(last(p,A))}</b><em>${out(p)?"Out":p.ovr}</em></button>`;
+  const slot=(q,lab,L,x,y,at)=>`<div class="ds" data-q="${q}" ${at==null?"":`data-at="${at}"`} style="left:${x}%;top:${y}%"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="shirt" d="${F.SHIRT}"/><path class="trim" d="M1 29 L12 33 L14 27 L8 14 Z M63 29 L52 33 L50 27 L56 14 Z"/><text x="32" y="43">${lab}</text></svg>${L.map((p,i)=>chip(p,i,SPOT[q])).join("")||'<span class="dp"><b>Open</b></span>'}</div>`;
+  let art;
+  if(pit){
+    const row=(n,k,y,dy)=>Array.from({length:n},(_,i)=>[(i%k+.5)*92/k+4,y+Math.floor(i/k)*dy]),r=W?row(5,5,12,0):[...row(3,3,6,0),[30,25],[70,25]],b=W?row(8,8,61,0):row(8,4,55,20);
+    art=`<div class="df pen">${F.pens(W,r.concat(b))}<h3 class="dl" style="top:${W?2:1.5}%">Rotation</h3><h3 class="dl" style="top:${W?52:49}%">Bullpen</h3>${r.map(([x,y],i)=>slot("SP",i+1,P.SP[i]?[P.SP[i]]:[],x,y,i)).join("")}${b.map(([x,y],i)=>slot("RP",i?"RP":"CL",P.RP[i]?[P.RP[i]]:[],x,y,i)).join("")}</div>`;
+  }else art=`<div class="df">${F.park(W)}${Object.entries(F.SPOTS).map(([q,z])=>{const at=W?(q==="SP"?[50,41]:q==="C"||q==="DH"?[z[0],73]:z.slice(0,2)):q==="SP"?[50,49]:q==="C"?[36,77]:q==="DH"?[70,79]:z.slice(2);return slot(q,q,q==="SP"?P.SP:d[q],at[0],at[1])}).join("")}</div>`;
+  const row=(p,i,q,n,note)=>`<li class="dr ${out(p)?"out":""}" data-pid="${p.id}"><button class="grip" data-grip="${p.id}" data-q="${q}" data-i="${i}" aria-label="Move ${esc(p.n)}, ${n}. Up and down change the order${M.isP(p)?"":", left and right change the position"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg></button><i>${n}</i><span class="g">${pn(p,0)}${hurt(p)}<small>${note}</small></span>${ov(p.ovr)}</li>`;
+  const card=(q,t,L,off,f)=>`<section class="box dc" data-q="${q}" data-off="${off||0}"><h3>${t}</h3><ul>${L.map((p,i)=>row(p,i+(off||0),q,...f(p,i))).join("")||'<li class="mut" style="padding:8px 0">Nobody</li>'}</ul></section>`;
+  const list=pit?card("SP","Rotation",P.SP,0,(p,i)=>[i+1,`${ord(i+1)} starter, age ${Math.floor(p.age)}`])+card("RP","Bullpen",P.RP.slice(0,8),0,(p,i)=>[i?i+1:"CL",`${i?p.pos[0]==="SP"?"Starter in relief":"Reliever":"Closer"}, age ${Math.floor(p.age)}`])+(P.RP.length>8?card("RP","Not pitching",P.RP.slice(8),8,(p,i)=>[i+9,"Waiting for a spot"]):"")
+    :M.POS.map(q=>card(q,SPOT[q][0].toUpperCase()+SPOT[q].slice(1),d[q],0,(p,i)=>[i+1,bats[p.id]?`Bats ${ord(bats[p.id])}${M.atPos(p,q)>1?", out of position":""}`:p.pos.slice(0,4).join(", ")])).join("");
+  const il=A.filter(p=>out(p)&&M.isP(p)===pit);
+  return`<div class="split"><div><div class="bar">${seg("dside",[["H","On the field"],["P","Pitchers"]],pit?"P":"H")}<p class="mut dn">Drag a player to change the order or the position. <span class="ph">Press and hold on a phone.</span></p>${set?'<button class="btn sm" data-a="auto">Let the staff pick</button>':""}</div>
+    <div class="dstage" style="--c1:${c.c1};--c2:${c.c2};--ink1:${inkOn(c.c1)}">${art}</div><div class="dcs">${list}</div></div>
+    <aside class="side"><section class="box"><h3>Batting order</h3>${s.bat.map((x,i)=>`<div class="row"><b class="num" style="width:16px">${i+1}</b><span class="g">${pn(x.p,0)} <span class="mut">${x.q}</span></span>${ov(x.p.ovr)}</div>`).join("")}<p class="mut">The staff sets it from who's on the field.</p></section>${il.length?`<section class="box"><h3>Injured ${pit?"pitchers":"hitters"}</h3>${il.map(p=>`<div class="row"><span class="g">${pn(p)}${hurt(p)}</span>${ov(p.ovr)}</div>`).join("")}</section>`:""}</aside></div>`;
+}
 VIEW.roster=()=>{
   const id=me(),A=M.roster(S,id),s=M.side(S,id),st=M.strength(S,id),fix=M.mustFix(S);
   let h=`<h2>Roster</h2><p class="lede">Your lineup is worth ${st.bat} wins, the rotation ${st.sp} and the bullpen ${st.rp}, counted above a team of call-ups.</p>${fix?`<p class="verdict n">${fix}</p>`:""}<div class="bar">${seg("roster",[["lineup","Lineup"],["all","All players"],["stats","Stats"]],ui.roster)}</div>`;
-  if(ui.roster==="lineup"){
-    const want=S.teams[id].want||{},hit=A.filter(p=>!M.isP(p)),pit=A.filter(M.isP),bt=Object.fromEntries(s.bat.map((x,i)=>[x.q,[x.p,i+1]]));
-    h+=`<div class="cols"><section><h3>In the field</h3><p class="mut">Pick a name to change who plays there. The batting order sets itself.</p><div class="box" style="margin-top:8px">${M.POS.map(q=>{const x=bt[q];return`<div class="row"><b style="width:32px">${q}</b><span class="g"><select data-want="${q}" aria-label="${q}" style="width:100%">${x?"":"<option>Nobody</option>"}${hit.filter(p=>M.atPos(p,q)<99).sort((a,b)=>b.ovr-a.ovr).map(p=>`<option value="${p.id}" ${x&&x[0]===p?"selected":""}>${esc(p.n)}, ${p.ovr}${M.healthy(S,p)?"":" (hurt)"}</option>`).join("")}</select></span><small class="num" style="width:62px;text-align:right">${x?"Bats "+ord(x[1]):""}</small></div>`}).join("")}</div>${Object.keys(want).length?`<button class="btn sm" data-a="auto" style="margin-top:10px">Let the staff pick</button>`:""}</section>
-    <section><h3>Rotation</h3><div class="box" style="margin-top:8px">${s.rot.map((x,i)=>`<div class="row"><b style="width:18px">${i+1}</b><span class="g"><select data-rot="${i}" aria-label="Starter ${i+1}" style="width:100%">${pit.filter(p=>p.pos[0]==="SP"||p===x.p).sort((a,b)=>b.ovr-a.ovr).map(p=>`<option value="${p.id}" ${p===x.p?"selected":""}>${esc(p.n)}, ${p.ovr}${M.healthy(S,p)?"":" (hurt)"}</option>`).join("")}</select></span></div>`).join("")}</div>
-    <h3 style="margin-top:20px">Bullpen</h3><div class="box" style="margin-top:8px">${s.pen.map((x,i)=>`<div class="row"><span class="g">${pn(x.p,0)}</span><small>${i===0?"Closer":""}</small>${ov(x.p.ovr)}</div>`).join("")}</div></section>
-    <section><h3>Bench</h3><div class="box" style="margin-top:8px">${s.bench.map(x=>`<div class="row"><span class="g">${pn(x.p,0)}<small>${x.p.pos.join(", ")}</small></span>${ov(x.p.ovr)}</div>`).join("")||'<p class="mut">Nobody.</p>'}</div>
-    ${A.some(p=>!M.healthy(S,p))?`<h3 style="margin-top:20px">Injured list</h3><div class="box" style="margin-top:8px">${A.filter(p=>!M.healthy(S,p)).map(p=>`<div class="row"><span class="g">${pn(p)}${hurt(p)}</span>${ov(p.ovr)}</div>`).join("")}</div>`:""}</section></div>`;
+  if(ui.roster==="lineup"){h+=depthView(id);
   }else if(ui.roster==="all")h+=table("ros",[["Player",p=>pn(p,0)+hurt(p),p=>p.n],["Pos",p=>p.pos.slice(0,3).join(", "),posi,"l"],["Rating",p=>ov(p.ovr),p=>p.ovr],["Potential",p=>p.pot,p=>p.pot],["Age",p=>Math.floor(p.age),p=>p.age],[String(S.year),p=>$m(M.salary(p,S.year)),p=>M.salary(p,S.year)],["Contract",thru,p=>M.control(S,p),"l"],["Trade value",p=>M.value(S,p).toFixed(0),p=>M.value(S,p)]],A,[2,-1]);
   else h+=statTables(A);
   return h;
@@ -266,13 +330,12 @@ VIEW.pay=()=>{
 };
 
 /* ---------- signings ---------- */
-const PF=["All","C","1B","2B","3B","SS","LF","CF","RF","DH","SP","RP"];
 VIEW.fa=()=>{
-  const f=ui.fa,open=S.phase==="off"&&S.week<M.R.faWeeks,L=M.pool(S).filter(p=>(f.pos==="All"||p.pos.includes(f.pos))&&(!f.q||p.n.toLowerCase().includes(f.q.toLowerCase()))),rep=S.report||[];
+  const f=ui.fa,open=S.phase==="off"&&S.week<M.R.faWeeks,L=M.pool(S).filter(p=>fits(p,f.pos)&&(!f.q||p.n.toLowerCase().includes(f.q.toLowerCase())));
   return`<h2>Free agents</h2><p class="lede">${open?`Offer a contract and play a week. A player picks the best offer once it's close to what he wants, and prices drop as the winter goes on.`:S.phase==="playoffs"||S.phase==="end"?"Signings open again after the season.":"Players who are still unsigned take their asking price right away."}</p>
-  ${rep.length&&open?`<div class="box" style="margin-top:14px"><h3>Last week's answers</h3>${rep.map(r=>`<div class="row"><span class="g"><b>${esc(r.n)}</b> ${r.won?'<span class="good">signed with you</span>':PL(r.id)&&PL(r.id).t?`chose the ${T(PL(r.id).t).name}`:r.low?"wants more than that":"is still thinking"}</span>${r.rival&&!r.won?`<small>Best other offer: ${r.rival.yrs} yr, ${$m(r.rival.aav)} a year</small>`:""}</div>`).join("")}</div>`:""}
+  ${S.wk&&S.wk.off&&open?`<button class="btn sm" data-a="week" style="margin-top:10px">Week ${S.wk.week} summary</button>`:""}
   ${Object.keys(S.offers).length?`<div class="box" style="margin-top:14px"><h3>Your offers</h3>${Object.entries(S.offers).filter(([id])=>PL(id)).map(([id,o])=>`<div class="row"><span class="g">${pn(PL(id))}<small>${o.yrs} year${o.yrs>1?"s":""}, ${$m(o.aav)} a year</small></span><button class="btn sm" data-a="unoffer" data-id="${id}">Withdraw</button></div>`).join("")}</div>`:""}
-  <div class="bar">${seg("fapos",PF.map(x=>[x,x]),f.pos)}<input type="search" data-q placeholder="Find a player" aria-label="Find a player" value="${esc(f.q)}"></div>
+  ${needs(f.pos)}<div class="bar"><b>${L.length} free agent${L.length===1?"":"s"}${f.pos==="All"?"":`, ${ROLE[f.pos][1]}`}</b><input type="search" data-q placeholder="Find a player" aria-label="Find a player" value="${esc(f.q)}"></div>
   ${L.length?table("fa",[["Player",p=>pn(p,0)+(p.from===me()?' <span class="tag">yours last year</span>':""),p=>p.n],["Pos",p=>p.pos.slice(0,3).join(", "),posi,"l"],["Rating",p=>ov(p.ovr),p=>p.ovr],["Age",p=>Math.floor(p.age),p=>p.age],["Years",p=>M.minAsk(S,p).yrs,p=>M.minAsk(S,p).yrs],["Asking, a year",p=>$m(M.minAsk(S,p).aav),p=>M.minAsk(S,p).aav],["",p=>S.offers[p.id]?'<span class="tag w">Offer out</span>':`<button class="btn sm" data-p="${p.id}">${open?"Offer":"Sign"}</button>`]],L.slice().sort((a,b)=>b.ovr-a.ovr).slice(0,80),[2,-1]):'<p class="mut">No free agents match.</p>'}`;
 };
 
@@ -280,8 +343,8 @@ VIEW.fa=()=>{
 VIEW.trade=()=>{
   const t=ui.trade,id=me(),ids=Object.keys(S.teams).filter(x=>x!==id).sort((a,b)=>full(a).localeCompare(full(b)));if(!t.with)t.with=ids[0];
   const closed=S.phase==="playoffs"||S.phase==="end"||S.phase==="season"&&S.day>S.deadline;
-  const list=(team,k)=>{const f=t["f"+k]||"mlb",A=(f==="mlb"?M.roster(S,team):M.farm(S,team)).sort((a,b)=>M.value(S,b)-M.value(S,a));
-    return`<div class="bar" style="margin:10px 0 0">${seg("tr"+k,[["mlb","Big leagues"],["farm","Farm"]],f)}</div><div class="pickl" data-keep="t${k}">${A.map(p=>`<label class="row"><input type="checkbox" data-tr="${k}" value="${p.id}" ${t[k].includes(p.id)?"checked":""}><span class="g"><b>${esc(p.n)}</b> <span class="mut">${p.pos[0]}</span>${hurt(p)}<small>${p.mlb?`${p.ovr} rated, age ${Math.floor(p.age)}, ${$m(M.salary(p,S.year))}. ${thru(p)}`:`Prospect, ${p.ovr} now, ${p.pot} potential, age ${Math.floor(p.age)}`}</small></span><b class="num">${M.value(S,p).toFixed(0)}</b></label>`).join("")}</div>`};
+  const list=(team,k)=>{const f=t["f"+k]||"mlb",A=(f==="mlb"?M.roster(S,team):M.farm(S,team)).filter(p=>fits(p,ui.at)||t[k].includes(p.id)).sort((a,b)=>M.value(S,b)-M.value(S,a));
+    return`<div class="bar" style="margin:10px 0 0">${seg("tr"+k,[["mlb","Big leagues"],["farm","Farm"]],f)}</div><div class="pickl" data-keep="t${k}">${A.map(p=>`<label class="row"><input type="checkbox" data-tr="${k}" value="${p.id}" ${t[k].includes(p.id)?"checked":""}><span class="g"><b>${esc(p.n)}</b> <span class="mut">${p.pos[0]}</span>${hurt(p)}<small>${p.mlb?`${p.ovr} rated, age ${Math.floor(p.age)}, ${$m(M.salary(p,S.year))}. ${thru(p)}`:`Prospect, ${p.ovr} now, ${p.pot} potential, age ${Math.floor(p.age)}`}</small></span><b class="num">${M.value(S,p).toFixed(0)}</b></label>`).join("")||`<p class="mut" style="padding:12px 0">No ${ROLE[ui.at][1]} here.</p>`}</div>`};
   t.out=t.out.filter(x=>PL(x)&&PL(x).t===id);t.in=t.in.filter(x=>PL(x)&&PL(x).t===t.with);
   const out=t.out.map(PL),inn=t.in.map(PL),v=M.tradeView(S,t.with,out,inn),bad=out.length||inn.length?M.tradeCheck(S,id,t.with,out,inn):null,nm=T(t.with).name;
   const line=!out.length&&!inn.length?`Pick players on both sides to see what the ${nm} think.`:bad?bad:v.ok?`The ${nm} would say yes.${v.get>v.give*1.5+12?" You'd be giving up a lot more than you get.":""}`:!out.length?`The ${nm} want something back.`:v.gap<12?`The ${nm} are close. They want a little more.`:`The ${nm} say no. They'd need a lot more.`;
@@ -293,7 +356,7 @@ VIEW.trade=()=>{
   <div class="verdict ${bad||(!v.ok&&out.length+inn.length)?"n":v.ok&&out.length?"y":""}">${line}</div>
   <div class="bar" style="margin-top:0"><button class="btn go" data-a="trade" ${closed||bad||!v.ok?"disabled":""}>Make the trade</button>${out.length===1&&!closed?`<button class="btn" data-a="shop">What would teams give for ${esc(out[0].n)}?</button>`:""}${out.length+inn.length?`<button class="btn" data-a="cleartr">Clear</button>`:""}</div>
   ${t.shop?`<div class="box"><h3>Offers for ${esc(t.shop.n)}</h3>${t.shop.L.length?t.shop.L.map((o,i)=>`<div class="row">${logo(o.id,"s")}<span class="g"><b>${T(o.id).name}</b><small>${o.inn.map(x=>PL(x)).filter(Boolean).map(p=>`${esc(p.n)} (${p.pos[0]}, ${p.mlb?p.ovr:p.pot+" potential"})`).join(" and ")}</small></span><button class="btn sm" data-a="useoffer" data-i="${i}">Look at it</button></div>`).join(""):'<p class="mut">Nobody wants the contract as it stands.</p>'}</div>`:""}
-  <div class="two" style="margin-top:22px"><section><h3>Your players</h3>${list(id,"out")}</section><section><h3>${nm}</h3>${list(t.with,"in")}</section></div>`;
+  ${needs(ui.at,{out,inn,pend:out.length+inn.length})}<div class="two" style="margin-top:16px"><section><h3>Your players</h3>${list(id,"out")}</section><section><h3>${nm}</h3>${list(t.with,"in")}</section></div>`;
 };
 
 /* ---------- farm and draft ---------- */
@@ -302,21 +365,21 @@ VIEW.draft=()=>{
   if(S.dr&&!S.drafted){
     const d=S.dr,cur=d.order[d.k],mine=cur===id;const nx=d.order.indexOf(id,d.k);
     return`<h2>${S.year} draft</h2><p class="lede">${mine?`You're on the clock with pick ${d.k+1}.`:nx>=0?`The ${T(cur).name} are picking. You're up at pick ${nx+1}.`:"You're done picking."} ${S.year===2027?"The first 100 names are the real 2027 board.":"These prospects are made up."}</p>
-    <div class="bar">${mine?`<button class="btn" data-a="autopick">Let the scouts pick</button>`:nx>=0?`<button class="btn go" data-a="tomine">Go to my pick</button>`:""}</div>
-    <div class="cols"><section style="grid-column:span 1"><h3>Best available</h3><div class="tw"><table><thead><tr><th>Rank</th><th class="l">Player</th><th class="l">Pos</th><th>Age</th><th>Scouts say</th><th></th></tr></thead><tbody>${d.pool.slice(0,28).map(o=>`<tr><td>${o.rank}</td><td class="l">${esc(o.n)}<span class="mut" style="display:block;font-size:13px">${esc(o.sch)}</span></td><td class="l">${o.pos}</td><td>${Math.floor(o.age)}</td><td>${scout(o)}</td><td>${mine?`<button class="btn sm" data-a="draft" data-i="${o.i}">Draft</button>`:""}</td></tr>`).join("")}</tbody></table></div></section>
+    <div class="bar">${mine?`<button class="btn" data-a="autopick">Let the scouts pick</button>`:nx>=0?`<button class="btn go" data-a="tomine">Go to my pick</button>`:""}</div>${needs(ui.at,{farm:1})}
+    <div class="cols"><section style="grid-column:span 1"><h3>Best available</h3><div class="tw"><table><thead><tr><th>Rank</th><th class="l">Player</th><th class="l">Pos</th><th>Age</th><th>Scouts say</th><th></th></tr></thead><tbody>${d.pool.filter(o=>fits({pos:[o.pos]},ui.at)).slice(0,28).map(o=>`<tr><td>${o.rank}</td><td class="l">${esc(o.n)}<span class="mut" style="display:block;font-size:13px">${esc(o.sch)}</span></td><td class="l">${o.pos}</td><td>${Math.floor(o.age)}</td><td>${scout(o)}</td><td>${mine?`<button class="btn sm" data-a="draft" data-i="${o.i}">Draft</button>`:""}</td></tr>`).join("")}</tbody></table></div></section>
     <section><h3>Picks so far</h3><div class="box" style="margin-top:8px">${d.picks.slice().reverse().slice(0,20).map(([k,t,p])=>`<div class="row"><b class="num" style="width:30px">${k+1}</b>${logo(t,"s")}<span class="g">${PL(p)?esc(PL(p).n):""} <span class="mut">${PL(p)?PL(p).pos[0]:""}</span></span></div>`).join("")||'<p class="mut">The first pick is next.</p>'}</div></section></div>`;
   }
   if(S.dr&&S.drafted){
     const mine=S.dr.picks.filter(x=>x[1]===id),nm=p=>PL(p)?`${pn(PL(p),0)}<small>${PL(p).pos[0]}, ${esc(PL(p).sch||"")}. ${PL(p).pot} potential</small>`:'<span class="mut">No longer in baseball</span>';
     return`<h2>${S.year} draft</h2><p class="lede">Your class is on the Farm tab now.</p><div class="cols"><section><h3>Your picks</h3><div class="box" style="margin-top:8px">${mine.map(([k,,p])=>`<div class="row"><b class="num" style="width:36px">${k+1}</b><span class="g">${nm(p)}</span></div>`).join("")}</div></section><section><h3>First round</h3><div class="box" style="margin-top:8px">${S.dr.picks.slice(0,30).map(([k,x,p])=>`<div class="row"><b class="num" style="width:30px">${k+1}</b>${logo(x,"s")}<span class="g">${nm(p)}</span></div>`).join("")}</div></section></div>`;
   }
-  return`<div class="split"><div><h2>${S.year} draft</h2><p class="lede">It's held in July, after ${S.draftDay||93} games. ${S.year===2027?"This is the real 2027 board.":"These prospects are made up."}</p>${table("bd",[["Rank",o=>o.rank,o=>-o.rank],["Player",o=>esc(o.n),o=>o.n,"l"],["Pos",o=>o.pos,o=>o.pos,"l"],["School",o=>esc(o.sch),o=>o.sch,"l"]],S.draft||[],[0,-1])}</div>${side()}</div>`;
+  return`<div class="split"><div><h2>${S.year} draft</h2><p class="lede">It's held in July, after ${S.draftDay||93} games. ${S.year===2027?"This is the real 2027 board.":"These prospects are made up."}</p>${needs(ui.at,{farm:1})}${table("bd",[["Rank",o=>o.rank,o=>-o.rank],["Player",o=>esc(o.n),o=>o.n,"l"],["Pos",o=>o.pos,o=>o.pos,"l"],["School",o=>esc(o.sch),o=>o.sch,"l"]],(S.draft||[]).filter(o=>fits({pos:[o.pos]},ui.at)),[0,-1])}</div>${side()}</div>`;
 };
 VIEW.farm=()=>{
-  const id=me(),all=ui.farm==="top",L=all?Object.values(S.players).filter(p=>!p.mlb&&p.t).sort((a,b)=>M.value(S,b)-M.value(S,a)).slice(0,60):M.farm(S,id);
+  const id=me(),all=ui.farm==="top",L=all?Object.values(S.players).filter(p=>!p.mlb&&p.t).sort((a,b)=>M.value(S,b)-M.value(S,a)).slice(0,60):M.farm(S,id);const R_=L.filter(p=>fits(p,ui.at));
   return`<h2>Farm system</h2><p class="lede">Prospects grow each winter. Call one up when he's ready: a rating of 62 or so is a big league bench player, 73 is a good regular.</p>
   <div class="bar">${seg("farm",[["mine","Your prospects"],["top","Best in baseball"]],ui.farm)}</div>
-  ${table("fm"+all,[["Player",p=>pn(p,0),p=>p.n],...(all?[["Team",tm,tm,"l"]]:[]),["Pos",p=>p.pos.slice(0,2).join(", "),posi,"l"],["Now",p=>ov(p.ovr),p=>p.ovr],["Potential",p=>p.pot,p=>p.pot],["Age",p=>Math.floor(p.age),p=>p.age],["From",p=>esc(p.sch||""),null,"l hs"],["Value",p=>M.value(S,p).toFixed(0),p=>M.value(S,p)],...(all?[]:[["",p=>S.phase==="off"||S.phase==="season"?`<button class="btn sm" data-a="up" data-id="${p.id}">Call up</button>`:""]])],L,[all?7:6,-1])}`;
+  ${needs(ui.at,{farm:1})}${table("fm"+all,[["Player",p=>pn(p,0),p=>p.n],...(all?[["Team",tm,tm,"l"]]:[]),["Pos",p=>p.pos.slice(0,2).join(", "),posi,"l"],["Now",p=>ov(p.ovr),p=>p.ovr],["Potential",p=>p.pot,p=>p.pot],["Age",p=>Math.floor(p.age),p=>p.age],["From",p=>esc(p.sch||""),null,"l hs"],["Value",p=>M.value(S,p).toFixed(0),p=>M.value(S,p)],...(all?[]:[["",p=>S.phase==="off"||S.phase==="season"?`<button class="btn sm" data-a="up" data-id="${p.id}">Call up</button>`:""]])],R_,[all?7:6,-1])}`;
 };
 const scout=o=>{const x=o.pot+((o.i*37)%9-4);return x>=86?"Star":x>=80?"All-Star chance":x>=74?"Good regular":x>=68?"Role player":"Long shot"};
 
@@ -328,9 +391,18 @@ VIEW.league=()=>{
   else if(k==="leaders"){M.leagueLine(S);const A=Object.values(S.players).filter(p=>p.st),g=Math.max(1,S.day||162),h1=A.filter(p=>!M.isP(p)&&p.st.pa>=g*2.6),q=A.filter(p=>M.isP(p)&&(p.st.o>=g*2.4||p.st.sv>g/14));
     h+=A.length?`<h3>Hitters</h3>${hitTable("lh",h1.sort((a,b)=>M.line(b).war-M.line(a).war).slice(0,40),1)}<h3 style="margin-top:24px">Pitchers</h3>${pitTable("lp",q.sort((a,b)=>M.line(b).war-M.line(a).war).slice(0,40),1)}`:'<p class="mut">No games played yet this season.</p>'}
   else if(k==="schedule")h+=S.res&&S.res.length?`<div class="box">${S.res.slice().reverse().map(([d,v,hm,a,b])=>{const home=hm===me(),o=home?v:hm,us=home?b:a,th=home?a:b;return`<div class="row"><small class="num" style="width:64px">Game ${d+1}</small>${logo(o,"s")}<span class="g">${home?"vs":"at"} ${T(o).name}</span><b class="num ${us>th?"good":"bad"}">${us>th?"W":"L"} ${us}–${th}</b></div>`}).join("")}</div>`:'<p class="mut">The season hasn\'t started.</p>';
-  else if(k==="payrolls"){const L=Object.keys(S.teams).map(id=>({id,p:M.payroll(S,id),x:M.taxBill(S,id),r:M.strength(S,id).all})).sort((a,b)=>b.p-a.p);h+=`<div class="tw"><table><thead><tr><th>Team</th><th>Payroll</th><th>${M.capOn(S,S.year)?"Cap room":"Tax bill"}</th><th>Strength</th></tr></thead><tbody>${L.map(t=>`<tr class="${t.id===me()?"me":""}"><td>${full(t.id)}</td><td>${$m(t.p)}</td><td>${M.capOn(S,S.year)?$m(M.r1(M.capAt(S.year)-t.p)):t.x?$m(t.x):"–"}</td><td>${t.r}</td></tr>`).join("")}</tbody></table></div>`}
+  else if(k==="payrolls"){const L=Object.keys(S.teams).map(id=>({id,p:M.payroll(S,id),x:M.taxBill(S,id),r:M.strength(S,id).all})).sort((a,b)=>b.p-a.p);h+=`${roomGraph()}<div class="tw"><table><thead><tr><th>Team</th><th>Payroll</th><th>${M.capOn(S,S.year)?"Cap room":"Tax bill"}</th><th>Strength</th></tr></thead><tbody>${L.map(t=>`<tr class="${t.id===me()?"me":""}"><td>${full(t.id)}</td><td>${$m(t.p)}</td><td>${M.capOn(S,S.year)?$m(M.r1(M.capAt(S.year)-t.p)):t.x?$m(t.x):"–"}</td><td>${t.r}</td></tr>`).join("")}</tbody></table></div>`}
   return h;
 };
+
+/* every team's room under the cap or the tax line, in its colors. The bars grow from the line itself */
+function roomGraph(){
+  const cap=M.capOn(S,S.year),line=cap?M.capAt(S.year):M.lineOf(S.year)[0],L=Object.keys(S.teams).map(id=>[id,M.r1(line-M.payroll(S,id))]).sort((a,b)=>b[1]-a[1]),hi=Math.max(20,L[0][1]),lo=Math.min(-20,L[29][1]),step=hi-lo>300?100:50,z=(hi-lo)*.11,top=hi+z,all=hi-lo+z*2,y=v=>(top-v)/all*100;
+  const say=v=>v<0?`${$m(-v)} over`:`${$m(v)} under`,mark=new Set([L[0][0],L[29][0],me()]),ticks=[];for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)ticks.push(v);
+  const i=L.findIndex(x=>x[0]===me());
+  return`<section class="box rg"><div class="rgh"><h3>Room under the ${S.year} ${cap?"salary cap":"tax line"}</h3><p class="mut">The ${T(me()).name} are ${ord(i+1)} of 30, ${say(L[i][1])} the ${cap?"cap":"line"} of ${$m(line)}.</p></div><div class="rgs"><div class="rgc">${ticks.map(v=>`<div class="rgt ${v?"":"z"}" style="top:${y(v)}%"><span>${v?(v<0?"−$":"$")+Math.abs(v)+"M":cap?"Cap":"Tax line"}</span></div>`).join("")}
+    <div class="rgb">${L.map(([id,v])=>{const c=D.teams[id].c1,up=v>=0;return`<button data-a="look" data-id="${id}" class="${up?"up":"dn"} ${id===me()?"me":""}" aria-label="${esc(full(id))}, ${say(v)}" data-tip="${esc(full(id))}" data-say="${say(v)}"><span style="top:${y(up?v:0)}%;height:${Math.max(.6,Math.abs(v)/all*100)}%;background:${lum(c)<.03?mix(c,.25):c}">${mark.has(id)?`<small>${(v<0?"−$":"$")+Math.round(Math.abs(v))}M</small>`:""}</span><u style="top:${y(0)}%">${logo(id)}</u></button>`}).join("")}</div></div></div></section>`;
+}
 
 VIEW.recaps=()=>{
   /* news is newest first: anything undated above a year's last game came after that season */
@@ -349,7 +421,7 @@ function lookAt(id){
 
 /* ---------- a player's card ---------- */
 function card(id){
-  const p=PL(id);if(!p)return;const d=$("#dlg"),mine=p.t===me(),q=M.isP(p),n=M.control(S,p),free=!p.t;
+  const p=PL(id);if(!p)return;const d=$("#dlg");if(d.open&&d.classList.contains("wk"))ui.wkcard=1;d.className="";d.setAttribute("aria-label",p.n);const mine=p.t===me(),q=M.isP(p),n=M.control(S,p),free=!p.t;
   const bar=(l,v,t)=>`<div style="flex:1 1 110px"><span class="mut" style="font-size:13px">${l}</span><div class="num"><b>${t}</b></div><div class="meter"><i style="width:${M.clamp(v,3,100)}%"></i></div></div>`;
   let r;if(q){const x=M.pitRates(p);r=bar("Strikeouts",(x.k*M.LG.k9-5)*11,(x.k*M.LG.k9).toFixed(1)+" per 9")+bar("Control",100-(x.bb*M.LG.bb9-1.6)*28,(x.bb*M.LG.bb9).toFixed(1)+" BB per 9")+bar("Hard to hit",(1.35-x.h)*130,Math.round((1-x.h)*100)+"% fewer hits".replace(/^/,""))}
   else{const x=M.hitRates(p),ab=1-x.bb,avg=(x.s+x.xb+x.hr)/ab;r=bar("Contact",(avg-.19)*750,f3(avg))+bar("Power",x.hr/.07*100,Math.round(x.hr*600)+" HR a year")+bar("Eye",x.bb/.17*100,Math.round(x.bb*100)+"% walks")+bar("Glove",50+p.def*3.2,(p.def>0?"+":"")+Math.round(p.def)+" runs")}
@@ -363,37 +435,80 @@ function card(id){
   if(p.t&&!mine&&can&&!(S.phase==="season"&&S.day>S.deadline))a=`<div class="bar"><button class="btn sm" data-a="askfor" data-id="${id}">Ask about a trade</button></div>`;
   const log=(p.log||[]).slice().reverse(),row=(y,t,s,w)=>{const l=M.line(p,s);return q?`<tr><td>${y}</td><td class="l">${t}</td><td>${s.w}–${s.l}</td><td>${s.sv}</td><td>${ip(s.o)}</td><td>${l.era.toFixed(2)}</td><td>${s.k}</td><td>${s.bb}</td><td>${(w==null?l.war:w).toFixed(1)}</td></tr>`:`<tr><td>${y}</td><td class="l">${t}</td><td>${s.pa}</td><td>${f3(l.avg)}</td><td>${f3(l.obp)}</td><td>${f3(l.slg)}</td><td>${s.hr}</td><td>${s.rbi}</td><td>${(w==null?l.war:w).toFixed(1)}</td></tr>`};
   M.leagueLine(S);const now=p.st&&S.phase!=="end"?row(S.year,p.t||"–",p.st):"",proj=S.year===2027&&p.b&&p.b[5]!=null&&D.players.some(o=>o.n===p.n&&o.b);
-  d.innerHTML=`<div class="dh">${p.t?logo(p.t):""}<div class="g"><h2>${esc(p.n)}</h2><p class="mut">${p.pos.join(", ")}, age ${Math.floor(p.age)}${p.t?`, ${full(p.t)}`:", free agent"}${p.mlb?"":", minor leagues"}${p.sch?`. ${esc(p.sch)}`:""}</p></div><button class="btn sm" data-a="close">Close</button></div>
+  d.innerHTML=`<div class="dh">${p.t?logo(p.t):""}<div class="g"><h2>${esc(p.n)}</h2><p class="mut">${p.pos.join(", ")}, age ${Math.floor(p.age)}${p.t?`, ${full(p.t)}`:", free agent"}${p.mlb?"":", minor leagues"}${p.sch?`. ${esc(p.sch)}`:""}</p></div><button class="btn sm" data-a="close">${ui.wkcard?"Back":"Close"}</button></div>
   <div class="bar" style="margin-top:0"><span>Rating ${ov(p.ovr)}</span><span>Potential <b>${p.pot}</b></span>${p.chg?`<span class="${p.chg>0?"good":"bad"}">${p.chg>0?"+":"−"}${Math.abs(p.chg)} over the winter</span>`:""}${p.t?`<span>Trade value <b>${M.value(S,p).toFixed(0)}</b></span>`:""}${hurt(p)}</div>
   <div style="display:flex;flex-wrap:wrap;gap:14px 22px;margin:4px 0 16px">${r}</div>
   ${p.sk&&S.year===2027&&D.show?`<h3>MLB The Show 26 ratings</h3><div class="bar" style="margin:8px 0 16px">${D.show.skills[q?"P":"H"].map((n,i)=>`<span class="mut">${n} <b class="num" style="color:var(--ink)">${p.sk[i]}</b></span>`).join("")}</div>`:""}
   ${p.mlb&&p.t?`<h3>Contract</h3><p class="mut">${p.svc.toFixed(1)} years of service. ${n>0?`Under team control through ${S.year+n-1}.`:""}</p><div class="tw"><table><thead><tr>${p.c.filter(c=>c.y>=S.year).map(c=>`<th style="text-align:left">${c.y}</th>`).join("")}</tr></thead><tbody><tr>${p.c.filter(c=>c.y>=S.year).map(c=>`<td class="l">${$m(c.s)}${c.o?`<br><span class="tag">${c.o==="P"?"his option":"club option"}</span>`:c.k==="a"?'<br><span class="tag">arbitration</span>':""}</td>`).join("")}</tr></tbody></table></div>`:""}
-  ${a}
+  ${S.live||MLBLIVE.open()?"":a}
   ${now||log.length?`<h3 style="margin-top:16px">Seasons</h3><div class="tw"><table><thead><tr><th>Year</th><th class="l">Team</th>${(q?["W–L","SV","IP","ERA","K","BB","WAR"]:["PA","AVG","OBP","SLG","HR","RBI","WAR"]).map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${now}${log.map(x=>row(x.y,x.t||"–",x.s,x.war)).join("")}</tbody></table></div>`:""}
   ${proj?`<p class="mut" style="margin-top:12px">2027 projection: ${q?`${p.b[4].toFixed(2)} ERA in ${p.b[1]} innings`:`${f3(p.b[2])}/${f3(p.b[3])}/${f3(p.b[4])}, ${p.b[1]} HR in ${p.b[0]} plate appearances`}, ${p.b[5].toFixed(1)} WAR (FanGraphs).</p>`:""}`;
   if(!d.open)d.showModal();d.scrollTop=0;
 }
-function sheet(t,b){const d=$("#dlg");d.innerHTML=`<div class="dh"><h2 class="g">${t}</h2><button class="btn sm" data-a="close">Close</button></div>${b}`;if(!d.open)d.showModal()}
+function sheet(t,b){const d=$("#dlg");d.className="";ui.wkcard=0;d.setAttribute("aria-label",t);d.innerHTML=`<div class="dh"><h2 class="g">${t}</h2><button class="btn sm" data-a="close">Close</button></div>${b}`;if(!d.open)d.showModal()}
 function confirmBox(t,b,yes,f){sheet(t,`<p>${b}</p><div class="bar"><button class="btn go" data-a="yes">${yes}</button><button class="btn" data-a="close">Cancel</button></div>`);confirmBox.f=f}
 
+/* ---------- the week that was ---------- */
+const WR=/ injury, | is back from the injured list/,SG=/ signed |^Trade: | released | called up | drafted | retired/;
+function newsRow(x){return`<div class="row">${x.t&&T(x.t)?logo(x.t,"s"):""}<span class="g">${esc(x.x)}</span></div>`}
+const block=(t,L,n)=>L.length?`<section><h3>${t}</h3><div class="box">${L.slice(0,n||8).join("")}</div>${L.length>(n||8)?`<p class="mut" style="margin-top:6px">${L.length-(n||8)} more on the Recaps tab.</p>`:""}</section>`:"";
+function stars(){ // your best over these games, from their box scores
+  const h={},q={};for(const g of S.wk.games)for(const id in g.box){const p=PL(id),b=g.box[id];if(!p||p.t!==me())continue;const o=(M.isP(p)?q:h)[id]=(M.isP(p)?q:h)[id]||{p};for(const k in b)o[k]=(o[k]||0)+b[k]}
+  const H=Object.values(h).filter(x=>x.ab).sort((a,b)=>(b.h+b.hr*3+b.rbi+b.bb*.6)-(a.h+a.hr*3+a.rbi+a.bb*.6)).slice(0,3),P=Object.values(q).filter(x=>x.o>8).sort((a,b)=>(b.o/3+b.k*.5-b.er*2.5)-(a.o/3+a.k*.5-a.er*2.5)).slice(0,2);
+  return[...H.map(x=>`<div class="row"><span class="g">${pn(x.p)}</span><span class="num">${x.h} for ${x.ab}${x.hr?`, ${x.hr} HR`:""}${x.rbi?`, ${x.rbi} RBI`:""}</span></div>`),...P.map(x=>`<div class="row"><span class="g">${pn(x.p)}</span><span class="num">${ip(x.o)} IP, ${x.er} ER, ${x.k} K</span></div>`)];
+}
+function week(o){ // o.go plays the arrival, o.why says what stopped the week
+  o=o||{};const w=S.wk,d=$("#dlg"),id=me();if(!w)return;let h="",t,sub,was="",nx="";
+  const same=!o.go&&d.open&&d.classList.contains("wk"),y=same?d.scrollTop:0;
+  if(w.off){
+    t=`Week ${w.week}`;was=w.week>1&&!w.skip?`Week ${w.week-1}`:"";sub=w.skip?`The rest of the ${S.year} winter`:`${S.year} offseason, week ${w.week} of ${M.R.faWeeks}`;
+    const sg=w.news.filter(x=>/ signed /.test(x.x)),mine=sg.filter(x=>x.t===id),rest=w.news.filter(x=>!sg.includes(x)&&(x.t===id||/^Trade: /.test(x.x))),left=M.pool(S).slice().sort((a,b)=>b.ovr-a.ovr).slice(0,6);
+    h=`${w.ans.length?`<section><h3>Your offers</h3><div class="box">${w.ans.map(r=>`<div class="row"><span class="g"><b>${esc(r.n)}</b> ${r.won?'<span class="good">signed with you</span>':PL(r.id)&&PL(r.id).t?`chose the ${T(PL(r.id).t).name}`:r.low?"wants more than that":"is still thinking"}</span>${r.rival&&!r.won?`<small>Best other offer: ${r.rival.yrs} yr, ${$m(r.rival.aav)} a year</small>`:""}</div>`).join("")}</div></section>`:""}
+      <div class="wkc">${block("Signings",mine.concat(sg.filter(x=>!mine.includes(x))).map(newsRow),10)||'<section><h3>Signings</h3><div class="box"><p class="mut">No big names signed this week.</p></div></section>'}<div>${block("Trades and moves",rest.map(newsRow))}
+      ${left.length?`<section><h3>Best players left</h3><div class="box">${left.map(p=>`<div class="row"><span class="g">${pn(p)}</span><small class="num">${$m(M.minAsk(S,p).aav)} a year</small>${ov(p.ovr)}</div>`).join("")}</div></section>`:""}</div></div>`;
+    if(S.phase==="off"&&S.week<M.R.faWeeks)nx="Play the next week";
+  }else{
+    const n=w.to-w.from,k=Math.ceil(w.to/7),R=S.teams[id],L=M.standings(S,T(id).lg,T(id).div),pl=L.findIndex(x=>x.id===id)+1,ww=R.w-w.w,wl=R.l-w.l,long=n>7,gb=((L[0].w-R.w+R.l-L[0].l)/2);
+    t=long?"The stretch":`Week ${k}`;was=!long&&k>1?`Week ${k-1}`:"";sub=`${date(w.from)} to ${date(Math.max(w.from,w.to-1))}, games ${w.from+1} to ${w.to}`;
+    const nw=S.news.filter(x=>x.y===w.y&&x.d!=null&&x.d>=w.from&&x.d<=w.to),inj=nw.filter(x=>WR.test(x.x)).sort((a,b)=>(b.t===id)-(a.t===id)),mv=nw.filter(x=>SG.test(x.x)&&!WR.test(x.x)),days=[...new Set(w.all.map(x=>x[0]))].slice(-7);if(!days.includes(ui.wkd))ui.wkd=days[days.length-1];
+    h=`<div class="wkr"><div><b class="${ww>=wl?"good":"bad"}">${ww}–${wl}</b><span>${long?"over the stretch":"this week"}</span></div><div><b>${R.w}–${R.l}</b><span>on the season</span></div><div><b>${ord(pl)}</b><span>${pl<w.pl?`up from ${ord(w.pl)}`:pl>w.pl?`down from ${ord(w.pl)}`:`in the ${T(id).lg} ${T(id).div}`}</span></div><div><b>${pl===1?(()=>{const g=(R.w-L[1].w+L[1].l-R.l)/2;return g?`+${g}`:"Tied"})():gb?gb:"Tied"}</b><span>${pl===1?(L[1].w===R.w&&L[1].l===R.l?"for the lead":"games ahead"):gb?"games back":"for the lead"}</span></div></div>
+     <section><h3>${long?"Your last seven games":"Your games"}</h3><ol class="wkg">${w.games.map((g,i)=>{const hm=g.h===id,o=hm?g.v:g.h,us=g.score[hm?1:0],th=g.score[hm?0:1];return`<li style="--i:${i}" class="${us>th?"w":"l"}"><small>${date(g.day,"short")}</small>${logo(o)}<span>${hm?"vs":"at"} ${T(o).name}</span><b>${us>th?"W":"L"} ${us}–${th}</b><button class="btn sm" data-a="wkbox" data-k="${i}" aria-label="Box score, ${T(o).name}, ${date(g.day)}">Box score</button></li>`}).join("")}</ol></section>
+     <div class="wkc"><div>${block("Your best players",stars())}${block("Injuries",inj.map(newsRow),7)||'<section><h3>Injuries</h3><div class="box"><p class="mut">No one of note got hurt.</p></div></section>'}</div><div><section><h3>Standings</h3><div class="box" style="padding:4px 10px">${standTable(T(id).lg,T(id).div)}</div></section>${block("Signings and moves",mv.map(newsRow),7)}</div></div>
+     <section><h3>Around the league</h3><div class="bar" style="margin:8px 0">${seg("wkd",days.map(x=>[x,date(x,"short")]),ui.wkd)}</div><div class="wks">${w.all.filter(x=>x[0]===ui.wkd).map(([dy,v,hm,a,b])=>{const has=v===id||hm===id?w.games.some(g=>g.day===dy):M.BOXES[dy+v],one=(t,s,x)=>`<span class="${s>x?"win":""}">${logo(t,"s")}${T(t).name}<b>${s}</b></span>`;return`<button data-a="wkbox" data-d="${dy}" data-v="${v}" ${has?"":"disabled"} aria-label="${T(v).name} ${a}, ${T(hm).name} ${b}${has?". Box score":""}">${one(v,a,b)}${one(hm,b,a)}</button>`}).join("")}</div><p class="mut" style="margin-top:6px">${Object.keys(M.BOXES).length?"Pick a game for its box score.":"Your own box scores are saved. Other teams' last until you close or reload the page."}</p></section>`;
+    if(S.phase==="season"&&S.day<M.R.games&&!(S.dr&&!S.drafted))nx="Sim the next week";
+  }
+  const why=o.why||(S.phase==="season"&&M.mustFix(S))||(S.dr&&!S.drafted&&S.phase==="season"?"It's draft day. Your pick is next.":"");if(why)nx="";
+  d.className="wk"+(o.go?" go":"");d.setAttribute("aria-label",`${t} summary`);
+  d.innerHTML=`<header class="wkh">${logo(id)}<div class="g"><h2>${was&&o.go?`<s aria-hidden="true">${was}</s>`:""}<span>${t}</span></h2><p>${sub}</p></div><button class="btn sm" data-a="close">Close</button></header>${why?`<p class="verdict n">${esc(why)}</p>`:""}${h}<footer class="wkf"><button class="btn" data-a="close">${why&&/draft/.test(why)?"Go to the draft":"Back to your team"}</button>${nx?`<button class="btn go" data-a="wknext">${nx}</button>`:""}</footer>`;
+  if(!d.open)d.showModal();d.scrollTop=y;const b=!same&&$(".wkf .btn:last-child",d);if(b)b.focus({preventScroll:true});
+}
+
 /* ---------- playing days ---------- */
+/* games played one at a time join the week that's open; a full week gets its summary */
+function openWeek(){const w=S.wk;if(!w||w.off||w.to-w.from>=7)M.newWeek(S)}
+const weekDone=()=>S.phase==="season"&&S.wk&&!S.wk.off&&S.wk.to-S.wk.from===7;
+/* the draft opens as soon as its day comes, up to your first pick */
+function draftDue(){if(S.phase==="season"&&S.day>=S.draftDay&&!S.drafted&&!S.dr){M.openDraft(S);while(S.dr.k<S.dr.order.length&&S.dr.order[S.dr.k]!==S.team)M.cpuPick(S);ui.tab="draft"}}
 function play(n){
-  if(ui.busy)return;const stop=S.day<S.draftDay&&!S.drafted?S.draftDay:S.day<S.deadline-1?S.deadline-1:M.R.games,to=Math.min(stop,S.day+n);ui.busy=true;
+  if(ui.busy)return;const stop=S.day<S.draftDay&&!S.drafted?S.draftDay:S.day<S.deadline-1?S.deadline-1:M.R.games,to=Math.min(stop,S.day+n);ui.busy=true;const big=n>=7,d0=S.day;if(big)M.newWeek(S);else openWeek();
   const step=()=>{
     const t0=performance.now();let why=null;
     while(S.day<to&&performance.now()-t0<60){why=M.mustFix(S);if(why)break;M.playDay(S)}
-    if(why||S.day>=to){ui.busy=false;if(!why&&S.day>=S.draftDay&&!S.drafted&&!S.dr){M.openDraft(S);while(S.dr.k<S.dr.order.length&&S.dr.order[S.dr.k]!==S.team)M.cpuPick(S);ui.tab="draft"}
-      save();draw();if(why){ui.tab="roster";draw();toast(why,true)}else if(S.day===S.deadline-1)toast("Trades close after the next game.");return}
-    const b=$(".dock .g b");if(b)b.textContent=`After ${S.day} of ${M.R.games} games`;document.querySelectorAll(".dock .btn").forEach(x=>x.disabled=true);setTimeout(step,0)};
+    if(why||S.day>=to){ui.busy=false;if(!why)draftDue();
+      save();draw();if(why){ui.tab="roster";draw();toast(why,true)}else if(S.day===S.deadline-1)toast("Trades close after the next game.");
+      if(S.day>d0&&(big||weekDone()))week({go:1,why});return}
+    const b=$(".dock .g b");if(b)b.textContent=`${date(S.day)}, ${S.day} of ${M.R.games} games played`;document.querySelectorAll(".dock .btn").forEach(x=>x.disabled=true);setTimeout(step,0)};
   step();
 }
 const A={ // every button's job
-  close(){$("#dlg").close()},yes(){$("#dlg").close();const f=confirmBox.f;confirmBox.f=null;if(f)f()},
+  close(e){const d=$("#dlg");if(e&&ui.wkcard){ui.wkcard=0;week();return}ui.wkcard=0;d.close()},yes(){$("#dlg").close();const f=confirmBox.f;confirmBox.f=null;if(f)f()},
   file(){sheet("League file",`<p class="mut">Your league saves itself in this browser. A file lets you move it to another device.</p><div class="bar"><button class="btn" data-a="dl">Save file</button><label class="btn" style="display:inline-grid;place-items:center">Load file<input type="file" id="load" accept=".json" class="sr"></label><button class="btn" data-a="newlg">Start a new league</button></div><p class="mut">Ratings from ${esc(D.show.src)}. Teams, contracts and projections as of ${esc(D.asof)}, from FanGraphs. Free agents from Baseball America and ESPN. Logos belong to their teams and MLB.</p>`)},
   dl(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download=`mlb-gm-${S.team.toLowerCase()}-${S.year}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
   newlg(){confirmBox("Start a new league?","This league will be erased from this browser. Save a file first if you want to keep it.","Erase and start over",()=>{localStorage.removeItem(KEY);S=null;ui.start.team=null;draw();window.scrollTo(0,0)})},
-  faweek(){act(()=>{const r=M.faWeek(S),w=r.filter(x=>x.won);if(w.length)toast(`${w.map(x=>x.n).join(", ")} signed with you.`);else if(r.length)toast("None of your offers were taken this week.",true);if(r.length)ui.tab="fa"})},
-  skipfa(){act(()=>{while(S.week<M.R.faWeeks)M.faWeek(S)})},
+  faweek(){act(()=>{winter(()=>M.faWeek(S));if(S.wk.ans.length)ui.tab="fa"});week({go:1})},
+  skipfa(){act(()=>winter(()=>{let r=[];while(S.week<M.R.faWeeks)r=r.concat(M.faWeek(S).filter(x=>x.won||PL(x.id)&&PL(x.id).t));return r},1));week({go:1})},
+  week(){week()},wknext(){const off=S.wk.off;A.close();window.scrollTo(0,0);if(off)A.faweek();else play(7)},
+  wkbox(e){const x=e.dataset,g=x.k!=null?S.wk.games[+x.k]:S.wk.games.find(g=>g.day===+x.d&&g.v===x.v)||M.BOXES[x.d+x.v];if(!g)return;ui.wky=$("#dlg").scrollTop;A.close();MLBLIVE.view(g,"wk")},
   open(){if(optsDue().length){ui.tab="keep";draw();return toast("Decide on your options first.",true)}const w=M.mustFix(S);if(w){ui.tab="roster";draw();return toast(w,true)}act(()=>{M.startSeason(S);ui.tab=""});window.scrollTo(0,0)},
   play(e){play(+e.dataset.n)},
   po(){act(()=>{M.startPlayoffs(S);ui.tab=""});window.scrollTo(0,0)},
@@ -403,12 +518,13 @@ const A={ // every button's job
   lookpick(){sheet("Look at a team",`<div class="divs" style="margin-top:0;gap:14px 20px">${["AL","NL"].flatMap(l=>["East","Central","West"].map(d=>`<div><h3>${l==="AL"?"American":"National"} League ${d}</h3>${M.standings(S,l,d).map(t=>`<button class="tm" data-a="look" data-id="${t.id}">${logo(t.id)}<span class="g"><b>${esc(full(t.id))}</b><small>${t.id===me()?"Your team":S.phase==="off"?$m(M.payroll(S,t.id))+" payroll":`${t.w}–${t.l}`}</small></span></button>`).join("")}</div>`)).join("")}</div>`)},
   look(e){ui.look=e.dataset.id;A.close();draw();window.scrollTo(0,0)},lookback(){ui.look=null;draw();window.scrollTo(0,0)},
   lookdeal(){if(ui.trade.with!==ui.look)ui.trade.in=[];ui.trade.with=ui.look;ui.look=null;ui.tab="trade";draw();window.scrollTo(0,0)},
+  npos(e){const k=e.dataset.pos;if(ui.tab==="fa")ui.fa.pos=!k||ui.fa.pos===k?"All":k;else ui.at=ui.at===k?"":k;draw()},
   kpos(e){const k=e.dataset.pos;ui.keep.pos=ui.keep.pos===k?"":k;draw()},
   letgo(e){act(()=>{if(!S.mark||S.mark.y!==S.year)S.mark={y:S.year,m:{}};S.mark.m[e.dataset.id]="go"})},undo(e){act(()=>{delete S.mark.m[e.dataset.id]})},
   optyes(e){act(()=>{const p=PL(e.dataset.id);delete p.opt;delete p.c[0].o})},
   optno(e){act(()=>{const p=PL(e.dataset.id);delete p.opt;p.c=[];if(p.svc>=M.R.faYears){p.from=p.t;p.t=null;S.left.push({id:p.id,t:me(),why:"had an option declined"})}else M.settle(S,p);S.teams[me()].lineup=null})},
   findfa(e){ui.tab="fa";ui.look=null;ui.fa={pos:e.dataset.pos,q:""};draw();window.scrollTo(0,0)},
-  auto(){act(()=>{const t=S.teams[me()];t.want=null;t.rotWant=null;t.lineup=null})},
+  auto(){act(()=>{const t=S.teams[me()];t.want=t.rotWant=t.penWant=t.lineup=null})},
   offer(e){const p=PL(e.dataset.id),yrs=+$("#oy").value,aav=M.r1(+$("#oa").value);if(!(aav>=.8))return toast("Enter a yearly amount.",true);const out=Object.entries(S.offers).filter(([k])=>k!==p.id).reduce((n,[,o])=>n+o.aav,0),bad=M.canAdd(S,me(),aav);if(bad)return toast(bad,true);
     act(()=>{S.offers[p.id]={yrs,aav};A.close()});toast(out+aav>M.room(S,me())?`Offer sent. You can't afford all your offers at once, so the best players get first call.`:`Offer sent to ${p.n}. He'll answer when you play the week.`)},
   unoffer(e){act(()=>{delete S.offers[e.dataset.id]})},
@@ -425,8 +541,10 @@ const A={ // every button's job
   trade(){const t=ui.trade,out=t.out.map(PL),inn=t.in.map(PL),w=t.with;if(M.tradeCheck(S,me(),w,out,inn)||!M.tradeView(S,w,out,inn).ok)return;act(()=>{M.doTrade(S,me(),w,out,inn);t.out=[];t.in=[];t.shop=null});toast(`Done. The ${T(w).name} accepted.`)},
   draft(e){act(()=>{M.draftPick(S,+e.dataset.i);toMine()})},autopick(){act(()=>{M.cpuPick(S);toMine()})},tomine(){act(toMine)},
   finishdraft(){act(()=>{while(!S.drafted)M.cpuPick(S)})},
-  box(){sheet("Box score",boxScore(S.lastGame))}
+  box(){MLBLIVE.view(S.lastGame)},
+  live(){const w=S.phase==="season"&&M.mustFix(S);if(w){ui.tab="roster";draw();return toast(w,true)}MLBLIVE.play()}
 };
+function winter(f,skip){const top=S.news[0],ans=f(),i=S.news.indexOf(top);S.wk={off:1,skip:skip||0,week:S.week,ans,news:S.news.slice(0,i<0?S.news.length:i)}}
 function toMine(){while(!S.drafted&&S.dr.order[S.dr.k]!==me())M.cpuPick(S)}
 
 /* ---------- clicks ---------- */
@@ -438,7 +556,7 @@ document.addEventListener("click",e=>{
   if(d.tab){ui.tab=d.tab;ui.look=null;draw();window.scrollTo(0,0);return}
   if(d.p){card(d.p);return}
   if(d.sort){const s=ui.sort[d.sort],i=+d.i;ui.sort[d.sort]=[i,s&&s[0]===i?-s[1]:i===0?1:-1];draw();return}
-  if(d.seg){const k=d.seg,v=d.v;if(k==="fapos")ui.fa.pos=v;else if(k==="trout")ui.trade.fout=v;else if(k==="trin")ui.trade.fin=v;else if(k==="kside"){ui.keep.side=v;ui.keep.pos=""}else ui[k]=v;draw();return}
+  if(d.seg){const k=d.seg,v=d.v;if(k==="trout")ui.trade.fout=v;else if(k==="trin")ui.trade.fin=v;else if(k==="kside"){ui.keep.side=v;ui.keep.pos=""}else if(k==="wkd"){ui.wkd=+v;week();return}else ui[k]=v;draw();return}
   if(d.a&&A[d.a])A[d.a](b);
 });
 document.addEventListener("change",e=>{
@@ -448,13 +566,51 @@ document.addEventListener("change",e=>{
   if(t.id==="ks"){ui.keep.sort=t.value;draw();$("#ks").focus();return}
   if(t.id==="tw"){ui.trade.with=t.value;ui.trade.in=[];draw();return}
   if(d.tr){const L=ui.trade[d.tr];if(t.checked)L.push(t.value);else L.splice(L.indexOf(t.value),1);if(d.tr==="out")ui.trade.shop=null;draw();const n=$(`[data-tr="${d.tr}"][value="${t.value}"]`);if(n)n.focus({preventScroll:true});return}
-  if(d.want){act(()=>{const x=S.teams[me()],cur=Object.fromEntries(M.side(S,me()).bat.map(z=>[z.q,z.p.id])),was=Object.keys(cur).find(q=>cur[q]===t.value),old=cur[d.want];cur[d.want]=t.value;if(was&&was!==d.want){if(old&&M.atPos(PL(old),was)<99)cur[was]=old;else delete cur[was]}x.want=cur;x.lineup=null});return}
-  if(d.rot){act(()=>{const x=S.teams[me()],cur=M.side(S,me()).rot.map(z=>z.p.id),i=+d.rot,j=cur.indexOf(t.value);if(j>=0)cur[j]=cur[i];cur[i]=t.value;x.rotWant=cur;x.lineup=null})}
+});
+/* ---------- dragging on the depth chart ----------
+   A mouse drags past a few pixels. A finger presses and holds first, or uses the handle in the list, so the page still scrolls. */
+let G=null,dropped=0;
+function spot(x,y){
+  const e=document.elementFromPoint(x,y),s=e&&e.closest(".ds,.dc");if(!s)return null;
+  const L=[...s.querySelectorAll("[data-pid]")],off=+s.dataset.off||0;let at=L.findIndex(c=>{const r=c.getBoundingClientRect();return y<r.top+r.height/2}),row=null;if(at<0)at=L.length;
+  if(s.classList.contains("dc"))row=L[at]||null;
+  return{s,q:s.dataset.q,row,at:s.dataset.at!=null?+s.dataset.at:at+off};
+}
+const unmark=()=>document.querySelectorAll(".at,.ins").forEach(e=>e.classList.remove("at","ins"));
+function lift(x,y){
+  const p=PL(G.id),g=document.createElement("div");g.className="ghost";g.textContent=p.n;document.body.append(g);G.g=g;G.on=true;G.el.classList.add("held");
+  const M_=M.isP(p);document.querySelectorAll(".ds,.dc").forEach(s=>{const q=s.dataset.q,arm=q==="SP"||q==="RP";s.classList.toggle("no",M_!==arm||(M_?q==="SP"&&!p.pos.includes("SP"):M.atPos(p,q)>=99))});
+  G.sc=setInterval(()=>{const d=G.y<90?-14:G.y>innerHeight-120?14:0;if(d){scrollBy(0,d);drag(G.x,G.y)}},30);drag(x,y);
+}
+function drag(x,y){G.x=x;G.y=y;G.g.style.transform=`translate(${x+10}px,${y-30}px)`;unmark();const t=G.t=spot(x,y);if(t){t.s.classList.add("at");if(t.row)t.row.classList.add("ins")}}
+function drop(ok){
+  const d=G;if(!d)return;G=null;clearTimeout(d.w);clearInterval(d.sc);if(!d.on)return;
+  dropped=Date.now();d.g.remove();unmark();d.el.classList.remove("held");document.querySelectorAll(".no").forEach(e=>e.classList.remove("no"));if(ok&&d.t)put(d.id,d.t.q,d.t.at);
+}
+document.addEventListener("pointerdown",e=>{
+  const c=e.target.closest(".dstage [data-pid],.dr[data-pid]");if(!c||e.button>0||G)return;const grip=e.target.closest(".grip");
+  G={id:c.dataset.pid,el:c,x:e.clientX,y:e.clientY,touch:e.pointerType!=="mouse"&&!grip};
+  if(G.touch)G.w=setTimeout(()=>{if(G&&!G.on){lift(G.x,G.y);if(navigator.vibrate)navigator.vibrate(15)}},380);
+});
+document.addEventListener("pointermove",e=>{if(!G)return;if(G.on)return drag(e.clientX,e.clientY);if(Math.hypot(e.clientX-G.x,e.clientY-G.y)<7)return;if(G.touch){clearTimeout(G.w);G=null}else lift(e.clientX,e.clientY)});
+document.addEventListener("pointerup",()=>drop(true));document.addEventListener("pointercancel",()=>drop(false));
+document.addEventListener("touchmove",e=>{if(G&&(G.on||!G.touch))e.preventDefault()},{passive:false});
+document.addEventListener("contextmenu",e=>{if(G)e.preventDefault()});document.addEventListener("dragstart",e=>{if(G)e.preventDefault()});
+document.addEventListener("click",e=>{if(Date.now()-dropped<350){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&G)return drop(false);const g=e.target.closest&&e.target.closest("[data-grip]");if(!g||!/^Arrow/.test(e.key))return;e.preventDefault();
+  const id=g.dataset.grip,p=PL(id),q=g.dataset.q,i=+g.dataset.i,v={ArrowUp:-1,ArrowDown:2}[e.key];
+  if(v){if(i+v>=0)put(id,q,i+v)}else{const L=M.isP(p)?["SP","RP"]:M.POS.filter(k=>k===q||M.atPos(p,k)<99),n=L.length,k=L[(L.indexOf(q)+(e.key==="ArrowRight"?1:-1)+n)%n];if(k!==q)put(id,k,0)}
+  const b=$(`[data-grip="${id}"]`);if(b)b.focus();
 });
 document.addEventListener("input",e=>{if("q"in e.target.dataset){ui.fa.q=e.target.value;const c=e.target.selectionStart;draw();const n=$("[data-q]");n.focus();n.setSelectionRange(c,c)}});
 $("#dlg").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+$("#dlg").addEventListener("close",()=>{ui.wkcard=0});
 try{const x=localStorage.getItem(KEY);if(x)S=JSON.parse(x)}catch(e){S=null}
 window.MLBGM={get S(){return S},ui,draw,esc,logo,ov,lum,mix,con,inkOn,accent,team:()=>S&&S.team,
   status:()=>S&&`the ${T(me()).name}: ${S.phase==="off"?`${S.year} offseason`:S.phase==="season"?`${S.year} season, ${S.teams[me()].w}–${S.teams[me()].l}`:S.phase==="playoffs"?`${S.year} playoffs`:`${S.year} is over`}`,
+  save,closed(from){draw();if(from==="wk"){week();$("#dlg").scrollTop=ui.wky||0}else if(ui.wkdue)week({go:1});ui.wkdue=0},
+  /* a watched game is over: play the rest of the day around it */
+  settle(g){delete S.live;if(S.phase==="season"){openWeek();M.playDay(S,g);draftDue();ui.wkdue=weekDone()}else M.playRound(S,true,g);save()},
   suggest(id){if(!S)ui.start.team=id}};
 })();

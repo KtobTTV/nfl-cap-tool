@@ -48,6 +48,14 @@ def ceiling(t):
     return round(99 - t[1] * .035) if t else 0
 
 
+def leaving():
+    """The portal lines of now_public.txt: (school, [names])"""
+    for line in (HERE / "now_public.txt").read_text(encoding="utf-8").splitlines():
+        if line.startswith("out|"):
+            _, school, names = line.split("|")
+            yield school, re.split(r";\s*", names)
+
+
 def main():
     teams = []
     for line in (HERE / "teams.txt").read_text(encoding="utf-8").splitlines():
@@ -65,6 +73,9 @@ def main():
         for rank, (name, pos, school) in enumerate(classes[year]):
             talent.setdefault((key(name), side(pos)), (year, rank, name, pos, school))
 
+    # Whoever has said he's transferring is staying in college, whatever the draft lists or his class say
+    stays = {(key(n), school) for school, names in leaving() for n in names}
+
     real, gone, here = [], [], set()
     for label, players in ea["teams"].items():
         t = at[SCHOOL.get(label, label)]
@@ -73,10 +84,12 @@ def main():
             k = (key(name), side(pos))
             here.add(k)
             y = YEAR[year] + (2 if shirt == "Redshirted" else 1)
-            if y > 5 or k in pros:
+            if (key(name), t) in stays:
+                y = min(y, 5)
+            elif y > 5 or k in pros:
                 gone.append([name, pos, t, o, pros.get(k, 0)])
-            else:
-                real.append([name, pos, t, y, o, ceiling(talent.get(k))])
+                continue
+            real.append([name, pos, t, y, o, ceiling(talent.get(k))])
     for line in (HERE / "extra.txt").read_text(encoding="utf-8").splitlines():
         name, pos, school, year, o = line.split("|")
         k = (key(name), side(pos))

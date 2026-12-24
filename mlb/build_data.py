@@ -64,15 +64,16 @@ def add_the_show(players, teams):
         i, r = min(found, key=lambda x: (x[1][1] != p["t"], abs(x[1][4] + 1 - p["age"])))
         used.add(i)
         p["ov"] = r[3]
+        p["bt"] = r[6]
         if arm(r[2]) == arm(p["pos"]):
             p["sk"] = r[5]
             if not arm(p["pos"]):
                 p["pos"] = p["pos"] + [x for x in r[2] if x not in p["pos"] and x != "DH"]
     names = {plain(p["n"]) for p in players}
-    for i, (n, t, pos, ovr, age, skills) in enumerate(show["r"]):
+    for i, (n, t, pos, ovr, age, skills, hands) in enumerate(show["r"]):
         if i in used or plain(n) in names or age > 43:
             continue
-        o = dict(n=n, t=None, age=age + 0.6, svc=7, pos=[x for x in pos if x != "DH"] or ["DH"], c=[], ov=ovr, sk=skills)
+        o = dict(n=n, t=None, age=age + 0.6, svc=7, pos=[x for x in pos if x != "DH"] or ["DH"], c=[], ov=ovr, sk=skills, bt=hands)
         if t in teams and age <= 28:
             o.update(t=t, svc=0.4, c=[[0.82, "", "m"]], farm=1)
         elif ovr < (69 if t == "FA" else 66):
