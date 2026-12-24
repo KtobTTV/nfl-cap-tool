@@ -119,6 +119,22 @@ E.auto=function(L){
   if(!best){best={a:[]};var left=C.slice();for(var s=0;s<5;s++){left.sort(function(a,b){return(val(b.o)-fit(b,s)*1.2)-(val(a.o)-fit(a,s)*1.2)});if(left.length)best.a.push(left.shift())}}
   return best.a.concat(L.filter(function(p){return best.a.indexOf(p)<0}));
 };
+/* the depth chart: five spots, each with its men in order. Yours is kept in T.dep, anyone else's follows from the ratings */
+E.depth=function(t){
+  var T=G.T[t],R=E.roster(t),on={},L=[[],[],[],[],[]];
+  if(T.dep)T.dep.forEach(function(l,s){l.forEach(function(i){var p=R.filter(function(p){return p.i===i})[0];if(p&&!on[i]){on[i]=1;L[s].push(p)}})});
+  (T.dep?R.slice().sort(function(a,b){return b.o-a.o}):T.ord?E.order(t,true):E.auto(R)).forEach(function(p,k){if(on[p.i])return;var b=k,bs=1e9;if(T.dep||k>4)for(var s=0;s<5;s++){var c=L[s].length+fit(p,s)*1.1;if(c<bs-.001){bs=c;b=s}}L[b].push(p)});
+  for(var e=0;e<5;e++)if(!L[e].length){var c=null,cl=null;L.forEach(function(l){l.slice(1).forEach(function(p){if(!c||fit(p,e)*4-p.o*.3<fit(c,e)*4-c.o*.3){c=p;cl=l}})});if(c){cl.splice(cl.indexOf(c),1);L[e].push(c)}} // somebody left: the best fit off the bench moves up
+  return L;
+};
+/* move a man to place n at spot s. The starters and the order off the bench follow */
+E.move=function(t,i,s,n){
+  var L=E.depth(t).map(function(l){return l.map(function(p){return p.i})}),from=-1;L.forEach(function(l,k){var x=l.indexOf(i);if(x>=0){from=k;l.splice(x,1);if(k===s&&x<n)n--}});
+  L[s].splice(Math.max(0,Math.min(n,L[s].length)),0,i);
+  if(!L[from].length){var b=L[s].filter(function(x){return x!==i})[0];if(b){L[s].splice(L[s].indexOf(b),1);L[from].push(b)}} // a spot is never empty: the man he replaced takes the old one
+  G.T[t].dep=L;reorder(t);
+};
+function reorder(t){var L=E.depth(t),o=[],m=Math.max.apply(0,L.map(function(l){return l.length}));for(var r=0;r<m;r++)L.map(function(l){return l[r]}).filter(Boolean).sort(r?function(a,b){return b.o-a.o}:function(){return 0}).forEach(function(p){o.push(p.i)});G.T[t].ord=o;dirty(t)}
 E.order=function(t,all){
   var T=G.T[t],R=E.roster(t),h=all?R:R.filter(function(p){return !p.inj});if(h.length<5)h=R;
   if(!T.ord){if(all)return E.auto(h);if(!CO[t])CO[t]=E.auto(h);return CO[t].slice()}
@@ -128,6 +144,7 @@ E.order=function(t,all){
   if(!all&&T.ord.length>=5){ // a hurt starter's place goes to the best healthy man for it
     var st=[],bench=[];T.ord.slice(0,5).forEach(function(i,s){st[s]=h.filter(function(p){return p.i===i})[0]||null});
     bench=o.filter(function(p){return st.indexOf(p)<0}).concat(rest);
+    if(T.dep){st=[];bench=o.concat(rest);E.depth(t).forEach(function(l,s){st[s]=l.filter(function(p){return h.indexOf(p)>=0})[0]||null});bench=bench.filter(function(p){return st.indexOf(p)<0})} // next man up at his spot
     for(var s=0;s<5;s++)if(!st[s]&&bench.length){var b=bench.slice().sort(function(x,y){return(val(y.o)-fit(y,s)*.8)-(val(x.o)-fit(x,s)*.8)})[0];st[s]=b;bench.splice(bench.indexOf(b),1)}
     return st.filter(Boolean).concat(bench);
   }
@@ -152,7 +169,7 @@ function box(t,o,pts,po){
   var R=spread(Math.round(44+nrm()*4.5),L.map(function(p,i){return m[i]*Math.pow(p.sk[3]/70,2.6)*j(.3)}));
   var A=spread(Math.max(10,Math.round(26.5+(pts-115)*.18+nrm()*3.5)),L.map(function(p,i){return m[i]*Math.pow(p.sk[2]/65,3.1)*j(.3)}));
   return L.map(function(p,i){
-    var k=m[i]/36,x=P[i],tp=Math.min(Math.floor(x/3),pois(Math.max(.02,(p.sk[1]-48)*.062*k*(.6+x/36)))),r=x-3*tp,ft=Math.min(r,Math.round(r*(.24+rnd()*.12)));if((r-ft)%2)ft+=ft<r?1:-1;
+    var k=m[i]/36,x=P[i],tp=Math.min(Math.floor(x/3),pois(Math.max(.02,(p.sk[1]-48)*.062*k*(.6+x/36)))),r=x-3*tp,ft=Math.min(r,Math.round(r*(.11+rnd()*.12)));if((r-ft)%2)ft+=ft<r?1:-1;
     var fg2=(r-ft)/2,fgm=fg2+tp,ta=tp+pois(tp*1.35+.55*k*(p.sk[1]>60?1.6:.3)),fa=fg2+pois(fg2*(.84-(p.sk[0]-70)*.011)+.4*k)+ta;
     return[p.i,Math.round(m[i]),x,R[i],A[i],pois(k*1.02*dk(p,1.3)*(p.pos==="C"?.75:1)),pois(k*dk(p,2.3)*[.2,.28,.42,.75,1.2][POS.indexOf(p.pos)]),pois(k*(.6+P[i]*.045+A[i]*.14)),fgm,fa,tp,ta,ft];
   });
@@ -162,16 +179,28 @@ var SK=["gp","min","pts","reb","ast","stl","blk","to","fgm","fga","tpm","tpa","f
 function tally(b,key){b.forEach(function(l){var p=G.P[l[0]],s=p[key]||(p[key]=[0,0,0,0,0,0,0,0,0,0,0,0,0]);s[0]++;for(var i=1;i<13;i++)s[i]+=l[i]})}
 function heal(t){E.roster(t).forEach(function(p){if(p.inj){p.inj--;if(!p.inj){p.iw="";dirty(t)}}})}
 var PARTS=["ankle","knee","hamstring","back","shoulder","wrist","calf","foot","groin","hip"];
-function play(h,a,po,neutral){
+function decide(h,a,po,neutral){
   var oh=E.order(h),oa=E.order(a),sh=E.strOf(oh,po),sa=E.strOf(oa,po),m=(sh-sa)*1.02+HC.pts(h,!neutral,po)-HC.pts(a,false,po)+(neutral?0:2.4)+nrm()*11.6,b=115+nrm()*8.5,x=Math.round(b+m/2),y=Math.round(b-m/2),ot=0;
   if(x===y){ot=1;if(rnd()<.5+clamp((sh-sa)*.03,-.3,.3)){x+=9+Math.floor(rnd()*4);y+=5+Math.floor(rnd()*4)}else{y+=9+Math.floor(rnd()*4);x+=5+Math.floor(rnd()*4)}}
-  var bh=box(h,oh,x,po),ba=box(a,oa,y,po);tally(bh,po?"ps":"st");tally(ba,po?"ps":"st");
-  heal(h);heal(a);
-  bh.concat(ba).forEach(function(l){var p=G.P[l[0]];if(rnd()<.0088*(p.age>32?1.35:1)*(1-HC.eff(p.t,"health"))*l[1]/30){p.inj=hurtSize();dirty(p.t);p.iw=pick(PARTS);
+  return{h:h,a:a,x:x,y:y,ot:ot,bh:box(h,oh,x,po),ba:box(a,oa,y,po)};
+}
+function play(h,a,po,neutral){
+  var f=E.force,g=f&&f.h===h&&f.a===a?f:decide(h,a,po,neutral);if(g===f)E.force=null;
+  tally(g.bh,po?"ps":"st");tally(g.ba,po?"ps":"st");heal(h);heal(a);
+  g.bh.concat(g.ba).forEach(function(l){var p=G.P[l[0]];if(rnd()<.0088*(p.age>32?1.35:1)*(1-HC.eff(p.t,"health"))*l[1]/30){p.inj=hurtSize();dirty(p.t);p.iw=pick(PARTS);
     if(p.t===G.me||(p.o>=86&&p.inj>=8))news(p.n+" ("+p.t+") is out about "+p.inj+" game"+(p.inj>1?"s":"")+" with a "+p.iw+" injury.",p.t)}});
-  return{h:h,a:a,x:x,y:y,ot:ot,bh:bh,ba:ba};
+  return g;
 }
 E.play=play;
+/* your next game, decided but not counted: the same one every time until it is played. Give the result to E.force and play on to count it */
+E.force=null;
+E.trial=function(){var g=E.nextUp();if(!g)return null;var rs=G.rs,r=decide(g.h,g.a,g.po);G.rs=rs;r.po=g.po;return r};
+E.nextUp=function(){
+  if(G.phase==="season"){var g=G.sched.filter(function(g){return g[0]===G.day&&(g[1]===G.me||g[2]===G.me)})[0];return g?{h:g[1],a:g[2],po:false}:null}
+  var po=G.po;if(G.phase!=="playoffs"||po.champ)return null;
+  if(po.r===0){var p=po.pi.filter(function(g){return !g.win&&(g.h===G.me||g.a===G.me)})[0];return p?{h:p.h,a:p.a,po:true}:null}
+  var s=po.s.filter(function(s){return s.r===po.r&&s.w<4&&s.l<4&&(s.a===G.me||s.b===G.me)})[0];if(!s)return null;var hm=[1,1,0,0,1,0,1][s.g.length];return{h:hm?s.a:s.b,a:hm?s.b:s.a,po:true};
+};
 E.odds=function(h,a,neutral){var d=(E.str(h)-E.str(a))*1.02+(neutral?0:2.4+HC.eff(h,"home"));return 1/(1+Math.exp(-d/6.9))};
 
 /* ---------- schedule: 4 against the division, 3 or 4 in the conference, 2 against the other ---------- */
@@ -242,12 +271,12 @@ function newClass(){var L=(G.next||[]).map(function(x){return{n:x[0],pos:x[1],sc
 E.mine=function(d){return G.sched.filter(function(g){return(g[1]===G.me||g[2]===G.me)&&(d===undefined||g[0]>=d)})};
 E.ready=function(){var n=E.count(G.me);if(n>15)return"You have "+n+" players. Get down to 15 before the next game.";if(n<13)return"You have "+n+" players. You need at least 13 to play.";if(G.sheets.length)return"Answer the offer sheets first.";return""};
 E.day=function(){
-  var d=G.day,did=null;
+  var d=G.day,did=null;G.avg=0; // fresh every day, so a loaded save plays on the same way
   G.sched.forEach(function(g){if(g[0]!==d)return;var r=play(g[1],g[2]),H=G.T[g[1]],A=G.T[g[2]],w=r.x>r.y;g[3]=r.x;g[4]=r.y;if(r.ot)g[5]=1;
     H.pf+=r.x;H.pa+=r.y;A.pf+=r.y;A.pa+=r.x;H[w?"w":"l"]++;A[w?"l":"w"]++;if(TI[g[1]].conf===TI[g[2]].conf){H[w?"cw":"cl"]++;A[w?"cl":"cw"]++}
-    H.str=(w?"W":"L")+H.str.slice(0,9);A.str=(w?"L":"W")+A.str.slice(0,9);
+    (G.lb=G.lb||[]).push({d:d,h:g[1],a:g[2],x:r.x,y:r.y,ot:r.ot,bh:r.bh,ba:r.ba});H.str=(w?"W":"L")+H.str.slice(0,9);A.str=(w?"L":"W")+A.str.slice(0,9);
     if(g[1]===G.me||g[2]===G.me){G.box[d]={h:g[1],a:g[2],x:r.x,y:r.y,ot:r.ot,bh:r.bh,ba:r.ba};did=G.box[d]}});
-  G.day++;
+  G.day++;if(G.lb)G.lb=G.lb.filter(function(b){return b.d>=G.day-7});
   if(G.day<=DEAD){if(G.day%6===0)cpuTrades(14);if(G.day%9===4)callYou()}
   if(G.day===DEAD+1){G.off=[];news("The trade deadline has passed.")}
   if(G.day%14===0)AB.forEach(function(t){if(t!==G.me)fillMin(t)});

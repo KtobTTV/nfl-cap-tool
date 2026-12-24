@@ -443,56 +443,181 @@ function winProb(a, h) { // home team's chance, overtime included
 const stat = (p, po) => { const k = po ? 'q' : 's'; return p[k] || (p[k] = p.pos === 'G' ? [0, 0, 0, 0, 0, 0] : [0, 0, 0, 0, 0, 0]); };  // skater: gp g a +/- ppg sog; goalie: gp w sa ga so otl
 const LW = [1.24, 1.05, .85, .62], PW = [1.3, 1, .7];
 function startGoalie(t, po) { const G = strength(t).L.G; if (!G[1] || po || !G[0]) return G[0] || G[1]; const tired = S.last[t] === S.day - 1, gap = P(G[0]).ov - P(G[1]).ov; return rnd() < (tired ? .22 : clamp(.62 + gap * .02, .5, .9)) ? G[0] : G[1]; }
-function playGame(a, h, po) {
-  const ga = startGoalie(a, po), gh = startGoalie(h, po), [la, lh] = odds(a, h, ga, gh, po);
-  let as = poisson(la), hs = poisson(lh), ot = 0, last = null; const ev = [];
-  const reg = [as, hs];
-  if (as === hs) {
-    const hw = rnd() < .5 + (lh - la) * .09; ot = !po && rnd() < .34 ? 2 : 1; last = hw ? h : a;
-    if (hw) hs++; else as++;
+/* ---------- one game ----------
+   Every game is played forward, a moment at a time: shots, hits, penalties and goals come at rates set by odds() above.
+   A game you watch or coach runs through the same code. It keeps its own random stream and the list of your calls, so a
+   game left half way can be rebuilt. Side 0 is the home team, side 1 the visitors.
+   An event is [period, second, kind, side, player, others, u, v, units on the ice, skaters, minor stats].
+   u is feet out from the goal being attacked, v feet to the side.
+   Kinds: F faceoff, S save, M miss, B block, G goal, P penalty, H hit, N goalie pulled, O shootout try, E end of a period. */
+const PENS = ['Hooking', 'Tripping', 'Slashing', 'Holding', 'Interference', 'High-sticking', 'Cross-checking', 'Roughing', 'Delay of game', 'Too many men'];
+const EVMIN = 49, PPMIN = 4.5, PPSHARE = .205, PENRATE = 3.05 / 3600, SCALE = .93;
+const CALLS = {   // [name, what it does, your scoring, their scoring, how it works against each look]
+  ev: {push: ['Forecheck hard', 'More chances for both teams', 1.12, 1.09, {trap: 1.12, press: .92, tired: 1.12}], jump: ['Send the defense up', 'The most offense, and the most risk', 1.22, 1.22, {trap: .92, press: .86, tired: 1.14}],
+    stretch: ['Stretch passes', 'Beats pressure, dies in traffic', 1.04, 1.02, {trap: .84, press: 1.22, tired: 1}], shell: ['Protect the lead', 'Slow the game down', .78, .8, {trap: 1, press: 1, tired: 1}]},
+  pp: {point: ['Shots from the point', 'With traffic in front', 1, 1, {low: 1.22, high: .84, wide: 1}], cross: ['Cross-ice one-timer', 'Move the goalie, then shoot', 1.02, 1.1, {low: .84, high: 1.24, wide: .95}], net: ['Crash the net', 'Rebounds and tips', 1, 1, {low: .92, high: 1, wide: 1.22}]},
+  pk: {box: ['Hold the box', 'Keep them outside', 1, 1, {shoot: 1.1, pass: .82, crash: .98}], chase: ['Pressure the puck', 'Force a mistake', 1.6, 1, {shoot: .8, pass: 1.16, crash: 1}], front: ['Clear the front', 'Win the net area', .8, 1, {shoot: 1, pass: 1.04, crash: .8}]}};
+const LOOKS = {ev: {base: 'They are playing it straight.', trap: 'They are clogging the middle.', press: 'They are pressing hard up the ice.', tired: 'They look tired after a long shift.'},
+  pp: {low: 'Their killers are packed in low.', high: 'Their killers are up high, chasing.', wide: 'Their killers are spread wide, and the front is open.'},
+  pk: {shoot: 'They want shots from the point.', pass: 'They are passing side to side.', crash: 'They have two men at the net.'}};
+const seeded = (g, f) => { const k = S.seed; S.seed = g.sd; try { return f(); } finally { g.sd = S.seed; S.seed = k; } };
+const zGoal = p => Math.exp(.041 * (p.ov - 78)) * (p.pos === 'D' ? .35 * p.gs / .22 : Math.pow(p.gs / .39, .85) * 1.12);
+const zHelp = p => Math.exp(.041 * (p.ov - 78)) * (p.pos === 'D' ? .5 : 1) * ((1 - p.gs) / (p.pos === 'D' ? .78 : .61));
+function newGame(a, h, po, calls) {
+  const ga = startGoalie(a, po), gh = startGoalie(h, po), [la, lh] = odds(a, h, ga, gh, po), A = strength(a), H = strength(h), sd = (S.seed ^ Math.floor(hash(a, h, S.year, S.day) * 2 ** 31)) | 0;
+  rnd();
+  return {a, h, po: po ? 1 : 0, y: S.year, d: S.day, ga, gh, l: [lh, la], shot: [25.2 - (A.def - 79) * .35 + lh, 25.2 - (H.def - 79) * .35 + la], L: [H.L, A.L].map(L => ({F: L.F, D: L.D})), f: [H.f, A.f],
+    sd0: sd, sd, calls: calls || {}, E: [], sc: [0, 0], per: 1, s: 0, pen: [[], []], net: [1, 1], tm: [1, 1], legs: [0, 0, 0, 0], now: null, stop: 1, askAt: -99, ot: 0, over: 0, so: null, me: h === S.user ? 0 : a === S.user ? 1 : -1};
+}
+const abs = g => (g.per - 1) * 1200 + g.s;
+const down = (g, o) => Math.min(2, g.pen[o].length);
+const plen = g => g.per > 3 && !g.po ? 300 : 1200;
+const three = g => g.per > 3 && !g.po;
+const skaters = (g, o) => three(g) ? 3 : 5 - down(g, o) + (g.net[o] ? 0 : 1);
+/* who is on the ice for a unit: forwards u, defense pair d, n skaters */
+function onIce(L, u, d, n) {
+  const F = L.F[u] || [], X = L.D[d] || [], l = n >= 5 ? [...F, ...X] : n === 4 ? [F[1], F[0], ...X] : n === 3 ? [F[1], F[0], X[0]] : [F[1], ...X];
+  if (n > 5) l.push((L.F[u === 1 ? 0 : 1] || [])[1]); return l.filter(Boolean);
+}
+const lineOv = (L, u) => { const w = (id, k) => id && P(id) ? slotOv(P(id), k) : 54, l = L.F[u]; return (w(l[0], 'W') + w(l[1], 'C') * 1.15 + w(l[2], 'W')) / 3.15; };
+const situation = (g, o) => { const d = down(g, 1 - o) - down(g, o); return d > 0 ? 'pp' : d < 0 ? 'pk' : 'ev'; };
+const look = g => { const k = Object.keys(LOOKS[situation(g, g.me)]), n = hash(g.sd0, g.E.length, 'look'); return k[Math.floor(n * k.length)]; };
+/* is this a moment for the coach? mode: none, big, all */
+function askNow(g, mode) {
+  if (g.over || g.me < 0 || mode === 'none' || g.so || g.per > 3 && !g.po && g.E.length && g.E[g.E.length - 1][2] !== 'E' && !g.stop) return null;
+  const o = g.me, m = g.sc[o] - g.sc[1 - o], left = plen(g) - g.s, k = situation(g, o), since = abs(g) - g.askAt;
+  if (g.calls[g.E.length] && !/^to/.test(g.calls[g.E.length])) return null;
+  if (g.per === 3 && left <= 170 && left > 15 && m < 0 && m >= -2 && g.net[o] && since > 45) return {k: 'pull', look: ''};
+  if (!g.stop) return null;
+  const fresh = k !== 'ev' && g.sit !== k, late = g.per >= 3 && left <= 420 && Math.abs(m) <= 2;
+  if (mode === 'all' ? since >= 45 || fresh || !g.s : fresh || !g.s || late && since >= 60) return {k, look: look(g)};
+  return null;
+}
+function applyCall(g) {
+  const c = g.calls[g.E.length]; if (!c || g.done === g.E.length) return; g.done = g.E.length;
+  const o = g.me; let x = c; if (/^to\+/.test(x)) { if (g.tm[o]) { g.tm[o] = 0; g.legs = [0, 0, 0, 0]; g.boost = 1.05; } x = x.slice(3); }
+  g.askAt = abs(g); g.sit = situation(g, o); if (x === '-' || !x) return;
+  if (x === 'pull') { g.net[o] = 0; g.pulled = 1; return; } if (x === 'stay') { g.keep = 1; return; }
+  const [k, ln, st] = x.split(':'), q = CALLS[k] && CALLS[k][st]; if (!q) return;
+  const u = +ln, w = q[4][look(g)] || 1; let f = q[2] * (k === 'pk' ? 1 : w), a = q[3] * (k === 'pk' ? w : 1);
+  if (k === 'ev' && u >= 0) { const e = lineOv(g.L[o], u) - g.f[o]; f *= Math.exp(.045 * e) * (1 - .07 * g.legs[u]); a *= Math.exp(-.025 * e) * (1 + .04 * g.legs[u]); g.legs = g.legs.map((v, i) => i === u ? Math.min(4, v + 1) : Math.max(0, v - 1)); }
+  g.now = {f: f * (g.boost || 1), a, u: k === 'ev' ? u : -1, k, till: abs(g) + 150}; g.boost = 0;
+}
+/* play on to the next moment worth showing */
+function stepGame(g) {
+  if (g.over) return null;
+  return seeded(g, () => {
+    applyCall(g);
+    if (g.so) return shootout(g);
+    if (!g.s && (!g.E.length || g.E[g.E.length - 1][2] === 'E')) { const ln = units(g, 0), c = [0, 1].map(o => (g.L[o].F[ln[o * 2]] || [])[1]), w = rnd() < .5 ? 0 : 1; g.stop = 0; return put(g, 'F', w, c[w], [c[1 - w]], 100, 0, ln, []); }
+    const quiet = [];
+    for (;;) {
+      if (g.now && (abs(g) > g.now.till || g.now.k !== situation(g, g.me))) g.now = null;
+      const len = plen(g), late = g.per === 3 && Math.abs(g.sc[0] - g.sc[1]) <= 2 && g.sc[0] !== g.sc[1], tr = g.sc[0] < g.sc[1] ? 0 : 1, R = [], add = (r, k, o, x) => { if (r > 0) R.push([r, k, o, x]); };
+      if (g.pullAt == null) g.pullAt = len - ri(75, 130);
+      for (const o of [0, 1]) {
+        const q = 1 - o, d = down(g, q) - down(g, o), c = g.now ? o === g.me ? g.now.f : g.now.a : 1; let ge = g.l[o] * (1 - PPSHARE) * SCALE / (EVMIN * 60), se = g.shot[o] * .8 / (EVMIN * 60);
+        if (three(g)) { const sh = clamp(.5 + (g.l[o] - g.l[q]) * .09, .15, .85); ge = 1.08 / 300 * sh; se = ge / .17; }
+        else if (d > 0) { ge = g.l[o] * PPSHARE * SCALE / (PPMIN * 60) * (d > 1 ? 1.9 : 1); se = g.shot[o] * .17 / (PPMIN * 60) * (d > 1 ? 1.4 : 1); } else if (d < 0) { ge *= .13; se *= .22; }
+        if (!g.net[o]) { ge *= 1.7; se *= 1.5; } if (!g.net[q]) { ge = Math.max(ge * 4.6, 2.4e-3); se = ge / .72; }
+        ge *= c; se = Math.max(se * (1 + (c - 1) * .7), ge * 1.3);
+        add(ge, 'G', o); add(se - ge, 'S', o); add(se * .2, 'M', o); add(se * .22, 'B', o); add(se * .27, 'b', o); add(3.2 / 3600, 'H', o); add(17 / 3600, 'h', o); if (!three(g)) add(PENRATE * (down(g, o) ? .5 : down(g, q) ? 1.3 : 1), 'P', o);
+      }
+      const tot = R.reduce((a, r) => a + r[0], 0), dt = -Math.log(1 - rnd()) / tot; let edge = len; for (const l of g.pen) for (const x of l) edge = Math.min(edge, x); if (late && g.net[tr] && !(tr === g.me && g.keep) && g.pullAt > g.s) edge = Math.min(edge, g.pullAt);
+            if (g.s + dt >= edge) {
+        g.s = edge; for (const o of [0, 1]) g.pen[o] = g.pen[o].filter(x => x > edge);
+        if (edge >= len) return endPeriod(g, quiet);
+        if (edge === g.pullAt && late) { g.net[tr] = 0; return put(g, 'N', tr, tr ? g.ga : g.gh, [], 60, 0, units(g, 0), quiet); }
+        continue;
+      }
+      g.s = Math.max(g.s + dt, g.E.length ? g.s + 1 : 1); if (g.s >= len) { g.s = len; return endPeriod(g, quiet); }
+      const [, k, o] = wpick(R, r => r[0]), q = 1 - o;
+      if (k === 'h' || k === 'b') { const w = k === 'h' ? o : q, ln = units(g, 0), l = onIce(g.L[w], ln[w * 2], ln[w * 2 + 1], skaters(g, w)).map(P); quiet.push([k, wpick(l, p => p.pos === 'D' ? 1.3 : 1).id]); continue; }
+      return moment(g, k, o, quiet);
+    }
+  });
+}
+/* which forward line and defense pair each side has out; w leans on scoring lines for the side with the puck */
+function units(g, o, k) {
+  const out = []; for (const s of [0, 1]) {
+    const sit = situation(g, s), L = g.L[s], ok = g.now && s === g.me && g.now.u >= 0 && sit === 'ev', W = !g.net[s] ? [1, .15, 0, 0] : three(g) ? [2, .8, .2, .05] : sit === 'pp' ? [2.1, .8, .08, .02] : sit === 'pk' ? [.4, 1, 1.1, .5] : LW, X = sit === 'pp' || !g.net[s] ? [1.3, .5, .05] : PW;
+    out.push(ok ? g.now.u : wpick([0, 1, 2, 3], u => W[u] * (k && s === o ? L.F[u].reduce((a, id) => a + (id ? k(P(id)) : .01), 0) : 1)), wpick([0, 1, 2], u => X[u]));
   }
-  const sides = {[a]: sheet(a, po), [h]: sheet(h, po)};
-  for (const [t, n, o] of [[a, reg[0], h], [h, reg[1], a]]) for (let i = 0; i < n; i++) goal(t, o, sides, po, ev, 1 + Math.floor(rnd() * 3), 0);
-  if (ot === 1) goal(last, last === a ? h : a, sides, po, ev, 4, 1);
-  for (const [t, g, sa, gl, w] of [[a, ga, hs, reg[1] + (ot === 1 && last === h ? 1 : 0), as > hs], [h, gh, as, reg[0] + (ot === 1 && last === a ? 1 : 0), hs > as]]) {
-    if (!g) continue; const s = stat(P(g), po), shots = gl + poisson(25.2 - (strength(t).def - 79) * .35);
-    s[0]++; if (w) s[1]++; else if (ot) s[5]++; s[2] += shots; s[3] += gl; if (!gl && !sa) s[4]++;
-    sides[t].sa = shots;
+  return out;
+}
+const put = (g, k, o, p, r, u, v, ln, quiet) => { const e = [g.per, Math.floor(g.s), k, o, p || 0, r, Math.round(u), Math.round(v), ln, [skaters(g, 0), skaters(g, 1)], quiet]; g.E.push(e); return e; };
+function moment(g, k, o, quiet) {
+  const q = 1 - o, shot = 'GSMB'.includes(k), ln = units(g, o, k === 'G' ? zGoal : shot ? () => 1 : null), on = s => onIce(g.L[s], ln[s * 2], ln[s * 2 + 1], skaters(g, s)).map(P), me = on(o), op = on(q);
+  if (shot) {
+    const p = wpick(me, k === 'G' ? zGoal : x => x.pos === 'D' ? 1.2 : 2), D = p.pos === 'D', far = k === 'G' ? 0 : 1; let u = D ? ri(28, 58) : far ? ri(9, 42) : ri(5, 26), v = D ? ri(-32, 32) : ri(-1, 1) * ri(0, 4 + Math.round(u * .55)); if (!g.net[q]) u = ri(60, 150);
+    if (k === 'S') { g.stop = rnd() < .42 ? 1 : 0; return put(g, k, o, p.id, [g.stop], u, v, ln, quiet); }
+    if (k === 'M') { g.stop = 0; return put(g, k, o, p.id, [], u, v, ln, quiet); }
+    if (k === 'B') { g.stop = 0; return put(g, k, o, p.id, [wpick(op, x => x.pos === 'D' ? 1.7 : .8).id], u + 6, v, ln, quiet); }
+    const as = [], H = x => x === p || as.includes(x) ? 0 : zHelp(x); if (rnd() < .945) { as.push(wpick(me, H)); if (rnd() < .81) as.push(wpick(me, H)); }
+    const pp = down(g, q) > down(g, o), en = !g.net[q]; g.sc[o]++; g.stop = 1; g.now = null; const e = put(g, k, o, p.id, [pp ? 1 : 0, en ? 1 : 0, ...as.map(x => x.id)], u, v, ln, quiet);
+    if (pp && g.pen[q].length) { g.pen[q].sort((a, b) => a - b).shift(); }
+    const m = Math.abs(g.sc[0] - g.sc[1]), tr = g.sc[0] < g.sc[1] ? 0 : 1; if (!g.net[1 - tr] || !m || m > 2) g.net = [1, 1];
+    if (g.per > 3) { g.over = 1; g.ot = 1; g.E.push([g.per, Math.floor(g.s), 'E', o, 0, [1], 0, 0, ln, [5, 5], []]); }
+    return e;
   }
-  for (const t of [a, h]) { for (const x of sides[t].all) { const s = stat(x.p, po); s[0]++; s[5] += poisson(x.w * (x.p.pos === 'D' ? 1.35 : 2.0)); } S.last[t] = S.day; hurt(t, sides[t].all, po); }
-  if (a === S.user || h === S.user) {
-    ev.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
-    S.box = {a, h, as, hs, ot, ev, ga, gh, sa: [sides[h].sa, sides[a].sa], po: po ? 1 : 0, y: S.year, d: S.day};
-    (S.boxes = S.boxes || []).push(S.box); if (S.boxes.length > 120) S.boxes.shift();
+  if (k === 'P') { const p = wpick(me, x => x.pos === 'D' ? 1.15 : 1), x = wpick(op, () => 1); g.pen[o].push(g.s + 120); g.stop = 1; return put(g, k, o, p.id, [ri(0, PENS.length - 2), x.id], ri(8, 150), ri(-36, 36), ln, quiet); }
+  g.stop = 0; const p = wpick(me, x => x.pos === 'D' ? 1.3 : 1), x = wpick(op, () => 1); return put(g, 'H', o, p.id, [x.id], ri(6, 190), rnd() < .5 ? 38 : -38, ln, quiet);
+}
+function endPeriod(g, quiet) {
+  const tie = g.sc[0] === g.sc[1], fin = g.per >= 3 && !tie, ln = units(g, 0), e = put(g, 'E', 0, 0, [fin ? 1 : 0], 0, 0, ln, quiet);
+  if (fin) { g.over = 1; return e; }
+  g.pen = g.pen.map(l => l.map(x => x - plen(g)).filter(x => x > 0)); g.net = [1, 1]; g.now = null; g.stop = 1; g.keep = 0; g.legs = [0, 0, 0, 0];
+  if (g.per >= 3) g.pen = [[], []];
+  if (g.per === 4 && !g.po) { g.so = {n: [0, 0], g: [0, 0], o: 1, l: [0, 1].map(o => g.L[o].F.flat().filter(Boolean).sort((a, b) => zGoal(P(b)) - zGoal(P(a))))}; g.per = 5; g.s = 0; return e; }
+  g.per++; g.s = 0; g.pullAt = null; return e;
+}
+function shootout(g) {
+  const o = g.so.o, q = 1 - o, z = g.so, l = z.l[o], id = l[z.n[o] % l.length], in_ = rnd() < clamp(.32 + (g.l[o] - g.l[q]) * .05, .15, .5) ? 1 : 0; g.s++; z.n[o]++; z.g[o] += in_; z.o = q;
+  const e = put(g, 'O', o, id, [in_, z.g[0], z.g[1]], 12, ri(-6, 6), [0, 0, 0, 0], []), [a, b] = [0, 1].map(k => Math.max(3 - z.n[k], z.n[0] !== z.n[1] && Math.max(...z.n) > 3 && z.n[k] < Math.max(...z.n) ? 1 : 0));
+  const done = z.g[0] > z.g[1] + b || z.g[1] > z.g[0] + a; if (done && (z.n[0] === z.n[1] || Math.max(...z.n) <= 3 || !b && !a)) { const w = z.g[0] > z.g[1] ? 0 : 1; g.sc[w]++; g.over = 1; g.ot = 2; g.E.push([5, g.s, 'E', w, 0, [1], 0, 0, [0, 0, 0, 0], [5, 5], []]); }
+  return e;
+}
+/* put a finished game into the season's numbers */
+function bookGame(g) {
+  const {a, h, po, L} = g, [hs, as] = g.sc, ot = g.ot, sa = [0, 0], ga = [0, 0], up = (id, i, n) => { const p = P(id); if (p) stat(p, po)[i] += n; };
+  for (const e of g.E) {
+    const [, , k, o, id, r, , , ln, n] = e; if (k === 'S') { up(id, 5, 1); sa[1 - o]++; }
+    if (k !== 'G') continue; up(id, 1, 1); up(id, 5, 1); if (r[0]) up(id, 4, 1); r.slice(2).forEach(x => up(x, 2, 1)); if (!r[1]) { sa[1 - o]++; ga[1 - o]++; }
+    if (!r[0]) for (const s of [0, 1]) for (const x of onIce(L[s], ln[s * 2], ln[s * 2 + 1], n[s])) up(x, 3, s === o ? 1 : -1);
   }
+  [[g.gh, 0, hs > as], [g.ga, 1, as > hs]].forEach(([id, i, w]) => { const p = P(id); if (!p) return; const s = stat(p, po); s[0]++; if (w) s[1]++; else if (ot) s[5]++; s[2] += sa[i]; s[3] += ga[i]; if (!(i ? hs - (ot === 2 && !w ? 1 : 0) : as - (ot === 2 && !w ? 1 : 0))) s[4]++; });
+  for (const t of [a, h]) { const l = sheet(L[t === h ? 0 : 1]).all; for (const x of l) stat(x.p, po)[0]++; S.last[t] = S.day; hurt(t, l, po, t === h ? g.gh : g.ga); }
+  const b = {a, h, as, hs, ot, ga: g.ga, gh: g.gh, sa, po, y: g.y, d: g.d, l: g.l.map(x => Math.round(x * 100) / 100), L: g.L, E: g.E};
+  if (a === S.user || h === S.user) { S.box = b; S.live = null; (S.boxes = S.boxes || []).push(b); if (S.boxes.length > 120) S.boxes.shift(); }
+  else { S.wk = (S.wk || []).filter(x => x.y === S.year && x.d >= (po ? S.day - 14 : Math.floor(S.day / 7) * 7 - 7) && !x.po === !po); S.wk.push(b); }
   return [as, hs, ot];
 }
-function sheet(t) {
-  const L = strength(t).L, l = [];
-  L.F.forEach((x, i) => x.forEach(id => id && l.push({p: P(id), w: LW[i], u: i}))); L.D.forEach((x, i) => x.forEach(id => id && l.push({p: P(id), w: PW[i], u: i})));
-  return {all: l, t};
+/* the user's game can be played by hand first; S.live says where it stands */
+function playGame(a, h, po) {
+  let g = null; if (S.live && S.live.go && S.live.a === a && S.live.h === h) { g = G0; S.live = null; G0 = null; }
+  if (!g) { g = newGame(a, h, po); while (!g.over) stepGame(g); }
+  return bookGame(g);
 }
-function goal(t, o, sides, po, ev, per, ot) {
-  const pp = !ot && rnd() < .205, me = sides[t].all, z = x => Math.exp(.041 * (x.p.ov - 78)) * x.w * (pp ? [2.1, .8, .08, .02][x.u] * (x.p.pos === 'D' && x.u ? .3 : 1) : ot ? [2, .8, .2, .05][x.u] : 1);
-  const sc = wpick(me, x => z(x) * (x.p.pos === 'D' ? .43 * x.p.gs / .22 : Math.pow(x.p.gs / .39, .85) * 1.12));
-  const aw = x => x === sc ? 0 : z(x) * (x.p.pos === 'D' ? .86 : 1) * ((1 - x.p.gs) / (x.p.pos === 'D' ? .78 : .61)) * (!pp && x.p.pos !== 'D' && x.u === sc.u && sc.p.pos !== 'D' ? 3 : 1);
-  const s = stat(sc.p, po); s[1]++; s[5]++; if (pp) s[4]++;
-  const as = [];
-  if (rnd() < .945) { const a1 = wpick(me, aw); as.push(a1); if (rnd() < .81) { const a2 = wpick(me, x => x === a1 ? 0 : aw(x)); as.push(a2); } }
-  for (const x of as) stat(x.p, po)[2]++;
-  if (!pp) {
-    const fu = sc.p.pos === 'D' ? Math.floor(rnd() * 3) : sc.u, du = sc.p.pos === 'D' ? sc.u : Math.floor(rnd() * 3);
-    for (const x of me) if (x.p.pos === 'D' ? x.u === du : x.u === fu) stat(x.p, po)[3]++;
-    const f2 = Math.floor(rnd() * 4), d2 = Math.floor(rnd() * 3);
-    for (const x of sides[o].all) if (x.p.pos === 'D' ? x.u === d2 : x.u === f2) stat(x.p, po)[3]--;
-  }
-  if (sides[S.user]) ev.push([per, per === 4 ? ri(20, 299) : ri(15, 1195), t, sc.p.id, as.map(x => x.p.id), pp ? 1 : 0]);
+let G0 = null;
+const myGameToday = () => { if (S.phase === 'playoffs') { if (S.cup || !alive(S.user)) return null; const m = S.po.s[S.po.r].find(m => m.a === S.user || m.z === S.user), n = m.g.length, up = [0, 1, 4, 6].includes(n); return {a: up ? m.z : m.a, h: up ? m.a : m.z, po: 1, n: n + 1, w: m.w, m}; } const g = nextGame(); return g && g[0] === S.day ? {a: T(g[1]), h: T(g[2]), po: 0} : null; };
+/* open the user's game for today, or pick up the one in progress */
+function openGame() {
+  const m = myGameToday(); if (!m) return null; heal(); if (S.phase === 'playoffs') { for (const t of [m.a, m.h]) setRoster(t, true); } else for (const t of [m.a, m.h]) { const h = active(t), n = g => h.filter(p => grp(p) === g).length; if (n('F') < 12 || n('D') < 6 || n('G') < 2 || (t !== S.user && h.length > R.roster)) setRoster(t, t === S.user); }
+  const v = S.live && S.live.d === S.day && S.live.a === m.a && S.live.h === m.h ? S.live : null, k = S.seed; if (v) S.seed = v.s; else S.live = {d: S.day, a: m.a, h: m.h, s: S.seed, c: {}, n: 0};
+  const g = newGame(m.a, m.h, m.po, S.live.c); S.seed = k; for (let i = 0; v && i < v.n && !g.over; i++) stepGame(g); return g;
+}
+/* the game is over: play the rest of the day around it */
+function closeGame(g) { while (!g.over) stepGame(g); G0 = g; S.live.go = 1; if (S.phase === 'playoffs') poDay(); else simDay(); S.live = null; G0 = null; return S.box; }
+function sheet(L) {
+  const l = [];
+  L.F.forEach((x, i) => x.forEach(id => id && P(id) && l.push({p: P(id), w: LW[i], u: i}))); L.D.forEach((x, i) => x.forEach(id => id && l.push({p: P(id), w: PW[i], u: i})));
+  return {all: l};
 }
 const HURT = ['upper body', 'lower body', 'knee', 'shoulder', 'ankle', 'hand', 'groin', 'concussion', 'back', 'wrist'];
-function hurt(t, l, po) {
+function hurt(t, l, po, gl) {
   const k = 1 - HC.eff(t, 'health');
   for (const x of l) if (rnd() < .0042 * k) injure(x.p);
-  const g = P(strength(t).L.G[0]); if (g && rnd() < .0022 * k) injure(g);
+  const g = P(gl); if (g && rnd() < .0022 * k) injure(g);
 }
 function injure(p) {
   const r = rnd(), d = r < .55 ? ri(3, 14) : r < .82 ? ri(15, 42) : r < .95 ? ri(43, 100) : ri(110, 220);
@@ -910,7 +1035,7 @@ function toSeason() {
   for (const t of TEAMS()) if (t !== S.user) setRoster(t); else setRoster(t, true);
   // squeezed out or finished
   for (const p of freeAgents()) if (age(p) >= 33 || p.ov < 63 || age(p) >= 30 && p.ov < 67) { if (p.cr && p.cr[0] > 500) news('league', `${p.n} retires after ${p.cr[0]} games.`); delete S.players[p.id]; }
-  S.phase = 'season'; S.day = 0; S.gi = 0; S.rec = {}; S.last = {}; S.boxes = []; S.box = null; S.po = null; S.madePO = null; S.cup = null; S.inbox = []; S.talks = {};
+  S.phase = 'season'; S.day = 0; S.gi = 0; S.rec = {}; S.last = {}; S.boxes = []; S.box = null; S.wk = []; S.live = null; S.po = null; S.madePO = null; S.cup = null; S.inbox = []; S.talks = {};
   const flip = (y - 2026) % 2; S.sched = D.sched.map(g => flip ? [g[0], g[2], g[1]] : [g[0], g[1], g[2]]);
   dirty(); strengthCache = {}; prCache = null; setGoal(); news('league', `The ${seasonName(y)} season begins.`);
 }
@@ -989,6 +1114,6 @@ function load(data, save) { D = data; S = save; TI = null; dirty(); strengthCach
 return {start, load, HC, get S() { return S; }, get D() { return D; }, R, cap, floor, minPay, seasonName, P, all, org, nhl, ahl, rights, active, contracts, age, show, hit, row, yearsLeft, lastYear, expiry, isELC, capInfo, room, planYear, price, ask, seen,
   playerValue, pickValue, pickName, picksOf, pickSlot, clauseOf, blocks, tradeCheck, tradeView, doTrade, balance, lines, autoLines, strength, slotOv, needsWaivers, rosterIssues, setRoster, signELC, elcPay, elcYears, news, rec, pts, gpOf, table, winProb,
   simDay, blocked, nextGame, dayDate, T, TEAMS, tn, powerRank, standing01, poDay, ROUNDS, DIVS, conf, div, alive, poWins, scorers, pointsOf, svp, goalMet, takeTeam, board, onClock, draftPlayer, draftTo, expiring, buyoutPlan, buyout,
-  freeAgents, openRFAs, faCut, likes, signYear, maxYears, dealIssue, negotiate, arbitrate, canArb, makeDeal, qualify, offerSheet, answerSheet, sheetPicks, ownFor, advance, sendDown, callUp, release, grp, offseason, draftYear, $m, dirty, hash, stage, hitFor, join, leave,
+  freeAgents, openRFAs, faCut, likes, signYear, maxYears, dealIssue, negotiate, arbitrate, canArb, makeDeal, qualify, offerSheet, answerSheet, sheetPicks, ownFor, advance, sendDown, callUp, release, grp, offseason, draftYear, $m, newGame, stepGame, askNow, openGame, closeGame, myGameToday, onIce, lineOv, situation, look, plen, CALLS, LOOKS, PENS, odds, dirty, hash, stage, hitFor, join, leave,
   touch() { dirty(); strengthCache = {}; prCache = null; }};
 });

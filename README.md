@@ -50,6 +50,8 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 
 - `cover.js` and `cover.css` are the team pages. They show the real contracts in `data.js` and never the saved game. The court line-up is the best five by rating, not the team's own depth chart.
 - My GM uses the same screen as the NFL page: tabs down the left (along the bottom on a phone), the team's numbers on top, the stages of the year, a side panel, and the next step at the bottom. The arrows and the team name look at any team; only your own can be changed.
+- **Watch game** opens `courtside.js` and `courtside.css` in the repository root, a game viewer made to be shared by both basketball sports. It turns the box score into plays that add up to it, and you can call your own team's plays. The comment at the top of the file explains how to use it.
+- The depth chart on **Roster** decides who starts and who plays. When a starter is hurt, the next man at the spot steps in. **Sim week** ends with a summary of the week; box scores are kept for the last seven days.
 - `engine.js` holds the rules and the simulation, without any page code. `ui.js` draws the screens, `data.js` is the league.
 - Teams, positions and overall ratings follow the latest NBA 2K27 roster update, read by hand from 2kratings.com into `ratings-2k.txt`. The three-point number is 2K's own. The other skill numbers and each player's potential are our estimates.
 - Contracts are in `contracts.txt`, read by hand from shamsports.com and news reports. An `E` marks an extension whose amount we had to estimate.
@@ -57,7 +59,7 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 - Rules in the game: salary cap, luxury tax and both aprons, rights to your own free agents, mid-level, room and minimum deals, maximum salaries, restricted free agents, two-way contracts, salary matching in trades, the ban on trading first-round picks two years in a row, the play-in, and the new 2027 lottery.
 - Left out: pick swaps, sign-and-trades, trade exceptions and extensions during a contract. Every team has full rights to its own free agents.
 - The 2027 draft uses real prospects and the 2028 class starts with ten real recruits. Later players are made up.
-- `node tests/test_nba.js` checks the rules and plays eight seasons.
+- `node tests/test_nba.js` checks the rules and plays eight seasons. `node tests/test_courtside.js` checks that the plays add up to the box scores.
 
 ## Head coaches
 
