@@ -84,6 +84,7 @@ function draw(){
   const nr=$(".rail"),sel=$('.rail [aria-selected="true"]');nr.scrollLeft=rx;if(sel&&nr.scrollWidth>nr.clientWidth&&draw.tab!==ui.tab)nr.scrollLeft=sel.offsetLeft-nr.clientWidth/2+sel.offsetWidth/2;draw.tab=ui.tab;
   for(const[k,y]of keep){const e=$(`[data-keep="${k}"]`);if(e)e.scrollTop=y}
   window.scrollTo(0,scroll);
+  if(S.live)MLBLIVE.resume(); // a game was left open
 }
 /* the year as a row of stages, and what this one is for */
 function stages(){
@@ -102,8 +103,8 @@ function dock(){
   }else if(S.phase==="season"){
     const left=M.R.games-S.day;a=S.dr&&!S.drafted?"Draft day":`After ${S.day} of ${M.R.games} games`;
     b=S.dr&&!S.drafted?"Make your picks on the Draft tab":S.day<S.draftDay?`Draft in ${S.draftDay-S.day} games, trade deadline in ${S.deadline-S.day}`:S.day<S.deadline?`Trade deadline in ${S.deadline-S.day} games`:`${left} to play`;
-    x=S.dr&&!S.drafted?(ui.tab==="draft"?`<button class="btn" data-a="finishdraft">Finish the draft for me</button>`:`<button class="btn go" data-tab="draft">Go to the draft</button>`):left?`<button class="btn x" data-a="play" data-n="1">Play a day</button><button class="btn" data-a="play" data-n="7">Play a week</button><button class="btn go" data-a="play" data-n="999">${S.day<S.draftDay&&!S.drafted?"To the draft":S.day<S.deadline-1?"To the deadline":"Finish the season"}</button>`:`<button class="btn go" data-a="po">Start the playoffs</button>`;
-  }else if(S.phase==="playoffs"){a=M.RN[S.ps.round];b="Best of "+(S.ps.all[S.ps.round][0].need*2-1);x=`<button class="btn" data-a="pog">Play a game</button><button class="btn go" data-a="por">Play the round</button>`}
+    x=S.dr&&!S.drafted?(ui.tab==="draft"?`<button class="btn" data-a="finishdraft">Finish the draft for me</button>`:`<button class="btn go" data-tab="draft">Go to the draft</button>`):left?`<button class="btn" data-a="live">Watch the next game</button><button class="btn x" data-a="play" data-n="1">Sim a day</button><button class="btn" data-a="play" data-n="7">Sim a week</button><button class="btn go" data-a="play" data-n="999">${S.day<S.draftDay&&!S.drafted?"To the draft":S.day<S.deadline-1?"To the deadline":"Finish the season"}</button>`:`<button class="btn go" data-a="po">Start the playoffs</button>`;
+  }else if(S.phase==="playoffs"){a=M.RN[S.ps.round];b="Best of "+(S.ps.all[S.ps.round][0].need*2-1);x=`${M.nextGame(S)?'<button class="btn" data-a="live">Watch your game</button>':""}<button class="btn x" data-a="pog">Sim a game</button><button class="btn go" data-a="por">Sim the round</button>`}
   else{a=`The ${S.year} season is over`;b=`The ${T(S.ps.champ).name} won the World Series`;x=`<button class="btn go" data-a="next">On to ${S.year+1}</button>`}
   return`<div class="dock"><div class="g"><b>${a}</b><small>${b}</small></div>${x}</div>`;
 }
@@ -126,12 +127,6 @@ function lastGame(){
   const best=Object.entries(g.box).filter(([id,b])=>PL(id)&&!M.isP(PL(id))&&PL(id).t===me()&&b.h).map(([id,b])=>[PL(id),b,b.h+b.hr*3+b.rbi]).sort((a,b)=>b[2]-a[2]).slice(0,3);
   return`<section><h3>Last game${g.po?`, ${g.po}`:""}</h3><div class="box" style="margin-top:8px">${lineScore(g)}<p style="margin-top:10px">Winner: ${nm(g.win)}. Loser: ${nm(g.lose)}.${g.sv?` Save: ${nm(g.sv)}.`:""}</p>
    ${best.length?`<p class="mut">${best.map(([p,b])=>`${esc(p.n)} ${b.h}-for-${b.ab}${b.hr?`, ${b.hr>1?b.hr+" ":""}HR`:""}${b.rbi?`, ${b.rbi} RBI`:""}`).join("; ")}</p>`:""}<button class="btn sm" data-a="box" style="margin-top:10px">Box score</button></div></section>`;
-}
-function boxScore(g){
-  const side=id=>{const P=Object.keys(g.box).map(PL).filter(p=>p&&(p.t===id));const h=P.filter(p=>!M.isP(p)),q=P.filter(M.isP);
-    return`<h3 style="margin-top:16px">${T(id).name}</h3><div class="tw"><table><thead><tr><th>Batting</th><th>AB</th><th>R</th><th>H</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th></tr></thead><tbody>${h.map(p=>{const b=g.box[p.id];return`<tr><td>${esc(p.n)} <span class="mut">${p.pos[0]}</span></td><td>${b.ab}</td><td>${b.r}</td><td>${b.h}</td><td>${b.hr}</td><td>${b.rbi}</td><td>${b.bb}</td><td>${b.k}</td></tr>`}).join("")}</tbody></table></div>
-    <div class="tw"><table><thead><tr><th>Pitching</th><th>IP</th><th>H</th><th>ER</th><th>BB</th><th>K</th><th>HR</th></tr></thead><tbody>${q.map(p=>{const b=g.box[p.id];return`<tr><td>${esc(p.n)}${b.w?" (W)":b.l?" (L)":b.sv?" (S)":""}</td><td>${ip(b.o)}</td><td>${b.h}</td><td>${b.er}</td><td>${b.bb}</td><td>${b.k}</td><td>${b.hr}</td></tr>`}).join("")}</tbody></table></div>`};
-  return`${lineScore(g)}${side(g.v)}${side(g.h)}`;
 }
 const VIEW={};
 /* ---------- the panel beside the main list ---------- */
@@ -367,7 +362,7 @@ function card(id){
   <div style="display:flex;flex-wrap:wrap;gap:14px 22px;margin:4px 0 16px">${r}</div>
   ${p.sk&&S.year===2027&&D.show?`<h3>MLB The Show 26 ratings</h3><div class="bar" style="margin:8px 0 16px">${D.show.skills[q?"P":"H"].map((n,i)=>`<span class="mut">${n} <b class="num" style="color:var(--ink)">${p.sk[i]}</b></span>`).join("")}</div>`:""}
   ${p.mlb&&p.t?`<h3>Contract</h3><p class="mut">${p.svc.toFixed(1)} years of service. ${n>0?`Under team control through ${S.year+n-1}.`:""}</p><div class="tw"><table><thead><tr>${p.c.filter(c=>c.y>=S.year).map(c=>`<th style="text-align:left">${c.y}</th>`).join("")}</tr></thead><tbody><tr>${p.c.filter(c=>c.y>=S.year).map(c=>`<td class="l">${$m(c.s)}${c.o?`<br><span class="tag">${c.o==="P"?"his option":"club option"}</span>`:c.k==="a"?'<br><span class="tag">arbitration</span>':""}</td>`).join("")}</tr></tbody></table></div>`:""}
-  ${a}
+  ${S.live||MLBLIVE.open()?"":a}
   ${now||log.length?`<h3 style="margin-top:16px">Seasons</h3><div class="tw"><table><thead><tr><th>Year</th><th class="l">Team</th>${(q?["W–L","SV","IP","ERA","K","BB","WAR"]:["PA","AVG","OBP","SLG","HR","RBI","WAR"]).map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${now}${log.map(x=>row(x.y,x.t||"–",x.s,x.war)).join("")}</tbody></table></div>`:""}
   ${proj?`<p class="mut" style="margin-top:12px">2027 projection: ${q?`${p.b[4].toFixed(2)} ERA in ${p.b[1]} innings`:`${f3(p.b[2])}/${f3(p.b[3])}/${f3(p.b[4])}, ${p.b[1]} HR in ${p.b[0]} plate appearances`}, ${p.b[5].toFixed(1)} WAR (FanGraphs).</p>`:""}`;
   if(!d.open)d.showModal();d.scrollTop=0;
@@ -376,12 +371,14 @@ function sheet(t,b){const d=$("#dlg");d.innerHTML=`<div class="dh"><h2 class="g"
 function confirmBox(t,b,yes,f){sheet(t,`<p>${b}</p><div class="bar"><button class="btn go" data-a="yes">${yes}</button><button class="btn" data-a="close">Cancel</button></div>`);confirmBox.f=f}
 
 /* ---------- playing days ---------- */
+/* the draft opens as soon as its day comes, up to your first pick */
+function draftDue(){if(S.phase==="season"&&S.day>=S.draftDay&&!S.drafted&&!S.dr){M.openDraft(S);while(S.dr.k<S.dr.order.length&&S.dr.order[S.dr.k]!==S.team)M.cpuPick(S);ui.tab="draft"}}
 function play(n){
   if(ui.busy)return;const stop=S.day<S.draftDay&&!S.drafted?S.draftDay:S.day<S.deadline-1?S.deadline-1:M.R.games,to=Math.min(stop,S.day+n);ui.busy=true;
   const step=()=>{
     const t0=performance.now();let why=null;
     while(S.day<to&&performance.now()-t0<60){why=M.mustFix(S);if(why)break;M.playDay(S)}
-    if(why||S.day>=to){ui.busy=false;if(!why&&S.day>=S.draftDay&&!S.drafted&&!S.dr){M.openDraft(S);while(S.dr.k<S.dr.order.length&&S.dr.order[S.dr.k]!==S.team)M.cpuPick(S);ui.tab="draft"}
+    if(why||S.day>=to){ui.busy=false;if(!why)draftDue();
       save();draw();if(why){ui.tab="roster";draw();toast(why,true)}else if(S.day===S.deadline-1)toast("Trades close after the next game.");return}
     const b=$(".dock .g b");if(b)b.textContent=`After ${S.day} of ${M.R.games} games`;document.querySelectorAll(".dock .btn").forEach(x=>x.disabled=true);setTimeout(step,0)};
   step();
@@ -424,7 +421,8 @@ const A={ // every button's job
   trade(){const t=ui.trade,out=t.out.map(PL),inn=t.in.map(PL),w=t.with;if(M.tradeCheck(S,me(),w,out,inn)||!M.tradeView(S,w,out,inn).ok)return;act(()=>{M.doTrade(S,me(),w,out,inn);t.out=[];t.in=[];t.shop=null});toast(`Done. The ${T(w).name} accepted.`)},
   draft(e){act(()=>{M.draftPick(S,+e.dataset.i);toMine()})},autopick(){act(()=>{M.cpuPick(S);toMine()})},tomine(){act(toMine)},
   finishdraft(){act(()=>{while(!S.drafted)M.cpuPick(S)})},
-  box(){sheet("Box score",boxScore(S.lastGame))}
+  box(){MLBLIVE.view(S.lastGame)},
+  live(){const w=S.phase==="season"&&M.mustFix(S);if(w){ui.tab="roster";draw();return toast(w,true)}MLBLIVE.play()}
 };
 function toMine(){while(!S.drafted&&S.dr.order[S.dr.k]!==me())M.cpuPick(S)}
 
@@ -455,5 +453,8 @@ $("#dlg").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTa
 try{const x=localStorage.getItem(KEY);if(x)S=JSON.parse(x)}catch(e){S=null}
 window.MLBGM={get S(){return S},ui,draw,esc,logo,ov,lum,mix,con,inkOn,accent,team:()=>S&&S.team,
   status:()=>S&&`the ${T(me()).name}: ${S.phase==="off"?`${S.year} offseason`:S.phase==="season"?`${S.year} season, ${S.teams[me()].w}–${S.teams[me()].l}`:S.phase==="playoffs"?`${S.year} playoffs`:`${S.year} is over`}`,
+  save,closed(){draw()},
+  /* a watched game is over: play the rest of the day around it */
+  settle(g){delete S.live;if(S.phase==="season"){M.playDay(S,g);draftDue()}else M.playRound(S,true,g);save()},
   suggest(id){if(!S)ui.start.team=id}};
 })();

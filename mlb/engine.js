@@ -101,6 +101,7 @@ function newLeague(D,opt){
     /* The Show's overall is the rating. The projection gives the kind of player, and ovr0 is the rating it would imply by itself. */
     const base=o.b||o.ov==null?ovrOf(k,w):o.ov,ovr=o.ov==null?base:o.ov, b=o.b||shape(S,o.pos[0],ovr);
     const p=newPlayer(S,{n:o.n,pos:o.pos,age:o.age,svc:o.svc,b,ovr,ovr0:base,pot:potential(S,o.age,ovr),t:o.t,mlb:!o.farm,def:k==="H"?defOf(b,o.pos[0],o.b?w:b[5]):0});
+    if(o.bt)p.bt=o.bt;
     if(o.sk){p.sk=o.sk;if(k==="H")p.def=r1((p.def+clamp((o.sk[3]-62)*.45,-12,14))/2)} // half the projection's glove, half The Show's
     S.names[o.n]=1;
     if(o.t)p.c=o.c.map((x,i)=>({y:D.year+i,s:x[0],o:x[1]||undefined,k:x[2]||undefined}));
