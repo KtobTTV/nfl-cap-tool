@@ -8,6 +8,8 @@ var POS=["PG","SG","SF","PF","C"],AT={PG:[50,60],SG:[86,43],SF:[14,43],PF:[67,15
 var KEY="cbb-team",ORDER=D.teams.map(function(_,i){return i}).sort(function(a,b){return D.teams[a].c-D.teams[b].c||D.teams[a].n.localeCompare(D.teams[b].n)});
 var HL=[["rep","Reported pay","#7ee2a8"],["mil","$1M or more","#c7a4ff"],["fr","Freshmen","#6fd3ff"],["last","Final season","#ff8f8f"]];
 var RK=[];D.teams.map(function(t,i){return [i,t.o+t.d]}).sort(function(a,b){return b[1]-a[1]}).forEach(function(x,i){RK[x[0]]=i+1});
+var AP={};(D.ap||[]).forEach(function(x){AP[x[1]]=x[0]});
+function rn(t){return (AP[t]?'<small class="rk">#'+AP[t]+"</small> ":"")+esc(D.teams[t].n)}
 function known(id){return R.players[id]}
 function rep(id){var k=known(id);return !!k&&k.k==="rep"}
 function pay(id){var k=known(id);if(k)return k.x;var v=M.pay[id];
@@ -16,6 +18,7 @@ function big(k){return "$"+(k/1000).toFixed(1)+"M"}
 function share(id,t){var s=100*M.pay[id]/M.bud[t];return s<.5?"<1%":Math.round(s)+"%"}
 function last(p){return p[1].replace(/ (Jr\.?|Sr\.?|I{2,3}|IV|V)$/,"").split(" ").slice(1).join(" ")||p[1]}
 function is(p,f){return f==="rep"?rep(p[0]):f==="mil"?M.pay[p[0]]>=950:f==="fr"?p[6]===1:f==="last"?p[6]>=5:false}
+function fmt(d){return new Date(d+"T12:00").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}
 function rec(t){var w=D.nd[t][0],l=D.nd[t][1];D.done.forEach(function(g){if(g[1]===t)g[3]>g[4]?w++:l++;else if(g[2]===t)g[4]>g[3]?w++:l++});return w+"–"+l}
 // Five starters by minutes, set out by height and passing. Everyone else lines up behind the spot that suits his size.
 function court(t){
@@ -43,7 +46,7 @@ function color(t){var c=H.lift(D.teams[t].c1),r=document.documentElement.style;r
 function legend(){return '<p class="lg"><b>~</b> or <b>&lt;</b> is our own estimate, not a reported figure. <b class="cg">Green</b> was reported in the news, and <b class="cw">yellow</b> is an On3 valuation, which is what On3 thinks a player is worth. Tap a player for the source.</p>'}
 function team(top){
   var t=S.t,x=D.teams[t],q=M.tier[t],y=scrollY;color(t);document.title=x.n+" basketball NIL money, 2026–27";
-  app.innerHTML='<div class="fr"><header class="ft"><button class="arr" data-f="prev" aria-label="Previous school"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><button class="tm" data-f="pick" aria-haspopup="dialog">'+H.logo(t,1)+"<h1>"+esc(x.n)+" "+esc(x.m)+'</h1><i aria-hidden="true"></i></button><small>'+D.confs[x.c][0]+" · "+rec(t)+" · "+ord(RK[t])+' in strength</small></div><button class="arr" data-f="next" aria-label="Next school"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></header>'
+  app.innerHTML='<div class="fr"><header class="ft"><button class="arr" data-f="prev" aria-label="Previous school"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><button class="tm" data-f="pick" aria-haspopup="dialog">'+H.logo(t,1)+"<h1>"+rn(t)+" "+esc(x.m)+'</h1><i aria-hidden="true"></i></button><small>'+D.confs[x.c][0]+" · "+rec(t)+" · "+ord(RK[t])+' in strength</small></div><button class="arr" data-f="next" aria-label="Next school"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></header>'
    +'<nav class="hub" aria-label="More tools"><a href="#players"><b>Players</b><i aria-hidden="true">→</i><span>Search every player’s NIL money</span></a><a href="#gm"><b>My GM</b><i aria-hidden="true">→</i><span>'+esc(gmSub())+"</span></a></nav>"
    +'<div class="seg" role="group" aria-label="View"><button data-f="view" data-k="" aria-pressed="'+!S.list+'">Court</button><button data-f="view" data-k="1" aria-pressed="'+S.list+'">List</button></div>'
    +'<details class="bud"><summary><b>2026–27</b><span>'+(q?"Roster can earn <b>"+q[2]+"</b>":"About <b>"+big(M.bud[t])+"</b> in player money")+'</span><em class="tag '+(q?"g":"")+'">'+(q?"Reported":"Estimate")+"</em></summary><p>"
@@ -53,7 +56,7 @@ function team(top){
    +'<div class="hls" role="group" aria-label="Highlight players"><span>Highlight</span>'+HL.map(function(h){return '<button data-f="hl" data-k="'+h[0]+'" aria-pressed="'+(S.hl===h[0])+'" style="--hl:'+h[2]+'">'+h[1]+" "+D.players[t].filter(function(p){return is(p,h[0])}).length+"</button>"}).join("")+"</div></div>"
    +legend()+(S.list?ledger(t):stage(t))
    +(S.list?"":'<p class="lg">Spots are set by height and minutes, since the source lists only guards, forwards and centers.</p>')
-   +'<p class="lg">Rosters and stats through '+new Date(D.asOf+"T12:00").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})+' from <a href="https://github.com/sportsdataverse/hoopr-mbb-data">hoopR</a> (CC BY 4.0). Logos belong to their schools. Not affiliated with any school or the NCAA.</p>';
+   +'<p class="lg">Rankings are the AP poll of '+(D.apDate?fmt(D.apDate):"")+'. Rosters and stats through '+fmt(D.asOf)+' from <a href="https://github.com/sportsdataverse/hoopr-mbb-data">hoopR</a> (CC BY 4.0). Logos belong to their schools. Not affiliated with any school or the NCAA.</p>';
   scrollTo(0,top?0:y);
 }
 function ord(n){var s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
@@ -65,7 +68,7 @@ function plist(q){
   q=q.trim().toLowerCase();var h="",c=-1;
   ORDER.forEach(function(t){var x=D.teams[t];if(q&&(x.n+" "+x.m+" "+x.ab+" "+D.confs[x.c][0]).toLowerCase().indexOf(q)<0)return;
     if(x.c!==c){h+=(c<0?"":"</div>")+"<h3>"+D.confs[x.c][0]+'</h3><div class="pk">';c=x.c}
-    h+='<button data-f="team" data-t="'+t+'"'+(t===S.t?' aria-current="true"':"")+">"+H.logo(t)+"<span>"+esc(x.n)+"</span></button>"});
+    h+='<button data-f="team" data-t="'+t+'"'+(t===S.t?' aria-current="true"':"")+">"+H.logo(t)+"<span>"+rn(t)+"</span></button>"});
   document.getElementById("pl").innerHTML=h?h+"</div>":'<p class="mu">No school matches that.</p>';
 }
 // ---- everyone ----
@@ -84,7 +87,7 @@ function alist(){
   function pp(p){return p[10]?p[10][2]/p[10][0]:0}
   l.sort(function(a,b){var p=a[0],r=b[0];return S.sort==="name"?p[1].localeCompare(r[1]):S.sort==="r"?r[8]-p[8]:S.sort==="pts"?pp(r)-pp(p):M.pay[r[0]]-M.pay[p[0]]||r[8]-p[8]});
   document.getElementById("al").innerHTML='<p class="mu" role="status" style="margin-top:12px">'+l.length.toLocaleString("en-US")+" player"+(l.length===1?"":"s")+'</p><div class="tw"><table><thead><tr><th class="l">Player</th><th>NIL money</th><th class="hs">Rating</th><th>Pts</th><th class="hs">Reb</th><th class="hs">Ast</th></tr></thead><tbody>'
-   +l.slice(0,S.n).map(function(x,i){var p=x[0],s=p[10];return '<tr><td class="l"><span class="row" style="flex-wrap:nowrap"><small style="min-width:22px">'+(i+1)+"</small>"+H.logo(x[1])+"<span>"+who(p)+"<small>"+esc(D.teams[x[1]].n)+", "+p[2]+", "+E.YR[p[6]]+"</small></span></span></td><td>"+money(p[0])+'</td><td class="hs">'+Math.round(p[8])+"</td><td>"+H.per(s,2)+'</td><td class="hs">'+H.per(s,3)+'</td><td class="hs">'+H.per(s,4)+"</td></tr>"}).join("")+"</tbody></table></div>"
+   +l.slice(0,S.n).map(function(x,i){var p=x[0],s=p[10];return '<tr><td class="l"><span class="row" style="flex-wrap:nowrap"><small style="min-width:22px">'+(i+1)+"</small>"+H.logo(x[1])+"<span>"+who(p)+"<small>"+rn(x[1])+", "+p[2]+", "+E.YR[p[6]]+"</small></span></span></td><td>"+money(p[0])+'</td><td class="hs">'+Math.round(p[8])+"</td><td>"+H.per(s,2)+'</td><td class="hs">'+H.per(s,3)+'</td><td class="hs">'+H.per(s,4)+"</td></tr>"}).join("")+"</tbody></table></div>"
    +(l.length>S.n?'<p style="margin-top:12px"><button class="btn" data-f="more">Show more</button></p>':"");
 }
 function card(id){
@@ -108,7 +111,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-f]")
 document.addEventListener("input",function(e){if(e.target.id==="pq")plist(e.target.value);if(e.target.id==="aq"){S.q=e.target.value;S.n=60;alist()}});
 document.addEventListener("change",function(e){var k=e.target.dataset&&e.target.dataset.s;if(k){S[k]=e.target.value;S.n=60;alist()}});
 document.addEventListener("keydown",function(e){if(!document.querySelector(".fr")||document.getElementById("dlg").open||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==="ArrowLeft")F.prev();if(e.key==="ArrowRight")F.next()});
-window.CBBFront={route:function(){
+window.CBBFront={TANK:TANK,LINES:LINES,AT:AT,last:function(n){return last([0,n])},route:function(){
   var h=location.hash,m=/^#team-(\d+)$/.exec(h),t=-1;
   function by(id){return D.teams.findIndex(function(x){return x.id===+id})}
   if(m)t=by(m[1]);
