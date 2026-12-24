@@ -93,6 +93,44 @@ for (let year = 0; year < 2; year++) {
   if (S.me === L.at.IOWA) mine.forEach(n => assert(L.me().some(q => q.n === n)));
 }
 
+// A week's tickets replay to the same scores, and a game left halfway picks up where it stopped
+{
+  const m = S => S.sch[S.wk].findIndex(g => g.h === S.me || g.a === S.me);
+  let tk = null; L.onWeek = (w, x) => { tk = x; };
+  const S = L.create(L.at.CLEM); L.openPortal(); while (S.ph === "portal") L.portalDay(); if (S.ph === "camp") L.startSeason();
+  while (m(S) < 0) L.playWeek();
+  const G = L.playMine(); for (let i = 0; i < 40; i++) G.step(i % 3 ? null : "shot:short");
+  L.keepMine(G); const H = L.playMine(); assert.deepStrictEqual([H.n, H.sc, H.ck], [G.n, G.sc, G.ck]);
+  H.finish(); const w = S.wk; L.playWeek(H);
+  S.sch[w].forEach((g, k) => { const R = L.again(tk[k]).replay(tk[k].calls); assert.deepStrictEqual(R.sc, [g.hs, g.as]); });
+  L.onWeek = null;
+}
+
+// The portal: real names start in it, anyone can be put in it, and you can change your mind
+{
+  const S = L.create(L.at.MICH, 5), who = n => S.ros.flat().find(q => q.n === n);
+  assert.strictEqual(who("Bryce Underwood").go, 2);
+  const a = S.ros[L.at.OSU].find(q => !q.go), b = L.me().find(q => !q.go), c = L.me().filter(q => !q.go)[1], room = L.room();
+  L.force(a.i); L.force(b.i); assert(L.room() >= room); L.force(c.i); L.unforce(c.i); assert(!c.go);
+  L.unforce(who("Bryce Underwood").i); assert.strictEqual(who("Bryce Underwood").go, 2);
+  L.openPortal();
+  const inIt = id => S.por.some(e => e.p.i === id);
+  assert(inIt(a.i) && inIt(b.i) && S.por.some(e => e.p.n === "Bryce Underwood") && S.por.every(e => !e.p.go));
+  const d = S.ros[L.at.TEX][0], n = S.ros.flat().length + S.por.length;
+  L.force(d.i); assert(inIt(d.i) && !L.who(d.i)); L.unforce(d.i); assert.strictEqual(L.who(d.i).t, L.at.TEX);
+  assert.strictEqual(S.ros.flat().length + S.por.length, n);
+  while (S.ph === "portal") L.portalDay();
+
+  // Trading places on the depth chart
+  const wr = L.depth(S.me, true).WR.map(q => q.i); assert(L.swap(wr[0], wr[3]));
+  assert.deepStrictEqual(L.depth(S.me, true).WR.slice(0, 4).map(q => q.i), [wr[3], wr[1], wr[2], wr[0]]);
+  assert(!L.swap(wr[0], L.depth(S.me, true).QB[0].i));
+
+  // The recap has the week it's about
+  L.startSeason(); L.spend(); assert(L.hoursUsed() <= L.HRS() && L.hoursUsed() > 0);
+  L.playWeek(); assert.strictEqual(S.sum.w, 0); assert(S.sum.hurt.every(x => x.at === 0));
+}
+
 // Overtime ends, with a winner
 let ot = 0;
 const side = i => { const P = {}; let id = i * 100; L.POS.forEach(k => { P[k] = Array.from({ length: 5 }, () => ({ i: ++id, n: "P" + id, p: k, o: 70 })); }); return { t: i, name: "T" + i, ab: "T" + i, p: P, u: Sim.units(P), style: 0 }; };
