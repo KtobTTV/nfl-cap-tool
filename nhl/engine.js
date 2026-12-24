@@ -755,7 +755,7 @@ function awards() {
   give('Art Ross', l[0]); give('Rocket Richard', l.slice().sort((a, b) => b.s[1] - a.s[1] || a.s[0] - b.s[0])[0]);
   const g = all().filter(p => p.t && p.pos === 'G' && p.s && p.s[0] >= 30).sort((a, b) => (svp(b.s) - .9) * b.s[2] - (svp(a.s) - .9) * a.s[2])[0];
   const mv = p => pointsOf(p) * (.8 + .4 * standingNow(p.t)) + p.s[1] * .2 + (p.pos === 'D' ? 18 : 0);
-  give('Hart', l.slice(0, 40).sort((a, b) => mv(b) - mv(a))[0]);
+  const hart = l.slice(0, 40).sort((a, b) => mv(b) - mv(a)); give('Hart', hart[0]); S.race = hart.slice(0, 5).map(p => p.id);   // the finalists, for the ceremony
   give('Norris', l.filter(p => p.pos === 'D').sort((a, b) => pointsOf(b) + b.ov * 2.2 + b.s[3] * .3 - pointsOf(a) - a.ov * 2.2 - a.s[3] * .3)[0]); give('Vezina', g);
   const rk = all().filter(p => p.t && p.ns === 0 && p.s && p.s[0] >= 25 && age(p) < 26), rv = p => p.pos === 'G' ? (svp(p.s) - .89) * 1500 + p.s[1] * .5 : pointsOf(p) * (p.pos === 'D' ? 1.35 : 1);
   give('Calder', rk.sort((a, b) => rv(b) - rv(a))[0]);

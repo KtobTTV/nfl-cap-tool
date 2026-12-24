@@ -291,6 +291,9 @@ function awards(S){
     o[lg]={mvp:best(p=>!isP(p),p=>w(p)+(pct(S.teams[p.t])-.5)*3),cy:best(isP,w),roy:best(p=>p.svc<.76&&(isP(p)?p.st.o>150:p.st.pa>200),w)}}
   return o;
 }
+/* the hitters closest to a league's MVP, best first */
+function mvpRace(S,lg){return Object.values(S.players).filter(p=>p.st&&p.t&&S.meta[p.t].lg===lg&&!isP(p)).map(p=>[p,line(p).war+(pct(S.teams[p.t])-.5)*3]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0])}
+M.mvpRace=mvpRace;
 function endSeason(S){
   M.coach(S).turn();
   S.awards=awards(S);

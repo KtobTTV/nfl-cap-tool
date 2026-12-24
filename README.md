@@ -44,6 +44,8 @@ Open it: https://ktobttv.github.io/nfl-cap-tool/
 
 `sports.js` draws the row of sports at the top of every game. Each sport lives in its own folder (`nba`, `mlb`, `nhl`, `cfb`, `cbb`) and its page loads `../sports.js`. A sport appears in the row once its folder is on the site.
 
+`awards.js` is the award ceremony every My GM shares: the Heisman, the Wooden Award, and an MVP show for the NFL, NBA, MLB (one award per league) and NHL. Each page calls `AwardShow.watch` after it redraws, and the show plays once when that season's award is decided: at the start of the playoffs in the NBA and NHL, and after the last game everywhere else. A "Watch the ceremony" button by the awards plays it again. When the winner is on your team, you pick one of four answers. The lines are in `SPORT`, `MORE` and `THANKS` at the top of the file. Everyone is a drawn character with the same face colors, not a likeness, because the players are real people. It changes nothing in the game and saves only the sound setting.
+
 ## NBA
 
 `nba/` opens like the NFL page: one team at a time, its players at their spots on the court with their contracts, a switch for five seasons, highlights, salary lists and league payrolls. **Players** lists every contract in the league. **My GM** is a full game: set the rotation, trade, sign free agents, draft and play whole seasons, for as many years as you like. It saves itself in the browser, with a save file you can download. It opens at https://ktobttv.github.io/nfl-cap-tool/nba/ (`#BOS` opens a team, `#players` the list, `#gm` the game).

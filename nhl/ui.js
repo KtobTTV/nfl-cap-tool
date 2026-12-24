@@ -85,6 +85,7 @@ function render(keep) {
   document.querySelectorAll('.tr').forEach((e, i) => e.scrollTop = scr[i] || 0);
   $('#side').innerHTML = side(); $('#side').dataset.tab = V.tab; $('#how').classList.toggle('off', V.tab !== ({draft: 'draft', resign: 'resign', fa: 'fa'}[S.phase] || 'home'));
   bar(); if (S.phase === 'season') { NHLWEEK.mark(); if (V.tab === 'home') NHLWEEK.show(); } if (window.NHLPAGES) NHLPAGES.game(); if (!keep) save();
+  seeShow();
 }
 /* the panel beside the list: picks, owner, cap, lines */
 function side() {
@@ -149,8 +150,14 @@ function playoffs() {
   const u = U(), sr = (m, i) => { if (!m) return '<div class="ser mut" style="padding:10px">To be decided</div>'; const o = [m.w[1] === 4, m.w[0] === 4]; return `<div class="ser ${m.a === u || m.z === u ? 'me' : ''}">${[m.a, m.z].map((t, j) => `<div class="${o[j] ? 'out' : ''}">${logo(t)} ${h(T(t)[1])}<b>${m.w[j]}</b></div>`).join('')}</div>`; };
   const b = S.box && S.box.po && S.box.y === S.year ? S.box : null;
   return `${b ? `<section class="card row sp"><span>Your last game: ${boxLine(b)}</span>${btn('box', 'Box score', {c: 'sm', d: {v: S.boxes.length - 1}})}</section>` : ''}<section><h2>${S.cup ? h(G.tn(S.cup)) + ' win the Cup' : G.ROUNDS[S.po.r]}</h2><div class="br">${[8, 4, 2, 1].map((n, r) => `<div><p class="mut">${G.ROUNDS[r]}</p>${Array.from({length: n}, (_, i) => sr(S.po.s[r] && S.po.s[r][i])).join('')}</div>`).join('')}</div></section>
-  ${NHLWEEK.lastNight()}<div class="two"><section><h2>Playoff scoring</h2>${statTable(G.scorers(G.all(), 1).slice(0, 10), 'q')}</section><section><h2>Awards</h2>${awardsList(S.aw)}</section></div>`;
+  ${NHLWEEK.lastNight()}<div class="two"><section><h2>Playoff scoring</h2>${statTable(G.scorers(G.all(), 1).slice(0, 10), 'q')}</section><section><h2>Awards</h2>${awardsList(S.aw)}${S.aw.Hart ? '<button class="b" data-award-show style="margin-top:10px">Watch the MVP ceremony</button>' : ''}</section></div>`;
 }
+/* the MVP ceremony (awards.js), when the regular season ends */
+function mvpShow() {
+  const [id, n, t0] = S.aw.Hart, one = (i, nm, t) => { const p = P(i); t = t || p.t; const [city, nick, , , c1, c2] = T(t); return {n: nm || p.n, team: G.tn(t), pos: p ? POS[p.pos] : '', line: p && p.s ? `${p.s[1]} goals, ${p.s[2]} assists` : '', c1, c2, logo: `https://assets.nhle.com/logos/nhl/svg/${t}_dark.svg`, mine: t === U()}; };
+  return {sport: 'nhl', year: G.seasonName(S.year), rounds: [{award: 'Hart Trophy', intro: 'The Hart Trophy goes to the player most valuable to his team.', people: [one(id, n, t0), ...(S.race || []).filter(i => i !== id && P(i) && P(i).t).map(i => one(i))].slice(0, 5)}]};
+}
+const seeShow = () => { if (window.AwardShow) AwardShow.watch(S, (S.phase === 'playoffs' || S.phase === 'draft') && S.aw && S.aw.Hart ? S.year : 0, mvpShow, () => !!S && here()); };
 const awardsList = a => `<ul class="l">${Object.entries(a).map(([k, v]) => `<li>${logo(v[2])}<span class="g">${P(v[0]) ? pn(P(v[0])) : h(v[1])}<small>${k}</small></span></li>`).join('')}</ul>`;
 
 /* ---------- summer screens ---------- */

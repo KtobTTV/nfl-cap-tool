@@ -96,6 +96,7 @@ function draw(){
     +'<div class="gmenu"><a class="btn xs" href="#">← Teams</a><details><summary class="btn xs">Save file <i></i></summary><div><p class="mut sm">The game saves itself in this browser after every move. Download a file to keep a copy or move to another device.</p><button class="btn xs" data-a="export">Download save</button><button class="btn xs" data-a="import">Load a save</button><input type="file" id="file" accept=".json,application/json" hidden><button class="btn xs no" data-a="new">Start over with a new team</button></div></details></div>'
     +hud()+rail()+"<main>"+stage()+(t!==G.me?'<div class="card row look"><span class="grow">You are looking at the <b>'+TI[t].name+"</b>.</span>"+(closed()?"":'<button class="btn xs" data-a="twith" data-t="'+t+'">Trade with them</button>')+'<button class="btn xs" data-a="back">Back to the '+TI[G.me].name+"</button></div>":"")+SCREENS[U.tab]()+"</main>"+actions();
   window.scrollTo(0,y);sd=app.querySelector(".side2");if(sd){sd.dataset.t=U.tab;sd.scrollTop=sy}
+  if(window.AwardShow)AwardShow.watch(G,(G.phase==="playoffs"||G.phase==="draft")&&G.aw&&P(G.aw.mvp)?G.yr:0,mvpShow,function(){return!!G&&location.hash==="#gm"});
 }
 /* a main list with the panel beside it */
 function cols(a,b){return'<div class="cols"><div class="stack">'+a+'</div><aside class="stack side2" aria-label="Your team">'+b+"</aside></div>"}
@@ -151,7 +152,10 @@ function bracket(){
   o+='<section class="card"><h2>Play-in</h2><ul class="list">'+po.pi.map(function(g){return'<li class="row"><span class="mut" style="width:44px">'+(g.c==="E"?"East":"West")+"</span>"+logo(g.a,22)+" "+TI[g.a].name+" at "+logo(g.h,22)+" "+TI[g.h].name+'<b class="num" style="margin-left:auto">'+(g.win?g.y+"–"+g.x:"")+"</b></li>"}).join("")+"</ul></section>";
   var t=G.T[G.me],inn=E.table(TI[G.me].conf).indexOf(G.me)<10;
   return cols(o,goalCard()+(!inn?'<section class="card"><h2>You missed out</h2><p class="mut">'+E.rec(G.me)+" was not enough this year. The lottery comes next.</p></section>":"")+awardsCard()+picksCard(G.me))}
-function awardsCard(){var a=G.aw;if(!a)return"";return'<section class="card"><h2>Awards</h2><table><tbody>'+[["mvp","MVP"],["dpoy","Best defender"],["roy","Best rookie"],["six","Best sixth man"],["mip","Most improved"],["fmvp","Finals MVP"]].map(function(x){var p=P(a[x[0]]);return p?'<tr><td class="mut">'+x[1]+'</td><td class="l">'+pn(p)+"</td></tr>":""}).join("")+"</tbody></table></section>"}
+/* the MVP ceremony (awards.js), when the regular season ends */
+function mvpShow(){return{sport:"nba",year:E.yl(G.yr),rounds:[{award:"Most Valuable Player",people:[G.aw.mvp].concat(G.aw.race||[]).filter(function(i,k,a){return P(i)&&P(i).t&&a.indexOf(i)===k}).slice(0,5).map(function(i){var p=P(i),t=TI[p.t],s=p.st||p.car[0]&&p.car[0][3];
+  return{n:p.n,team:full(p.t),pos:p.pos,line:s?per(s,2)+" points, "+per(s,3)+" rebounds, "+per(s,4)+" assists":"",c1:t.c1,c2:t.c2,logo:"https://a.espncdn.com/i/teamlogos/nba/500/"+(LOGO[p.t]||p.t.toLowerCase())+".png",mine:p.t===G.me}})}]}}
+function awardsCard(){var a=G.aw;if(!a)return"";return'<section class="card"><h2>Awards</h2><table><tbody>'+[["mvp","MVP"],["dpoy","Best defender"],["roy","Best rookie"],["six","Best sixth man"],["mip","Most improved"],["fmvp","Finals MVP"]].map(function(x){var p=P(a[x[0]]);return p?'<tr><td class="mut">'+x[1]+'</td><td class="l">'+pn(p)+"</td></tr>":""}).join("")+"</tbody></table>"+(P(a.mvp)&&(G.phase==="playoffs"||G.phase==="draft")?'<button class="btn xs" data-award-show style="margin-top:10px">Watch the MVP ceremony</button>':"")+"</section>"}
 var RES=["Missed the playoffs","Lost in the first round","Lost in the second round","Lost in the conference finals","Lost in the Finals","Won the title"];
 function recaps(){
   var x=G.hist[0],o="";
