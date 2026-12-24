@@ -43,6 +43,13 @@ const tn = t => D.teams[t][0] + ' ' + D.teams[t][1];
 const all = () => Object.values(S.players);
 let byTeam = null;   // rebuilt after any move
 function dirty() { byTeam = null; }
+
+/* ---------- head coaches: ../coaches.js has the archetypes and the skill tree, this is where they touch the game ---------- */
+const CL = typeof Coaches === 'object' ? Coaches : typeof require === 'function' ? require('../coaches.js') : null, nil = () => 0;
+const HC = CL ? CL.make({sport: 'nhl', S: () => S, teams: () => TEAMS(), me: () => S.user, year: () => S.year,
+  on: () => S.phase === 'season' || S.phase === 'playoffs', off: () => S.phase !== 'season' && S.phase !== 'playoffs',
+  wins: t => rec(t)[0] / 82, rounds: t => S.po ? poWins(t) : 0, champ: t => S.cup === t, label: t => tn(t),
+  dirty: () => { strengthCache = {}; prCache = null; }}) : {eff: nil, own: nil, turn: nil, badge: nil, panel: nil};
 function org(t) {
   if (!byTeam) { byTeam = {}; for (const x of TEAMS()) byTeam[x] = []; for (const p of all()) if (p.t) byTeam[p.t].push(p); }
   return byTeam[t];
@@ -114,6 +121,7 @@ function ask(p, n, y, o) {
   if (n > ideal && a >= 30) v *= 1 - .02 * (n - ideal);
   v *= 1 + .008 * (n - 1);
   if (o.own) v *= .97;
+  if (o.t) v *= 1 - HC.eff(o.t, o.own || o.rfa ? 'keep' : 'draw');
   v *= 1 + (hash(p.id, y, 'mood') - .5) * .12;
   if (o.t) v *= 1.03 - .06 * standing01(o.t);
   if (o.cut) v *= o.cut;
@@ -419,10 +427,12 @@ const byPts = (a, b) => pts(b) / Math.max(1, gpOf(b)) - pts(a) / Math.max(1, gpO
 const table = f => TEAMS().filter(f || (() => true)).sort(byPts);
 const BASE = 3.17;
 /* expected goals for each side */
-function odds(a, h, ga, gh) {
+function odds(a, h, ga, gh, po) {
   const A = strength(a), H = strength(h), g = id => id ? P(id).ov : 58;
   const la = BASE * .975 * Math.exp(.05 * (A.off - H.def) + .05 * (A.def - A.off) * 0 - .0125 * (g(gh) - 82)), lh = BASE * 1.04 * Math.exp(.05 * (H.off - A.def) - .0125 * (g(ga) - 82));
-  return [la, lh];
+  /* a coach is worth goals: his offense adds to his side, his defense takes from the other, a home edge does half of each */
+  const c = (t, k) => HC.eff(t, k), hm = c(h, 'home') / 2, big = po ? (c(h, 'big') - c(a, 'big')) / 2 : 0;
+  return [Math.max(.8, la + c(a, 'off') - c(h, 'def') - hm - big), Math.max(.8, lh + c(h, 'off') - c(a, 'def') + hm + big)];
 }
 function winProb(a, h) { // home team's chance, overtime included
   const [la, lh] = odds(a, h, strength(a).L.G[0], strength(h).L.G[0]); const pa = [], ph = []; let fa = Math.exp(-la), fh = Math.exp(-lh), w = 0, t = 0;
@@ -454,7 +464,7 @@ const seeded = (g, f) => { const k = S.seed; S.seed = g.sd; try { return f(); } 
 const zGoal = p => Math.exp(.041 * (p.ov - 78)) * (p.pos === 'D' ? .35 * p.gs / .22 : Math.pow(p.gs / .39, .85) * 1.12);
 const zHelp = p => Math.exp(.041 * (p.ov - 78)) * (p.pos === 'D' ? .5 : 1) * ((1 - p.gs) / (p.pos === 'D' ? .78 : .61));
 function newGame(a, h, po, calls) {
-  const ga = startGoalie(a, po), gh = startGoalie(h, po), [la, lh] = odds(a, h, ga, gh), A = strength(a), H = strength(h), sd = (S.seed ^ Math.floor(hash(a, h, S.year, S.day) * 2 ** 31)) | 0;
+  const ga = startGoalie(a, po), gh = startGoalie(h, po), [la, lh] = odds(a, h, ga, gh, po), A = strength(a), H = strength(h), sd = (S.seed ^ Math.floor(hash(a, h, S.year, S.day) * 2 ** 31)) | 0;
   rnd();
   return {a, h, po: po ? 1 : 0, y: S.year, d: S.day, ga, gh, l: [lh, la], shot: [25.2 - (A.def - 79) * .35 + lh, 25.2 - (H.def - 79) * .35 + la], L: [H.L, A.L].map(L => ({F: L.F, D: L.D})), f: [H.f, A.f],
     sd0: sd, sd, calls: calls || {}, E: [], sc: [0, 0], per: 1, s: 0, pen: [[], []], net: [1, 1], tm: [1, 1], legs: [0, 0, 0, 0], now: null, stop: 1, askAt: -99, ot: 0, over: 0, so: null, me: h === S.user ? 0 : a === S.user ? 1 : -1};
@@ -605,8 +615,9 @@ function sheet(L) {
 }
 const HURT = ['upper body', 'lower body', 'knee', 'shoulder', 'ankle', 'hand', 'groin', 'concussion', 'back', 'wrist'];
 function hurt(t, l, po, gl) {
-  for (const x of l) if (rnd() < .0042) injure(x.p);
-  const g = P(gl); if (g && rnd() < .0022) injure(g);
+  const k = 1 - HC.eff(t, 'health');
+  for (const x of l) if (rnd() < .0042 * k) injure(x.p);
+  const g = P(gl); if (g && rnd() < .0022 * k) injure(g);
 }
 function injure(p) {
   const r = rnd(), d = r < .55 ? ri(3, 14) : r < .82 ? ri(15, 42) : r < .95 ? ri(43, 100) : ri(110, 220);
@@ -727,7 +738,7 @@ function poDay() {
 const alive = t => { if (!S.po) return false; const s = S.po.s[S.po.r].find(m => m.a === t || m.z === t); return !!s && !(s.w[s.a === t ? 1 : 0] === 4); };
 function poWins(t) { let n = 0; if (S.po) for (const r of S.po.s) for (const m of r) if ((m.a === t && m.w[0] === 4) || (m.z === t && m.w[1] === 4)) n++; return S.madePO && S.madePO.includes(t) ? n : -1; }
 function finishPlayoffs(w) {
-  S.cup = w; const l = S.po.s[3][0].a === w ? S.po.s[3][0].z : S.po.s[3][0].a;
+  S.cup = w; HC.turn(); const l = S.po.s[3][0].a === w ? S.po.s[3][0].z : S.po.s[3][0].a;
   const c = org(w).filter(p => p.q).map(p => ({p, v: p.pos === 'G' ? (p.q[2] ? (1 - p.q[3] / p.q[2] - .895) * p.q[2] * .32 + p.q[1] * .5 : 0) : p.q[1] * 1.2 + p.q[2] + (p.pos === 'D' ? 3 : 0)})).sort((a, b) => b.v - a.v)[0];
   if (c) { S.aw['Conn Smythe'] = [c.p.id, c.p.n, w]; honor(c.p, 'Conn Smythe'); }
   news('league', `${tn(w)} win the Stanley Cup.${c ? ' ' + c.p.n + ' wins the Conn Smythe.' : ''}`, [w]);
@@ -1010,6 +1021,7 @@ function develop() {
   for (const p of all()) {
     if (p.dc) continue; const a = age(p), g = p.pos === 'G', was = p.ov;
     p.ov += trend(a, p.ov, p.pot, g) + gauss(a <= 24 ? 1.7 : a >= 33 ? 1.5 : 1.25);
+    if (p.t && (a <= 23 || a >= 30)) p.ov += HC.eff(p.t, a <= 23 ? 'young' : 'vet');
     if (a <= 23) p.pot += gauss(1.5); if (a >= 25 && p.pot > p.ov) p.pot -= (p.pot - p.ov) * .4;
     if (a >= 28 || p.pot < p.ov) p.pot = p.ov;
     p.ov = +clamp(p.ov, 40, 99).toFixed(1); p.pot = +clamp(p.pot, p.ov, 99).toFixed(1);
@@ -1099,7 +1111,7 @@ function start(data, team, o) {
 function fitStart(t) { setRoster(t); const c = capInfo(t); if (c.space < 0) S.teams[t].grace = -c.space; }
 function load(data, save) { D = data; S = save; TI = null; dirty(); strengthCache = {}; prCache = null; return S; }
 
-return {start, load, get S() { return S; }, get D() { return D; }, R, cap, floor, minPay, seasonName, P, all, org, nhl, ahl, rights, active, contracts, age, show, hit, row, yearsLeft, lastYear, expiry, isELC, capInfo, room, planYear, price, ask, seen,
+return {start, load, HC, get S() { return S; }, get D() { return D; }, R, cap, floor, minPay, seasonName, P, all, org, nhl, ahl, rights, active, contracts, age, show, hit, row, yearsLeft, lastYear, expiry, isELC, capInfo, room, planYear, price, ask, seen,
   playerValue, pickValue, pickName, picksOf, pickSlot, clauseOf, blocks, tradeCheck, tradeView, doTrade, balance, lines, autoLines, strength, slotOv, needsWaivers, rosterIssues, setRoster, signELC, elcPay, elcYears, news, rec, pts, gpOf, table, winProb,
   simDay, blocked, nextGame, dayDate, T, TEAMS, tn, powerRank, standing01, poDay, ROUNDS, DIVS, conf, div, alive, poWins, scorers, pointsOf, svp, goalMet, takeTeam, board, onClock, draftPlayer, draftTo, expiring, buyoutPlan, buyout,
   freeAgents, openRFAs, faCut, likes, signYear, maxYears, dealIssue, negotiate, arbitrate, canArb, makeDeal, qualify, offerSheet, answerSheet, sheetPicks, ownFor, advance, sendDown, callUp, release, grp, offseason, draftYear, $m, newGame, stepGame, askNow, openGame, closeGame, myGameToday, onIce, lineOv, situation, look, plen, CALLS, LOOKS, PENS, odds, dirty, hash, stage, hitFor, join, leave,

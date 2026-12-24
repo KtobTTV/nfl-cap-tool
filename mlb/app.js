@@ -47,9 +47,9 @@ function startScreen(){
 
 /* ---------- frame ---------- */
 const ICON={home:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>',roster:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3-6 6.500-6s5.900 2 6.500 6M16 5a3.500 3.500 0 010 6.500M18 14.500c2 .8 3.200 2.600 3.500 5.500"/>',pay:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',fa:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.6-4 3-6 6.500-6s5.900 2 6.500 6M19 7v6M16 10h6"/>',trade:'<path d="M4 8h15l-4-4M20 16H5l4 4"/>',farm:'<path d="M12 21V9M12 13C7 13 5 10 5 6c4 0 7 2 7 7zM12 11c0-4 2.500-6.500 7-6.500 0 4-2.500 6.500-7 6.500z"/>',league:'<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 14v4M8 20h8"/>'};
-Object.assign(ICON,{keep:'<path d="M4 20h16M5 15l9-9 3 3-9 9H5zM13 7l3 3"/>',season:'<path d="M12 21L3 12l9-9 9 9z"/><path d="M12 13v-2"/>',pay:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>',draft:'<path d="M4 6h16M4 12h16M4 18h9M17 16l2 2 3-4"/>',roster:'<path d="M8 4l-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z"/>',recaps:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7.5 9h6M7.5 13h6"/>',history:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'});
+Object.assign(ICON,{coach:'<path d="M9 4h6v3H9zM8 5H6v15h12V5h-2M9 12l2 2 4-4M9 17h6"/>',keep:'<path d="M4 20h16M5 15l9-9 3 3-9 9H5zM13 7l3 3"/>',season:'<path d="M12 21L3 12l9-9 9 9z"/><path d="M12 13v-2"/>',pay:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>',draft:'<path d="M4 6h16M4 12h16M4 18h9M17 16l2 2 3-4"/>',roster:'<path d="M8 4l-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z"/>',recaps:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7.5 9h6M7.5 13h6"/>',history:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'});
 /* the season screen takes the first place once games are played */
-const TABS=()=>[...(S.phase==="off"?[]:[["season",S.phase==="season"?"Season":"Playoffs"]]),["keep","Re-sign"],["fa","Free agents"],["pay","Contracts"],["trade","Trades"],["draft","Draft"],["farm","Farm"],["roster","Roster"],["league","League"],["recaps","Recaps"],["history","History"]];
+const TABS=()=>[...(S.phase==="off"?[]:[["season",S.phase==="season"?"Season":"Playoffs"]]),["keep","Re-sign"],["fa","Free agents"],["pay","Contracts"],["trade","Trades"],["draft","Draft"],["farm","Farm"],["roster","Roster"],["coach","Manager"],["league","League"],["recaps","Recaps"],["history","History"]];
 const first=()=>S.phase==="off"?"keep":"season";
 function rankOf(id){const L=Object.keys(S.teams).map(t=>[t,M.strength(S,t).all]).sort((a,b)=>b[1]-a[1]);return[L.findIndex(x=>x[0]===id)+1,L.find(x=>x[0]===id)[1]]}
 const optsDue=()=>M.roster(S,me()).filter(p=>p.opt);
@@ -57,6 +57,7 @@ function badge(k){
   if(k==="keep")return S.phase==="off"&&S.week<M.R.faWeeks&&keepRows().filter(x=>x.state==="open").length||"";
   if(k==="roster")return M.mustFix(S)&&S.phase!=="end"?"!":"";
   if(k==="fa")return Object.keys(S.offers).length||"";
+  if(k==="coach")return M.coach(S).badge()||"";
   if(k==="draft")return S.dr&&!S.drafted?"!":"";return"";
 }
 function draw(){
@@ -130,7 +131,7 @@ function lastGame(){
   return`<section><h3>Last game${g.po?`, ${g.po}`:""}</h3><div class="box" style="margin-top:8px">${lineScore(g)}<p style="margin-top:10px">Winner: ${nm(g.win)}. Loser: ${nm(g.lose)}.${g.sv?` Save: ${nm(g.sv)}.`:""}</p>
    ${best.length?`<p class="mut">${best.map(([p,b])=>`${esc(p.n)} ${b.h}-for-${b.ab}${b.hr?`, ${b.hr>1?b.hr+" ":""}HR`:""}${b.rbi?`, ${b.rbi} RBI`:""}`).join("; ")}</p>`:""}<button class="btn sm" data-a="box" style="margin-top:10px">Box score</button></div></section>`;
 }
-const VIEW={};
+const VIEW={coach:()=>M.coach(S).panel()};if(M.coach(S).cfg)M.coach(S).cfg.done=()=>act(()=>0);
 /* ---------- the panel beside the main list ---------- */
 function side(){
   const id=me(),R=S.teams[id],g=S.goal||M.ownerGoal(S),i=S.order.indexOf(id),done=S.drafted,yr=done||S.phase==="playoffs"||S.phase==="end"?S.year+1:S.year,known=yr===S.year;

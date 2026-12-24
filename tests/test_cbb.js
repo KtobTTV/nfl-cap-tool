@@ -1,6 +1,6 @@
 // The college basketball game's rules: node tests/test_cbb.js
 const fs=require("fs"),path=require("path"),assert=require("assert");
-global.window=global;global.matchMedia=()=>({matches:false});const C=require("../courtside.js");for(const f of ["data.js","reported.js","engine.js"])(0,eval)(fs.readFileSync(path.join(__dirname,"../cbb",f),"utf8"));
+global.window=global;global.matchMedia=()=>({matches:false});const C=require("../courtside.js");for(const f of ["../coach_names.js","../coaches.js","data.js","reported.js","engine.js"])(0,eval)(fs.readFileSync(path.join(__dirname,"../cbb",f),"utf8"));
 const D=window.CBB,at=n=>D.teams.findIndex(t=>t.n===n);
 assert.equal(D.teams.length,365);assert.equal(D.confs.length,32);
 // every reported figure belongs to a real player and school, and shows up unchanged

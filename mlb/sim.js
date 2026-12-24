@@ -63,9 +63,9 @@ const stealOdds=(p,base)=>clamp((p.sk?.42+p.sk[5]*.0043:{CF:.76,SS:.75,"2B":.74,
 /* Runs a whole game at once: returns score, box and line score */
 function game(S,v,h,opt){const g=plays(S,v,h,opt||{});let r;do r=g.next("");while(!r.done);return r.value}
 /* The same, keeping every at-bat so the game can be watched later */
-function kept(S,v,h,opt){const log=[];let lu=null;const g=game(S,v,h,{...opt,log,start:x=>{lu=x}});g.log=log;g.lu={...lu,edge:edgeOf(S,v,h,lu.arms)};return g}
+function kept(S,v,h,opt){const log=[];let lu=null;const g=game(S,v,h,{...opt,log,start:x=>{lu=x}});g.log=log;g.lu={...lu,edge:edgeOf(S,v,h,lu.arms,opt&&opt.po)};return g}
 /* How many runs better the home team is over nine innings */
-function edgeOf(S,v,h,arms){const a=strength(S,v),b=strength(S,h),w=i=>war(S.players[arms[i]]);return r2(((b.bat+b.rp)-(a.bat+a.rp))*9.6/162+(w(1)-w(0))*9.6/32+.15)}
+function edgeOf(S,v,h,arms,po){const a=strength(S,v),b=strength(S,h),w=i=>war(S.players[arms[i]]);const K=M.coach(S),k=t=>K.eff(t,"off")+K.eff(t,"def")+(po?K.eff(t,"big"):0);return r2(((b.bat+b.rp)-(a.bat+a.rp))*9.6/162+(w(1)-w(0))*9.6/32+.15+k(h)-k(v)+K.eff(h,"home"))}
 /* The user's next game, or null if there isn't one: {v,h,turn,po} */
 function nextGame(S){
   if(S.phase==="season"&&S.day<R.games){const m=S.sched[Math.floor(S.day/3)].find(x=>x.includes(S.team));return m?{v:m[0],h:m[1],turn:S.day}:null}
@@ -77,7 +77,7 @@ const hiHome=(s,i)=>s.need===2||!!(s.need===3?[1,1,0,0,1]:[1,1,0,0,0,1,1])[i];
    It draws from its own seed, so the league stands still until the result is handed to playDay or playRound */
 function liveGame(S,m,rec){
   const G=Object.create(S);G.seed=rec.seed;const L={m,rec,log:[],lu:null,sit:null,over:null,n:-1};
-  const it=plays(G,m.v,m.h,{turn:m.turn,po:m.po,live:true,log:L.log,start:x=>{L.lu={...x,edge:edgeOf(S,m.v,m.h,x.arms)}}});
+  const it=plays(G,m.v,m.h,{turn:m.turn,po:m.po,live:true,log:L.log,start:x=>{L.lu={...x,edge:edgeOf(S,m.v,m.h,x.arms,m.po)}}});
   L.step=c=>{if(L.over)return;if(L.n>=0&&c)rec.calls[L.n]=c;const r=it.next(c||"");if(r.done){L.over=r.value;L.over.log=L.log;L.over.lu=L.lu;L.sit=null}else{L.sit=r.value;L.n++;rec.n=L.n}};
   L.step("");return L;
 }
@@ -94,6 +94,8 @@ function* plays(S,v,h,opt){
   for(const i of[0,1])for(const x of bats[i])ln(box,x.p).g=1;
   let win=null,lose=null,dec=[null,null],save=null;
   const hf=1.012,E=S.env||ENV;
+  /* the managers: runs a game for each side, turned into a lift on everything its batters do. A home edge is half offense, half defense */
+  const K=M.coach(S),id=[v,h],hm=K.eff(h,"home")/2,big=opt.po?(K.eff(h,"big")-K.eff(v,"big"))/2:0,co=[0,1].map(o=>1+(K.eff(id[o],"off")-K.eff(id[1-o],"def")+(o?1:-1)*(hm+big))/8.1);
   for(let inn=1;inn<=30;inn++){
     let done=false;
     for(const o of[0,1]){
@@ -115,7 +117,7 @@ function* plays(S,v,h,opt){
             if(log)log.push({k:ok?"sb":"cs",...e,b:w.p.id,p:P[d].s.p.id,f,q2:ids(),u2:outs,sc:score.slice()});continue}
         }
         spot[o]=(spot[o]+1)%n;
-        const pit=P[d],pr=pit.s.r,g=T[d].glove,bl=ln(box,b.p),pl=ln(box,pit.s.p),br=b.r,e=o?hf:1/hf;
+        const pit=P[d],pr=pit.s.r,g=T[d].glove,bl=ln(box,b.p),pl=ln(box,pit.s.p),br=b.r,e=(o?hf:1/hf)*co[o];
         /* a starter tires the third time through */
         const tire=pit.st&&pit.bf>18?1.07:1;
         let bb=br.bb*pr.bb*tire*e*E.bb,hr=br.hr*(1+(pr.h-1)*1.3)*tire*e*E.hr,x=br.xb*pr.h*g*tire*e*E.x,s=br.s*pr.h*g*e*E.s;
@@ -203,11 +205,12 @@ function playDay(S,mine){ // mine is the user's game, when it was watched
 }
 const PARTS={H:["hamstring","wrist","oblique","knee","ankle","back","hand"],P:["elbow","shoulder","forearm","back","oblique","lat"]};
 function injuries(S){
+  const K=M.coach(S);
   for(const p of Object.values(S.players)){
     if(!p.t||!p.mlb)continue;
     if(p.inj&&p.inj<=S.day){p.inj=0;S.teams[p.t].lineup=null;if(p.t===S.team)log(S,`${p.n} is back from the injured list.`,p.t);continue}
     if(p.inj)continue;
-    const ps=isP(p),c=(ps?.00135:.00095)*(1+Math.max(0,p.age-31)*.07);
+    const ps=isP(p),c=(ps?.00135:.00095)*(1+Math.max(0,p.age-31)*.07)*(1-K.eff(p.t,"health"));
     if(rnd(S)<c){
       const u=rnd(S);let d=u<.5?10+Math.floor(rnd(S)*12):u<.85?25+Math.floor(rnd(S)*35):60+Math.floor(rnd(S)*90);
       if(ps&&rnd(S)<.09)d=200;
@@ -289,6 +292,7 @@ function awards(S){
   return o;
 }
 function endSeason(S){
+  M.coach(S).turn();
   S.awards=awards(S);
   for(const p of Object.values(S.players))if(p.st){const l=line(p);(p.log=p.log||[]).push({y:S.year,t:p.t,s:p.st,war:r1(l.war),ovr:p.ovr})}
   const T=S.teams[S.team],ps=S.ps,inPo=ps.seeds[S.meta[S.team].lg].includes(S.team),lcs=ps.all[2]&&ps.all[2].some(s=>s.hi===S.team||s.lo===S.team);
@@ -357,6 +361,7 @@ function develop(S,p){
   if(!p.mlb||a<27){const gap=Math.max(0,p.pot-p.ovr),yrs=Math.max(1,27-a);d=gap/yrs*(1.15+gauss(S)*.65)+gauss(S)*1.1;p.pot=clamp(Math.round(p.pot+gauss(S)*2.2-(a>23?1.1:.3)-(isP(p)?0:.3)),Math.round(p.ovr),98)}
   else d=-M.ageDrop(p,a)-(!isP(p)&&p.ovr>=78?.15:0)+gauss(S)*2.1;
   if(p.inj&&p.inj>R.games)d-=1.2;
+  if(p.t&&(a<27||a>=31))d+=M.coach(S).eff(p.t,a<27?"young":"vet");
   /* starters who stall move to the bullpen, where the same arm plays up */
   if(p.pos[0]==="SP"&&a>=23.5&&p.ovr<67&&p.pot<74&&rnd(S)<.45){const b=p.b;p.pos=["RP"];p.ovr+=2;p.ovr0+=2;p.pot+=1;p.b=[0,62,r2(b[2]*1.1),b[3],r2(b[4]*.94),b[5]]}
   const o=p.ovr;p.ovr=clamp(Math.round(p.ovr+clamp(d,-8,10)),30,99);if(p.ovr>p.pot)p.pot=p.ovr;p.chg=p.ovr-o;
@@ -419,7 +424,7 @@ function faWeek(S){ // one week: computer teams bid, players choose, yours inclu
   S.week++;const P=pool(S).filter(p=>p.ovr>=58).sort((a,b)=>b.ovr-a.ovr),mine=[];
   const ids=Object.keys(S.teams).filter(x=>x!==S.team),rooms={},men={};for(const id in S.teams)men[id]=[];
   for(const p of Object.values(S.players))if(p.t&&p.mlb)men[p.t].push(p);
-  for(const id of ids)rooms[id]=room(S,id);
+  const K=M.coach(S);for(const id of ids)rooms[id]=room(S,id);
   for(const p of P){
     const ask=minAsk(S,p),bids=[],my=S.offers[p.id],star=war(p)>2.5;
     for(const id of ids){
@@ -430,7 +435,7 @@ function faWeek(S){ // one week: computer teams bid, players choose, yours inclu
     }
     if(my&&!M.canAdd(S,S.team,my.aav))bids.push({id:S.team,yrs:my.yrs,aav:my.aav,me:true});
     if(!bids.length)continue;
-    const score=b=>worth(b)*(1+(pct2(S,b.id)-.5)*.18)*(p.from===b.id?1.03:1);
+    const score=b=>worth(b)*(1+(pct2(S,b.id)-.5)*.18)*(p.from===b.id?1.03:1)*(1+K.eff(b.id,p.from===b.id?"keep":"draw"));
     bids.sort((a,b)=>score(b)-score(a));const top=bids[0],bar=worth(ask)*.955;
     if(my)mine.push({id:p.id,n:p.n,rival:bids.find(b=>!b.me)||null,won:false,low:worth(my)<bar});
     if(worth(top)<bar)continue;
