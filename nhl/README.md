@@ -9,6 +9,8 @@ Every NHL contract, team by team on the ice, plus My GM: run an NHL team through
 | `engine.js` | The rules and the league. No drawing. Runs in the page and in Node. The whole save is one plain JSON object. |
 | `teams.js`, `teams.css` | The front page: each team's contracts on the ice or in a list, and the list of every player. It only reads `data.js`. |
 | `ui.js`, `play.css`, `style.css`, `index.html` | My GM, at `#gm`. `play.css` is the game's frame: tabs, top numbers, stages, side panel and bottom bar. Saves go to the browser (IndexedDB) or to a file. |
+| `live.js`, `live.css` | The game screen: watch or coach a game on the ice, with the box score, plays, shot map and win chance. `engine.js` decides every moment; this only draws it. |
+| `week.js`, `week.css` | The season page, the weekly summary, the depth chart you drag, and the positions list. |
 | `data.js` | Every team, player, contract, pick and game. Made by `build_data.py`; don't edit it by hand. |
 | `ea.json` | EA's ratings, made by `ea_ratings.py`. |
 | `draft_history.json`, `draft_2027.json`, `picks.json`, `teams.json` | Kept by hand. |
@@ -33,6 +35,8 @@ Test: `node nhl/tests/engine.test.js`
 
 ## Estimates and shortcuts
 
+- Every game in the league is played moment by moment (shots, hits, penalties, goals), about 100 moments a game. Skating and passing between those moments is drawn to fit, not simulated.
+- A game week runs Tuesday to Monday, because the season opens on a Tuesday. Box scores of other teams' games are kept for this week and last week.
 - On the front page, players are placed by listed position and ice time. Extra centers fill in on the wing.
 - The contract source is thin on AHL deals for some teams, so the AHL view can be short or empty.
 - Front page cap totals don't subtract long-term injury relief, so a team can show as over the cap. In later seasons they count signed deals only.

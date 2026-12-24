@@ -224,6 +224,6 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ui.menu){ui.menu=fa
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 WIDE.addEventListener("change",()=>{if(page!=="gm")draw()});
 addEventListener("hashchange",route);
+window.MLBFRONT={park,pens,SHIRT,SPOTS,L,books,held,at,pay,thru,last,depth,arms,team,IDS,YEARS,go};
 route();
-window.MLBFRONT={L,books,held,at,pay,thru,last,depth,arms,team,IDS,YEARS,go};
 })();
