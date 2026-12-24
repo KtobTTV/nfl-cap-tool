@@ -101,6 +101,7 @@ function newLeague(D,opt){
     /* The Show's overall is the rating. The projection gives the kind of player, and ovr0 is the rating it would imply by itself. */
     const base=o.b||o.ov==null?ovrOf(k,w):o.ov,ovr=o.ov==null?base:o.ov, b=o.b||shape(S,o.pos[0],ovr);
     const p=newPlayer(S,{n:o.n,pos:o.pos,age:o.age,svc:o.svc,b,ovr,ovr0:base,pot:potential(S,o.age,ovr),t:o.t,mlb:!o.farm,def:k==="H"?defOf(b,o.pos[0],o.b?w:b[5]):0});
+    if(o.bt)p.bt=o.bt;
     if(o.sk){p.sk=o.sk;if(k==="H")p.def=r1((p.def+clamp((o.sk[3]-62)*.45,-12,14))/2)} // half the projection's glove, half The Show's
     S.names[o.n]=1;
     if(o.t)p.c=o.c.map((x,i)=>({y:D.year+i,s:x[0],o:x[1]||undefined,k:x[2]||undefined}));
@@ -282,10 +283,13 @@ function atPos(p,q){if(p.pos[0]==="DH"&&q!=="DH")return p.pos.includes(q)?4:99;r
 function bestLineup(S,id,want){
   const H=roster(S,id).filter(p=>!isP(p)&&healthy(S,p)).sort((a,b)=>b.ovr-a.ovr),L={},used={};
   const batOnly=p=>{const r=hitRates(p);return(r.bb*.69+r.s*.88+r.xb*1.28+r.hr*2.05)*100};
-  if(want)for(const q of POS){const p=want[q]&&S.players[want[q]];if(p&&p.t===id&&p.mlb&&healthy(S,p)&&!used[p.id]&&atPos(p,q)<99){L[q]=p;used[p.id]=1}}
+  /* want is the depth chart: the men at each spot in order. The first healthy one starts */
+  if(want)for(const q of POS){const p=[].concat(want[q]||[]).map(x=>S.players[x]).find(p=>p&&p.t===id&&p.mlb&&healthy(S,p)&&!used[p.id]&&atPos(p,q)<99);if(p){L[q]=p;used[p.id]=1}}
   for(const q of["C","SS","CF","2B","3B","RF","LF","1B"]){
     if(L[q])continue;let b=null,bs=-99;
     for(const p of H){if(used[p.id])continue;const o=atPos(p,q);if(o>=99)continue;const s=p.ovr-o*2.2;if(s>bs){bs=s;b=p}}
+    /* nobody on the bench plays there: move a starter over if the bench can cover for him */
+    if(!b)for(const k in L){const x=L[k];if(k===q||atPos(x,q)>=99)continue;const y=H.find(p=>!used[p.id]&&atPos(p,k)<99);if(y){L[k]=y;used[y.id]=1;b=x;break}}
     if(!b)b=H.find(p=>!used[p.id])||null;
     if(b){L[q]=b;used[b.id]=1}
   }
@@ -296,11 +300,12 @@ function bestLineup(S,id,want){
   return L;
 }
 function rotation(S,id){
-  const all=roster(S,id).filter(p=>isP(p)&&healthy(S,p)),want=(S.teams[id].rotWant||[]).map(x=>S.players[x]).filter(p=>p&&p.t===id&&p.mlb&&healthy(S,p));
-  const sp=all.filter(p=>p.pos[0]==="SP"&&!want.includes(p)).sort((a,b)=>b.ovr-a.ovr),rot=want.concat(sp).slice(0,5);
-  const rest=all.filter(p=>!rot.includes(p)).sort((a,b)=>(b.ovr+(b.pos[0]==="RP"?3:0))-(a.ovr+(a.pos[0]==="RP"?3:0)));
+  const T=S.teams[id],all=roster(S,id).filter(p=>isP(p)&&healthy(S,p)),mine=L=>(L||[]).map(x=>S.players[x]).filter(p=>p&&p.t===id&&p.mlb&&healthy(S,p)),want=mine(T.rotWant),pw=mine(T.penWant).filter(p=>!want.includes(p));
+  const sp=all.filter(p=>p.pos[0]==="SP"&&!want.includes(p)).sort((a,b)=>pw.includes(a)-pw.includes(b)||b.ovr-a.ovr),rot=want.concat(sp).slice(0,5);
+  let rest=all.filter(p=>!rot.includes(p)).sort((a,b)=>(b.ovr+(b.pos[0]==="RP"?3:0))-(a.ovr+(a.pos[0]==="RP"?3:0)));
   while(rot.length<5&&rest.length)rot.push(rest.pop());
-  return{rot,pen:rest.slice(0,8)};
+  const first=pw.filter(p=>rest.includes(p));rest=first.concat(rest.filter(p=>!first.includes(p)));
+  return{rot,pen:rest.slice(0,8),out:rest.slice(8)};
 }
 function side(S,id){
   const T=S.teams[id];if(T.lineup)return T.lineup;
@@ -311,7 +316,7 @@ function side(S,id){
   for(const x of s)if(!order.includes(x))order.push(x);
   let d=0;for(const x of nine)if(x.q!=="DH")d+=x.p.def-atPos(x.p,x.q)*2.5;
   const o={bat:order,bench:roster(S,id).filter(p=>!isP(p)&&healthy(S,p)&&!nine.some(x=>x.p===p)).sort((a,b)=>b.ovr-a.ovr).slice(0,4).map(p=>({p,r:hitRates(p)})),
-    rot:R5.rot.map(p=>({p,r:pitRates(p)})),pen:R5.pen.map(p=>({p,r:pitRates(p)})),glove:clamp(1-d*.00068,.9,1.1)};
+    rot:R5.rot.map(p=>({p,r:pitRates(p)})),pen:R5.pen.map(p=>({p,r:pitRates(p)})),out:R5.out,glove:clamp(1-d*.00068,.9,1.1)};
   Object.defineProperty(T,"lineup",{value:o,writable:true,configurable:true,enumerable:false});
   return o;
 }
