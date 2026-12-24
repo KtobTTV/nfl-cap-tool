@@ -39,3 +39,17 @@ for (let n = 0; n < 2; n++) {
   G.load(window.NHL_DATA, S);
 }
 console.log('ok');
+
+/* the live game: every moment adds up to the score, a game picked up again is the same game, and calls are asked for */
+{
+  while (!G.myGameToday()) { G.setRoster(S.user); G.simDay(); }
+  const g = G.openGame(); let asks = 0;
+  for (let i = 0; i < 40 && !g.over; i++) { const q = G.askNow(g, 'all'); if (q) { asks++; g.calls[g.E.length] = q.k === 'pull' ? 'pull' : `${q.k}:0:${Object.keys(G.CALLS[q.k])[0]}`; } G.stepGame(g); S.live.n++; }
+  assert(asks > 3, 'the coach is asked');
+  const again = G.openGame(); assert.deepStrictEqual(again.E, g.E); assert.deepStrictEqual(again.sc, g.sc);
+  const d = S.day, b = G.closeGame(again); assert.strictEqual(S.day, d + 1); assert.strictEqual(S.live, null);
+  const n = [0, 0]; b.E.forEach(e => { if (e[2] === 'G' || (e[2] === 'E' && e[0] === 5 && e[5][0])) n[e[3]]++; });
+  assert.deepStrictEqual(n, [b.hs, b.as]); assert(b.E[b.E.length - 1][5][0], 'the game ends');
+  for (const x of S.wk) { const c = [0, 0]; x.E.forEach(e => { if (e[2] === 'G' || (e[2] === 'E' && e[0] === 5 && e[5][0])) c[e[3]]++; }); assert.deepStrictEqual(c, [x.hs, x.as]); }
+}
+console.log('live ok');
