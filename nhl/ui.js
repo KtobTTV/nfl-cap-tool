@@ -46,6 +46,8 @@ const ICON = {   // same drawings as the NFL page's tabs
   home: 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8', resign: 'M4 20h16M5 15l9-9 3 3-9 9H5zM13 7l3 3', fa: 'M6 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M3 20c0-4 3-6 7-6 1.5 0 2.8.3 4 .8M18 14v6M15 17h6',
   cons: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5', trade: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4', draft: 'M4 6h16M4 12h16M4 18h9M17 16l2 2 3-4', roster: 'M8 4l-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z',
   league: 'M4 20V11h4v9M10 20V4h4v16M16 20v-6h4v6M3 20h18', recaps: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7.5 9h6M7.5 13h6', hist: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2'};
+ICON.coach = 'M9 4h6v3H9zM8 5H6v15h12V5h-2M9 12l2 2 4-4M9 17h6';
+if (G.HC.cfg) G.HC.cfg.done = () => render();
 const STEPS = ['season', 'playoffs', 'draft', 'resign', 'fa', 'camp'];
 function how() {
   return {
@@ -59,7 +61,7 @@ function how() {
 function tabList() {
   const issues = S.phase === 'season' || S.phase === 'camp' ? G.rosterIssues(U()).filter(i => i.k !== 'few' || S.phase === 'camp').length : 0, t = [], first = {season: 'Season', playoffs: 'Playoffs', camp: 'Camp'}[S.phase];
   if (first) t.push(['home', first]);
-  t.push(['resign', 'Re-sign', S.phase === 'fa' ? myRFAs().length : S.phase === 'resign' || S.phase === 'draft' ? undecided().length : 0], ['fa', 'Free agents', S.sheets.length], ['cons', 'Contracts'], ['trade', 'Trades', S.inbox.length], ['draft', S.phase === 'draft' ? 'Draft' : 'Prospects'], ['roster', 'Roster', issues], ['league', 'League'], ['recaps', 'Recaps'], ['hist', 'History']);
+  t.push(['resign', 'Re-sign', S.phase === 'fa' ? myRFAs().length : S.phase === 'resign' || S.phase === 'draft' ? undecided().length : 0], ['fa', 'Free agents', S.sheets.length], ['cons', 'Contracts'], ['trade', 'Trades', S.inbox.length], ['draft', S.phase === 'draft' ? 'Draft' : 'Prospects'], ['roster', 'Roster', issues], ['coach', 'Coach', G.HC.badge()], ['league', 'League'], ['recaps', 'Recaps'], ['hist', 'History']);
   return t;
 }
 const frame = on => { document.body.classList.toggle('play', on); for (const i of ['#tabs', '#hud', '#steps', '#how', '#side']) $(i).hidden = !on; };
@@ -79,7 +81,7 @@ function render(keep) {
   $('#tabs').innerHTML = tabs.map(([k, l, n]) => `<button data-act="tab" data-v="${k}"${V.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>${l}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('');
   $('#tabs').scrollLeft = left; const cur = $('#tabs [aria-current]'), box = $('#tabs'); if (cur.offsetLeft < box.scrollLeft || cur.offsetLeft + cur.offsetWidth > box.scrollLeft + box.clientWidth) box.scrollLeft = cur.offsetLeft - 40;
   const scr = [...document.querySelectorAll('.tr')].map(e => e.scrollTop);
-  $('#main').innerHTML = (S.fired ? fired() : '') + ({home, resign, cons, roster, trade, fa: faTab, draft, league, recaps, hist})[V.tab]();
+  $('#main').innerHTML = (S.fired ? fired() : '') + ({home, resign, cons, roster, trade, fa: faTab, draft, league, recaps, hist, coach: G.HC.panel})[V.tab]();
   document.querySelectorAll('.tr').forEach((e, i) => e.scrollTop = scr[i] || 0);
   $('#side').innerHTML = side(); $('#side').dataset.tab = V.tab; $('#how').classList.toggle('off', V.tab !== ({draft: 'draft', resign: 'resign', fa: 'fa'}[S.phase] || 'home'));
   bar(); if (S.phase === 'season') { NHLWEEK.mark(); if (V.tab === 'home') NHLWEEK.show(); } if (window.NHLPAGES) NHLPAGES.game(); if (!keep) save();

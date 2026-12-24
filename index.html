@@ -7,6 +7,7 @@
 <meta name="claude:search" content="An interactive NFL roster and salary cap explorer on a dark stadium-style screen. Cycle through all 32 teams, switch between offense and defense, pick a season, and tap any jersey on a lit football field to see who is under contract at that position. A tracker at the bottom shows committed salary against the cap. Uses real contract data from Over The Cap. Similar to a depth chart or Over The Cap style tool.">
 <script src="sports.js" defer></script>
 <script src="awards.js" defer></script>
+<script src="coaches.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -129,6 +130,7 @@ input::placeholder,textarea::placeholder{color:#9aa8ba;opacity:1}
 .gm-sea img{width:22px;height:22px;object-fit:contain;flex:none}
 .gm-sea .rd{margin:18px 0 6px;font-size:13px;font-weight:600;color:var(--muted)}
 .gm-sea button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.hc-t{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font:600 15px var(--body);cursor:pointer}
 .gm-sea button:disabled{opacity:.4;cursor:default}.gm-sea .lnkb{min-height:0;padding:0;border:0;background:none;text-decoration:underline}
 .sea-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px}.sea-top p{margin:6px 0 0;color:var(--muted)}.sea-top p b{color:var(--text)}
 .sea-b{display:flex;flex-wrap:wrap;gap:8px}
@@ -1986,11 +1988,11 @@ function young(a){return a!=null&&a<=25}
 function potOf(id,g,m,age){var o=eS(g,m),t=POTG[band(POTG.map(function(x){return x[0]}),age)];return cl99(m+Math.max(0,(t[1]+t[2]*rgauss(rng(FA.seed+"|pot|"+id)))*Math.min(1,(104-o)/38))/rsOf(g)[1])}
 /* What scouts would say: a range that holds the real number and narrows each year */
 function potRng(id,o,pot,age){var w=age<=21?5:{22:4,23:4,24:3,25:2}[age],f=(rng(FA.seed+"|scout|"+id)()-.5)*w,lo=Math.max(o,Math.round(pot+f-w));return [lo,Math.max(lo,Math.min(99,Math.round(pot+f+w)))]}
-function growR(id,g,age,b,hurt,tr){
+function growR(id,g,age,b,hurt,tr,ab){ /* tr: his coach's traits, ab: his team */
   b={o:eS(g,b.o),pot:b.pot==null?null:eS(g,b.pot)};var z=.8*rgauss(rng(FA.seed+"|"+FAY+"|grow|"+id))+.6*rgauss(rng(FA.seed+"|"+FAY+"|year|"+id)),mu,avg,sd,o; /* the second part is the luck behind his stats, so a big year lifts his rating */
   if(young(age)){var i=band(POTG.map(function(x){return x[0]}),age);mu=(b.pot-b.o)*POTK[i]-.03*Math.max(0,b.o-75);avg=POTG[i][1]*Math.min(1,(104-b.o)/38)*POTK[i];sd=3.6}
   else{mu=AGEM[band(AGEP,age)];if(g==="QB")mu*=.5;else if(g==="RB"&&age>=27)mu*=1.6;else if(g==="K"||g==="P"||g==="LS")mu*=.2;mu-=.035*(b.o-60);avg=mu;sd=b.o<52?3:4.4}
-  if(hurt)mu-=age>=28?2.5:1.5;if((tr==="teach"&&young(age))||(tr==="vet"&&age>=29))mu+=1;
+  if(hurt)mu-=age>=28?2.5:1.5;if((/teach/.test(tr)&&young(age))||(/vet/.test(tr)&&age>=29))mu+=1;if(ab&&(young(age)||age>=29))mu+=hcSkill(ab,young(age)?"young":"vet");
   o=b.o+mu+sd*z;return {o:mS(g,o),z:Math.max(-2.5,Math.min(2.5,(o-b.o-avg)/(sd+.6)))};
 }
 /* ---------- Week to week ----------
@@ -2004,7 +2006,7 @@ function devRook(k){return -1.6*Math.log(1-.97*rng(FA.seed+"|"+FAY+"|rook|"+k)()
 function devDraw(){
   var o={};TEAMS.forEach(function(t){var tr=hcOf(t.abbr).t;rosterFor(t,FAY).forEach(function(p){if(!(hitIn(p,FAY)>0)||wkOf(p))return;var id=injId(p),b=rInfo0(p),q=devKind(id),d;if(!b||!q.f)return;
     if(p.drafted){if(!p.pk)return;var e=prTrue(p.pk,p.g,p.rk);if(e.o==null)return;d=e.o-b.o;d=Math.min(12,(d<0?d*.5:d)+devRook(id))}
-    else{var x=EST[id],G=RG[p.pos]||p.pos,age=(x&&x[2])||26;if(!x)return;if(young(age)&&b.pot==null)b.pot=potOf(id,G,b.o,age);d=growR(id,G,age,b,0,tr).o-b.o}
+    else{var x=EST[id],G=RG[p.pos]||p.pos,age=(x&&x[2])||26;if(!x)return;if(young(age)&&b.pot==null)b.pot=potOf(id,G,b.o,age);d=growR(id,G,age,b,0,tr,t.abbr).o-b.o}
     d=Math.round(d*q.f*10);if(d)o[id]=Math.max(-120,Math.min(120,d))})});
   return o}
 /* Whole points gained or lost after n weeks he was healthy for */
@@ -2199,7 +2201,7 @@ function extAsk(team,p){
   var e={k:team.abbr+":"+p.id,p:p,ti:TEAMS.indexOf(team)},pt=RAT&&STARTN[p.g]?potShow(p):null,o0=pt?ovr0(p):null;e.est=estCost(e);
   if(pt&&(pt[0]+pt[1])/2>o0+1){var was=e.est;e.o=Math.round(o0+.4*((pt[0]+pt[1])/2-o0));var up=ACTIVE?estCost(e):Math.max(was,was*Math.min(1.25,(trdPrice(p.g,e.o)||1)/(trdPrice(p.g,o0)||1)));e.o=null;e.est=Math.max(was,up)}
   var s=(e.age||27)+p.thru-FAY+1,y=projYears(e);if(!/^(QB|K|P|LS)$/.test(p.pos))y=Math.min(y,s>=35?1:s>=32?2:s>=30?3:5);
-  e.yrs=e.py=y;e.ask=Math.max(VMIN,Math.round(e.est*10)/10);return e}
+  e.est*=1-hcSkill(team.abbr,"keep");e.yrs=e.py=y;e.ask=Math.max(VMIN,Math.round(e.est*10)/10);return e}
 /* The price he needs for a given number of new years: f=1 his asking price, estLow the least he'd take */
 function extPrice(e,yrs,f){return priceFor(e,offerVal(e,{cost:Math.max(VMIN,e.ask*f),yrs:e.py},null),yrs,null)}
 function extPlanD(team,p,cost,yrs,opt){
@@ -2947,7 +2949,8 @@ function gmTag(ab){var g=gmOf(ab);return '<b>'+esc(g.name)+'</b> \u00b7 '+GMS[g.
    Real coaches get no skill of their own; made-up ones, hired later, each have one.
    A scheme moves weight between positions and never adds any, so the same ratings are worth the same to every coach on average.
    Seasons together add a little: HCY points a game for each, up to three. Saved: FA.hc={team:{c: "0" for the real coach or
-   year-number for a hire, y: first season, b: bad seasons in a row, p: who was let go this offseason}} */
+   year-number for a hire, y: first season, b: bad seasons in a row, p: who was let go this offseason, k: his archetypes,
+   experience and skills once you have used them, see "The coach's skill tree"}} */
 var HOF={wide:{n:"Wide zone play-action",m:{RB:1.5,C:1.35,LT:1.25,RT:1.25,WR:.8,QB:.95}},two:{n:"Two-back motion",m:{RB:2,WR:1.2,QB:.85,TE:.8,LG:.8,C:.8,RG:.8}},multi:{n:"Multi-tight-end",m:{TE:2.2,RB:1.35,LT:1.2,RT:1.2,WR:.7,QB:.95}},
     spread:{n:"Spread passing",m:{WR:1.3,QB:1.2,LT:1.2,RT:1.2,RB:.5,TE:.6,LG:.8,C:.8,RG:.8}},spow:{n:"Spread power run",m:{LG:1.45,RG:1.45,RB:1.4,WR:1.2,TE:.5,QB:.85,LT:.9,RT:.9}},
     west:{n:"West Coast quick passing",m:{TE:1.6,QB:1.2,WR:1.2,RB:.8,LT:.7,RT:.7,LG:.8,C:.8,RG:.8}},down:{n:"Downhill run",m:{RB:1.7,LG:1.45,RG:1.45,C:1.35,WR:.7,QB:.9}}},
@@ -2959,8 +2962,12 @@ var HOF={wide:{n:"Wide zone play-action",m:{RB:1.5,C:1.35,LT:1.25,RT:1.25,WR:.8,
      ones older saves used, so a coach hired before keeps his name, his skill and the nearest scheme to the one he had */
   HOG=[["wide","west"],["spread"],["down","spow"],["multi","two"]],HDG=[["mixed","man"],["blitz","press"],["deep"],["single"]],
   HTR={teach:{n:"Teacher",d:"players 25 and younger improve faster"},vet:{n:"Veteran\u2019s coach",d:"players 29 and older fade slower"},plan:{n:"Game planner",d:"worth 0.6 points a game"},fit:{n:"Conditioning first",d:"a fifth fewer injuries"}},HCY=.3,HCC={k:null},HCM={};
-function cleanHc(o){var r={},f=function(x){var y=Math.floor(+x.y),b=Math.floor(+x.b);return /^(0|2\d{3}-[0-2])$/.test(x.c)&&y>1990&&y<2200?{c:x.c,y:y,b:b>0&&b<99?b:0}:null};
+function cleanHc(o){var r={},f=function(x){var y=Math.floor(+x.y),b=Math.floor(+x.b);var q=/^(0|2\d{3}-[0-2])$/.test(x.c)&&y>1990&&y<2200?{c:x.c,y:y,b:b>0&&b<99?b:0}:null,k=q&&cleanHk(x.k);if(k)q.k=k;return q};
   if(o&&typeof o==="object")Object.keys(o).forEach(function(a){var x=o[a],v=HCR[a]&&x&&typeof x==="object"?f(x):null;if(!v)return;if(x.p&&typeof x.p==="object"){var p=f(x.p);if(p)v.p=p}r[a]=v});return r}
+/* The names are written out because this also runs while the page is loading, before the lists exist */
+function cleanHk(k){
+  if(!k||typeof k!=="object")return null;var A=/^(call|stop|plan|teach|fit|vet)$/,r={a:A.test(k.a)?k.a:"",x:Math.max(0,Math.min(1e4,Math.round(+k.x)||0)),sk:{}};if(A.test(k.a2)&&k.a2!==r.a)r.a2=k.a2;if(k.lk)r.lk=1;
+  Object.keys(k.sk||{}).forEach(function(i){var n=Math.floor(+k.sk[i]);if(/^[abc][1-4]$/.test(i)&&n>0)r.sk[i]=Math.min([3,3,2,1][+i[1]-1],n)});return r}
 function hcGet(ab){return (FA.hc||{})[ab]||{c:"0",y:HCR[ab][1],b:0}}
 /* The coach behind a key. Three candidates a year for each team, with different schemes and skills */
 function hcBy(ab,c){
@@ -2970,10 +2977,35 @@ function hcBy(ab,c){
   return HCC.v[k]={c:c,name:pickNm(rng(FA.seed+"|coach|"+ab+"|"+c)),o:one(HOG[o[j]]),d:one(HDG[d[j]]),t:t[j],f:one(["34","43"])}}
 /* "Man pressure from a 3-4" */
 function hcDef(h,lo){var n=HDF[h.d].n;return (lo?n.toLowerCase():n)+" from a "+HFR[h.f].n}
-function hcOf(ab){return hcBy(ab,hcGet(ab).c)}
+function hcOf(ab){
+  var x=hcGet(ab),h=hcBy(ab,x.c);if(!x.k)return h;
+  /* the archetypes picked for him that work through the old traits */
+  var o=Object.create(h);o.t=[x.k.a,x.k.a2].filter(function(k){return HTR[k]}).join(" ");return o}
 function hcMade(ab){return Math.max(0,Math.min(3,FAY-hcGet(ab).y))}
 /* Points a game a coach is worth beyond his scheme */
-function hcPts(ab){return HCY*hcMade(ab)+(hcOf(ab).t==="plan"?.6:0)}
+function hcPts(ab){return HCY*hcMade(ab)+(/plan/.test(hcOf(ab).t)?.6:0)}
+/* ---------- The coach's skill tree ----------
+   coaches.js draws it and keeps the rules. Only teams run by people have one: a computer team's coach counts as an ordinary one.
+   Tactics are added to the week's points when the week is played (foRun), so nothing already played changes. Injuries and in-season
+   growth are drawn at kickoff, so those skills count from the next one. */
+var HKB=.15,HKT={}; /* points a side an ordinary coach gets out of a week */
+function hcK(ab){
+  var x=(FA.hc||{})[ab];if(x&&x.k)return x.k;var g=hcGet(ab),k=[FA.seed,ab,g.c].join("|"),h=hcBy(ab,g.c);if(HKT[k])return HKT[k];
+  /* the real coach has no archetype until you pick one; a hired one comes with his own */
+  return HKT[k]={a:h.t,x:Coaches.xpFor(h.real?3:2+Math.floor(rng(FA.seed+"|coach level|"+ab+"|"+g.c)()*4)),sk:{},lk:h.t?1:0}}
+function hcKeep(ab){var g=hcGet(ab),k=hcK(ab);g.k=k;(FA.hc=FA.hc||{})[ab]=g}
+function hcWon(ab){var n=0,w=seaWk();for(var i=SWK+1;i<=w;i++){var g=foGame(ab,i);if(g&&g.hs!=null&&(g.hs>g.as)===(g.h===ab))n++}return n}
+function hcRec(ab){var A=seaAll(),r=A.wk&&seaRec(A.wk,seaWk())[ab];return r?r.w+r.x/2:0}
+var KC=window.Coaches?Coaches.make({sport:"nfl",base:{},S:function(){return FA},rec:hcK,me:function(){return TEAMS[S.t].abbr},mine:function(t){return userTeam(t)},teams:function(){return []},hire:false,
+  name:function(t){return hcOf(t).name},year:function(){return FAY},on:function(){return seaWk()>0},wins:function(t){return hcRec(t)/17},rounds:hcWon,champ:function(t){return seaWk()>=SEND&&seaAll().ch===t},
+  arch:function(t){return !hcK(t).lk||Coaches.levelOf(hcK(t).x)>=10},archNote:function(t){return hcK(t).lk?"He came with this archetype. A second one opens at level 10.":""},
+  sumNote:"Tactics are added to what your week is worth, next to your game plan and staff, less the 0.3 points an ordinary coach adds. Fewer injuries counts from the next kickoff, and growth when the year turns.",
+  done:function(){var ab=TEAMS[S.t].abbr;hcKeep(ab);own(ab);faSave();renderAll(false);KC.open(true)}}):null;
+function hcSkill(ab,k){return KC&&userTeam(ab)?KC.own(ab,k):0}
+/* Points on each side of the ball in week w */
+function hcTac(ab,P,w){if(!KC)return [0,0];var b=((P.home&&!P.neu?hcSkill(ab,"home"):0)+(w>SWK?hcSkill(ab,"big"):0))/2-HKB;return [hcSkill(ab,"off")+b,hcSkill(ab,"def")+b]}
+function hcBtn(ab){if(!KC)return "";var n=KC.badge();return '<button type="button" class="hc-t" data-hctree>'+(n?'Skill tree \u00b7 '+n+' point'+(n===1?'':'s')+' to spend':'Skill tree')+'</button>'}
+document.addEventListener("click",function(e){if(e.target.closest("[data-hctree]")&&KC&&myTeam(TEAMS[S.t].abbr))KC.open()});
 /* Position weights under a coach. ao, ad: what the shift alone would do to the rating shown, since an average starter's rating differs by position */
 function hcMix(h){
   var k=h.o+h.d+h.f;if(HCM[k])return HCM[k];
@@ -3001,7 +3033,7 @@ function hcHTML(team){
   var c=x.p?'':[0,1,2].map(function(j){var q=hcBy(ab,FAY+"-"+j),d=Math.round((all(q)-now)*10)/10;
     return '<li><p><b>'+esc(q.name)+'</b><span>'+HOF[q.o].n+' \u00b7 '+hcDef(q)+'</span><span>'+hcSwing(q)+'.</span><span>'+skill(q)+'</span>'+(RAT?'<span>Strength with today\u2019s roster: <b class="'+(d>0?'gr':d<0?'dc':'')+'">'+(d>0?'+'+d.toFixed(1):d<0?'\u2212'+(-d).toFixed(1):'no change')+'</b></span>':'')+'</p><button type="button" data-hire="'+q.c+'" aria-label="Hire '+esc(q.name)+'">Hire</button></li>'}).join("");
   return '<details class="ow hc"'+(open?' open':'')+'><summary><b>Coach</b><span>'+esc(h.name)+'</span><span class="ow-s">'+esc(last(h.name))+'</span><em class="ow-m"><span class="ow-c">Show</span><span class="ow-o">Hide</span></em></summary><div class="ow-b">'
-    +'<p class="hc-n"><b>'+HOF[h.o].n+' \u00b7 '+hcDef(h)+'</b></p><p>'+hcSwing(h)+'.</p>'+(h.t?'<p>'+skill(h)+'</p>':'')+'<p>'+hcTogether(ab)+'.</p>'
+    +'<p class="hc-n"><b>'+HOF[h.o].n+' \u00b7 '+hcDef(h)+'</b></p><p>'+hcSwing(h)+'.</p>'+(KC?'<p><b>Level '+KC.level(ab)+':</b> '+KC.tag(ab)+'</p>':'')+'<p>'+hcTogether(ab)+'.</p>'+hcBtn(ab)
     +(x.p?'<p>You replaced '+esc(hcBy(ab,x.p.c).name)+'. <button type="button" class="lnkb" data-unhire>Undo</button></p>'
       :'<details class="hc-c"'+(HCCO?' open':'')+'><summary>See 3 other coaches</summary><p>A new coach starts over on seasons together. You can switch until free agency opens.</p><ul>'+c+'</ul></details>')
     +'</div></details>';
@@ -3012,12 +3044,14 @@ $("rs-head").addEventListener("click",function(e){
   var ab=TEAMS[S.t].abbr,hb=e.target.closest("[data-hire]"),u=e.target.closest("[data-unhire]"),sm=e.target.closest(".hc summary");
   if(sm){if(sm.parentNode.classList.contains("hc-c"))HCCO=!sm.parentNode.open;else HCO=!sm.parentNode.open;return}
   if(!hb&&!u)return;if(!simOn()||FA.sim.stage!==0){toast("Coaching changes are closed until next offseason.",true);return}
-  if(u)hcUndo(ab);else{var x=hcGet(ab);(FA.hc=FA.hc||{})[ab]={c:hb.getAttribute("data-hire"),y:FAY,b:0,p:{c:x.c,y:x.y,b:x.b}};own(ab)}
+  if(u)hcUndo(ab);else{var x=hcGet(ab);(FA.hc=FA.hc||{})[ab]={c:hb.getAttribute("data-hire"),y:FAY,b:0,p:x.k?{c:x.c,y:x.y,b:x.b,k:x.k}:{c:x.c,y:x.y,b:x.b}};own(ab)}
   HCCO=false;HCO=true;faSave();renderAll(false);toast(u?hcOf(ab).name+" is back.":ab+" hired "+hcOf(ab).name+".");goFocus($("rs-head").querySelector(".hc summary"))});
 /* At season's end: computer teams that keep losing change coaches too */
 function hcCommit(A,ctl){
   var o={};TEAMS.forEach(function(t){var ab=t.abbr,x=hcGet(ab),q=A.rec[ab],w=q.w+q.x/2,b=w<=6?x.b+1:0,r=rng(FA.seed+"|"+FAY+"|coach fired|"+ab),z=r();
-    o[ab]=ctl[ab]==="cpu"&&((w<=4&&z<.45)||(b>=2&&z<.7))?{c:(FAY+1)+"-"+Math.floor(r()*3),y:FAY+1,b:0}:{c:x.c,y:x.y,b:ctl[ab]==="cpu"?b:0}});
+    o[ab]=ctl[ab]==="cpu"&&((w<=4&&z<.45)||(b>=2&&z<.7))?{c:(FAY+1)+"-"+Math.floor(r()*3),y:FAY+1,b:0}:{c:x.c,y:x.y,b:ctl[ab]==="cpu"?b:0};
+    /* a team you run: his season turns into experience */
+    if(KC&&ctl[ab]==="user"&&userTeam(ab)){var k=mpCopy(hcK(ab));k.x=Math.round(KC.xp(ab));o[ab].k=k}});
   FA.hc=o;
 }
 function newHcs(){var l=TEAMS.filter(function(t){return !userTeam(t.abbr)&&hcGet(t.abbr).y===FAY});return l.length?' New coaches: '+l.map(function(t){return t.abbr+' ('+HOF[hcOf(t.abbr).o].n+')'}).join(", ")+'.':''}
@@ -3092,7 +3126,7 @@ function teamStr(abbr){var r=abbr&&DR&&DR.rec&&DR.rec[abbr];if(!r)return .5;var 
 /* How a player rates an offer: the yearly money, more for years up to what he wants, more for a winner */
 function offerVal(e,o,abbr){var pref=projYears(e),age=e.age||27,y=Math.min(5,o.yrs||1);
   var lon=1+.06*(Math.min(y,pref)-1)+.015*Math.max(0,y-pref),w=age>=30?.3:age>=28?.18:.1;
-  return o.cost*lon*(1+w*(teamStr(abbr)-.5))}
+  return o.cost*lon*(1+w*(teamStr(abbr)-.5))*(abbr?1+hcSkill(abbr,"draw"):1)}
 function askPrice(e,day){return Math.max(VMIN,Math.round(e.est*DAYX[day]*10)/10)}
 /* Computer bidding for a day. The model is worked out once; each roll picks and prices one set of offers.
    lim keeps only each team's best candidates, for the quick dry runs behind the offer odds. */
@@ -4216,7 +4250,7 @@ function rollover0(){
       nx=[Math.round(Math.min(TOPS[g]||.1,Math.max(.0036,rkVal(g,q.rk,tr.z)))*1e5)/1e5,0,23];
       if(tr.o!=null){var b0=priceOvr(g,rkVal(g,q.rk)),en=cl99(b0+devAt(id,SWK)),ro=gd?Math.max(en-3,Math.min(en+5,tr.o+devRook(id))):tr.o;RT[id]=[ro,0,Math.max(tr.pot,cl99(ro)),en,newSk(id,G,ro)];OH[id]=[y0,b0,en]}}
     else if(x){var b=RAT&&rInfo0({id:id,pos:r[1]}),age=x[2]||26,gr=null;
-      if(b){if(young(age)&&b.pot==null)b.pot=potOf(id,G,b.o,age);gr=growR(id,G,age,b,HURT[id],hcOf(t.abbr).t);
+      if(b){if(young(age)&&b.pot==null)b.pot=potOf(id,G,b.o,age);gr=growR(id,G,age,b,HURT[id],hcOf(t.abbr).t,t.abbr);
         RT[id]=[gr.o,0,young(age+1)?Math.max(b.pot,gr.o):null,cl99(b.o+devAt(id,SWK)),b.s.length?growSk(id,G,age,b.s,gr.o-b.o):newSk(id,G,gr.o)];OH[id]=[y0,b.o,RT[id][3]]}
       nx=develop(x,g,gr&&gr.z);log.push({t:t.abbr,id:id,n:r[0],p:r[1],a:Math.round(x[0]*LC(y0)*10)/10,b:Math.round(nx[0]*lc[y0+1]*10)/10})}else return;
     w.EST[id]=nx})});
@@ -4407,7 +4441,7 @@ function seaK0(){
 /* Who gets hurt in week v. Each man's luck in each week comes from the run's seed, so changing the lineup never changes anyone else's.
    A team can bring back eight players from injured reserve in the regular season and ten counting the playoffs; after that he is out for the year */
 function injWeek(ab,v,pk,inj,sch){
-  var hx=hcOf(ab).t==="fit"?.8:1;
+  var hx=(/fit/.test(hcOf(ab).t)?.8:1)*(1-hcSkill(ab,"health"));
   Object.keys(pk).forEach(function(g){pk[g].forEach(function(q){var r=rng(FA.season.seed+"|"+FAY+"|hurt|"+q.id+"|"+v),u=r(),x=r(),y=r();if(u>=INJH[RG[q.g]||q.g]*hx)return;
     var n=INJL.filter(function(z){return x<z[0]})[0][1],pt=INJP[n===99?2:n>3?1:0],row=[ab,q.id,q.n,q.g,v+1,n,pt[Math.floor(y*pt.length)],q.o];
     if(n<99&&irOf(row,sch)&&v+1+n<=SEND&&inj.filter(function(z){return z[0]===ab&&z[5]<99&&z[4]+z[5]<=SEND&&irOf(z,sch)}).length>=(v+1+n>SWK?10:8))row[5]=99;
@@ -4534,7 +4568,7 @@ function cleanSea(s){if(!s||typeof s!=="object")return null;var o={y:Math.round(
     if(s.ro&&TEAMS.every(function(t){return Array.isArray(s.ro[t.abbr])})){o.ro={};TEAMS.forEach(function(t){o.ro[t.abbr]=s.ro[t.abbr].slice(0,50).filter(function(x){return Array.isArray(x)&&/^[\w-]{1,24}$/.test(x[0])&&STDEP[x[2]]}).map(function(x){return [String(x[0]),String(x[1]==null?"":x[1]).slice(0,60),x[2],rr(x[2],Math.round(Math.min(99,Math.max(40,+x[3]||40))))]})})}
     if(s.cu&&typeof s.cu==="object"){o.cu={};TEAMS.forEach(function(t){var a=s.cu[t.abbr];if(a&&typeof a==="object")Object.keys(a).forEach(function(g){if(STDEP[g]&&Array.isArray(a[g]))(o.cu[t.abbr]=o.cu[t.abbr]||{})[g]=a[g].slice(0,8).filter(function(x){return Array.isArray(x)&&/^[\w-]{1,24}$/.test(x[0])}).map(function(x){return [String(x[0]),String(x[1]==null?"":x[1]).slice(0,60)]})})})}
     if(Array.isArray(s.tr))o.tr=cleanTrd(s.tr,o.w);
-    if(s.gv&&typeof s.gv==="object"){o.gv={};TEAMS.forEach(function(t){var a=s.gv[t.abbr],b={};if(!a)return;for(var w=1;w<=22;w++)if(Array.isArray(a[w]))b[w]=[0,1].map(function(i){var v=+a[w][i];return isFinite(v)?Math.max(-1.6,Math.min(1.6,v)):0});o.gv[t.abbr]=b})}
+    if(s.gv&&typeof s.gv==="object"){o.gv={};TEAMS.forEach(function(t){var a=s.gv[t.abbr],b={};if(!a)return;for(var w=1;w<=22;w++)if(Array.isArray(a[w]))b[w]=[0,1].map(function(i){var v=+a[w][i];return isFinite(v)?Math.max(-4,Math.min(4,v)):0});o.gv[t.abbr]=b})}
     if(s.aw&&o.w===22)o.aw=cleanAw(s.aw,was);if(o.aw&&!o.aw.ap.length)delete o.aw;
     if(s.goal&&typeof s.goal==="object"){o.goal={};TEAMS.forEach(function(t){var a=s.goal[t.abbr],T=["win","round","cap","keep","rival","off","def","home","ap"];if(!Array.isArray(a)||a.length!==3||!a.every(function(g,i){return Array.isArray(g)&&T.indexOf(g[0])>=(i?2:0)&&(g[0]==="keep"?/^[A-Z]{2,3}:[\w-]{1,24}$/.test(g[1]):g[0]==="rival"?!!teamBy(g[1]):g[1]>=0&&g[1]<=32&&(g[0]!=="round"||g[1]<=2))}))return;
       o.goal[t.abbr]=a.map(function(g){return g[0]==="keep"?[g[0],g[1],String(g[2]||"him").slice(0,60)]:g[0]==="rival"?[g[0],g[1]]:g[0]==="cap"?[g[0],Math.round(+g[1]),g[2]?1:0]:[g[0],Math.round(+g[1])]})})}
@@ -6223,8 +6257,8 @@ function foLive(ab,w){if(w<=SWK)return true;var o=seaAll().out[ab];return o!=nul
 function foRun(w){
   var s=FA.season;foTeams().forEach(function(ab){if(!foLive(ab,w))return;var P=foPlan(ab,w),K=foK(ab,w),S1=foS(ab);if(!K.ev&&foEvent(ab,w))foChoose(ab,w,0);if(!P)return;
     if(!K.o)K.o=P.o.pick;if(!K.d)K.d=P.d.pick;if(K.p==null)K.p=S1.f<55?0:1;
-    var c=foRest(ab)+FOP[K.p][3]/2+(foRoom(ab).avg-62)/40*.5,cl=function(v){return Math.round(Math.max(-1.6,Math.min(1.6,v-FOB))*100)/100};
-    s.gv=s.gv||{};s.gv[ab]=s.gv[ab]||{};s.gv[ab][w]=[cl(P.o.v[K.o]+c+(K.x||0)),cl(P.d.v[K.d]+c)]});SEAC={k:""}}
+    var c=foRest(ab)+FOP[K.p][3]/2+(foRoom(ab).avg-62)/40*.5,cl=function(v){return Math.max(-1.6,Math.min(1.6,v-FOB))},r2=function(v){return Math.round(v*100)/100},ht=hcTac(ab,P,w);
+    s.gv=s.gv||{};s.gv[ab]=s.gv[ab]||{};s.gv[ab][w]=[r2(cl(P.o.v[K.o]+c+(K.x||0))+ht[0]),r2(cl(P.d.v[K.d]+c)+ht[1])]});SEAC={k:""}}
 /* After it: legs, goals, staff points and moods */
 function foAfter(w){
   foTeams().forEach(function(ab){if(!foLive(ab,w))return;var g=foGame(ab,w),K=foK(ab,w),S1=foS(ab),T=foT(ab),L=T.s[2],gl;
@@ -6263,6 +6297,7 @@ function weekHTML(me,w){
     if(e&&(e.k!=="press"||P)){var X=FOE[e.k],op=P?esc(teamBy(P.op).name):"";h+='<section class="fo-c"><h3>Needs an answer</h3><p>'+X.t(e.q?'<b>'+esc(e.q.n)+'</b>':"",op)+'</p>'+(ev?'<p class="fo-r"><b>'+X.c[ev[3]][0]+'.</b> '+(X.c[ev[3]][3]?X.c[ev[3]][3][ev[4]?0:1]:X.c[ev[3]][2].bet?"Now you have to back it up.":X.c[ev[3]][1]+".")+'</p>':'<div class="fo-p two">'+X.c.map(function(c,i){return '<button type="button" data-fo="e" data-v="'+i+'"><b>'+c[0]+'</b><small>'+c[1]+'</small></button>'}).join("")+'</div>')+'</section>'}}
   var low=room.slice().sort(function(a,b){return a.m-b.m||b.o-a.o}).slice(0,5),hi=room.slice().sort(function(a,b){return b.m-a.m||b.o-a.o}).slice(0,3),pr=function(q,t){return '<li><span><b>'+plB(q.n,q.g,me,q.id)+'</b> <small>'+q.g+' \u00b7 '+q.o+' \u00b7 '+FOM[q.ty][0]+': '+FOM[q.ty][1]+'</small></span><span class="fo-m"><i class="'+(q.m>=60?'gr':q.m<48?'dc':'')+'">'+cap1(moodW(q.m))+'</i><small>'+esc(q.why.join(", "))+'</small>'+(t&&!K.tk&&!done?'<button type="button" data-fo="t" data-v="'+esc(q.id)+'" aria-label="Talk to '+esc(q.n)+'">Talk \u00b7 '+Math.round(foOdds(me,q)*100)+'%</button>':'')+'</span></li>'};
   h+='<section class="fo-c"><h3>Locker room <small>Team mood: '+moodW(room.avg)+' ('+room.avg+')</small></h3><p>'+(K.tk?'You talked with <b>'+esc(K.tk[1])+'</b> this week. '+(K.tk[2]?'It helped.':'It didn\u2019t help.'):done?'Moods carry into next season, though half of every grudge is forgotten.':'You have time for one private talk a week. The number is the chance that it helps.')+'</p><h4>Least happy</h4><ul class="sea-h">'+low.map(function(q){return pr(q,1)}).join("")+'</ul><h4>Happiest</h4><ul class="sea-h">'+hi.map(function(q){return pr(q)}).join("")+'</ul></section>';
+  if(KC)h+='<section class="fo-c"><h3>Head coach <small>Level '+KC.level(me)+' \u00b7 '+KC.tag(me)+'</small></h3><p>'+esc(hcOf(me).name)+' earns experience from every win, more in the playoffs. Each level is a point for his skill tree.</p>'+hcBtn(me)+'</section>';
   h+='<section class="fo-c"><h3>Staff <small>'+T.p+' staff point'+(T.p===1?'':'s')+' to spend</small></h3><p>A win earns 1 point and the weekly goal earns 2.</p><ul class="sea-h">'+FOS.map(function(x,i){var l=T.s[i],c=FOC[l];return '<li><span><b>'+x[0]+'</b> <small>Level '+l+' of 3 \u00b7 '+x[1]+'</small></span><span>'+(c?'<button type="button" data-fo="s" data-v="'+i+'"'+(T.p<c?' disabled':'')+' aria-label="Improve '+x[0].toLowerCase()+' for '+c+' points">Improve \u00b7 '+c+'</button>':'Best there is')+'</span></li>'}).join("")+'</ul></section>';
   return h}
 /* ---------- Holdouts and trade demands ----------
